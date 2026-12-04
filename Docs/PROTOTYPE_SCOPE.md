@@ -1,0 +1,776 @@
+# Fantasy Survivor-like — Prototype Scope
+
+**Document status:** Pre-production working document  
+**Version:** 0.6  
+**Last updated:** 2026-12-04  
+**Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
+
+> This document describes the prototype, not the eventual full commercial game. The prototype is a deliberately small, reviewable slice of the intended game. Its completion does not mean the commercial game is finished or ready for store publication.
+>
+> **How to read this document:**
+>
+> - **Section 5** lists **required** prototype features.
+> - **Section 6.1** lists **optional** items that may be added if useful but are not needed for completion.
+> - **Section 6.2** lists **deferred** features that are out of scope for the prototype.
+>
+> Decision labels follow the Game Design Overview convention: **[Agreed]**, **[Working Proposal]**, **[Open]**, **[Deferred]**. A section's **Status** line applies to everything in that section unless an individual item carries its own label. Unresolved numerical values are always **[Open]**.
+>
+> This document records design and scope decisions only. Technical architecture, system boundaries, data structures, and implementation order will be discussed separately in a technical design document.
+
+---
+
+## 1. Why we are building this prototype
+
+**Status:** [Agreed]
+
+The prototype has two purposes:
+
+1. Validate whether the core combat and progression loop is enjoyable and technically feasible.
+2. Produce a **polished, playable portfolio project**: a documented Unity project that demonstrates a complete but deliberately limited game experience, including functional menus, settings, progression, and a shop. It is not a bare hypercasual gameplay test.
+
+The prototype should demonstrate real gameplay programming and engineering decisions without becoming a content-heavy game or a full commercial game specification. After reviewing the prototype, we will decide whether and how to continue toward the full mobile game.
+
+### Portfolio boundary
+
+**Status:** [Agreed]
+
+The prototype's source code and documentation are the intended public portfolio artefact; the playable build is shared privately (see below). The eventual full commercial game's complete source code does not need to be made public. This is a deliberate separation between a public technical demonstration and a later commercial product.
+
+### Public repository and prototype build distribution
+
+**Status:** [Agreed] unless marked
+
+#### Public GitHub repository
+
+- The Unity project source code and appropriate project documentation are intended for a public portfolio repository.
+- Keep the normal Unity project files and settings required for another developer to clone and build the project.
+- Do not commit prebuilt Android APK/AAB files or other generated player builds.
+- Do not include private credentials, signing keystores, passwords, private service configuration, or other secrets.
+
+#### Prototype build distribution
+
+- The playable prototype build is shared privately with selected people for feedback and playtesting.
+- It is not intended for public distribution or store publication.
+- Do not upload the configured test build to the public GitHub repository.
+- The prototype's test configuration, development-only tools, and temporary test data are not part of the eventual commercial game's public build.
+- The eventual commercial game will be a separate, clean project/build. Prototype content and configuration are not automatically carried over.
+
+### Prototype asset policy
+
+**Status:** [Agreed]
+
+- The prototype uses self-created placeholder visuals.
+- If audio assets are needed, use self-created or appropriately licensed audio. Do not introduce assets with unclear redistribution rights.
+- Do not use the friend's contributed boss characters, names, artwork, or lore in the public prototype before permission and asset-sharing terms are agreed.
+- No third-party asset packages are currently required. If an external asset becomes useful, check both modification and public-repository redistribution rights before adding it.
+- Use generic placeholder names and visuals; do not present prototype placeholders as final commercial-game content.
+
+### Public repository licensing
+
+**Status:** [Open]
+
+The source code is intended to be publicly reusable, but the exact repository license has not been selected and must not be selected without approval. A permissive license such as **MIT** is a candidate if broad reuse, including commercial reuse and modification, is acceptable. The user must approve the exact license before a `LICENSE` file is added. A license disclaimer can disclaim warranties and limit certain liabilities, but it cannot guarantee protection against every legal claim or responsibility in every jurisdiction.
+
+## 2. Prototype target
+
+| Area | Prototype target | Status |
+|---|---|---|
+| Genre | 2D top-down survivor-like / bullet heaven | [Agreed] |
+| Initial device | Android phone for hands-on testing | [Agreed] |
+| Orientation | Compare portrait and landscape | [Agreed]; final choice [Open] |
+| Rendering | 2D; no 2.5D/3D | [Agreed] |
+| Players | Single-player, offline | [Agreed] |
+| Main menu | Play and Settings; a title/logo may be displayed; no Shop button | [Agreed]; final title/logo [Open] |
+| Stage selection | One playable stage, access to the Shop, and navigation back to the Main Menu | [Agreed] |
+| Results | Shown after victory or defeat; continuing returns to Stage Selection | [Agreed] |
+| Arena | One open test arena; no enclosing arena walls | [Agreed] |
+| Stage | One 15-minute reference stage | [Agreed]; pacing is a [Working Proposal] |
+| Run | One fresh play attempt through the test stage at a time | [Agreed] |
+| Characters | One playable character with one fixed, non-elemental Level 1 basic attack | [Agreed] |
+| Active skill loadout | 4 total slots: built-in basic attack plus up to 3 acquired skills | [Agreed] |
+| Acquired skill pool | 5 additional skills: Fire, Ice, Wind, Earth/Stone, and one non-elemental | [Agreed]; specific skills [Open] |
+| Passive loadout | 4 slots | [Agreed] |
+| Passive pool | 6 passives available as level-up choices | [Agreed] |
+| Evolutions | 2 paths: basic attack and 1 additional skill, each with one designated passive | [Agreed]; pairs [Open] |
+| XP expectations | About Level 33–35 at baseline; about Level 40 with XP bonuses; no level cap | [Agreed]; curve [Open] |
+| Level-up fallback | Heal or Gold in the normal level-up interface when no normal progression options remain | [Agreed]; amounts [Open] |
+| Defence | Generic armour/defence that reduces incoming damage | [Agreed]; formula [Open] |
+| Enemies | 4 ordinary enemy types/behaviour samples | [Agreed] |
+| Mini-bosses | 1 mini-boss archetype, used at two encounters; second appearance numerically strengthened | [Agreed]; values [Open] |
+| Stage boss | 1 mandatory stage boss | [Agreed] |
+| Pause menu | Resume, Settings, Abandon Run (with confirmation) | [Agreed] |
+| Settings | Master, music, and sound effects volume; language selection | [Agreed] |
+| Audio | Basic audio infrastructure connected to functional volume controls | [Agreed]; final assets and event mapping [Open] |
+| Languages | Turkish and English for all player-facing UI text; first-install language follows the device if Turkish or English, otherwise English | [Agreed] |
+| Shop | Limited functional shop of permanent stat upgrades, opened from Stage Selection | [Agreed]; products and values [Open] |
+| Gold | Four sources (initial wallet, fallback, enemy kills, victory reward); HUD counter; settlement at run end | [Agreed]; amounts [Open] |
+| Persistence | Local save of settings, Gold, and shop upgrades; no backend | [Agreed] |
+| Build distribution | Source on a public repository; playable build shared privately; no builds or secrets committed | [Agreed] |
+| Monetization | No real-money purchases, advertisements, or monetization SDKs | [Agreed] |
+
+## 3. Terminology
+
+**Status:** [Agreed]
+
+- **Stage:** The map/story encounter being played, with its own duration, enemy composition, objectives, and boss encounter.
+- **Run:** One play attempt through a stage. A run starts with a fresh in-stage build and ends in victory or defeat. The prototype contains one stage.
+- **Abandon Run:** A pause-menu action that, after confirmation, ends the run through the normal defeat flow.
+- **Basic attack:** The built-in Level 1 skill assigned to the prototype character at the start of a run. It follows the same skill progression and evolution rules as other skills. In the prototype it is not associated with an element.
+- **Acquired skill:** An additional active skill selected through level-up choices and placed in one of the three remaining active skill slots.
+- **Passive:** A passive upgrade selected through level-up choices and placed in one of four passive slots.
+- **Designated passive:** The single passive specifically assigned to an active skill as its evolution requirement. An active skill can have only one designated passive.
+- **Evolved skill / Level 6:** The transformed form of a Level 5 skill after its evolution option is selected. It replaces the original skill in the same slot.
+- **Fallback choices:** The Heal and Gold options shown in the normal level-up interface when no normal progression options remain.
+- **Run Gold:** Gold earned during a run, tracked separately from the wallet until the run ends.
+- **Gold balance / wallet:** The persistent Gold total shown in, and spent in, the shop.
+- **Initial wallet balance:** The small persistent Gold amount the player starts with so the shop is usable from the beginning.
+- **Victory reward:** The additional Gold granted only for successfully completing the stage.
+- **Back action:** The Android system/device back button or gesture.
+
+## 4. Prototype player flow and gameplay loop
+
+**Status:** [Agreed]
+
+### Player flow
+
+1. Launch the app and arrive at the main menu (Play and Settings; a title/logo may be displayed).
+2. Optionally open Settings.
+3. Press **Play** to open the Stage Selection / Level Map screen.
+4. Optionally open the Shop from Stage Selection to buy permanent stat upgrades with Gold, then return to Stage Selection.
+5. Select the single available stage, which enables a Play button; press it to start the run.
+6. Play the run (gameplay loop below).
+7. When the run ends in victory or defeat (including a confirmed Abandon Run), the accumulated run Gold — plus the victory reward on victory — is added to the persistent wallet, and the Results screen is shown.
+8. Continue from Results to return to Stage Selection.
+
+### Gameplay loop
+
+1. Start a run in the single 15-minute reference stage with the fixed prototype character, its Level 1 basic attack, and any purchased permanent upgrades applied.
+2. Move using a virtual joystick.
+3. Automatically attack using the basic attack and any acquired skills.
+4. Defeat enemies and collect experience. Enemy kills may award Gold, shown by an immediate update to the run Gold counter in the HUD.
+5. Level up. The game pauses while the level-up choice interface is shown, and the selection is mandatory. Choose one of up to three valid skill/passive/upgrade/evolution options; if no normal progression options remain, choose Heal or Gold in the same interface. Gameplay resumes immediately after the choice.
+6. Improve skills and passives through their ordinary levels, up to Level 5.
+7. When a Level 5 skill has its designated passive at any level, its evolved form becomes a possible level-up choice. Select that choice to evolve the skill.
+8. Encounter the mini-boss at approximately minute 5, its numerically strengthened second appearance at approximately minute 10, and the stage boss at approximately minute 15.
+9. Win by defeating all mini-bosses and the stage boss that spawned during the stage; lose if player health reaches zero or the player confirms Abandon Run.
+10. Show the Results screen.
+
+During a run, the player can pause manually through the pause menu. The game also pauses automatically when the application enters the background.
+
+## 5. Required prototype features
+
+Everything in this section is required for prototype completion unless an item is explicitly marked otherwise.
+
+### 5.1 Player movement, camera, and orientation
+
+**Status:** [Agreed] unless marked
+
+- One controllable character.
+- Mobile virtual joystick.
+- Test both portrait and landscape layouts.
+- Keep gameplay rules substantially the same between orientations.
+- **[Working Proposal]** Comparison hypothesis: keep the short side of the visible play area consistent in world units, then compare comfort, visibility, usable space, and potential future PC-port implications.
+- Calculate enemy spawn positions relative to camera-visible bounds so enemies enter from outside the visible screen.
+- Use an open arena without enclosing walls.
+- Evaluate camera framing, spawn behaviour, and usable play area in each orientation.
+
+### 5.2 Combat and damage
+
+**Status:** [Agreed] unless marked
+
+- Automatic attacks; no manual attack button.
+- The character begins with one built-in Level 1 basic attack.
+- Up to three additional acquired skills may be selected, for four active skill slots in total including the basic attack.
+- **[Working Proposal]** Skills use different attack/targeting patterns. The prototype includes a small representative set, such as nearest-target, random-target, fixed-direction, and/or area attacks; not every pattern is required if it adds unnecessary work.
+- Fixed-direction attacks use the character's current/last facing or movement direction, not an arbitrary world axis.
+- Automatic targeting must respect a practical skill range.
+- Ranged enemies must not hit the player from off-screen before entering the visible play area.
+- Melee enemies damage the player on contact.
+- Each enemy instance has its own contact-damage cooldown. There is no global invulnerability window after a hit; another enemy may damage the player independently.
+- Ranged and special enemies use their representative projectile or special attack behaviour with readable attack cues.
+- No elemental resistance system.
+- No dash or active dodge button.
+- No separate complex melee attack-animation system is required for the basic contact-damage rule.
+- **[Open]** Cooldown durations, damage values, and exact per-skill targeting ranges.
+
+### 5.3 Health and defence
+
+**Status:** [Agreed] unless marked
+
+- The prototype character has a baseline passive health-regeneration property.
+- Ordinary enemies may drop health pickups/orbs at a low probability.
+- Mini-bosses provide a more reliable health pickup.
+- Damage cooldown is tracked per enemy instance; there is no global post-hit invulnerability window.
+- Generic armour/defence is required and must functionally reduce incoming damage.
+- No elemental resistance.
+- **[Open]** Regeneration rate, drop rules, healing amounts, and the armour/defence damage-reduction formula and values.
+
+### 5.4 XP collection and progression budget
+
+**Status:** [Agreed] unless marked
+
+- Enemies drop experience pickups.
+- The player has a base pickup radius. At least one passive increases XP pickup radius across its levels.
+- XP progression expectations for the 15-minute reference stage:
+  - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
+  - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
+  - These are balancing expectations, not level caps or strict limits. The player may reach Level 50, Level 100, or higher; do not prevent high levels artificially.
+- Balance XP gain so the build is meaningfully developed by the stage boss.
+- The normal progression pool is finite. Once all normal choices are exhausted, the Heal/Gold fallback (Section 5.5) becomes available through the same level-up interface. This is intentional and is not a balancing failure.
+- Do not introduce a hard level cap or an artificial limit on total level-ups.
+- **[Open]** Exact XP curve, pickup-radius values, and bonus amounts, to be determined through implementation and gameplay testing.
+
+### 5.5 Skill and passive progression
+
+#### Content pool and slots
+
+**Status:** [Agreed] unless marked
+
+- One built-in basic attack, fixed for the prototype character and not associated with an element.
+- Five additional skills in the level-up pool: one Fire, one Ice, one Wind, one Earth/Stone, and one not associated with an element. The player may acquire up to three per run.
+- Six passives in the level-up pool; the player may acquire up to four per run.
+- Four active skill slots in total, counting the built-in basic attack.
+- Four passive slots.
+- A selected skill or passive cannot be removed or replaced during the current run.
+- **[Open]** The specific skill and passive names, effects, and balance.
+
+#### Levels
+
+**Status:** [Agreed]
+
+- All prototype skills and passives have ordinary levels 1–5.
+- A skill starts at Level 1 when acquired; the basic attack starts at Level 1 at run start.
+- Fully maxed skills and passives are not offered again as ordinary level-up options.
+- Once the four active skill slots are full, unowned additional skills are no longer offered. Existing eligible skills may still appear for upgrades; eligible evolved forms may still appear.
+- Once the four passive slots are full, unowned passives are no longer offered. Existing passives may still appear for upgrades.
+
+#### Evolution
+
+**Status:** [Agreed] unless marked
+
+- The prototype includes two evolution paths: the built-in basic attack and one additional skill.
+- An active skill can have only one specifically designated matching passive for its evolution.
+- A skill at Level 5 with its designated passive owned at any level becomes eligible to evolve.
+- The passive does not need to be Level 5.
+- The evolved form is added to the available level-up choices; evolution is not automatic.
+- When the player selects the evolved form, it replaces the original skill in the same slot.
+- The evolved skill is referred to as Level 6 and changes its name, icon, visual effect, and attack behaviour.
+- No separate evolution menu, chest, or mandatory evolution animation is required. The level-up selection itself triggers the transformation.
+- The prototype must at least validate the transformation and its gameplay/visual difference.
+- **[Open]** Which additional skill evolves, and the specific skill-to-passive pairs. They will be designed after the additional skill and passive pool is defined; no pairs are assigned yet.
+- **[Open]** Whether one passive may be the designated passive for more than one skill.
+- **[Open]** Whether the evolved form can receive further upgrades. Do not assume that it continues leveling.
+
+#### Level-up choices, reroll, and fallback
+
+**Status:** [Agreed] unless marked
+
+- The level-up screen always appears when a level-up is earned. It is never silently skipped.
+- The game remains paused while the level-up choice interface is shown and resumes immediately after the player selects an option.
+- The level-up selection is mandatory. The system/device back action must not close, dismiss, skip, or cancel the level-up interface, and gameplay cannot resume without a selection.
+- When normal progression options are available, present up to three valid choices (new skill, new passive, upgrade, or evolution); if fewer than three valid choices remain, show fewer.
+- The player chooses one option.
+- Provide one free reroll per run for normal progression choices.
+- Do not offer a fully maxed skill/passive as an ordinary upgrade. An eligible evolved form may be offered even though its base skill is Level 5.
+- When no normal progression options remain, the **same level-up choice interface** presents exactly two choices. There is no separate fallback screen.
+  - **Heal:** restore some player health.
+  - **Gold:** grant run Gold (Section 5.13).
+- No reroll is available while the Heal/Gold fallback is shown.
+- The fallback is a simple safety mechanism, not a separate progression system. Do not design or implement an elaborate fallback economy.
+- Reaching the fallback is intentional. The player can keep gaining levels after normal choices are exhausted, and each subsequent level-up offers Heal or Gold. Normal choices do not need to remain available until the end of the stage.
+- Ad-based rerolls are not integrated into the prototype.
+- **[Open]** Heal and Gold amounts.
+
+### 5.6 Elements
+
+**Status:** [Agreed] unless marked
+
+- The four elemental families are Fire, Ice, Wind, and Earth/Stone.
+- Element distribution: one Fire, one Ice, one Wind, and one Earth/Stone acquired skill, plus one non-elemental acquired skill. The built-in basic attack is also non-elemental. In total, the prototype has four elemental and two non-elemental active skills.
+- Give elements recognizable visual/gameplay identities.
+- No elemental resistance system.
+- No element combination/reaction system.
+- **[Open]** Specific skill names, element effects, and balance.
+
+### 5.7 Enemy content and behaviours
+
+**Status:** [Agreed] unless marked
+
+Include exactly the following content targets for the prototype:
+
+1. **Four ordinary enemy types/behaviour samples:**
+   - Swarm / low-durability melee enemy.
+   - Ranged enemy.
+   - Heavy / tank enemy.
+   - Special-mechanic enemy, such as a charger or exploder.
+2. **One mini-boss archetype**, reused at the two scheduled encounters:
+   - The second appearance uses the same archetype and the same attack patterns as the first.
+   - It is strengthened only through numerical adjustments such as health, damage and, if needed for balance, attack frequency.
+   - Do not introduce additional attack patterns or new mechanics for the second appearance.
+3. **One stage boss**, mandatory for prototype completion.
+
+- Enemies can award Gold when killed (Section 5.13).
+- **[Open]** Exact enemy and boss stats, the specific numerical adjustments for the second mini-boss appearance, and enemy-specific Gold rewards.
+
+Do not permanently bind behaviour to lore factions or creature identities. A bird, frog, skeleton, cultist, or demon may be assigned whichever behaviour fits its design. The prototype validates behaviour samples, not the final creature taxonomy.
+
+### 5.8 Stage pacing, boss schedule, and win/fail rules
+
+**Status:** [Agreed] unless marked
+
+- **[Working Proposal]** The 15-minute stage is the initial balancing reference, and the 5/10/15-minute boss schedule is the pacing pattern being tested.
+- Increase enemy pressure over time.
+- Around minute 5, spawn the mini-boss archetype.
+- Around minute 10, spawn its numerically strengthened second appearance.
+- Around minute 15, spawn the stage boss.
+- The stage timer and ordinary enemy spawning continue while bosses remain alive.
+- A scheduled boss spawn is not postponed because an earlier boss is still alive. If the first mini-boss remains alive at minute 10, the second appearance still spawns. If either mini-boss remains alive at minute 15, the stage boss still spawns.
+- There is no automatic victory or automatic failure at 15:00, and no hard time limit in the prototype.
+- **Victory:** defeat every mini-boss and the stage boss that spawned during the stage. Victory grants the stage completion reward (Section 5.13).
+- **Defeat:** player health reaches zero, or the player confirms Abandon Run. Both use the same defeat/results flow and settlement rules.
+
+Shorter stages (5, 10, or other durations) are not required in the first prototype.
+
+### 5.9 Results and debug information
+
+**Status:** [Agreed] unless marked
+
+- Show a simple end-of-run Results screen after both victory and defeat (including Abandon Run). It is not the final commercial results screen.
+- Continuing from Results returns to Stage Selection.
+- **[Working Proposal]** The Results screen shows the run Gold earned and, on victory, the completion reward added to the wallet.
+- **[Open]** Other Results contents. Candidates include elapsed time, player level, enemies defeated, bosses defeated, and skills acquired.
+- Expose enough debug information during development to evaluate enemy counts, spawn pacing, XP flow, damage, health drops, Gold flow, and frame performance.
+
+### 5.10 Pause menu and abandoning a run
+
+**Status:** [Agreed]
+
+- The player can pause manually during a run.
+- The existing automatic pause when the application enters the background remains (see Section 7).
+- The pause menu contains:
+  - **Resume**
+  - **Settings**
+  - **Abandon Run**
+- Restart Run is not a required pause-menu option.
+- Using the back action while the pause menu is open resumes gameplay.
+- Selecting Abandon Run shows a confirmation dialog.
+- If confirmed, the run follows the normal defeat flow and shows the same defeat/results experience as when the player's health reaches zero. It does not grant the victory reward.
+- Abandoning does not return directly to the main menu and does not bypass the Results screen.
+- Use a clear, natural label such as "Abandon Run". The exact localized wording is chosen during UI implementation.
+
+### 5.11 Settings, audio, and localization
+
+**Status:** [Agreed] unless marked
+
+#### Settings
+
+- Settings is accessible from both the main menu and the pause menu.
+- Leaving Settings (including via the back action) returns the player to the screen it was opened from.
+- The Settings screen contains:
+  - Master volume
+  - Music volume
+  - Sound effects volume
+  - Language selection
+- Language and volume values persist between application sessions.
+- Do not build a complex settings framework.
+
+#### Audio infrastructure
+
+- Basic audio infrastructure and functional volume controls are required.
+- The Master, Music, and Sound Effects volume controls are connected to the audio system; they are not decorative UI.
+- Avoid an unnecessarily complex audio management framework.
+- Do not automatically add sound effects to every attack, enemy hit, or combat event. Excessive simultaneous sounds could create an unpleasant experience.
+- **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping. Sound design and event mapping are decided separately.
+
+#### Localization
+
+- The prototype supports **Turkish** and **English**.
+- All player-facing prototype UI text is available in both languages.
+- On first installation, the game uses the device language if it is Turkish or English; otherwise it defaults to English.
+- Use a simple, maintainable localization approach. No elaborate localization framework or external translation service is required.
+
+### 5.12 Main menu, stage selection, and navigation
+
+**Status:** [Agreed] unless marked
+
+#### Main menu
+
+- The main menu has exactly two buttons:
+  - **Play**
+  - **Settings**
+- A game title/logo may be displayed.
+- There is no Shop button on the main menu.
+- No How to Play screen; the basic control scheme does not require one.
+- No Exit button is required for the Android prototype.
+- **[Open]** The final game title/logo; a placeholder may be used.
+
+#### Stage Selection / Level Map
+
+- Pressing **Play** on the main menu opens a Stage Selection / Level Map screen.
+- The screen contains:
+  - The single playable prototype stage, displayed as a selectable node or level entry. Selecting it enables a **Play** button; pressing it starts the stage.
+  - Access to the **Shop**.
+  - Navigation back to the Main Menu.
+- The screen structure should be suitable for adding more stages later.
+- Do not implement multiple stages, stage unlock/progression systems, unnecessary placeholder levels, or a complex world map.
+
+#### Navigation rules
+
+- Main Menu → Play → Stage Selection.
+- Stage Selection → Shop; returning from the Shop leads back to Stage Selection.
+- Run end (victory or defeat) → Results → Continue → Stage Selection.
+- Settings opens from the Main Menu or the pause menu and returns to the screen it was opened from.
+
+#### Back action
+
+- Stage Selection → Main Menu.
+- Shop → Stage Selection.
+- Settings → the screen from which Settings was opened.
+- Pause menu → resumes gameplay.
+- Level-up selection → no effect. The back action must not close, dismiss, skip, or cancel the level-up interface; the player cannot resume gameplay without selecting an option.
+- **[Open]** Back-action behaviour on screens not listed above, such as the Main Menu, the Results screen, active gameplay without the pause menu open, and the Abandon Run confirmation dialog.
+
+### 5.13 Prototype shop and Gold
+
+**Status:** [Agreed] unless marked
+
+This is a limited, functional prototype shop, not the complete commercial game's final economy.
+
+#### Shop
+
+- The Shop is opened from Stage Selection. Returning from the Shop leads back to Stage Selection.
+- It displays the player's Gold balance.
+- Each purchasable entry displays its price and current upgrade/purchase state.
+- Purchase interactions work.
+- Insufficient Gold is handled.
+- Purchases and the associated persistent progress are saved locally. Shop state and Gold persist across runs and application restarts.
+- The shop offers a small selection of permanent stat upgrades that apply to subsequent runs.
+- No refund/respec functionality is required.
+- No real-money purchases, advertisements, or monetization SDKs.
+- No gacha, randomized loot, subscriptions, or complex commerce mechanics.
+- **[Open]** The exact product list. Candidates are maximum health, health regeneration, defence, and XP pickup radius.
+- **[Open]** Upgrade values, prices, and maximum levels.
+
+#### Gold sources
+
+1. **Initial wallet balance:** the player starts with a small amount of persistent Gold so the shop is usable from the beginning. It is granted when a fresh local player save is initialized. Resetting the local save creates a fresh save, so the normal initial balance is granted again.
+2. **Level-up fallback:** the Gold option in the Heal/Gold fallback (Section 5.5).
+3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object.
+4. **Victory reward:** successfully completing the stage grants an additional completion reward.
+
+- A development-only debug utility may set or override the Gold balance to test shop purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
+- **[Open]** The initial wallet amount, fallback Gold amount, victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
+
+#### Gold presentation during a run
+
+- Do not create physical Gold pickup objects, coin drops, or additional ground pickups. XP pickups already exist, and another pickup type would add visual clutter.
+- Display the current run Gold total in a compact counter at the top of the gameplay HUD.
+- Update the counter immediately whenever the player earns Gold.
+- Communicate enemy-kill rewards only through this counter update. Do not add floating Gold text, individual coin objects, or unnecessary reward animations.
+- Keep the HUD clean and readable during crowded encounters.
+
+#### Run Gold settlement
+
+- Gold earned during a run is tracked separately as run Gold.
+- When the run ends, the accumulated run Gold is added to the persistent wallet. This applies to victory, defeat, and confirmed Abandon Run.
+- On defeat or abandonment, the player receives only the run Gold accumulated up to that point.
+- On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
+- Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
+
+### 5.14 Local persistence
+
+**Status:** [Agreed]
+
+The prototype is a single-player offline project with local persistence only.
+
+Persist the minimum necessary player data locally:
+
+- Settings: language and volume values.
+- Shop currency (Gold balance).
+- Purchased shop upgrades and their levels.
+- Other minimal progression data required to support the prototype's functional shop.
+
+Boundaries:
+
+- No backend, remote database, accounts, cloud saves, cloud synchronization, online services, or server credentials. Do not introduce a backend or database to support the prototype.
+- A person who clones the public repository and builds the project runs an independent local instance. It does not connect to or modify any private project database or service.
+- A development-only save reset/debug utility may exist for development and testing. It must not be exposed as a normal player feature. Resetting the local save creates a fresh save, which grants the normal initial wallet balance again.
+
+## 6. Optional and deferred items
+
+### 6.1 Optional items
+
+These items may be added if they prove useful. They are not required for prototype completion.
+
+- A Credits screen. It is not a required prototype feature; if it is added later, Settings is the default place to access it.
+- A development-only save reset/debug utility, including setting or overriding the Gold balance for shop testing, not exposed as a normal player feature.
+- Showing debug UI in the privately shared test build. Omit it if it harms presentation.
+- Targeting patterns beyond the small representative set required in Section 5.2.
+- Settings beyond the basic set in Section 5.11, such as the visual readability options mentioned in the Game Design Overview. **[Open]** Which, if any.
+
+### 6.2 Deferred features (out of scope for the prototype)
+
+**Status:** [Deferred]
+
+- Full character roster or character selection.
+- Full skill, passive, or evolution catalogue beyond the limited prototype pool.
+- Full bestiary and all milestone rewards.
+- Full achievement catalogue or Google Play Games integration.
+- The complete commercial stat shop and final meta-progression economy. The limited prototype shop in Section 5.13 is required, not deferred.
+- Shop refund/respec functionality.
+- Any fallback economy beyond the simple Heal/Gold level-up fallback.
+- Daily rewards and ad-reward economy.
+- Rewarded-ad SDK, forced ads, banners, ad-based rerolls, real-money purchases, or any monetization SDK.
+- Supporter pack / ad-removal purchase.
+- Cosmetic IAP.
+- Multiple playable stages, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
+- Shorter or alternative stage lengths, and interactive XP objectives such as cult altars.
+- Full story presentation, cutscenes, branching dialogue, or extensive lore.
+- More than the four ordinary enemy types, one mini-boss archetype, and one stage boss required for the prototype slice.
+- Dash, active dodge, multiplayer, online systems, backend, remote database, accounts, leaderboards, cloud saves, or cloud synchronization.
+- Restoring a run after Android terminates the app process.
+- Languages beyond Turkish and English, elaborate localization frameworks, or external translation services.
+- Public distribution or store publication of the prototype build.
+- Windows/Steam release work, Steamworks integration, or Steam achievements.
+- 2.5D/3D conversion.
+- Third-party art/audio packs unless separately reviewed for license and public-repository redistribution terms.
+
+These items may be revisited after the prototype demonstrates that the core loop works.
+
+## 7. Quality bar for the prototype
+
+**Status:** [Agreed] unless marked
+
+Even with placeholder art, the prototype should demonstrate the intended quality priorities:
+
+- Movement responds reliably to touch input.
+- UI, including menus, shop, and settings, responds immediately and does not visibly hitch during common interactions.
+- Attacks provide clear and satisfying feedback.
+- Player attacks and enemy threats are visually distinguishable.
+- Enemy attack cues are readable.
+- The player remains visible during crowded encounters.
+- The gameplay HUD, including the run Gold counter, stays clean and readable during crowded encounters.
+- Audio does not overwhelm the player with excessive simultaneous sounds.
+- Player-facing UI text displays correctly in both Turkish and English.
+- Saved settings, Gold, and shop upgrades load reliably after restarting the application.
+- Enemy count and effects do not cause unacceptable performance drops on the target test phone.
+- **[Open]** The exact device, frame-rate target, and enemy-count target. They must be set before performance acceptance testing.
+- App backgrounding pauses the game. The prototype supports resuming the run if the app remains in memory. Restoring a run after Android terminates the process is not required.
+
+The prototype should use generic placeholders clear enough to judge gameplay readability, not final commercial character names or artwork.
+
+## 8. Prototype test questions
+
+The prototype is successful when it gives us evidence to answer these questions:
+
+### Controls and orientation
+
+- Does portrait or landscape feel better on a real phone?
+- Is the joystick comfortable for the intended session length?
+- Does the camera show enough space to react to enemies?
+- Do off-screen spawn points work consistently in both orientations?
+- Does keeping the short camera side consistent in world units produce a fair comparison?
+- Does the later possibility of a Windows port materially change the preferred orientation?
+
+### Combat feel
+
+- Is movement alone sufficient to make survival engaging without a dash?
+- Does per-enemy contact-damage cooldown feel fair without global invulnerability?
+- Does baseline health regeneration plus health pickups provide enough recovery?
+- Does armour/defence have a noticeable but not trivializing effect on incoming damage?
+- Do the different skill targeting patterns feel distinct?
+- Are the four elemental skills and the two non-elemental skills visually and functionally distinguishable?
+- Are attack effects satisfying without hiding threats?
+
+### Progression
+
+- Are three level-up choices understandable and meaningful?
+- Does the player feel stronger during the stage?
+- Can the player build a meaningful loadout from five additional skills and six passives while respecting the four-slot capacities?
+- Does requiring the designated passive at any level create a reasonable evolution opportunity?
+- Does selecting an evolved form from the level-up choices feel understandable and rewarding?
+- Does a baseline build normally reach approximately Level 33–35 by the end of the reference stage?
+- Does a build that invests in XP pickup radius or other relevant bonuses normally reach approximately Level 40, and does that faster progression feel rewarding?
+- Are level-up options still valid when skill/passive slots are full or some items are maxed?
+- Once normal choices are exhausted, do the Heal/Gold fallback level-ups remain understandable and worthwhile?
+
+### Meta progression, shop, and Gold
+
+- Is the shop understandable: balance, prices, upgrade states, and insufficient-Gold feedback?
+- Do purchased permanent upgrades produce a noticeable but not trivializing effect on subsequent runs?
+- Do the four Gold sources together make the shop meaningful without making purchases trivial?
+- Is the run Gold counter noticeable when Gold is earned without cluttering the HUD?
+- Are the settlement rules (keep accumulated run Gold on defeat/abandonment; add the completion reward on victory) understandable to players?
+
+### Pacing and difficulty
+
+- Does the 15-minute reference stage maintain interest?
+- Are the 5- and 10-minute mini-boss encounters meaningful pacing points?
+- Does the numerically strengthened second mini-boss feel like meaningful escalation without new attack patterns?
+- Does the final boss feel like a culmination rather than an arbitrary health wall?
+- Does the stage remain manageable if a mini-boss is not defeated before the next scheduled boss appears?
+- Is XP acquisition sufficient to create a satisfying build by the end?
+
+### Menus, settings, and presentation
+
+- Is navigation between the Main Menu, Stage Selection, Shop, and the start of a run clear and quick?
+- Does the back action behave as players expect on each screen?
+- Does the Abandon Run confirmation prevent accidental abandonment without being cumbersome?
+- Does UI text fit its layouts in both Turkish and English?
+- Do the volume controls produce a clearly audible effect without excessive simultaneous sounds?
+
+### Performance and readability
+
+- Does performance remain stable as enemy count increases?
+- Are player effects, enemy effects, projectiles, and pickups distinguishable?
+- Can the game be understood during the busiest encounters?
+
+## 9. Prototype completion criteria
+
+The prototype can be considered complete when:
+
+**Front end and navigation**
+
+1. The main menu shows Play and Settings (with an optional title/logo) and no Shop button.
+2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to the Shop, and navigation back to the Main Menu; selecting the stage enables a Play button that starts the run.
+3. The player can play the reference stage and reach either victory or defeat, followed by the Results screen; continuing from Results returns to Stage Selection.
+4. The agreed back-action rules work: Stage Selection → Main Menu, Shop → Stage Selection, Settings → originating screen, pause menu → resume, and the level-up interface cannot be dismissed.
+
+**Core gameplay**
+
+5. Touch movement works reliably.
+6. The built-in basic attack and representative additional skills work automatically.
+7. The five additional skills comprise one Fire, one Ice, one Wind, one Earth/Stone, and one non-elemental skill; the basic attack is non-elemental.
+8. Four ordinary enemy behaviour samples are implemented.
+9. One mini-boss archetype appears at both scheduled mini-boss encounters, with the second appearance using the same attack patterns and strengthened only numerically.
+10. One mandatory stage boss appears around minute 15.
+11. Boss spawns continue on schedule even if an earlier boss remains alive; victory requires defeating all spawned bosses.
+12. Per-enemy contact-damage cooldown, baseline health regeneration, health pickups, and armour/defence damage reduction work.
+
+**In-run progression**
+
+13. XP collection and up-to-three-choice level-ups work; the game is paused while the level-up interface is shown, the selection is mandatory, and gameplay resumes immediately after a choice.
+14. The level-up interface always appears when a level-up is earned and presents exactly two choices (Heal and Gold), with no reroll, when no normal progression options remain.
+15. The player can fill up to four active skill slots and four passive slots from the prototype pools.
+16. Ordinary skill and passive upgrades reach Level 5.
+17. The basic attack and one additional skill can each evolve through a selected level-up option when their designated passive is owned at any level.
+18. The XP curve has been tested against both the baseline (approximately Level 33–35) and with-bonuses (approximately Level 40) expectations, and level-ups continue through the Heal/Gold fallback after normal choices are exhausted, without a level cap.
+
+**Pause, settings, audio, and localization**
+
+19. The player can pause manually; the pause menu provides Resume, Settings, and Abandon Run.
+20. Abandon Run asks for confirmation and, if confirmed, triggers the normal defeat flow and Results screen without the victory reward.
+21. Settings opens from both the main menu and the pause menu and returns to the screen it was opened from.
+22. The Master, Music, and Sound Effects volume controls are connected to the audio system.
+23. All player-facing prototype UI text is available in Turkish and English; language selection works; first installation follows the device language if Turkish or English and otherwise uses English.
+24. Language and volume settings persist after restarting the application.
+25. App backgrounding pauses the game and resuming from memory works.
+
+**Shop, Gold, and persistence**
+
+26. The Shop opens from Stage Selection, displays the Gold balance and each entry's price and upgrade/purchase state, completes purchases, handles insufficient Gold, and returns to Stage Selection.
+27. Purchased upgrades apply to subsequent runs.
+28. A fresh local save starts with the initial wallet balance (including after a save reset); enemy kills award Gold directly to run Gold, and the Gold fallback and victory reward grant Gold as designed.
+29. The run Gold counter appears at the top of the gameplay HUD and updates immediately when Gold is earned, without physical Gold pickups or floating Gold text.
+30. At run end, accumulated run Gold is added to the wallet after victory, defeat, and confirmed abandonment; only victory adds the completion reward.
+31. Gold and purchased upgrades persist across runs and application restarts, using local storage only.
+
+**Repository, evaluation, and documentation**
+
+32. Enemy pressure and boss pacing can be tested against the 15-minute reference.
+33. Portrait and landscape have both been evaluated and the result documented.
+34. The public repository contains the Unity project source and documentation needed to clone and build the project, and contains no prebuilt APK/AAB files, signing keystores, credentials, or other secrets.
+35. The project has a clear README, setup instructions, known limitations, and screenshots or gameplay capture. A developer can clone the public repository and build the project using the documented setup instructions; builds created from different clones use independent local saves. The configured playable test build is shared privately and is not committed to the repository.
+
+Completion of these criteria triggers a review and a separate decision about the full game's scope. It does **not** automatically authorize expanding the prototype or beginning full production.
+
+## 10. Open and deferred decisions (postponed until after prototype review)
+
+- **[Open]** Final orientation.
+- **[Open]** Final stage/run length and exact boss timings.
+- **[Open]** The specific prototype skill and passive names, effects, and balance.
+- **[Open]** Exact skill-specific level-up curves, evolution offer weighting, and post-evolution upgrade rules.
+- **[Open]** Which additional skill evolves, and the specific skill-to-passive evolution pairs, to be designed after the skill and passive pools are defined.
+- **[Open]** Whether one passive may be the designated passive for more than one skill.
+- **[Open]** Exact enemy stats, spawn rates, boss health/damage tuning, second mini-boss numerical adjustments, and health-drop rates.
+- **[Open]** Armour/defence damage-reduction formula and values.
+- **[Open]** Exact XP curve, pickup-radius values, and bonus amounts.
+- **[Open]** Heal and Gold fallback amounts.
+- **[Open]** Initial wallet amount, victory reward amount, and the enemy-kill Gold reward model, probabilities, and enemy-specific values.
+- **[Open]** Prototype shop product list, upgrade values, prices, and maximum levels.
+- **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping.
+- **[Open]** Final game title/logo.
+- **[Open]** Back-action behaviour on screens not covered by the agreed rules.
+- **[Open]** Reference Android device, frame-rate target, and enemy-count performance target.
+- **[Deferred]** Full character roster and character-specific basic attacks.
+- **[Deferred]** Full skill, passive, and evolution catalogue.
+- **[Deferred]** Full bestiary milestone rewards and global permanent-bonus caps.
+- **[Deferred]** Full achievement catalogue and platform achievement selection.
+- **[Deferred]** Complete commercial stat shop and final meta-progression economy.
+- **[Deferred]** Daily free/rewarded gold amounts and advertising limits.
+- **[Deferred]** Ad-based rerolls, revives, and their limits.
+- **[Deferred]** Supporter-pack price and benefits.
+- **[Deferred]** Store release schedule and commercial content scope.
+- **[Open]** Whether builds carry between stages in a future campaign.
+- **[Deferred]** Windows/Steam port scope.
+- **[Open]** Final art style and whether to commission/help with additional art and animation.
+- **[Open]** Exact public repository license. MIT is a candidate if broad reuse, including commercial reuse, is intended; approval is required before adding the `LICENSE` file.
+
+## 11. Agreed decisions and Working Proposals
+
+### Agreed decisions
+
+1. **Prototype intent:** a polished, playable portfolio project demonstrating a complete but deliberately limited game experience, including functional menus, settings, progression, and a shop.
+2. **Orientation test:** compare portrait and landscape in the prototype; do not lock orientation beforehand.
+3. **Stage/run terminology:** a stage is the map/story encounter; a run is one play attempt through that stage.
+4. **Loadout:** one built-in Level 1 basic attack plus up to three acquired skills, for four active skill slots in total.
+5. **Passive capacity:** four passive slots.
+6. **Prototype offer pools:** five additional skills and six passives.
+7. **Element distribution:** one Fire, one Ice, one Wind, and one Earth/Stone acquired skill plus one non-elemental acquired skill; the basic attack is also non-elemental (four elemental and two non-elemental active skills); no elemental resistance or reaction system in the prototype.
+8. **Skill/passive levels:** all prototype skills and passives have five ordinary levels.
+9. **Evolution:** each active skill can have only one designated passive. Level 5 plus the designated passive at any level makes the evolved form a level-up choice. Selecting that choice transforms the skill in the same slot; evolution is not automatic. Specific pairs remain open.
+10. **Prototype evolution content:** two paths — the built-in basic attack and one acquired skill.
+11. **Level-up:** the level-up interface always appears when earned, keeps the game paused, and cannot be dismissed by the back action; up to three valid choices; one free reroll per run; no ad integration.
+12. **Level-up fallback:** when no normal progression options remain, the same level-up interface offers exactly two choices, Heal or Gold, with no reroll; a simple safety mechanism, not a separate progression system; reaching it is intentional, and every later level-up offers Heal or Gold; amounts remain open.
+13. **XP expectations:** approximately Level 33–35 at the end of the 15-minute stage without XP-related upgrades or meaningful pickup-radius bonuses, and approximately Level 40 with such bonuses; balancing expectations, not caps; no hard level cap or limit on total level-ups.
+14. **Skill persistence within a run:** selected skills/passives cannot be removed or replaced during the run.
+15. **Slot-full behaviour:** once skill/passive slots are full, unowned skills/passives stop appearing; eligible upgrades and evolutions remain available.
+16. **Enemy content:** four ordinary enemy behaviour samples, one mini-boss archetype reused twice, and one stage boss.
+17. **Mini-boss strengthening:** the second appearance keeps the same archetype and attack patterns and is strengthened only numerically (health, damage, and attack frequency if needed); no new patterns or mechanics.
+18. **Boss schedule and victory:** mini-boss appearances around minutes 5 and 10; stage boss around minute 15; timer and spawning continue; no automatic victory or failure at 15:00; victory requires defeating all spawned bosses; player death or confirmed abandonment is defeat.
+19. **Contact damage:** each enemy has its own contact-damage cooldown; no global post-hit invulnerability.
+20. **Healing:** baseline passive health regeneration plus health pickups; exact values remain open.
+21. **Defence:** generic armour/defence is required and functionally reduces incoming damage; formula and values remain open; no elemental resistance.
+22. **XP pickup radius:** a base pickup radius exists, and at least one passive increases it through its levels.
+23. **Arena:** open arena without enclosing walls in the prototype.
+24. **Main menu:** Play and Settings only; a title/logo may be displayed; no Shop button; no How to Play screen; no Exit button required.
+25. **Stage selection:** Play opens Stage Selection with the single stage, access to the Shop, and navigation back to the Main Menu; selecting the stage enables Play; structure allows more stages later without implementing them.
+26. **Navigation:** Shop returns to Stage Selection; Results continue to Stage Selection; Settings returns to the originating screen.
+27. **Back action:** Stage Selection → Main Menu; Shop → Stage Selection; Settings → originating screen; pause menu → resume; level-up interface cannot be dismissed.
+28. **Pause menu:** manual pause with Resume, Settings, and Abandon Run; Restart Run is not required; automatic pause on backgrounding remains.
+29. **Abandon Run:** requires confirmation, then triggers the normal defeat flow and Results screen, with defeat settlement and no victory reward.
+30. **Settings:** master, music, and sound effects volume plus language selection; accessible from the main menu and pause menu; no complex settings framework.
+31. **Audio:** basic audio infrastructure with functional volume controls; no automatic sounds on every combat event; final assets and event mapping remain open.
+32. **Localization:** Turkish and English for all player-facing prototype UI text; first-install language follows the device language if Turkish or English, otherwise English; simple, maintainable approach.
+33. **Prototype shop:** limited functional shop of permanent stat upgrades, opened from Stage Selection, bought with Gold and applied to subsequent runs; balance, price, and state display; working purchases and insufficient-Gold handling; no refund/respec; no real money, ads, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce; products and values remain open.
+34. **Gold sources:** initial wallet balance (granted when a fresh local save is initialized, including after a reset), level-up fallback, enemy kills (configurable per enemy, awarded directly to run Gold), and the victory reward; any debug Gold override is development-only and not a player-facing source; amounts and reward models remain open.
+35. **Gold presentation:** no physical Gold pickups, coin drops, floating Gold text, or reward animations; a compact run Gold counter at the top of the HUD updates immediately.
+36. **Gold settlement:** run Gold is tracked separately and added to the wallet at run end after victory, defeat, or confirmed abandonment; defeat and abandonment keep only accumulated run Gold; victory adds the completion reward.
+37. **Local persistence:** settings, Gold, purchased upgrades, and minimal shop-related progression data are saved locally; no backend, remote database, accounts, cloud saves, online services, or server credentials; cloned builds run independent local instances; any save reset utility is development-only.
+38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project.
+39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or the friend's contributed content in the public prototype without separately approved permissions and redistribution rights.
+
+### Working Proposals to validate through playtesting or review
+
+1. The 15-minute standard stage and 5/10/15-minute boss schedule produce satisfying pacing.
+2. Keeping the short camera side consistent in world units is a fair way to compare orientations.
+3. The selected target-selection patterns provide enough variety for the prototype.
+4. Health regeneration and health-pickup frequency create fair survival pressure.
+5. The baseline expectation of approximately Level 33–35 leaves enough room for meaningful build choices throughout the stage.
+6. The Results screen shows the run Gold earned and, on victory, the completion reward.
+
+---
+
+## Change-control reminder
+
+This document is a design/scope record only. It does not authorize creating the Unity project, creating the technical design document, changing production systems, publishing builds, or performing Git operations. Any future implementation plan and any commit, push, PR merge, or production change must follow the user's explicit approval process.

@@ -1,0 +1,673 @@
+# Fantasy Survivor-like — Technical Design
+
+**Document status:** Pre-production working document  
+**Version:** 0.1  
+**Last updated:** 2026-12-05  
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.6 and `PROTOTYPE_SCOPE.md` v0.6 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+
+> This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
+>
+> Decision labels follow the convention of the design documents: **[Agreed]**, **[Working Proposal]**, **[Open]**, **[Deferred]**. A section's **Status** line applies to everything in that section unless an individual item carries its own label.
+>
+> This document does not authorize creating the Unity project, writing code, or performing Git operations. Those follow the user's explicit approval process.
+
+---
+
+## 1. Scope
+
+This document covers the technical foundation, architecture, data, persistence, front end, supporting systems, development workflow, and implementation phases of the **prototype** described in `PROTOTYPE_SCOPE.md`.
+
+It does not define gameplay content (specific skills, passives, enemies, values). Those remain design decisions, and their open status is tracked in the design documents.
+
+The eventual commercial game will be a separate, clean project. The architecture is chosen so that its foundations can inform that project, but no commercial infrastructure is built now.
+
+## 2. Project foundation
+
+**Status:** [Agreed] unless marked
+
+| Area | Decision |
+|---|---|
+| Unity Editor | **6000.3.11f1**, pinned through `ProjectSettings/ProjectVersion.txt`. Do not upgrade preemptively. A newer 6.3 LTS patch is evaluated only if a concrete bug, incompatibility, or technical issue justifies it. |
+| Render pipeline | Universal Render Pipeline (URP) with the **2D Renderer**. Simple sprites using unlit sprite materials. No 2D lights, shadows, or post-processing until they provide a demonstrated benefit. |
+| Input | Unity **Input System** package. **Active Input Handling = Input System Package (New)** (the legacy Input Manager is disabled). UI uses the Input System UI input module. |
+| Joystick | The Input System's **On-Screen Stick** with a dynamic origin is tested on a real Android device first. A custom joystick built on the Input System's touch API is considered only if that test is unsatisfactory. **[Open]** Final joystick implementation. |
+| UI | uGUI with TextMeshPro. |
+| Visual effects | Built-in Particle System where effects are needed. No VFX Graph. |
+| Physics | No 2D physics is required by the settled collision decisions (Section 9). Physics2D is used only if it is selected for projectile hit detection. |
+| Serialization | `JsonUtility` for save files. No Newtonsoft dependency. |
+| Domain reload | Unity's default Enter Play Mode behaviour (domain reload enabled). |
+| Target platform | Android. IL2CPP scripting backend, ARM64 architecture. |
+| Orientation | Portrait and landscape are both supported for comparison throughout the prototype. A development-only switch changes orientation at runtime. **[Open]** Final orientation (decided after the prototype review, per the design documents). |
+| Frame rate | `Application.targetFrameRate` is set explicitly at startup from a single configuration value, because Android otherwise renders at a fixed 30 fps. **[Working Proposal]** Initial development value: 60. **[Open]** Final operating frame rate, chosen after device testing (Section 13). |
+
+### Packages
+
+**Status:** [Agreed]
+
+- Keep: URP and the 2D packages the project actually uses, Input System, uGUI (includes TextMeshPro), Test Framework.
+- Remove unused template packages (for example Visual Scripting or Timeline, if present) to keep the project and build lean.
+- Not used: Addressables, Cinemachine (a simple follow camera is sufficient for the open arena), Unity Localization package, VFX Graph, dependency-injection frameworks, Newtonsoft JSON, Unity Gaming Services, ads or IAP SDKs.
+- 2D Animation and other art-pipeline packages are added only when the art style and asset approach are selected. **[Open]**
+
+### Android build and signing
+
+**Status:** [Agreed]
+
+- Initial test builds use Unity's normal development/debug signing.
+- No release keystore, release-signing workflow, or Play Store configuration.
+- Distribution is direct APK sharing with selected testers.
+- A debug-signed APK can be installed over a previous one only when both are signed with the same debug key, which is stored on the build machine. If repeated private updates ever need a stable signing identity across machines, the simplest approach is evaluated at that time.
+- Signing credentials and private keys are never committed.
+
+## 3. Repository and code organization
+
+### Repository rules
+
+**Status:** [Agreed]
+
+- Use Unity's standard `.gitignore` (excludes `Library/`, `Temp/`, `Obj/`, `Build/`, `Logs/`, `UserSettings/`, and similar generated folders).
+- Additionally ignore `*.apk`, `*.aab`, `*.keystore`, and `*.jks` so player builds and signing keys cannot be committed by accident.
+- Keep Unity's default text serialization and visible `.meta` files; every asset is committed together with its `.meta`.
+- The repository contains the Unity project source and documentation needed to clone and build the project. It never contains prebuilt builds, credentials, signing keys, or private service configuration.
+- **[Open]** Git LFS. Not needed while assets are placeholders; reconsider when real art and audio arrive.
+- **[Open]** Public repository license (MIT is a candidate; approval required before adding a `LICENSE` file).
+
+### Folder layout
+
+**Status:** [Working Proposal]
+
+```
+Assets/
+  _Project/
+    Code/
+      Core/          Game.Core assembly
+      Runtime/       Game.Runtime assembly
+      DevTools/      Game.DevTools assembly (define-constrained)
+      Editor/        Game.Editor assembly
+    Tests/
+      EditMode/      Game.Tests assembly
+    Content/         ScriptableObject definitions (skills, passives, enemies, stages, shop, economy)
+    Localization/    Text table
+    Prefabs/
+    Scenes/          Menu, Stage
+    Resources/       AppRoot prefab only
+    Art/  Audio/  Fonts/  Settings/ (URP and quality assets)
+```
+
+The exact layout may be adjusted during implementation; the assembly boundaries below may not change without review.
+
+### Assemblies
+
+**Status:** [Agreed]
+
+| Assembly | Contents | References |
+|---|---|---|
+| `Game.Core` | ScriptableObject definitions, runtime state models, save-data model, and pure rules: level-up choice generation, evolution eligibility, XP curve evaluation, damage reduction, Gold settlement, save validation and migration | UnityEngine |
+| `Game.Runtime` | MonoBehaviours, gameplay systems, app services, scene roots, UI | Game.Core |
+| `Game.DevTools` | Debug overlay and development tools (Section 15). Compiled **only** when `GAME_DEVTOOLS` is defined (assembly Define Constraint) | Game.Runtime, Game.Core |
+| `Game.Editor` | Editor-only utilities, if any are needed | Game.Core, Game.Runtime |
+| `Game.Tests` | EditMode tests (Test Assemblies option) | Game.Core (and Game.Runtime where needed) |
+
+Dependency direction is one-way: Core ← Runtime ← DevTools. Core never references Runtime; Runtime never references DevTools. All project scripts belong to an assembly definition, as Unity recommends using them for all scripts or none ([Introduction to assemblies](https://docs.unity.com/en-us/engine/6000.0/manual/scripting/compilation-and-code-reload/script-compilation/assembly-definition-files/assembly-definitions-intro)).
+
+## 4. Architecture overview
+
+### Object lifetimes
+
+**Status:** [Agreed]
+
+Every object belongs to exactly one lifetime and must not outlive its owner.
+
+| Lifetime | Owner | Contents |
+|---|---|---|
+| **Application** | `AppRoot` (persists across scene loads) | App services and the content catalog |
+| **Scene** | `MenuRoot` or `StageRoot` | The scene's systems, screens, and pools |
+| **Run** | `RunSession` (created by `StageRoot`) | Run state, run events, and the run's gameplay activity. A run ends at `EndRun`; its objects remain frozen until the Stage scene unloads. |
+
+```
+Application lifetime
+  AppRoot
+    SaveService · SettingsService · LocalizationService · ProgressionService
+    AudioService · SceneFlow
+    ContentCatalog (read-only asset reference held by AppRoot; not a service)
+
+Menu scene
+  MenuRoot ── ScreenNavigator: MainMenu · StageSelection · Shop · Settings
+
+Stage scene (lives until leaving Results)
+  StageRoot
+    RunSession ── RunState · RunEvents · RunController (state machine)
+    PauseController
+    Player · CameraRig
+    EnemySystem · ProjectileSystem · PickupSystem · SkillSystem · SpawnDirector
+    LevelUpService
+    HUD · LevelUpScreen · PauseScreen · SettingsScreen · ResultsScreen · BackRouter
+```
+
+### Composition roots and dependency access
+
+**Status:** [Agreed]
+
+- `AppRoot`, `MenuRoot`, and `StageRoot` are the composition roots. They create or locate objects and pass dependencies to them through explicit `Initialize(...)` calls or serialized references. Roots contain wiring, not game logic.
+- `App.Services` is the single global access point. **Only composition roots use it.** Ordinary classes, including UI screens and gameplay systems, receive their dependencies explicitly.
+- No dependency-injection container is used. Because dependencies are already explicit, a container could be introduced later (for example in the commercial project) without restructuring gameplay code.
+- No per-service singletons.
+
+### Bootstrap and initialization order
+
+**Status:** [Agreed]
+
+1. A `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]` method instantiates the `AppRoot` prefab from `Resources` if no instance exists and marks it `DontDestroyOnLoad`. This runs before the first scene's `Awake`, regardless of which scene Play mode starts in.
+   - The `AppRoot` prefab holds a serialized reference to the `ContentCatalog` asset. The catalog is therefore loaded with `AppRoot`, is available before any service is created, and stays loaded for the application lifetime. It is read-only content, not a service.
+2. `AppRoot.Awake` creates services in this order, passing the `ContentCatalog` to the services that need definitions (for example `ProgressionService` for shop products):
+   1. `SaveService` — loads the profile and settings files (Section 10).
+   2. `SettingsService` — applies settings, resolving the first-install language if needed.
+   3. `LocalizationService` — loads the text table and selects the language.
+   4. `ProgressionService` — wraps the loaded profile (wallet and shop upgrades).
+   5. `AudioService` — creates audio sources; volume values are applied to the Audio Mixer in `Start` or later rather than `Awake` (a known Unity behaviour to verify during implementation).
+   6. `SceneFlow` — scene loading and the stage launch request.
+3. Scene roots read services and the `ContentCatalog` reference from `App.Services` in their own `Awake` and wire their scene. They pass the specific definitions each system needs (for example the selected `StageDefinition` to `SpawnDirector`, and the skill and passive pools to `LevelUpService`) rather than giving every system the whole catalog.
+4. The first scene in the build is the Menu scene.
+5. Entering Play mode directly in the Stage scene (Editor only) uses a default `StageDefinition` because no launch request exists. This fallback is editor-only.
+6. The only static (`App.Services`) has an explicit reset hook, so the project remains correct if domain reload is disabled later.
+
+### Patterns used and avoided
+
+**Status:** [Agreed]
+
+| Used | Where |
+|---|---|
+| Systems owning coherent groups of objects | `EnemySystem`, `ProjectileSystem`, `PickupSystem`, `SpawnDirector`, services |
+| Normal component-based GameObjects | Unique objects: player, camera, UI screens |
+| ScriptableObject definitions with separate runtime state | All authored content (Section 8) |
+| Stateless ScriptableObject strategies | Enemy behaviours (Section 7.4) |
+| Plain C# events owned by the emitting object | Few, specific listeners |
+| Run-scoped typed event object (`RunEvents`) | Gameplay moments with many unrelated listeners |
+| Enum-based state machine | Run lifecycle; boss attack patterns |
+| Pause-reason set | Pause handling |
+| `UnityEngine.Pool.ObjectPool<T>` | Enemies, projectiles, pickups, effects |
+| Assembly definitions | Section 3 |
+
+| Not used | Reason |
+|---|---|
+| Dependency-injection container | Adds indirection without solving a problem at this scale |
+| Global event bus / ScriptableObject event channels | Hide control flow and ordering; channel assets persist between Play sessions in the Editor |
+| Per-service singletons | Hidden dependencies and unclear initialization order |
+| Interfaces with a single implementation | Extract only when a second implementation actually exists |
+| Generic stat-modifier framework | Not justified before the stats are defined (Section 7.2) |
+| Generic data-driven skill-composition system | Eight hand-written skill behaviours are clearer and cheaper |
+| MVP/MVVM on every screen | Logic lives in services; only screens with real logic separate it |
+
+A larger class is acceptable when its responsibilities are cohesive. A separate class is created when it represents a meaningful responsibility.
+
+## 5. Communication rules
+
+**Status:** [Agreed]
+
+| Mechanism | Use when | Examples |
+|---|---|---|
+| Direct method call | A clear, single dependency | Shop screen → `ProgressionService.TryPurchase`; `RunController` → `ProgressionService.ApplySettlement` |
+| Plain C# event on the owning object | An owner notifies a few listeners | `RunState.RunGoldChanged` → HUD; player health changed → HUD |
+| `RunEvents` | A gameplay moment that several unrelated systems react to | `EnemyKilled`, `PlayerDamaged`, `LevelGained`, `BossSpawned`, `RunEnded` |
+
+Rules:
+
+- `RunEvents` is created by `StageRoot` for each run and discarded with the Stage scene. It is not static and not global.
+- Frequently raised events use small struct payloads to avoid allocations.
+- Listeners subscribe during initialization or `OnEnable` and unsubscribe in `OnDisable` or teardown.
+- There is no global event bus. A global mechanism may be reconsidered for the commercial game if cross-scene listeners (for example analytics or achievements) justify it.
+
+## 6. Run lifecycle, gameplay tick, and pause
+
+### Stage scene and run lifecycle
+
+**Status:** [Agreed]
+
+```
+Stage Selection → Play
+  SceneFlow loads the Stage scene (single mode) with a StageLaunchRequest (selected StageDefinition)
+  StageRoot wires the scene and creates RunSession
+  RunController: Starting → Playing ⇄ LevelUp
+  EndRun(outcome)            ← victory, player death, or confirmed Abandon Run
+     1. Freeze gameplay: stop spawning, stop ticking systems, disable player input
+     2. Create RunSummary (immutable snapshot)
+     3. Compute Gold settlement (pure function in Game.Core)
+     4. ProgressionService.ApplySettlement → SaveService writes the profile
+     5. Show ResultsScreen(RunSummary)
+  Ended: Results is shown; nothing simulates
+Results → Continue
+  SceneFlow loads the Menu scene and opens Stage Selection; the Stage scene unloads
+```
+
+- **One run per Stage-scene load.** A new run always means a fresh scene load, so no system or pool needs reset logic between runs. A future retry reloads the scene.
+- **Exactly-once settlement.** `RunController` permits a single transition into `Ended`. Victory, death, and Abandon Run all call the same `EndRun`. A second call is ignored.
+- **Settlement happens before Results is shown**, so the Gold is already saved if the application is terminated while Results is visible.
+- Results displays the `RunSummary` snapshot and never reads live gameplay systems.
+- Settlement rules (from the design documents): accumulated Run Gold is added to the wallet on victory, defeat, and confirmed Abandon Run; the victory reward is added only on victory.
+
+### Gameplay tick
+
+**Status:** [Agreed]
+
+`StageRoot` has the only gameplay `Update()`. It calls `RunSession.Tick(Time.deltaTime)` only while the run is `Playing` and no pause reason is active. Enemies, projectiles, and pickups have no `Update()` methods of their own.
+
+Tick order within a frame:
+
+1. Read the movement input.
+2. Player: move, regenerate health.
+3. `EnemySystem`: behaviours, movement, and player-contact checks using this frame's positions.
+4. `SkillSystem`: cooldowns, targeting, area damage, projectile spawning.
+5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
+6. `PickupSystem`: magnet and collection.
+7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue.
+8. Run checks: boss schedule, victory and defeat conditions.
+
+HUD updates happen in `LateUpdate` and only for values that changed.
+
+Every system reads positions written earlier in the same tick, so no system queries positions from a previous frame. If Physics2D is later selected for projectile hits, its simulation and queries must be placed so that queries see this frame's positions (Section 9.3).
+
+### Pause model
+
+**Status:** [Agreed] unless marked
+
+- `PauseController` maintains a set of active pause reasons: `PauseMenu`, `LevelUp`, `AppBackground`.
+- While any reason is active, `Time.timeScale` is 0 and the gameplay tick does not run. Gameplay resumes only when every reason has been cleared.
+- UI animation uses unscaled time.
+- **Level-up:** the interface keeps the game paused until a choice is made and gameplay resumes immediately afterwards. If several levels are gained at once, they are queued and presented one at a time. The pause button is hidden while the level-up interface is open. The back action has no effect on it.
+- **Pause menu:** the back action resumes gameplay.
+- **Background and resume:**
+  - When the application enters the background during `Playing`, the `AppBackground` reason is added, unsaved data is saved, and the session is marked to show the pause menu on return.
+  - On return, the pause menu opens (adding `PauseMenu`) before `AppBackground` is removed, so no gameplay frame runs unpaused.
+  - If the level-up interface was open, it is preserved and the pause menu is not shown.
+  - During Results, nothing changes.
+- **[Open]** Focus loss without backgrounding (notification shade, system dialogs, app switcher, screen lock). `OnApplicationFocus` and `OnApplicationPause` behaviour is logged on the device before deciding whether focus loss alone pauses the game.
+
+## 7. Gameplay systems
+
+### 7.1 Player and camera
+
+**Status:** [Agreed] unless marked
+
+- The player moves by Transform from the joystick vector. The player needs no Rigidbody2D: enemies pass through one another, contact damage uses distance checks, and the arena is open.
+- The player tracks a current/last facing direction for fixed-direction attacks.
+- Health, baseline regeneration, and defence belong to the player. The defence damage-reduction formula is implemented as a single function in `Game.Core`. **[Open]** Formula and values.
+- When maximum health increases during a run, current health increases by the same amount and never exceeds the new maximum.
+- The camera follows the player with a simple script.
+- **[Working Proposal]** Camera sizing keeps the short side of the visible play area constant in world units across orientations.
+- Spawn positions are derived from the camera's visible bounds plus a margin, so spawning works in both orientations without orientation-specific logic.
+- The HUD root respects the device safe area.
+
+### 7.2 Player stats (StatBlock)
+
+**Status:** [Open]
+
+The stat model is **intentionally undecided** until the actual player stats, passive effects, and shop upgrades are listed. Do not build a generalized formula or modifier framework before then.
+
+Constraints that already apply:
+
+- Stats are derived from three sources: base values, permanent shop upgrades (applied at run start), and in-run passive upgrades.
+- Derived values are recalculated from their sources when a source changes; they are never stored in ScriptableObject assets.
+- The maximum-health rule in Section 7.1 applies.
+
+### 7.3 Damage and contact
+
+**Status:** [Agreed]
+
+- All damage to the player goes through one path that applies the defence reduction.
+- Each enemy has its own contact-damage cooldown, stored on its Enemy component. There is no global post-hit invulnerability window.
+- Ranged enemy attacks must not hit the player from outside the visible play area.
+
+### 7.4 Enemies
+
+**Status:** [Agreed]
+
+**`EnemySystem`** owns:
+
+- spawning on request from `SpawnDirector`,
+- pooling (`ObjectPool<T>`),
+- the registry of active enemies used by targeting and area queries,
+- the centralized per-frame update in a predictable order,
+- despawning. Removal is deferred until the iteration ends and uses swap-remove.
+
+**`Enemy` component** owns its runtime state: its definition reference, current health, contact-cooldown timestamp, its behaviour-state object, and cached component references. It has **no `Update()` method**; `EnemySystem` calls its update logic. Its state remains visible in the Inspector for debugging.
+
+**Behaviours** are stateless ScriptableObject strategies (for example chase, ranged, charger, exploder, mini-boss, stage boss):
+
+- A behaviour asset contains only private serialized configuration with read-only accessors.
+- `CreateState()` returns a new behaviour-specific state object. The Enemy component stores it; it is reset when the enemy is reused from the pool.
+- `Tick(enemy, state, context, deltaTime)` receives everything it modifies as parameters. A behaviour never writes to its own fields.
+- An EditMode test fails if any behaviour class declares an instance field other than private serialized configuration.
+- Bosses use the same mechanism. Their attack patterns are small enum-based state machines inside their behaviour state.
+- The second mini-boss appearance uses the same archetype and attack patterns. Its numerical multipliers are applied to the Enemy instance at spawn, never to the asset.
+
+Enemy Gold rewards are configured per enemy definition (probability and amount, which may vary by identity/type and strength or encounter role) and are added directly to Run Gold on death. **[Open]** Reward model and values.
+
+Enemies are allowed to overlap and pass through each other. **There is no enemy-to-enemy collision, separation, or overlap-prevention system.**
+
+### 7.5 Spawning and encounters
+
+**Status:** [Agreed]
+
+- `SpawnDirector` reads the selected `StageDefinition`: time-based spawn entries (enemy type, time window, rate), a maximum number of enemies alive, and the boss schedule.
+- The mini-boss appears around minute 5, its strengthened second appearance around minute 10, and the stage boss around minute 15. A scheduled boss spawn is never postponed because an earlier boss is still alive.
+- The timer and ordinary spawning continue while bosses are alive.
+- `RunController` tracks spawned bosses. Victory requires defeating every spawned mini-boss and the stage boss. There is no automatic victory or failure at 15:00.
+- **[Open]** Spawn rates, the enemy population cap, and boss stats (set during balancing).
+
+### 7.6 Skills, passives, and evolution
+
+**Status:** [Agreed] unless marked
+
+- `SkillDefinition` holds the ID, element (Fire, Ice, Wind, Earth/Stone, or none), text keys, icon, per-level data for five levels, the designated passive, the evolved form, and its behaviour.
+- `SkillInstance` (runtime) holds the definition and current level.
+- Each skill's behaviour is a **hand-written class** with a small lifecycle (tick, level changed) using shared helpers for targeting, projectile spawning, and area damage. Shared code is extracted when a second or third skill needs it. There is no generic skill-composition system.
+- The built-in basic attack uses the same skill rules as acquired skills.
+- `PassiveDefinition` holds the ID, text keys, icon, and per-level effects that feed the player stats (Section 7.2).
+- Evolution replaces the skill instance in the same slot with the evolved form. Its name, icon, visual effect, and attack behaviour change.
+- **[Open]** Specific skills, passives, effects, designated passive pairs, which additional skill evolves, whether evolved skills keep leveling, and evolved-form offer weighting.
+
+### 7.7 Level-up
+
+**Status:** [Agreed] unless marked
+
+`LevelUpService` is pure logic in `Game.Core` and covered by EditMode tests. Given the loadout, the definitions, and a random source, it generates choices according to the design documents:
+
+- up to three valid normal choices (new skill, new passive, upgrade, eligible evolution);
+- unowned skills or passives are not offered once their slots are full;
+- maxed items are not offered, except a skill eligible to evolve, which appears as its evolved form;
+- when no normal choices remain, exactly two fallback choices: Heal and Gold;
+- one free reroll per run, unavailable while the fallback is shown.
+
+`LevelUpScreen` presents the choices. The selection is mandatory and the queue presents multiple level-ups in sequence.
+
+**[Open]** Evolved-form offer weighting, Heal and Gold amounts.
+
+### 7.8 XP, pickups, and projectiles
+
+**Status:** [Agreed] unless marked
+
+- `PickupSystem` owns pooled XP pickups. The magnet radius comes from the player stats. There are no physical Gold pickups.
+- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
+- `ProjectileSystem` owns pooled projectiles, their movement, lifetime, piercing state, and hit detection (Section 9).
+
+### 7.9 Run Gold and HUD
+
+**Status:** [Agreed]
+
+- `RunState` holds Run Gold. Sources during a run: enemy kills and the Gold fallback choice. The victory reward is added at settlement.
+- The HUD shows a compact Run Gold counter at the top, updated immediately when Run Gold changes. No floating text, coin objects, or reward animations.
+- HUD elements update when their values change (events or dirty flags), not every frame. The timer text updates once per second. Numeric text uses allocation-free TextMeshPro `SetText` overloads. Frequently changing HUD elements use a separate canvas from static UI.
+
+## 8. Data and content
+
+**Status:** [Agreed] unless marked
+
+### Definitions versus runtime state
+
+- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, `ShopProductDefinition`, `EconomyConfig` (starting Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
+- Definition fields are private and serialized, exposed through read-only accessors.
+- **ScriptableObject assets are never modified at runtime.** In the Editor, changes made to an asset during Play mode are written to the asset file; in a build they are lost. Runtime state lives in components and plain C# objects.
+- Mutable state examples: `SkillInstance`, the Enemy component, `RunState`, the player profile (wallet and upgrade levels), settings values.
+
+### Catalog and IDs
+
+- A `ContentCatalog` ScriptableObject asset references all definitions. It is provided through a serialized reference on the `AppRoot` prefab and passed through the composition roots (Section 4); it is not a separate service and is not modified at runtime.
+- Where lookup by stable string ID is needed (for example matching saved shop upgrade IDs to `ShopProductDefinition` assets), the consuming service builds its own read-only lookup from the catalog during initialization. No cache is stored in the asset.
+- Save data refers to content only by stable ID, so renaming assets does not break saves.
+- EditMode tests verify that IDs are unique and that every text key referenced by definitions exists in the text table.
+- No custom editor tooling is required; the default Inspector is sufficient.
+
+## 9. Collision and spatial queries
+
+### 9.1 Settled approaches
+
+**Status:** [Agreed]
+
+| Use case | Approach |
+|---|---|
+| Nearest-enemy targeting | Distance check (squared distance) against the `EnemySystem` registry, limited to the skill's targeting range |
+| Area damage | Distance check against the `EnemySystem` registry |
+| Player contact | Each enemy performs its contact-distance check during its tick, invoked centrally by `EnemySystem`, after its movement. Enemy components have no individual Unity `Update()` methods |
+| XP pickup magnet | Distance check against the `PickupSystem` registry |
+| Enemy–enemy | **None.** Enemies overlap freely; no collision, separation, or overlap prevention |
+
+Different use cases may use different approaches; there is no universal collision system.
+
+### 9.2 Projectile hit detection
+
+**Status:** [Open] — implementation-stage decision
+
+Projectile hit detection starts with the simplest reasonable approach and is validated for correctness and performance once real gameplay exists.
+
+**[Working Proposal]** Starting approach: a distance-based check of each projectile against the `EnemySystem` registry, testing the projectile's movement during the frame (from its previous to its current position) rather than only its end position.
+
+Alternatives, considered only if the starting approach shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
+
+Correctness requirements, whichever approach is used:
+
+- **Fast projectiles** must not pass through enemies between frames. Test the path travelled during the frame, not only the end position.
+- **Moving enemies:** the starting approach tests the projectile's swept path against enemies' positions for the current frame (guaranteed by the tick order in Section 6). Current positions alone do not account for an enemy that also moved during the same frame, so **moving-projectile versus moving-enemy scenarios must be tested** (for example fast projectiles against fast or charging enemies). If the initial approach misses valid hits, relative-motion collision checks can be considered at that point. No more elaborate solution is designed or implemented in advance.
+- **Piercing projectiles** hit each enemy at most once, tracked by a small per-projectile set of enemies already hit.
+- **Pooled projectiles** reset their position history, hit set, and piercing count when reused.
+- Hit detection avoids unnecessary allocations, as it runs every frame (Section 13).
+
+### 9.3 If Physics2D is selected later
+
+**Status:** [Open] — applies only if Physics2D is selected
+
+- Bodies with colliders are moved through their Rigidbody2D, not their Transform ([Rigidbody2D.MovePosition](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody2d/moveposition)). `MovePosition` takes effect at the next simulation step.
+- The simulation must run before any query that needs current positions. The choice of `SimulationMode2D` ([reference](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/simulationmode2d)) is made at that time; no custom simulation or fixed-step architecture is committed now.
+- Avoid relying on `Physics2D.SyncTransforms()`; it should be unnecessary when physics objects are never moved through their Transforms.
+- Use the `List<Collider2D>` overloads of overlap and cast queries: they resize instead of truncating results ([OverlapCircle](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/physics2d/overlapcircle)). Do not use the older `NonAlloc` methods or the allocating `...All` methods.
+  - Initial capacity: the stage's maximum number of enemies alive plus bosses, set at run start, so normal gameplay cannot grow the list.
+  - Clear the list before each query.
+  - Development builds log a warning if a query grows a list (this indicates an incorrect filter or cap).
+  - Capacity is changed only at run start, never during a frame.
+- Filter queries with a `ContactFilter2D` layer mask built once per run.
+- Trigger callbacks between two kinematic bodies require `useFullKinematicContacts` ([reference](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody2d/usefullkinematiccontacts)); callback timing and continuous detection behaviour are verified on device before relying on them.
+
+## 10. Local persistence
+
+**Status:** [Agreed] unless marked
+
+- Persistence is local only. No backend, remote database, accounts, cloud saves, or online services. Builds from different clones use independent local saves.
+- Two JSON files in `Application.persistentDataPath`, each containing a schema version:
+  - `profile.json` — Gold balance and purchased shop upgrade levels (by stable product ID), plus any minimal progression data the shop requires.
+  - `settings.json` — language and the master, music, and sound effects volumes.
+- Serialization uses `JsonUtility` with plain classes and lists (it does not support dictionaries or top-level collections) ([JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)).
+- **Writing:** write to a temporary file, keep the previous file as `.bak`, then replace the main file. **[Open]** Exact file operations, verified on the Android device.
+- **Loading:** read and parse the main file, migrate older schema versions, then validate (clamp negative Gold, clamp levels to the product maximum, drop unknown IDs).
+- **Recovery:** if the main file fails, use the backup. If both fail, create a fresh profile with the initial starting Gold (or default settings with first-install language detection). No warning or recovery UI in the prototype.
+- **Fresh profile:** created when no profile exists; it receives the player-facing initial wallet balance from `EconomyConfig`.
+- **When to save:** the profile immediately after a purchase or settlement; settings when the Settings screen closes; any unsaved data when the application enters the background.
+- **Developer save reset** (development tools only): deletes both files and re-runs fresh-install initialization, restoring the initial Gold, no upgrades, and default language and volume settings.
+- No active run state is saved. If the application is terminated during a run, that run's Run Gold is lost; settlement already completed before Results is unaffected.
+- No anti-tamper protection (offline, single-player).
+
+## 11. Front end and navigation
+
+**Status:** [Agreed] unless marked
+
+- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (the stage entry with Play, access to the Shop, back to the Main Menu), Shop, and Settings.
+- **Stage scene:** HUD, LevelUpScreen, PauseScreen (Resume, Settings, Abandon Run with confirmation), SettingsScreen, and ResultsScreen. A `BackRouter` sends the back action to the topmost screen.
+- Navigation and back-action behaviour follow `PROTOTYPE_SCOPE.md`:
+  - Stage Selection → Main Menu; Shop → Stage Selection; Settings → the screen it was opened from; pause menu → resume; level-up → no effect.
+  - Results → Continue → Stage Selection.
+- Each screen decides how it handles the back action; the router only delivers it to the topmost screen.
+- Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
+- Abandon Run, once confirmed, calls `EndRun(Defeat)`.
+- Only screens with meaningful logic (Shop, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
+- **[Open]** Back-action behaviour on screens not covered by the design documents (Main Menu, Results, active gameplay without the pause menu, the Abandon Run confirmation dialog).
+- **[Open]** Verify that the back action, including predictive back gestures on Android 13 and later, reaches the Input System on the test device.
+
+## 12. Localization, audio, and settings
+
+### Localization
+
+**Status:** [Agreed] unless marked
+
+- A single tab-separated text table with columns: key, English, Turkish.
+- `LocalizationService` loads the table at startup and exposes `Get(key)` and `Format(key, args)`.
+- **No static facade.** Scene roots pass the service to screens. Screens initialize their `LocalizedText` child components (TextMeshPro text plus a key), which refresh when the language changes and unsubscribe when disabled.
+- Gameplay systems use text keys only; they never need the service.
+- Text keys are used from the first player-facing screens. English is filled in as screens are built; Turkish is completed in the localization phase.
+- **Turkish casing:** store text already cased in the table. Do not upper-case localized text in code and do not apply TextMeshPro's UpperCase style to localized text. Any unavoidable code-based casing uses Turkish culture rules when Turkish is active.
+- **Font:** a font that includes ç, ğ, ı, İ, ö, ş, ü, with a static TextMeshPro font atlas whose character set includes them.
+- **First installation:** `Application.systemLanguage` Turkish → Turkish; English → English; any other language → English.
+- Missing keys display a visible placeholder in development builds and log a warning.
+
+### Audio
+
+**Status:** [Agreed] unless marked
+
+- An Audio Mixer with Master, Music, and SFX groups and exposed volume parameters.
+- Settings store linear 0–1 values; `AudioService` converts them to decibels for the mixer.
+- `AudioService` owns one music source and a small pool of sound-effect sources.
+- A `SoundDefinition` per sound specifies its clips, volume, maximum simultaneous instances, and minimum replay interval, which prevents excessive simultaneous sounds.
+- Sounds are not automatically attached to every attack, hit, or combat event.
+- **[Open]** Final audio assets, sound sources, and the gameplay sound-event mapping.
+
+### Settings
+
+**Status:** [Agreed]
+
+- `SettingsService` holds language and volume values, applies them to localization and audio, and saves them.
+- Settings is reachable from the Main Menu and the pause menu and returns to the screen it was opened from.
+- No settings beyond the agreed basic set are required.
+
+## 13. Performance approach
+
+**Status:** [Agreed]
+
+Performance is a priority. The goal is the highest reasonably stable frame rate the device can sustain, avoiding drops below 30 fps during demanding gameplay. No operating frame rate is committed in advance and no advanced measurement system is built.
+
+Practices applied from the start:
+
+- Object pooling for enemies, projectiles, pickups, and effects.
+- Centralized system updates instead of per-object `Update()` methods.
+- Avoid unnecessary allocations in frequently executed gameplay paths, and use the Unity Profiler to identify whether allocations have a meaningful impact. Zero allocations is a guideline for hot paths, not a blanket architectural requirement.
+- Event-driven HUD updates.
+- Sprite atlases and unlit sprites.
+
+Workflow:
+
+1. Build the gameplay systems first.
+2. Run the game on an actual Android device.
+3. Use the regular Unity Profiler and basic frame-rate observation to find obvious bottlenecks.
+4. Test demanding gameplay situations, paying attention to sustained performance and device heating.
+5. Optimize the problems actually observed.
+
+More specialized tools or detailed frame-time analysis are introduced only if the normal profiling workflow reveals a problem that needs them.
+
+## 14. Testing
+
+**Status:** [Agreed]
+
+**EditMode tests** (pure logic in `Game.Core`):
+
+- level-up choice generation, slot rules, evolution eligibility, fallback activation, reroll rules;
+- Gold settlement, including victory, defeat, abandonment, and the exactly-once guard;
+- save loading, validation, migration, and recovery;
+- defence damage reduction (once the formula is defined);
+- definition ID uniqueness and text-key coverage;
+- the stateless behaviour rule (Section 7.4).
+
+**Manual device checklist:**
+
+- touch movement and joystick feel;
+- back action on every screen;
+- background and resume, including during the level-up interface;
+- persistence of Gold, upgrades, and settings across restarts;
+- both languages and both orientations on every screen (Device Simulator in the Editor, then the device);
+- demanding gameplay over a full stage run, observing frame rate and device heating.
+
+## 15. Developer tools and build profiles
+
+**Status:** [Agreed]
+
+- All developer tools live in `Game.DevTools`, which compiles only when `GAME_DEVTOOLS` is defined. Runtime code never references developer tools.
+- Planned tools: frame-rate and entity-count overlay, skip to a stage minute, spawn a boss, grant XP or levels, set or override the Gold balance, save reset (Section 10), orientation switch. Tools are added when needed, not all at once.
+- Two Android Build Profiles:
+
+| Profile | Development Build | `GAME_DEVTOOLS` | Use |
+|---|---|---|---|
+| Android – Dev | On | Defined | Local development and device testing |
+| Android – Tester | Off | Not defined | APKs shared with testers |
+
+- Build profile scripting defines are additive to project defines and apply to Editor and player code while the profile is active ([Build Profiles reference](https://docs.unity3d.com/6000.3/Documentation/Manual/build-profiles-reference.html)). Local Editor work uses the Dev profile. Switching profiles triggers a recompile.
+- **`GAME_DEVTOOLS` must not be defined in project-wide scripting symbols** (Player Settings scripting define symbols or a `csc.rsp` file). It exists **only** in the Android – Dev profile. Because profile defines are additive, a project-wide definition would leak developer tools into the Tester profile.
+- Verification (phase 0, and after any change to scripting symbols or profiles): with Android – Tester active, the project compiles without the `Game.DevTools` assembly, and the resulting build contains no developer tools.
+- Release step for tester builds: activate Android – Tester, build, and confirm that no developer tool is reachable.
+- The development-only Gold override is not a player-facing Gold source and is not part of the eventual commercial build.
+
+## 16. Implementation phases
+
+**Status:** [Agreed]
+
+| # | Phase | Requires | Produces | Validation |
+|---|---|---|---|---|
+| 0 | **Foundation:** project on 6000.3.11f1, URP 2D, Input System only, IL2CPP/ARM64, explicit frame-rate setting, assemblies, AppRoot bootstrap, Menu and Stage scenes, both Build Profiles, DevTools overlay, repository with ignore rules | — | An empty build running on the device | APK installs and runs; developer tools present in Dev and absent in Tester builds |
+| 1 | **Movement, camera, orientation:** On-Screen Stick test, player movement, camera sizing, orientation switch, safe-area HUD root | 0 | Joystick decision | Touch feel on the device in both orientations |
+| 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, projectiles with the starting hit-detection approach, basic attack, health, defence, contact cooldown, XP pickups and magnet, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
+| 3 | **In-run progression:** skills and passives with placeholder effects, `LevelUpService` and tests, mandatory level-up interface with queue, reroll, two evolutions, Heal/Gold fallback, Run Gold counter, `LocalizationService` with English and text keys | 2 | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
+| 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, mini-boss appearances, stage boss, victory and defeat, enemy Gold and victory reward, `SaveService` and `ProgressionService` with settlement, Results, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests; Gold persists across restarts |
+| 5 | **Front end and shop:** Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
+| 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
+| 7 | **Feel and performance:** effects and feedback, HUD readability, demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
+| 8 | **Portfolio packaging:** README, setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
+
+Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support and text keys are maintained from phases 1 and 3 respectively, so they do not require rework later.
+
+## 17. Open decisions and implementation-stage experiments
+
+### Technical items to resolve during implementation
+
+| Item | When | Notes |
+|---|---|---|
+| Projectile hit detection | Phase 2, revisited if problems appear | Start with the distance-based approach (Section 9.2) |
+| Final joystick implementation | Phase 1 | On-Screen Stick first |
+| Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
+| Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
+| Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
+| Safe save-file replacement on Android | Phase 4 | Verify file operations on the device |
+| Audio Mixer values applied in `Start` | Phase 6 | Verify |
+| Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
+| Git LFS | When real assets arrive | Not needed for placeholders |
+
+### Design-dependent items
+
+| Item | Notes |
+|---|---|
+| StatBlock model | After stats, passives, and shop upgrades are listed (Section 7.2) |
+| Skills, passives, effects, designated passive pairs, evolving skill | Design documents mark these [Open] |
+| Post-evolution upgrades and evolution offer weighting | Design documents mark these [Open] |
+| Balance values (XP curve, Gold amounts, defence formula, enemy and boss stats, spawn rates, population cap) | Set during gameplay testing |
+| Reference Android device(s) | Needed before device profiling in phase 2 |
+| Art style and asset approach | Needed before phase 7 (affects camera, sprite import, and pixel density settings) |
+| Final orientation | After the prototype review |
+| Final audio assets and sound-event mapping | Decided separately |
+| Public repository license | Approval required before adding a `LICENSE` file |
+
+---
+
+## References
+
+- [Introduction to assemblies](https://docs.unity.com/en-us/engine/6000.0/manual/scripting/compilation-and-code-reload/script-compilation/assembly-definition-files/assembly-definitions-intro)
+- [Configuring how Unity enters Play mode (6000.3)](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/code-reload-serialization/code-reloading-editor/configurable-enter-play-mode)
+- [Application.targetFrameRate (6000.3)](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/application/targetframerate)
+- [Pooling and reusing objects](https://docs.unity3d.com/6000.5/Documentation/Manual/performance-reusable-code.html)
+- [Using a custom update manager](https://docs.unity.com/en-us/engine/6000.5/manual/scripting/managing-update-order/events-per-frame-optimization.md)
+- [JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)
+- [Build Profiles reference (6000.3)](https://docs.unity3d.com/6000.3/Documentation/Manual/build-profiles-reference.html)
+- [Physics2D.OverlapCircle (6000.3)](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/physics2d/overlapcircle)
+- [SimulationMode2D (6000.3)](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/simulationmode2d)
+- [Rigidbody2D.MovePosition (6000.3)](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody2d/moveposition)
+- [Rigidbody2D.useFullKinematicContacts (6000.3)](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody2d/usefullkinematiccontacts)
+- [Level up your code with design patterns and SOLID (Unity e-book)](https://unity.com/resources/design-patterns-solid-ebook)
+- [Separate game data and logic with ScriptableObjects](https://unity.com/how-to/separate-game-data-logic-scriptable-objects)
+
+---
+
+## Change-control reminder
+
+This document is a technical design record only. It does not authorize creating the Unity project, writing code, publishing builds, or performing Git operations. Any implementation plan and any commit, push, PR merge, or production change must follow the user's explicit approval process.
