@@ -1,0 +1,16 @@
+using UnityEngine;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// The read-only collection of all authored game definitions (TECHNICAL_DESIGN.md, Section 8).
+    /// </summary>
+    /// <remarks>
+    /// A single catalog asset is referenced by the AppRoot prefab and passed through the composition roots.
+    /// It holds no runtime state and is never modified at runtime.
+    /// Definition collections are added here as each definition type is implemented.
+    /// </remarks>
+    public sealed class ContentCatalog : ScriptableObject
+    {
+    }
+}

@@ -1,0 +1,64 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// Moves the player by Transform from the Move action (TECHNICAL_DESIGN.md, Section 7.1). No physics.
+    /// </summary>
+    /// <remarks>
+    /// The Move action (Player/Move in the project-wide actions) is fed by the keyboard and by the On-Screen Stick,
+    /// which drives <c>&lt;Gamepad&gt;/leftStick</c>. Input is clamped to length 1, so diagonal movement is never faster
+    /// than straight movement, while analog deflection below full still moves more slowly.
+    /// </remarks>
+    [DisallowMultipleComponent]
+    public sealed class PlayerMovement : MonoBehaviour
+    {
+        [SerializeField]
+        [Tooltip("Vector2 movement action (Player/Move).")]
+        private InputActionReference m_MoveAction;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("World units per second at full deflection. Initial prototype value, not a balance decision.")]
+        private float m_MoveSpeed = 5f;
+
+        private InputAction m_Move;
+
+        /// <summary>The current or last non-zero movement direction (unit length), for fixed-direction attacks.</summary>
+        public Vector2 FacingDirection { get; private set; } = Vector2.right;
+
+        /// <summary>The velocity applied this frame, in world units per second.</summary>
+        public Vector2 Velocity { get; private set; }
+
+        private void Awake()
+        {
+            if (m_MoveAction == null || m_MoveAction.action == null)
+            {
+                Debug.LogError("[PlayerMovement] The Move action reference is not assigned.", this);
+                enabled = false;
+                return;
+            }
+
+            m_Move = m_MoveAction.action;
+        }
+
+        private void OnEnable()
+        {
+            // Project-wide actions are normally enabled at startup; this only covers the case where they are not.
+            // The shared action is deliberately not disabled in OnDisable.
+            if (m_Move != null && !m_Move.enabled)
+                m_Move.Enable();
+        }
+
+        private void Update()
+        {
+            Vector2 input = Vector2.ClampMagnitude(m_Move.ReadValue<Vector2>(), 1f);
+            Velocity = input * m_MoveSpeed;
+
+            if (input != Vector2.zero)
+                FacingDirection = input.normalized;
+
+            transform.position += (Vector3)(Velocity * Time.deltaTime);
+        }
+    }
+}
