@@ -50,15 +50,22 @@ namespace Game.Runtime
                 m_Move.Enable();
         }
 
-        private void Update()
+        /// <summary>The player's current world position.</summary>
+        public Vector2 Position => transform.position;
+
+        /// <summary>Reads the movement input and moves the player. Called by RunSession; there is no Update().</summary>
+        public void Tick(float deltaTime)
         {
+            if (!enabled || m_Move == null)
+                return;
+
             Vector2 input = Vector2.ClampMagnitude(m_Move.ReadValue<Vector2>(), 1f);
             Velocity = input * m_MoveSpeed;
 
             if (input != Vector2.zero)
                 FacingDirection = input.normalized;
 
-            transform.position += (Vector3)(Velocity * Time.deltaTime);
+            transform.position += (Vector3)(Velocity * deltaTime);
         }
     }
 }
