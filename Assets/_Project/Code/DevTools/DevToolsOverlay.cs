@@ -1,22 +1,31 @@
 using System.Globalization;
+using Game.Core;
+using Game.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Game.DevTools
 {
     /// <summary>
-    /// Development-only overlay: frame-rate readout and runtime orientation switch (TECHNICAL_DESIGN.md, Section 15).
+    /// Development-only overlay: frame-rate readout, runtime orientation switch and enemy test spawning
+    /// (TECHNICAL_DESIGN.md, Section 15).
     /// </summary>
     /// <remarks>
     /// Compiled only when GAME_DEVTOOLS is defined (the Android – Dev build profile). It creates itself at startup,
-    /// so Runtime code never references it. Drawn with IMGUI, so it needs no Canvas; taps on the orientation buttons
-    /// are read through the Input System's pointer, not IMGUI events.
+    /// so Runtime code never references it. Drawn with IMGUI, so it needs no Canvas; taps on its buttons are read
+    /// through the Input System's touchscreen and mouse, not IMGUI events.
     /// The frame-rate reading is averaged over a short window of unscaled time and rebuilt once per window.
+    /// The enemy row appears only while a Stage scene with a running <see cref="RunSession"/> is loaded. As a
+    /// development tool root, it reads the content catalog from <see cref="App.Services"/>.
     /// </remarks>
     public sealed class DevToolsOverlay : MonoBehaviour
     {
         private const float k_SampleWindowSeconds = 0.5f;
         private const float k_Margin = 8f;
+        private const string k_TestEnemyId = "chaser";
+        private const float k_SpawnMarginWorldUnits = 1f;
+        private const float k_EnemyRowHeightScale = 2f; // taller, because these buttons are tapped repeatedly
 
         // Sizes the box for the widest reading, so its width stays constant as the text changes.
         private static readonly GUIContent s_WidestReading = new GUIContent("FPS 000.0  000.0 ms  target 000");
@@ -35,10 +44,21 @@ namespace Game.DevTools
             ScreenOrientation.AutoRotation,
         };
 
+        private static readonly GUIContent s_SpawnLabel = new GUIContent("Spawn Chaser");
+        private static readonly GUIContent s_ClearLabel = new GUIContent("Clear Enemies");
+        private static readonly GUIContent s_WidestCount = new GUIContent("Enemies 0000");
+
         private readonly GUIContent m_Content = new GUIContent("FPS --");
-        private readonly Rect[] m_ButtonRects = new Rect[3]; // IMGUI coordinates, from the last repaint
+        private readonly GUIContent m_EnemyCount = new GUIContent("Enemies 0");
+        private readonly Rect[] m_OrientationRects = new Rect[3]; // IMGUI coordinates, from the last repaint
+        private Rect m_SpawnRect;
+        private Rect m_ClearRect;
         private int m_FramesInWindow;
         private float m_UnscaledTimeInWindow;
+        private int m_ShownEnemyCount;
+
+        private StageRoot m_StageRoot;
+        private EnemyDefinition m_TestEnemy;
 
         private GUIStyle m_Style;
         private GUIStyle m_SelectedStyle;
@@ -46,6 +66,9 @@ namespace Game.DevTools
         private int m_StyledForShortSide;
         private Vector2 m_BoxSize;
         private float m_ButtonWidth;
+        private float m_SpawnWidth;
+        private float m_ClearWidth;
+        private float m_CountWidth;
 
         /// <summary>The orientation last requested through the overlay; AutoRotation until a button is used.</summary>
         public ScreenOrientation RequestedOrientation { get; private set; } = ScreenOrientation.AutoRotation;
@@ -68,35 +91,90 @@ namespace Game.DevTools
             Screen.orientation = orientation;
         }
 
+        /// <summary>Spawns one test Chaser just outside the camera's visible area. Called by the overlay's button.</summary>
+        public bool SpawnTestEnemy()
+        {
+            RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
+            Camera view = Camera.main;
+            EnemyDefinition definition = GetTestEnemy();
+            if (run == null || view == null || definition == null)
+                return false;
+
+            return run.Enemies.Spawn(definition, RandomPointOutsideView(view, k_SpawnMarginWorldUnits)) != null;
+        }
+
+        /// <summary>Despawns every active enemy. Called by the overlay's button.</summary>
+        public void ClearEnemies()
+        {
+            RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
+            run?.Enemies.DespawnAll();
+        }
+
         private void Awake()
         {
             // Skip IMGUI's layout pass; everything is positioned manually.
             useGUILayout = false;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            m_StageRoot = FindAnyObjectByType<StageRoot>();
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (m_Background != null)
+                Destroy(m_Background);
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            m_StageRoot = FindAnyObjectByType<StageRoot>();
         }
 
         private void Update()
         {
             HandleButtonPress();
             UpdateFrameRate();
+            UpdateEnemyCount();
         }
 
         private void HandleButtonPress()
         {
-            Pointer pointer = Pointer.current;
-            if (pointer == null || !pointer.press.wasPressedThisFrame)
-                return;
-
-            // Input System screen coordinates start at the bottom-left; IMGUI's at the top-left.
-            Vector2 position = pointer.position.ReadValue();
-            var guiPosition = new Vector2(position.x, Screen.height - position.y);
-            for (int i = 0; i < m_ButtonRects.Length; i++)
+            // Every finger is checked, so the buttons also work while another finger holds the joystick.
+            Touchscreen touchscreen = Touchscreen.current;
+            if (touchscreen != null)
             {
-                if (m_ButtonRects[i].Contains(guiPosition))
+                for (int i = 0; i < touchscreen.touches.Count; i++)
+                {
+                    if (touchscreen.touches[i].press.wasPressedThisFrame)
+                        PressAt(touchscreen.touches[i].position.ReadValue());
+                }
+            }
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                PressAt(mouse.position.ReadValue());
+        }
+
+        private void PressAt(Vector2 position)
+        {
+            // Input System screen coordinates start at the bottom-left; IMGUI's at the top-left.
+            var guiPosition = new Vector2(position.x, Screen.height - position.y);
+            for (int i = 0; i < m_OrientationRects.Length; i++)
+            {
+                if (m_OrientationRects[i].Contains(guiPosition))
                 {
                     RequestOrientation(s_Orientations[i]);
                     return;
                 }
             }
+
+            if (!HasRun())
+                return;
+
+            if (m_SpawnRect.Contains(guiPosition))
+                SpawnTestEnemy();
+            else if (m_ClearRect.Contains(guiPosition))
+                ClearEnemies();
         }
 
         private void UpdateFrameRate()
@@ -117,6 +195,16 @@ namespace Game.DevTools
             m_UnscaledTimeInWindow = 0f;
         }
 
+        private void UpdateEnemyCount()
+        {
+            int count = HasRun() ? m_StageRoot.Run.Enemies.ActiveCount : 0;
+            if (count == m_ShownEnemyCount)
+                return;
+
+            m_ShownEnemyCount = count;
+            m_EnemyCount.text = "Enemies " + count.ToString(CultureInfo.InvariantCulture);
+        }
+
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint)
@@ -134,9 +222,63 @@ namespace Game.DevTools
             for (int i = 0; i < s_OrientationLabels.Length; i++)
             {
                 var rect = new Rect(x + i * (m_ButtonWidth + k_Margin), y, m_ButtonWidth, m_BoxSize.y);
-                m_ButtonRects[i] = rect;
+                m_OrientationRects[i] = rect;
                 GUI.Label(rect, s_OrientationLabels[i], s_Orientations[i] == RequestedOrientation ? m_SelectedStyle : m_Style);
             }
+
+            if (!HasRun())
+            {
+                m_SpawnRect = default;
+                m_ClearRect = default;
+                return;
+            }
+
+            y += m_BoxSize.y + k_Margin;
+            float rowHeight = m_BoxSize.y * k_EnemyRowHeightScale;
+            m_SpawnRect = new Rect(x, y, m_SpawnWidth, rowHeight);
+            m_ClearRect = new Rect(m_SpawnRect.xMax + k_Margin, y, m_ClearWidth, rowHeight);
+            var countRect = new Rect(m_ClearRect.xMax + k_Margin, y, m_CountWidth, rowHeight);
+            GUI.Label(m_SpawnRect, s_SpawnLabel, m_Style);
+            GUI.Label(m_ClearRect, s_ClearLabel, m_Style);
+            GUI.Label(countRect, m_EnemyCount, m_Style);
+        }
+
+        private bool HasRun()
+        {
+            return m_StageRoot != null && m_StageRoot.Run != null;
+        }
+
+        private EnemyDefinition GetTestEnemy()
+        {
+            if (m_TestEnemy != null || !App.IsInitialized)
+                return m_TestEnemy;
+
+            var enemies = App.Services.ContentCatalog.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] != null && enemies[i].Id == k_TestEnemyId)
+                {
+                    m_TestEnemy = enemies[i];
+                    break;
+                }
+            }
+
+            if (m_TestEnemy == null)
+                Debug.LogWarning($"[DevTools] No enemy definition with ID '{k_TestEnemyId}' in the ContentCatalog.");
+
+            return m_TestEnemy;
+        }
+
+        // A random point on the rectangle around the camera's visible area, expanded by the margin.
+        private static Vector2 RandomPointOutsideView(Camera view, float margin)
+        {
+            float halfHeight = view.orthographicSize + margin;
+            float halfWidth = view.orthographicSize * view.aspect + margin;
+            float angle = Random.value * Mathf.PI * 2f;
+            var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            float scaleX = Mathf.Abs(direction.x) > 1e-4f ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
+            float scaleY = Mathf.Abs(direction.y) > 1e-4f ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
+            return (Vector2)view.transform.position + direction * Mathf.Min(scaleX, scaleY);
         }
 
         private void EnsureStyle()
@@ -171,13 +313,10 @@ namespace Game.DevTools
             foreach (GUIContent label in s_OrientationLabels)
                 m_ButtonWidth = Mathf.Max(m_ButtonWidth, m_Style.CalcSize(label).x);
 
+            m_SpawnWidth = m_Style.CalcSize(s_SpawnLabel).x;
+            m_ClearWidth = m_Style.CalcSize(s_ClearLabel).x;
+            m_CountWidth = m_Style.CalcSize(s_WidestCount).x;
             m_StyledForShortSide = shortSide;
-        }
-
-        private void OnDestroy()
-        {
-            if (m_Background != null)
-                Destroy(m_Background);
         }
     }
 }

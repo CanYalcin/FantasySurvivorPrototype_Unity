@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91f0419c85c7503448e8a5bcadff3e44, type: 3}
+  m_Name: ChaseBehaviour
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.ChaseBehaviour
+  m_StoppingDistance: 1
+  m_SeparationDistance: 0.52
+  m_SeparationStrength: 2.6
+  m_MaxSeparationSpeedFraction: 0.13
+  m_CrowdStopVariation: 0.35

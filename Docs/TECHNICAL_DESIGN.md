@@ -2,7 +2,7 @@
 
 **Document status:** Pre-production working document  
 **Version:** 0.1  
-**Last updated:** 2026-12-05  
+**Last updated:** 2026-12-07  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.6 and `PROTOTYPE_SCOPE.md` v0.6 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
@@ -342,7 +342,29 @@ Constraints that already apply:
 
 Enemy Gold rewards are configured per enemy definition (probability and amount, which may vary by identity/type and strength or encounter role) and are added directly to Run Gold on death. **[Open]** Reward model and values.
 
-Enemies are allowed to overlap and pass through each other. **There is no enemy-to-enemy collision, separation, or overlap-prevention system.**
+Enemies are allowed to overlap and pass through each other. **There is no physical enemy-to-enemy collision:** no Rigidbody2D, colliders, or Physics2D are used between enemies.
+
+**Chaser soft separation.** The Chaser's behaviour adds a subtle, configurable push between nearby Chasers so that they do not end up at exactly the same position:
+
+- Chasers still pursue the player directly and overlap substantially. The push is capped at a small fraction of their move speed, so the chase always dominates.
+- It must never create a hard minimum distance, a rigid formation, a circular barrier around the player, or collision-like behaviour.
+- It is specific to the Chaser behaviour. Other enemy behaviours are not assumed to use separation.
+- It must remain lightweight and allocation-conscious: simple distance checks against the `EnemySystem` registry during the enemy's tick.
+
+Current accepted Chaser values, for reference:
+
+| Setting | Current value |
+|---|---:|
+| Chaser speed (world units per second) | 2.7 |
+| Player stopping distance (world units) | 1.0 |
+| Separation Distance (world units) | 0.52 |
+| Separation Strength | 2.6 |
+| Max Separation Speed Fraction | 0.13 |
+| Crowd Stop Variation (world units) | 0.35 |
+
+Crowd Stop Variation lets some Chasers in an overlapping group stop up to this much farther from the player, so the edge of the crowd is less uniform. A lone Chaser always stops at the stopping distance.
+
+These are configurable prototype tuning values, not fixed global balance rules. The speed is set on the Chaser's enemy definition and the other values on its behaviour asset. They may be adjusted when final sprites or gameplay balancing justify it.
 
 ### 7.5 Spawning and encounters
 
@@ -429,7 +451,7 @@ Enemies are allowed to overlap and pass through each other. **There is no enemy-
 | Area damage | Distance check against the `EnemySystem` registry |
 | Player contact | Each enemy performs its contact-distance check during its tick, invoked centrally by `EnemySystem`, after its movement. Enemy components have no individual Unity `Update()` methods |
 | XP pickup magnet | Distance check against the `PickupSystem` registry |
-| Enemy–enemy | **None.** Enemies overlap freely; no collision, separation, or overlap prevention |
+| Enemy–enemy | **No physical collision.** Enemies may overlap. Only Chasers apply a subtle soft separation, using distance checks against the `EnemySystem` registry (Section 7.4) |
 
 Different use cases may use different approaches; there is no universal collision system.
 

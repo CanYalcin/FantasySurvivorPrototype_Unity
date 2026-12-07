@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game.Core
@@ -12,5 +13,9 @@ namespace Game.Core
     /// </remarks>
     public sealed class ContentCatalog : ScriptableObject
     {
+        [SerializeField]
+        private EnemyDefinition[] m_Enemies = new EnemyDefinition[0];
+
+        public IReadOnlyList<EnemyDefinition> Enemies => m_Enemies;
     }
 }
