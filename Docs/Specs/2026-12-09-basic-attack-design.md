@@ -108,7 +108,7 @@ The expanded developer panel gains a read-only basic attack row: damage, reach, 
 
 **Completion:** all EditMode tests pass, a clean compile, and a clean Unity Console.
 
-**A. Unity Editor manual tests:** Chasers in front of the player die in one swing and flash first; Chasers behind are untouched; the arc visual matches the hit area; with about 20 Chasers approaching from all sides, a player who keeps moving can survive and kill them, while a player who stands still is overwhelmed from behind; the values feel right or are tuned.
+**A. Unity Editor manual tests:** Chasers in front of the player die in one swing (a one-hit kill is removed in the same frame, so its flash is not visible; with the Chaser's health raised in the Inspector, hit Chasers flash white); Chasers behind are untouched; the arc visual matches the hit area; with about 20 Chasers approaching from all sides, a player who keeps moving can survive and kill them, while a player who stands still is overwhelmed from behind; the values feel right or are tuned.
 
 **B. Android device test:** recommended, to judge the melee feel in the hand. The user is told beforehand to connect the phone.
 
