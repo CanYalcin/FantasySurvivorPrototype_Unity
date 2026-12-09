@@ -28,11 +28,14 @@ namespace Game.Runtime
         [Tooltip("Damage reduction: 100 defence halves incoming damage. Prototype value.")]
         private float m_Defence;
 
-        private Health m_Health;
+        private Health m_HealthPool;
 
-        public float Current => m_Health.Current;
-        public float Maximum => m_Health.Maximum;
-        public bool IsDead => m_Health.IsDead;
+        // Created on first use, so StageRoot can wire listeners in its Awake whatever the Awake order is.
+        private Health Pool => m_HealthPool ??= new Health(m_MaxHealth);
+
+        public float Current => Pool.Current;
+        public float Maximum => Pool.Maximum;
+        public bool IsDead => Pool.IsDead;
 
         /// <summary>Raised with (current, maximum) whenever health changes.</summary>
         public event Action<float, float> HealthChanged;
@@ -48,16 +51,11 @@ namespace Game.Runtime
         public bool IsInvulnerable { get; set; }
 #endif
 
-        private void Awake()
-        {
-            m_Health = new Health(m_MaxHealth);
-        }
-
         /// <summary>Regenerates health. Called by RunSession after player movement.</summary>
         public void Tick(float deltaTime)
         {
-            if (m_Health.Regenerate(m_RegenerationPerSecond, deltaTime) > 0f)
-                HealthChanged?.Invoke(m_Health.Current, m_Health.Maximum);
+            if (Pool.Regenerate(m_RegenerationPerSecond, deltaTime) > 0f)
+                HealthChanged?.Invoke(Pool.Current, Pool.Maximum);
         }
 
         /// <summary>The single damage path. Returns the damage actually taken after defence.</summary>
@@ -67,13 +65,13 @@ namespace Game.Runtime
             if (IsInvulnerable)
                 return 0f;
 #endif
-            float taken = m_Health.ApplyDamage(baseDamage, m_Defence);
+            float taken = Pool.ApplyDamage(baseDamage, m_Defence);
             if (taken <= 0f)
                 return 0f;
 
             Damaged?.Invoke(taken);
-            HealthChanged?.Invoke(m_Health.Current, m_Health.Maximum);
-            if (m_Health.IsDead)
+            HealthChanged?.Invoke(Pool.Current, Pool.Maximum);
+            if (Pool.IsDead)
                 Died?.Invoke();
 
             return taken;
@@ -82,9 +80,9 @@ namespace Game.Runtime
         /// <summary>Heals up to the maximum; the excess is wasted. Returns the amount actually healed.</summary>
         public float Heal(float amount)
         {
-            float healed = m_Health.Heal(amount);
+            float healed = Pool.Heal(amount);
             if (healed > 0f)
-                HealthChanged?.Invoke(m_Health.Current, m_Health.Maximum);
+                HealthChanged?.Invoke(Pool.Current, Pool.Maximum);
 
             return healed;
         }
