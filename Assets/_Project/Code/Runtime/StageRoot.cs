@@ -19,11 +19,27 @@ namespace Game.Runtime
         private PlayerMovement m_Player;
 
         [SerializeField]
+        private PlayerHealth m_PlayerHealth;
+
+        [SerializeField]
         private Enemy m_EnemyPrefab;
 
         [SerializeField]
         [Tooltip("Parent for pooled enemy instances.")]
         private Transform m_EnemyContainer;
+
+        [Header("Feedback and HUD")]
+        [SerializeField]
+        private PlayerHitFeedback m_PlayerHitFeedback;
+
+        [SerializeField]
+        private HealthBar m_HealthBar;
+
+        [SerializeField]
+        private LowHealthOverlay m_LowHealthOverlay;
+
+        [SerializeField]
+        private DefeatOverlay m_DefeatOverlay;
 
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
@@ -33,19 +49,25 @@ namespace Game.Runtime
             // Fails fast with App's error message if the application bootstrap did not complete.
             _ = App.Services;
 
-            if (m_Player == null || m_EnemyPrefab == null || m_EnemyContainer == null)
+            if (m_Player == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null ||
+                m_PlayerHitFeedback == null || m_HealthBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null)
             {
-                Debug.LogError("[StageRoot] Player, enemy prefab or enemy container reference is not assigned.", this);
+                Debug.LogError("[StageRoot] A player, enemy, feedback or HUD reference is not assigned.", this);
                 enabled = false;
                 return;
             }
 
-            Run = new RunSession(m_Player, new EnemySystem(m_EnemyPrefab, m_EnemyContainer));
+            Run = new RunSession(m_Player, m_PlayerHealth, new EnemySystem(m_EnemyPrefab, m_EnemyContainer));
+
+            m_PlayerHitFeedback.Initialize(m_PlayerHealth);
+            m_HealthBar.Initialize(m_PlayerHealth);
+            m_LowHealthOverlay.Initialize(m_PlayerHealth);
+            m_DefeatOverlay.Initialize(Run.Controller);
         }
 
         private void Update()
         {
-            // Run-state and pause gating are added with RunController and PauseController.
+            // RunSession stops simulating once the run has ended; pause gating is added with PauseController.
             Run.Tick(Time.deltaTime);
         }
     }

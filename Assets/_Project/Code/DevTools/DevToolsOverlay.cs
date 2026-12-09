@@ -8,27 +8,34 @@ using UnityEngine.SceneManagement;
 namespace Game.DevTools
 {
     /// <summary>
-    /// Development-only overlay: frame-rate readout, runtime orientation switch and enemy test spawning
-    /// (TECHNICAL_DESIGN.md, Section 15).
+    /// Development-only overlay: frame-rate readout, runtime orientation switch, enemy test spawning and player health
+    /// controls (TECHNICAL_DESIGN.md, Section 15).
     /// </summary>
     /// <remarks>
     /// Compiled only when GAME_DEVTOOLS is defined (the Android – Dev build profile). It creates itself at startup,
     /// so Runtime code never references it. Drawn with IMGUI, so it needs no Canvas; taps on its buttons are read
     /// through the Input System's touchscreen and mouse, not IMGUI events.
+    /// It starts collapsed to a small FPS box in the top-right corner of the safe area, so it never covers the HUD;
+    /// tapping the box opens the panel there, and its close button collapses it again.
     /// The frame-rate reading is averaged over a short window of unscaled time and rebuilt once per window.
-    /// The enemy row appears only while a Stage scene with a running <see cref="RunSession"/> is loaded. As a
-    /// development tool root, it reads the content catalog from <see cref="App.Services"/>.
+    /// The enemy and player rows appear only while a Stage scene with a running <see cref="RunSession"/> is loaded.
+    /// As a development tool root, it reads the content catalog from <see cref="App.Services"/>.
     /// </remarks>
     public sealed class DevToolsOverlay : MonoBehaviour
     {
         private const float k_SampleWindowSeconds = 0.5f;
-        private const float k_Margin = 8f;
+        private const float k_Margin = 8f; // between elements
+        private const float k_EdgeMarginDp = 16f; // from the safe-area edge, like the HUD (SafeAreaFitter)
+        private const float k_MinTouchDp = 48f; // minimum size of the open and close targets
         private const string k_TestEnemyId = "chaser";
         private const float k_SpawnMarginWorldUnits = 1f;
-        private const float k_EnemyRowHeightScale = 2f; // taller, because these buttons are tapped repeatedly
+        private const float k_RowHeightScale = 2f; // taller rows, because these buttons are tapped repeatedly
+        private const float k_HurtAmount = 10f;
+        private const float k_HealAmount = 25f;
 
-        // Sizes the box for the widest reading, so its width stays constant as the text changes.
+        // Sizes the boxes for the widest reading, so their widths stay constant as the text changes.
         private static readonly GUIContent s_WidestReading = new GUIContent("FPS 000.0  000.0 ms  target 000");
+        private static readonly GUIContent s_WidestShortReading = new GUIContent("000");
 
         private static readonly GUIContent[] s_OrientationLabels =
         {
@@ -44,31 +51,58 @@ namespace Game.DevTools
             ScreenOrientation.AutoRotation,
         };
 
+        private static readonly GUIContent s_CloseLabel = new GUIContent("X");
         private static readonly GUIContent s_SpawnLabel = new GUIContent("Spawn Chaser");
         private static readonly GUIContent s_ClearLabel = new GUIContent("Clear Enemies");
         private static readonly GUIContent s_WidestCount = new GUIContent("Enemies 0000");
+        private static readonly GUIContent s_WidestHealth = new GUIContent("HP 0000/0000");
+        private static readonly GUIContent s_HurtLabel = new GUIContent("Hurt 10");
+        private static readonly GUIContent s_HealLabel = new GUIContent("Heal 25");
+        private static readonly GUIContent s_InvulnerableLabel = new GUIContent("Invuln");
+        private static readonly GUIContent s_RestartLabel = new GUIContent("Restart");
 
         private readonly GUIContent m_Content = new GUIContent("FPS --");
+        private readonly GUIContent m_ShortContent = new GUIContent("--");
         private readonly GUIContent m_EnemyCount = new GUIContent("Enemies 0");
+        private readonly GUIContent m_HealthReading = new GUIContent("HP --");
         private readonly Rect[] m_OrientationRects = new Rect[3]; // IMGUI coordinates, from the last repaint
+        private Rect m_CollapsedRect;
+        private Rect m_CloseRect;
         private Rect m_SpawnRect;
         private Rect m_ClearRect;
+        private Rect m_HurtRect;
+        private Rect m_HealRect;
+        private Rect m_InvulnerableRect;
+        private Rect m_RestartRect;
         private int m_FramesInWindow;
         private float m_UnscaledTimeInWindow;
-        private int m_ShownEnemyCount;
+        private int m_ShownEnemyCount = -1;
+        private int m_ShownHealth = -1;
+        private int m_ShownMaxHealth = -1;
+        private bool m_IsExpanded;
 
         private StageRoot m_StageRoot;
         private EnemyDefinition m_TestEnemy;
 
         private GUIStyle m_Style;
         private GUIStyle m_SelectedStyle;
+        private GUIStyle m_CenteredStyle;
         private Texture2D m_Background;
         private int m_StyledForShortSide;
         private Vector2 m_BoxSize;
+        private float m_ShortWidth;
+        private float m_CloseSize;
+        private float m_EdgeMargin;
         private float m_ButtonWidth;
         private float m_SpawnWidth;
         private float m_ClearWidth;
         private float m_CountWidth;
+        private float m_HealthWidth;
+        private float m_HurtWidth;
+        private float m_HealWidth;
+        private float m_InvulnerableWidth;
+        private float m_RestartWidth;
+        private float m_PanelWidth;
 
         /// <summary>The orientation last requested through the overlay; AutoRotation until a button is used.</summary>
         public ScreenOrientation RequestedOrientation { get; private set; } = ScreenOrientation.AutoRotation;
@@ -110,6 +144,13 @@ namespace Game.DevTools
             run?.Enemies.DespawnAll();
         }
 
+        /// <summary>Starts a fresh run by reloading the Stage scene (one run per Stage-scene load).</summary>
+        public void RestartRun()
+        {
+            if (HasRun())
+                SceneManager.LoadScene(m_StageRoot.gameObject.scene.buildIndex);
+        }
+
         private void Awake()
         {
             // Skip IMGUI's layout pass; everything is positioned manually.
@@ -135,6 +176,7 @@ namespace Game.DevTools
             HandleButtonPress();
             UpdateFrameRate();
             UpdateEnemyCount();
+            UpdateHealthReading();
         }
 
         private void HandleButtonPress()
@@ -159,6 +201,19 @@ namespace Game.DevTools
         {
             // Input System screen coordinates start at the bottom-left; IMGUI's at the top-left.
             var guiPosition = new Vector2(position.x, Screen.height - position.y);
+            if (!m_IsExpanded)
+            {
+                if (m_CollapsedRect.Contains(guiPosition))
+                    m_IsExpanded = true;
+                return;
+            }
+
+            if (m_CloseRect.Contains(guiPosition))
+            {
+                m_IsExpanded = false;
+                return;
+            }
+
             for (int i = 0; i < m_OrientationRects.Length; i++)
             {
                 if (m_OrientationRects[i].Contains(guiPosition))
@@ -171,10 +226,19 @@ namespace Game.DevTools
             if (!HasRun())
                 return;
 
+            PlayerHealth health = m_StageRoot.Run.PlayerHealth;
             if (m_SpawnRect.Contains(guiPosition))
                 SpawnTestEnemy();
             else if (m_ClearRect.Contains(guiPosition))
                 ClearEnemies();
+            else if (m_HurtRect.Contains(guiPosition))
+                health.TakeDamage(k_HurtAmount);
+            else if (m_HealRect.Contains(guiPosition))
+                health.Heal(k_HealAmount);
+            else if (m_InvulnerableRect.Contains(guiPosition))
+                health.IsInvulnerable = !health.IsInvulnerable;
+            else if (m_RestartRect.Contains(guiPosition))
+                RestartRun();
         }
 
         private void UpdateFrameRate()
@@ -190,6 +254,7 @@ namespace Game.DevTools
             m_Content.text = target > 0
                 ? string.Format(CultureInfo.InvariantCulture, "FPS {0:0.0}  {1:0.0} ms  target {2}", fps, frameMs, target)
                 : string.Format(CultureInfo.InvariantCulture, "FPS {0:0.0}  {1:0.0} ms", fps, frameMs);
+            m_ShortContent.text = Mathf.RoundToInt(fps).ToString(CultureInfo.InvariantCulture);
 
             m_FramesInWindow = 0;
             m_UnscaledTimeInWindow = 0f;
@@ -205,6 +270,23 @@ namespace Game.DevTools
             m_EnemyCount.text = "Enemies " + count.ToString(CultureInfo.InvariantCulture);
         }
 
+        private void UpdateHealthReading()
+        {
+            if (!HasRun())
+                return;
+
+            // Rounded up, so the reading shows 0 only when the player is actually dead.
+            PlayerHealth health = m_StageRoot.Run.PlayerHealth;
+            int current = Mathf.CeilToInt(health.Current);
+            int maximum = Mathf.RoundToInt(health.Maximum);
+            if (current == m_ShownHealth && maximum == m_ShownMaxHealth)
+                return;
+
+            m_ShownHealth = current;
+            m_ShownMaxHealth = maximum;
+            m_HealthReading.text = "HP " + current.ToString(CultureInfo.InvariantCulture) + "/" + maximum.ToString(CultureInfo.InvariantCulture);
+        }
+
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint)
@@ -214,11 +296,25 @@ namespace Game.DevTools
 
             // IMGUI's origin is the top-left corner; Screen.safeArea's origin is the bottom-left.
             Rect safeArea = Screen.safeArea;
-            float x = safeArea.xMin + k_Margin;
-            float y = Screen.height - safeArea.yMax + k_Margin;
-            GUI.Label(new Rect(x, y, m_BoxSize.x, m_BoxSize.y), m_Content, m_Style);
+            float right = safeArea.xMax - m_EdgeMargin;
+            float y = Screen.height - safeArea.yMax + m_EdgeMargin;
 
-            y += m_BoxSize.y + k_Margin;
+            if (!m_IsExpanded)
+            {
+                ClearPanelRects();
+                m_CollapsedRect = new Rect(right - m_ShortWidth, y, m_ShortWidth, m_CloseSize);
+                GUI.Label(m_CollapsedRect, m_ShortContent, m_CenteredStyle);
+                return;
+            }
+
+            m_CollapsedRect = default;
+            float x = right - m_PanelWidth;
+
+            GUI.Label(new Rect(x, y, m_BoxSize.x, m_BoxSize.y), m_Content, m_Style);
+            m_CloseRect = new Rect(right - m_CloseSize, y, m_CloseSize, m_CloseSize);
+            GUI.Label(m_CloseRect, s_CloseLabel, m_CenteredStyle);
+
+            y += m_CloseSize + k_Margin;
             for (int i = 0; i < s_OrientationLabels.Length; i++)
             {
                 var rect = new Rect(x + i * (m_ButtonWidth + k_Margin), y, m_ButtonWidth, m_BoxSize.y);
@@ -228,19 +324,50 @@ namespace Game.DevTools
 
             if (!HasRun())
             {
-                m_SpawnRect = default;
-                m_ClearRect = default;
+                ClearRunRects();
                 return;
             }
 
+            float rowHeight = m_BoxSize.y * k_RowHeightScale;
+
             y += m_BoxSize.y + k_Margin;
-            float rowHeight = m_BoxSize.y * k_EnemyRowHeightScale;
             m_SpawnRect = new Rect(x, y, m_SpawnWidth, rowHeight);
             m_ClearRect = new Rect(m_SpawnRect.xMax + k_Margin, y, m_ClearWidth, rowHeight);
-            var countRect = new Rect(m_ClearRect.xMax + k_Margin, y, m_CountWidth, rowHeight);
             GUI.Label(m_SpawnRect, s_SpawnLabel, m_Style);
             GUI.Label(m_ClearRect, s_ClearLabel, m_Style);
-            GUI.Label(countRect, m_EnemyCount, m_Style);
+            GUI.Label(new Rect(m_ClearRect.xMax + k_Margin, y, m_CountWidth, rowHeight), m_EnemyCount, m_Style);
+
+            y += rowHeight + k_Margin;
+            var healthRect = new Rect(x, y, m_HealthWidth, rowHeight);
+            m_HurtRect = new Rect(healthRect.xMax + k_Margin, y, m_HurtWidth, rowHeight);
+            m_HealRect = new Rect(m_HurtRect.xMax + k_Margin, y, m_HealWidth, rowHeight);
+            m_InvulnerableRect = new Rect(m_HealRect.xMax + k_Margin, y, m_InvulnerableWidth, rowHeight);
+            m_RestartRect = new Rect(m_InvulnerableRect.xMax + k_Margin, y, m_RestartWidth, rowHeight);
+            GUI.Label(healthRect, m_HealthReading, m_Style);
+            GUI.Label(m_HurtRect, s_HurtLabel, m_Style);
+            GUI.Label(m_HealRect, s_HealLabel, m_Style);
+            GUI.Label(m_InvulnerableRect, s_InvulnerableLabel, m_StageRoot.Run.PlayerHealth.IsInvulnerable ? m_SelectedStyle : m_Style);
+            GUI.Label(m_RestartRect, s_RestartLabel, m_Style);
+        }
+
+        // Hidden elements must not react to taps.
+        private void ClearPanelRects()
+        {
+            m_CloseRect = default;
+            for (int i = 0; i < m_OrientationRects.Length; i++)
+                m_OrientationRects[i] = default;
+
+            ClearRunRects();
+        }
+
+        private void ClearRunRects()
+        {
+            m_SpawnRect = default;
+            m_ClearRect = default;
+            m_HurtRect = default;
+            m_HealRect = default;
+            m_InvulnerableRect = default;
+            m_RestartRect = default;
         }
 
         private bool HasRun()
@@ -307,8 +434,13 @@ namespace Game.DevTools
                 normal = { textColor = Color.white, background = m_Background },
             };
             m_SelectedStyle = new GUIStyle(m_Style) { normal = { textColor = new Color(1f, 0.8f, 0.3f), background = m_Background } };
+            m_CenteredStyle = new GUIStyle(m_Style) { alignment = TextAnchor.MiddleCenter };
 
             m_BoxSize = m_Style.CalcSize(s_WidestReading);
+            // Converted with the HUD's dp rule; the overlay draws in screen pixels (canvas scale 1).
+            m_EdgeMargin = SafeAreaFitter.MarginInCanvasUnits(k_EdgeMarginDp, Screen.dpi, 1f);
+            m_CloseSize = Mathf.Max(SafeAreaFitter.MarginInCanvasUnits(k_MinTouchDp, Screen.dpi, 1f), m_BoxSize.y);
+            m_ShortWidth = Mathf.Max(m_Style.CalcSize(s_WidestShortReading).x, m_CloseSize);
             m_ButtonWidth = 0f;
             foreach (GUIContent label in s_OrientationLabels)
                 m_ButtonWidth = Mathf.Max(m_ButtonWidth, m_Style.CalcSize(label).x);
@@ -316,6 +448,19 @@ namespace Game.DevTools
             m_SpawnWidth = m_Style.CalcSize(s_SpawnLabel).x;
             m_ClearWidth = m_Style.CalcSize(s_ClearLabel).x;
             m_CountWidth = m_Style.CalcSize(s_WidestCount).x;
+            m_HealthWidth = m_Style.CalcSize(s_WidestHealth).x;
+            m_HurtWidth = m_Style.CalcSize(s_HurtLabel).x;
+            m_HealWidth = m_Style.CalcSize(s_HealLabel).x;
+            m_InvulnerableWidth = m_Style.CalcSize(s_InvulnerableLabel).x;
+            m_RestartWidth = m_Style.CalcSize(s_RestartLabel).x;
+
+            // The panel is as wide as its widest row; it is right-aligned to the safe area.
+            float readingRow = m_BoxSize.x + k_Margin + m_CloseSize;
+            float orientationRow = s_OrientationLabels.Length * (m_ButtonWidth + k_Margin) - k_Margin;
+            float enemyRow = m_SpawnWidth + m_ClearWidth + m_CountWidth + 2f * k_Margin;
+            float playerRow = m_HealthWidth + m_HurtWidth + m_HealWidth + m_InvulnerableWidth + m_RestartWidth + 4f * k_Margin;
+            m_PanelWidth = Mathf.Max(Mathf.Max(readingRow, orientationRow), Mathf.Max(enemyRow, playerRow));
+
             m_StyledForShortSide = shortSide;
         }
     }

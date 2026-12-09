@@ -16,5 +16,8 @@ MonoBehaviour:
   m_MaxHealth: 10
   m_MoveSpeed: 2.7
   m_Behaviour: {fileID: 11400000, guid: 1cc6e8452649a5c4a8724aa7023a00a3, type: 2}
+  m_ContactDamage: 1
+  m_ContactRange: 1.1
+  m_ContactCooldown: 1
   m_Tint: {r: 0.85882354, g: 0.32941177, b: 0.32941177, a: 1}
   m_Scale: 0.8

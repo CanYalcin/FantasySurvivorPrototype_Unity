@@ -28,6 +28,10 @@ namespace Game.Runtime
         [SerializeReference]
         private EnemyBehaviourState m_BehaviourState;
 
+        [SerializeField]
+        [Tooltip("Run time at which this enemy may next deal contact damage.")]
+        private float m_NextContactTime;
+
         private EnemyTickBehaviour m_Behaviour;
         private Transform m_Transform;
         private Vector2 m_Position;
@@ -73,10 +77,15 @@ namespace Game.Runtime
                 return false;
             }
 
+            // Awake does not run for instances created in EditMode tests; every life starts here, so cache it here too.
+            if (m_Transform == null)
+                m_Transform = transform;
+
             m_Definition = definition;
             m_Behaviour = behaviour;
             m_BehaviourState = behaviour.CreateState();
             m_CurrentHealth = definition.MaxHealth;
+            m_NextContactTime = 0f;
             IsDespawnPending = false;
 
             m_Transform.localScale = new Vector3(definition.Scale, definition.Scale, 1f);
@@ -90,6 +99,25 @@ namespace Game.Runtime
         internal void Tick(in EnemyTickContext context, float deltaTime)
         {
             m_Behaviour.Tick(this, m_BehaviourState, context, deltaTime);
+
+            // An enemy its behaviour removed this tick (for example an exploder) deals no contact damage as well.
+            if (!IsDespawnPending)
+                TryContactDamage(context);
+        }
+
+        // After movement, so contact uses this frame's position (TECHNICAL_DESIGN.md, Section 9.1).
+        private void TryContactDamage(in EnemyTickContext context)
+        {
+            float damage = m_Definition.ContactDamage;
+            if (damage <= 0f || context.RunTime < m_NextContactTime)
+                return;
+
+            float range = m_Definition.ContactRange;
+            if ((context.PlayerPosition - m_Position).sqrMagnitude > range * range)
+                return;
+
+            context.Player.TakeDamage(damage);
+            m_NextContactTime = context.RunTime + m_Definition.ContactCooldown;
         }
 
         /// <summary>Clears all runtime state so nothing survives into the next use of this instance.</summary>
@@ -99,6 +127,7 @@ namespace Game.Runtime
             m_Behaviour = null;
             m_BehaviourState = null;
             m_CurrentHealth = 0f;
+            m_NextContactTime = 0f;
             RegistryIndex = -1;
             IsDespawnPending = false;
         }

@@ -14,10 +14,18 @@ namespace Game.Runtime
         /// <summary>The EnemySystem registry, including the enemy being ticked. Iterate by index.</summary>
         public readonly IReadOnlyList<Enemy> ActiveEnemies;
 
-        public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies)
+        /// <summary>The player's health, the target of contact damage.</summary>
+        public readonly PlayerHealth Player;
+
+        /// <summary>Seconds of gameplay ticked in this run; contact cooldowns are measured against it.</summary>
+        public readonly float RunTime;
+
+        public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies, PlayerHealth player, float runTime)
         {
             PlayerPosition = playerPosition;
             ActiveEnemies = activeEnemies;
+            Player = player;
+            RunTime = runTime;
         }
     }
 }
