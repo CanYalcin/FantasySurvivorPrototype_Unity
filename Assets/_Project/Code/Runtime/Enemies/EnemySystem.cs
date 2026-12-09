@@ -78,6 +78,32 @@ namespace Game.Runtime
             RemoveAndRelease(enemy);
         }
 
+        /// <summary>
+        /// The single path for damaging an enemy: applies the damage and starts its hit flash. Returns the damage
+        /// taken; an inactive, despawning or dead enemy takes none.
+        /// </summary>
+        public float ApplyDamage(Enemy enemy, float damage, float runTime)
+        {
+            if (enemy == null || !enemy.IsActive || enemy.IsDespawnPending || enemy.IsDead)
+                return 0f;
+
+            return enemy.TakeDamage(damage, runTime);
+        }
+
+        /// <summary>
+        /// Removes every dead enemy (tick step 7, TECHNICAL_DESIGN.md Section 6). Deaths are resolved here rather than
+        /// at the killing hit, so no system changes the registry while another iterates it.
+        /// </summary>
+        public void RemoveDead()
+        {
+            // Backwards, so the swap-remove only moves enemies that were already checked.
+            for (int i = m_Active.Count - 1; i >= 0; i--)
+            {
+                if (m_Active[i].IsDead)
+                    Despawn(m_Active[i]);
+            }
+        }
+
         public void DespawnAll()
         {
             for (int i = m_Active.Count - 1; i >= 0; i--)
