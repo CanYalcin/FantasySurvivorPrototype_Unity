@@ -228,7 +228,6 @@ git commit -m "Add player health, enemy contact damage and the defeat run end"
 - Modify: `Assets/_Project/Code/Runtime/UI/SafeAreaFitter.cs`
 - Modify: `Assets/_Project/Code/Runtime/StageRoot.cs`
 - Modify: `Assets/_Project/Scenes/Stage.unity`
-- Modify: `Docs/Specs/2026-12-09-combat-health-design.md` (health bar placeholder position: top centre, see Step 6)
 
 **Interfaces:**
 - Consumes: `PlayerHealth` events (Task 4), `RunController.Ended` (Task 2).
@@ -247,7 +246,7 @@ git commit -m "Add player health, enemy contact damage and the defeat run end"
 - [ ] **Step 6: Scene setup and wiring**
 
 In `Stage.unity`:
-- Under `SafeAreaRoot`: a health bar anchored top centre (background plus filled foreground). It is top centre rather than top left because the DevTools overlay draws at the top left of the safe area; the final layout remains open. Update the spec's Section 6.5 sentence to match.
+- Under `SafeAreaRoot`: a health bar anchored top left, as in the spec (background plus filled foreground). The DevTools overlay moves to a collapsible panel in the top-right corner in Task 6, so the two do not overlap.
 - Under `SafeAreaRoot`: the inactive "Defeated" overlay, centred.
 - Directly under the HUD canvas, as the first child (drawn behind the HUD) and stretched full screen: the low-health overlay image, inactive.
 - On the Player: `PlayerHitFeedback` with its `SpriteRenderer`.
@@ -262,7 +261,7 @@ Compile and console check → 0 errors; full EditMode run → all PASS. Play mod
 - [ ] **Step 8: Commit**
 
 ```bash
-git add Assets/_Project/Code/Runtime/UI Assets/_Project/Code/Runtime/Player/PlayerHitFeedback.cs* Assets/_Project/Code/Runtime/StageRoot.cs Assets/_Project/Scenes/Stage.unity Docs/Specs/2026-12-09-combat-health-design.md
+git add Assets/_Project/Code/Runtime/UI Assets/_Project/Code/Runtime/Player/PlayerHitFeedback.cs* Assets/_Project/Code/Runtime/StageRoot.cs Assets/_Project/Scenes/Stage.unity
 git commit -m "Add the health bar, damage feedback, defeat overlay and safe-area margin"
 ```
 
@@ -276,17 +275,22 @@ git commit -m "Add the health bar, damage feedback, defeat overlay and safe-area
 **Interfaces:**
 - Consumes: `RunSession.PlayerHealth`, `PlayerHealth.TakeDamage/Heal/Current/Maximum/IsInvulnerable` (Task 4).
 
-- [ ] **Step 1: Add a player row** below the enemy row, following the existing pattern (rects measured in `EnsureStyle`, drawn in `OnGUI`, hit-tested in `PressAt`, shown only while a run exists): a readout `HP 000/000` (rebuilt only when the rounded value changes), `Hurt 10`, `Heal 25`, `Invuln` (selected style while on), `Restart` (`SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)`). Update the class summary.
+- [ ] **Step 1: Make the overlay a collapsible panel in the top-right corner** (agreed with the user, 2026-12-09)
+  - Starts collapsed: a small box in the top-right corner of the safe area showing only the current FPS as a whole number (e.g. `60`), updated with the existing sample window.
+  - Tapping the box opens the panel, anchored to the top-right corner of the safe area, with all existing rows (full FPS reading, orientation, enemy row) plus the player row from Step 2, and a `✕` button in its top-right corner that collapses it back to the box. If the font lacks `✕`, use `X`.
+  - Hit-testing follows the existing `PressAt` pattern; rects of hidden elements are cleared so taps on them do nothing.
 
-- [ ] **Step 2: Verify everything**
+- [ ] **Step 2: Add a player row** below the enemy row, following the existing pattern (rects measured in `EnsureStyle`, drawn in `OnGUI`, hit-tested in `PressAt`, shown only while a run exists): a readout `HP 000/000` (rebuilt only when the rounded value changes), `Hurt 10`, `Heal 25`, `Invuln` (selected style while on), `Restart` (`SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)`). Update the class summary.
 
-Compile, console 0 errors, full EditMode run all PASS. Then the spec's Editor manual test: about 50 Chasers, only the front row deals damage; tint rate limit; edge tint below 30%; defeat at 0; Restart starts a fresh run with full health; with `Invuln` on, health stays and no tint appears; a Chaser despawned with Clear and respawned hits on first contact.
+- [ ] **Step 3: Verify everything**
 
-- [ ] **Step 3: Commit, push and open the PR**
+Compile, console 0 errors, full EditMode run all PASS. The overlay starts collapsed in the top-right corner, opens on tap, collapses with `✕`, and never covers the health bar. Then the spec's Editor manual test: about 50 Chasers, only the front row deals damage; tint rate limit; edge tint below 30%; defeat at 0; Restart starts a fresh run with full health; with `Invuln` on, health stays and no tint appears; a Chaser despawned with Clear and respawned hits on first contact.
+
+- [ ] **Step 4: Commit, push and open the PR**
 
 ```bash
 git add Assets/_Project/Code/DevTools/DevToolsOverlay.cs
-git commit -m "Add player health controls to the developer overlay"
+git commit -m "Make the developer overlay collapsible and add player health controls"
 git push -u origin feature/combat-health
 gh pr create --base main --title "Combat health: player health, contact damage and defeat" --body "<summary, verification results, A/B manual tests>"
 ```
