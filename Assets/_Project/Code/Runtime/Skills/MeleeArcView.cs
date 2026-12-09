@@ -15,7 +15,7 @@ namespace Game.Runtime
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class MeleeArcView : MonoBehaviour
     {
-        private const float k_Duration = 0.15f;
+        private const float k_Duration = 0.25f; // lengthened from 0.15 s after the first Editor playtest
         private const int k_Segments = 24;
 
         [SerializeField]

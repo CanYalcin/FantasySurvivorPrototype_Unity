@@ -709,6 +709,23 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 | Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
 | Git LFS | When real assets arrive | Not needed for placeholders |
 
+### Follow-ups from implemented slices
+
+Decisions taken during implementation on the user's behalf, and review findings deliberately deferred. Each one names when it must be checked, so none of them surfaces unexpectedly.
+
+| Item | Origin | Check when | Notes |
+|---|---|---|---|
+| Kills in the defeat frame | Basic attack (ruling) | XP slice | The skill tick still runs in the frame the player dies, so enemies can die then. Harmless now; once step 7 awards XP and Gold, make sure the death frame grants nothing (a run end takes precedence) |
+| Swing visual timed with `Time.time` | Basic attack (ruling) | `PauseController` | `MeleeArcView` and `PlayerHitFeedback` use real time, not run time; decide whether visuals freeze or finish during pause |
+| Swing visual inherits the player's scale | Basic attack (ruling) | When the player is scaled or flipped | Uniform scale 1 today. A non-uniform scale would make the fan stop matching the hit area; a negative-scale flip is harmless (the fan is symmetric) |
+| No catch-up swings after a long frame | Basic attack (ruling) | Attack-speed passives | At most one swing per tick, the next scheduled from that tick. Fine at current cooldowns; revisit if very short cooldowns are ever reached |
+| Near-zero joystick input gives a zero facing | Basic attack (ruling) | If a custom stick or deadzone change is made | `PlayerMovement` keeps the last facing only for exactly zero input; the stick's deadzone prevents tiny non-zero input today |
+| Enemies hit in the defeat frame stay white | Basic attack (deferred minor) | XP slice or death effects | Behind the defeat overlay; cosmetic. Fixed together with the defeat-frame item above |
+| Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
+| Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |
+| Spec Tick signature wording | Basic attack (deferred minor) | Phase 3 skills | The implementation passes the state separately, like `EnemyTickBehaviour`; the spec text omits it |
+| Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
+
 ### Design-dependent items
 
 | Item | Notes |

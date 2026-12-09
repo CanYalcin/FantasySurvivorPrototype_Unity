@@ -81,7 +81,7 @@ The user chose A.
 
 ### 7.4 Feedback
 
-- **Swing visual:** a component on the player listens to the basic attack's `Activated` event and shows a translucent fan mesh matching the reach and angle, rotated to the swing direction, for about 0.15 seconds. The mesh is generated in code and rebuilt only when the reach or angle changes. The component is enabled only while the arc is showing.
+- **Swing visual:** a component on the player listens to the basic attack's `Activated` event and shows a translucent fan mesh matching the reach and angle, rotated to the swing direction, for about 0.25 seconds (lengthened from 0.15 s after the user's first Editor playtest: the swing was on screen too briefly). The mesh is generated in code and rebuilt only when the reach or angle changes. The component is enabled only while the arc is showing.
 - **Enemy hit flash:** the enemy's sprite turns white for about 0.1 seconds of run time, then returns to its tint. The flash is timed in the enemy's own tick; there is no separate `Update`.
 
 ### 7.5 Tick order
@@ -115,5 +115,5 @@ The expanded developer panel gains a read-only basic attack row: damage, reach, 
 ## 9. Left to the builder
 
 - Exact file names and folders within the existing layout.
-- The swing visual's colour and fan resolution, within "translucent, matches the hit area, about 0.15 seconds".
+- The swing visual's colour and fan resolution, within "translucent, matches the hit area, about 0.25 seconds".
 - Whether `SkillTickContext` passes the `EnemySystem` itself or its registry plus a damage delegate, as long as damage goes through `EnemySystem.ApplyDamage`.
