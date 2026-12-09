@@ -1138,6 +1138,7 @@ MonoBehaviour:
   m_PlayerHealth: {fileID: 1603757857}
   m_EnemyPrefab: {fileID: 1137154754766407331, guid: 3d8e7826f72c05e44803faae321e4f8c, type: 3}
   m_EnemyContainer: {fileID: 770078251}
+  m_BasicAttack: {fileID: 11400000, guid: d0169b2e9e9480d45b4d17324c6f9e43, type: 2}
   m_PlayerHitFeedback: {fileID: 1603757858}
   m_HealthBar: {fileID: 266912944}
   m_LowHealthOverlay: {fileID: 800716201}

@@ -1,3 +1,4 @@
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Runtime
@@ -28,6 +29,10 @@ namespace Game.Runtime
         [Tooltip("Parent for pooled enemy instances.")]
         private Transform m_EnemyContainer;
 
+        [SerializeField]
+        [Tooltip("The character's built-in basic attack (the prototype has one fixed character).")]
+        private SkillDefinition m_BasicAttack;
+
         [Header("Feedback and HUD")]
         [SerializeField]
         private PlayerHitFeedback m_PlayerHitFeedback;
@@ -49,15 +54,22 @@ namespace Game.Runtime
             // Fails fast with App's error message if the application bootstrap did not complete.
             _ = App.Services;
 
-            if (m_Player == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null ||
+            if (m_Player == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null)
             {
-                Debug.LogError("[StageRoot] A player, enemy, feedback or HUD reference is not assigned.", this);
+                Debug.LogError("[StageRoot] A player, enemy, skill, feedback or HUD reference is not assigned.", this);
                 enabled = false;
                 return;
             }
 
-            Run = new RunSession(m_Player, m_PlayerHealth, new EnemySystem(m_EnemyPrefab, m_EnemyContainer));
+            var skills = new SkillSystem();
+            if (skills.Add(m_BasicAttack) == null)
+            {
+                enabled = false;
+                return;
+            }
+
+            Run = new RunSession(m_Player, m_PlayerHealth, new EnemySystem(m_EnemyPrefab, m_EnemyContainer), skills);
 
             m_PlayerHitFeedback.Initialize(m_PlayerHealth);
             m_HealthBar.Initialize(m_PlayerHealth);
