@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.8  
+**Version:** 0.9  
 **Last updated:** 2026-12-09  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -95,7 +95,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | XP expectations | About Level 33–35 at baseline; about Level 40 with XP bonuses; no level cap | [Agreed]; curve [Open] |
 | Level-up fallback | Heal or Gold in the normal level-up interface when no normal progression options remain | [Agreed]; amounts [Open] |
 | Defence | Generic armour/defence: DamageTaken = BaseDamage × 100 / (100 + Defence) | [Agreed]; values [Open] |
-| Gameplay HUD | Health, level and XP bar, run Gold, timer, skill and passive icons, pause button, boss health bar, off-screen boss indicators; safe-area aware | [Agreed]; layout [Open] |
+| Gameplay HUD | Health, level and XP bar, run Gold, timer, skill and passive icons, pause button, boss health bar, off-screen boss indicators; safe-area aware | [Agreed]; health bar above the player and XP bar at the top agreed; the rest of the layout [Open] |
 | Enemies | 4 ordinary enemy types/behaviour samples | [Agreed] |
 | Mini-bosses | 1 mini-boss archetype, used at two encounters; second appearance numerically strengthened | [Agreed]; values [Open] |
 | Stage boss | 1 mandatory stage boss | [Agreed] |
@@ -516,6 +516,7 @@ Boundaries:
 - The gameplay HUD shows the health bar, the player level and XP bar, the run Gold counter (Section 5.13), the run timer, the icons of owned active skills and passives with their levels (1–5) and an evolved-form marker, and the pause button.
 - While a mini-boss or the stage boss is alive, a boss health bar is shown. Off-screen bosses are shown by direction indicators at the screen edge (Section 5.1).
 - No cooldown indicators on skill icons, kill counter, or minimap.
+- The player's health bar sits above the character's head and moves with it; the XP bar spans the top of the screen with the level at its right end. **[Open]** The placement of the remaining elements.
 - **Damage feedback** stays readable without making the game hard to play when many enemies hit in quick succession:
   - a brief, subtle tint on the player character only, with no full-screen flash;
   - rate-limited to at most about once every 0.3 seconds, which stays within the accessibility guideline of no more than three flashes per second;
@@ -812,6 +813,7 @@ Completion of these criteria triggers a review and a separate decision about the
 47. **Controls:** automatic attacks only; the joystick is the only direct gameplay control, usable with either hand from the full-width lower safe area, invisible while idle; its device-accepted feel is preserved.
 48. **Test device:** Redmi Note 8 Pro.
 49. **Prototype character:** a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; no knockback in the prototype (knockback and knockback-increasing skills are possible later).
+50. **HUD placement:** the player's health bar above the character's head; the XP bar along the top of the screen with the level at its right end.
 
 ### Working Proposals to validate through playtesting or review
 
