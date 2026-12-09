@@ -729,6 +729,12 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Collected pickups removed immediately | XP pickups (ruling) | If another system iterates pickups during their tick | `PickupSystem` swap-removes while iterating backwards instead of deferring despawns; add deferral if a second iterator appears |
 | Level-ups only accumulate | XP pickups (design) | Phase 3 (level-up interface) | `RunState.PendingLevelUps` counts them; the interface must consume the queue and pause the game |
 | Pickup cap and merge values | XP pickups (design) | Device profiling | Starting values in Section 7.8 are placeholders |
+| Pulled pickups must outrun the player | XP pickups (deferred minor) | Phase 3 (StatBlock) or any player speed change | `PickupSettings.MaxSpeed` (12) must stay above the player's move speed (5); nothing checks it yet |
+| XP can be added after the run ends | XP pickups (deferred minor) | Phase 3 (level-up interface) | `RunSession.AddXp` does not check the run phase; only the developer "+XP" button can call it after defeat today. Gate it before level-ups open the choice interface |
+| XP reward under the "Placeholder visuals" heading | XP pickups (deferred minor) | Next edit of `EnemyDefinition` | Inspector heading order only |
+| Unused `PickupTiers.TierCount` and `Pickup.IsActive` | XP pickups (deferred minor) | Next edit of the pickup code | Delete or use them to validate the tier arrays |
+| Merge partner search is linear | XP pickups (deferred minor) | Device profiling with thousands of pickups | 16 donors × a full scan per frame; fine at the 300 cap |
+| A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
 | Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |
 | Spec Tick signature wording | Basic attack (deferred minor) | Phase 3 skills | The implementation passes the state separately, like `EnemyTickBehaviour`; the spec text omits it |
