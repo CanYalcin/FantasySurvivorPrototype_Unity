@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07024b9a843bced4c8ccae67aa8f2d34, type: 3}
   m_Name: MeleeArcBehaviour
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MeleeArcBehaviour
+  m_ActiveSeconds: 0.25
   m_Levels:
   - Damage: 10
     Cooldown: 1.2

@@ -19,12 +19,15 @@ namespace Game.Runtime
         public SkillBehaviourState State { get; }
         internal SkillTickBehaviour Behaviour { get; }
 
-        /// <summary>Raised when the skill fires: direction, reach and arc angle in degrees. Views listen to it.</summary>
-        public event Action<Vector2, float, float> Activated;
+        /// <summary>
+        /// Raised when the skill fires: direction, reach, arc angle in degrees and how long its hit area stays active,
+        /// in seconds. Views listen to it.
+        /// </summary>
+        public event Action<Vector2, float, float, float> Activated;
 
-        internal void RaiseActivated(Vector2 direction, float reach, float angleDegrees)
+        internal void RaiseActivated(Vector2 direction, float reach, float angleDegrees, float activeSeconds)
         {
-            Activated?.Invoke(direction, reach, angleDegrees);
+            Activated?.Invoke(direction, reach, angleDegrees, activeSeconds);
         }
     }
 }

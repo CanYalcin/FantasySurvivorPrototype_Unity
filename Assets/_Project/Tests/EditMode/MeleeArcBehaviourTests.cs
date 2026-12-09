@@ -22,7 +22,8 @@ namespace Game.Tests
         private SkillDefinition m_Skill;
         private SkillSystem m_Skills;
         private SkillInstance m_Instance;
-        private readonly List<(Vector2 direction, float reach, float angle)> m_Swings = new List<(Vector2, float, float)>();
+        private readonly List<(Vector2 direction, float reach, float angle, float duration)> m_Swings =
+            new List<(Vector2, float, float, float)>();
 
         [SetUp]
         public void SetUp()
@@ -44,7 +45,7 @@ namespace Game.Tests
             m_Skill = CreateSkill(m_Arc);
             m_Skills = new SkillSystem();
             m_Instance = m_Skills.Add(m_Skill);
-            m_Instance.Activated += (direction, reach, angle) => m_Swings.Add((direction, reach, angle));
+            m_Instance.Activated += (direction, reach, angle, duration) => m_Swings.Add((direction, reach, angle, duration));
         }
 
         [TearDown]
@@ -57,11 +58,12 @@ namespace Game.Tests
             Object.DestroyImmediate(m_Arc);
         }
 
-        /// <summary>A melee arc whose Level 1 is the prototype's 10 damage, 1.2 s, reach 2, 120°.</summary>
+        /// <summary>A melee arc whose Level 1 is the prototype's 10 damage, 1.2 s, reach 2, 120°, active 0.25 s.</summary>
         internal static MeleeArcBehaviour CreateLevelOneArc()
         {
             var arc = ScriptableObject.CreateInstance<MeleeArcBehaviour>();
             var serialized = new SerializedObject(arc);
+            serialized.FindProperty("m_ActiveSeconds").floatValue = 0.25f;
             SerializedProperty levels = serialized.FindProperty("m_Levels");
             levels.arraySize = 5;
             for (int i = 0; i < 5; i++)
@@ -89,9 +91,9 @@ namespace Game.Tests
 
         private Enemy Spawn(float x, float y) => m_Enemies.Spawn(m_EnemyDefinition, new Vector2(x, y));
 
-        private void Tick(float runTime, Vector2 facing, float deltaTime = k_Frame)
+        private void Tick(float runTime, Vector2 facing, float deltaTime = k_Frame, Vector2 playerPosition = default)
         {
-            m_Skills.Tick(new SkillTickContext(Vector2.zero, facing, m_Enemies, runTime), deltaTime);
+            m_Skills.Tick(new SkillTickContext(playerPosition, facing, m_Enemies, runTime), deltaTime);
         }
 
         [Test]
@@ -133,6 +135,72 @@ namespace Game.Tests
             Assert.That(m_Swings[0].direction, Is.EqualTo(Vector2.right));
             Assert.That(m_Swings[0].reach, Is.EqualTo(2f));
             Assert.That(m_Swings[0].angle, Is.EqualTo(120f));
+            Assert.That(m_Swings[0].duration, Is.EqualTo(0.25f));
+        }
+
+        [Test]
+        public void EnemyEnteringDuringTheActiveWindowIsHit()
+        {
+            Tick(0f, Vector2.right);
+            Enemy late = Spawn(1f, 0f);
+
+            Tick(0.2f, Vector2.right);
+
+            Assert.That(late.IsDead, Is.True);
+        }
+
+        [Test]
+        public void EnemyEnteringAfterTheActiveWindowIsNotHit()
+        {
+            Tick(0f, Vector2.right);
+            Enemy late = Spawn(1f, 0f);
+
+            Tick(0.26f, Vector2.right);
+
+            Assert.That(late.CurrentHealth, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void EachEnemyIsHitOncePerSwing()
+        {
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_MaxHealth").floatValue = 30f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Enemy tough = Spawn(1f, 0f);
+
+            Tick(0f, Vector2.right);
+            Tick(0.05f, Vector2.right);
+            Tick(0.2f, Vector2.right);
+            Assert.That(tough.CurrentHealth, Is.EqualTo(20f));
+
+            Tick(1.2f, Vector2.right);
+            Assert.That(tough.CurrentHealth, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void DirectionIsLockedAtSwingStart()
+        {
+            Tick(0f, Vector2.right);
+            Enemy up = Spawn(0f, 1f);
+            Enemy right = Spawn(1f, 0f);
+
+            Tick(0.1f, Vector2.up); // the player turned during the swing
+
+            Assert.That(up.CurrentHealth, Is.EqualTo(10f));
+            Assert.That(right.IsDead, Is.True);
+        }
+
+        [Test]
+        public void ArcFollowsThePlayerPosition()
+        {
+            Tick(0f, Vector2.right);
+            Enemy ahead = Spawn(6f, 0f);
+            Enemy leftBehind = Spawn(1f, 0f);
+
+            Tick(0.1f, Vector2.right, playerPosition: new Vector2(5f, 0f));
+
+            Assert.That(ahead.IsDead, Is.True);
+            Assert.That(leftBehind.CurrentHealth, Is.EqualTo(10f));
         }
 
         [Test]

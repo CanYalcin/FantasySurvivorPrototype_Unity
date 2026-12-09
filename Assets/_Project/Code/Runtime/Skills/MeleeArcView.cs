@@ -15,7 +15,6 @@ namespace Game.Runtime
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class MeleeArcView : MonoBehaviour
     {
-        private const float k_Duration = 0.25f; // lengthened from 0.15 s after the first Editor playtest
         private const int k_Segments = 24;
 
         [SerializeField]
@@ -28,6 +27,7 @@ namespace Game.Runtime
         private float m_Reach;
         private float m_Angle;
         private float m_ShowTime;
+        private float m_Duration;
 
         /// <summary>
         /// Fills <paramref name="mesh"/> with a fan facing local +X: a centre vertex and <c>segments + 1</c> rim
@@ -82,7 +82,8 @@ namespace Game.Runtime
                 Destroy(m_Mesh);
         }
 
-        private void OnActivated(Vector2 direction, float reach, float angleDegrees)
+        // Shown for the arc's active window, so the visible fan is exactly where and when enemies are hit.
+        private void OnActivated(Vector2 direction, float reach, float angleDegrees, float activeSeconds)
         {
             if (reach != m_Reach || angleDegrees != m_Angle)
             {
@@ -97,13 +98,14 @@ namespace Game.Runtime
 
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
             m_ShowTime = Time.time;
+            m_Duration = activeSeconds;
             m_Renderer.enabled = true;
             enabled = true;
         }
 
         private void LateUpdate()
         {
-            if (Time.time - m_ShowTime < k_Duration)
+            if (Time.time - m_ShowTime < m_Duration)
                 return;
 
             m_Renderer.enabled = false;

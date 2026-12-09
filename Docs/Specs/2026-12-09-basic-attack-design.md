@@ -18,6 +18,7 @@ The player can be hurt but cannot fight back. This slice gives the prototype cha
 - Its reach and area are tuned so that the player can kill enemies before dying.
 - **No knockback in the prototype.** Knockback, and skills that increase knockback distance, are possible after the prototype.
 - Structure: a minimal skill system following the enemy behaviour pattern (approach A below).
+- **Active window (after the first device playtest, 2026-12-09):** the arc first dealt its damage in a single frame while its visual stayed on screen, so enemies walking into the visible arc were not hit. The user asked for the attack to work as in comparable games and delegated the choice. Comparable survivor-likes keep a slash's hit area active for as long as its visual and hit each enemy at most once per attack; the hit area is usually the slash shape itself, not a swept blade (a physically swept weapon, as in Brotato, is the exception). Decision: the arc stays active for 0.25 s, matching the visual; every living enemy whose centre is inside it during that window is hit once per swing; the direction is locked at swing start, and the arc follows the player's position. A swept rectangular blade was considered and rejected: it misses enemies that step in behind the blade, which is the problem being fixed, and it costs the same per frame. A sword-swing animation can be layered on the arc later without changing the hit rule.
 
 ## 3. Goals
 
@@ -69,7 +70,8 @@ The user chose A.
   - Per-level table of five entries: damage, cooldown (seconds), reach (world units), arc angle (degrees).
   - Level 1 prototype values: damage 10, cooldown 1.2, reach 2.0, angle 120°. With the Chaser's 10 health, one hit kills a Chaser, as is common for the swarm enemy.
   - Cooldown rationale (user asked for a slower start, 2026-12-09): comparable starting melee attacks swing about every 1.1–1.7 seconds (Vampire Survivors' Whip 1.35 s; HoloCure's Scythe Swing about 1.67 s; Brotato's Sword about 1.1–1.3 s). 1.2 s sits in that band, slightly fast because the basic attack is the only damage source early, and leaves room for attack speed: +50% attack speed gives 0.8 s.
-  - When the cooldown has elapsed, it swings: every living enemy inside the arc takes the damage once, the next swing is scheduled, and `Activated` is raised with the direction, reach and angle. The first swing happens at run start.
+  - When the cooldown has elapsed, it swings: the direction is locked to the facing, the next swing is scheduled, and `Activated` is raised with the direction, reach, angle and active duration. The first swing happens at run start.
+  - The arc then stays active for `ActiveSeconds` (0.25 s, a behaviour setting). On every tick of that window, each living enemy inside the arc that this swing has not hit yet takes the damage; the arc is centred on the player's current position. A per-swing hit set, reused across swings, keeps each enemy to one hit per swing.
   - It swings even when no enemy is inside, so the rhythm stays readable.
 
 ### 7.3 Enemy damage and death
@@ -81,7 +83,7 @@ The user chose A.
 
 ### 7.4 Feedback
 
-- **Swing visual:** a component on the player listens to the basic attack's `Activated` event and shows a translucent fan mesh matching the reach and angle, rotated to the swing direction, for about 0.25 seconds (lengthened from 0.15 s after the user's first Editor playtest: the swing was on screen too briefly). The mesh is generated in code and rebuilt only when the reach or angle changes. The component is enabled only while the arc is showing.
+- **Swing visual:** a component on the player listens to the basic attack's `Activated` event and shows a translucent fan mesh matching the reach and angle, rotated to the swing direction, for the arc's active window (0.25 s; lengthened from 0.15 s after the user's first Editor playtest, then tied to the active window after the device playtest). The mesh is generated in code and rebuilt only when the reach or angle changes. The component is enabled only while the arc is showing.
 - **Enemy hit flash:** the enemy's sprite turns white for about 0.1 seconds of run time, then returns to its tint. The flash is timed in the enemy's own tick; there is no separate `Update`.
 
 ### 7.5 Tick order
