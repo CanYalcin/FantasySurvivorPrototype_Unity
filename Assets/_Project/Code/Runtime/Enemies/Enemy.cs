@@ -77,6 +77,10 @@ namespace Game.Runtime
                 return false;
             }
 
+            // Awake does not run for instances created in EditMode tests; every life starts here, so cache it here too.
+            if (m_Transform == null)
+                m_Transform = transform;
+
             m_Definition = definition;
             m_Behaviour = behaviour;
             m_BehaviourState = behaviour.CreateState();
@@ -95,7 +99,10 @@ namespace Game.Runtime
         internal void Tick(in EnemyTickContext context, float deltaTime)
         {
             m_Behaviour.Tick(this, m_BehaviourState, context, deltaTime);
-            TryContactDamage(context);
+
+            // An enemy its behaviour removed this tick (for example an exploder) deals no contact damage as well.
+            if (!IsDespawnPending)
+                TryContactDamage(context);
         }
 
         // After movement, so contact uses this frame's position (TECHNICAL_DESIGN.md, Section 9.1).

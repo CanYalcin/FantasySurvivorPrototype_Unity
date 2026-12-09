@@ -34,6 +34,13 @@ namespace Game.Runtime
             if (Controller.State != RunState.Playing)
                 return;
 
+            // Damage from outside the tick (developer tools) can kill between frames; end before anything simulates.
+            if (PlayerHealth.IsDead)
+            {
+                Controller.EndRun(RunOutcome.Defeat);
+                return;
+            }
+
             RunTime += deltaTime;
             m_Movement.Tick(deltaTime);
             PlayerHealth.Tick(deltaTime);

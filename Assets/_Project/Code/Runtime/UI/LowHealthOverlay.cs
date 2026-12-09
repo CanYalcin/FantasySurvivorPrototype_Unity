@@ -59,7 +59,9 @@ namespace Game.Runtime
 
         private void OnHealthChanged(float current, float maximum)
         {
-            bool show = current / maximum < k_Threshold;
+            // The cast rounds to float; without it the runtime may compare at higher precision, and exactly 30% would
+            // count as below the threshold.
+            bool show = (float)(current / maximum) < k_Threshold;
             if (m_Overlay != null && m_Overlay.enabled != show)
                 m_Overlay.enabled = show;
         }

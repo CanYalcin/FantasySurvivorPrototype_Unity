@@ -46,6 +46,16 @@ namespace Game.Runtime
             }
         }
 
+        /// <summary>
+        /// Converts a margin in dp to canvas units. An unknown dpi (0 or NaN) counts as 160 and a non-positive canvas
+        /// scale as 1, so the margin is never zero or infinite.
+        /// </summary>
+        public static float MarginInCanvasUnits(float marginDp, float dpi, float canvasScale)
+        {
+            float pixels = marginDp * (dpi > 0f ? dpi : k_BaselineDpi) / k_BaselineDpi;
+            return pixels / (canvasScale > 0f ? canvasScale : 1f);
+        }
+
         private float CanvasScale()
         {
             return m_Canvas != null && m_Canvas.scaleFactor > 0f ? m_Canvas.scaleFactor : 1f;
@@ -62,9 +72,8 @@ namespace Game.Runtime
             m_Rect.anchorMax = safeArea.max / screenSize;
 
             // Offsets are in canvas units, so convert the margin from screen pixels by the canvas scale factor.
-            float dpi = Screen.dpi > 0f ? Screen.dpi : k_BaselineDpi;
             float scale = CanvasScale();
-            float margin = m_ExtraMarginDp * dpi / k_BaselineDpi / scale;
+            float margin = MarginInCanvasUnits(m_ExtraMarginDp, Screen.dpi, scale);
             m_Rect.offsetMin = new Vector2(margin, margin);
             m_Rect.offsetMax = new Vector2(-margin, -margin);
 
