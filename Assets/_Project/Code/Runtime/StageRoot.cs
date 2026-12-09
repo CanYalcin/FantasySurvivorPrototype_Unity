@@ -19,6 +19,9 @@ namespace Game.Runtime
         private PlayerMovement m_Player;
 
         [SerializeField]
+        private PlayerHealth m_PlayerHealth;
+
+        [SerializeField]
         private Enemy m_EnemyPrefab;
 
         [SerializeField]
@@ -33,19 +36,19 @@ namespace Game.Runtime
             // Fails fast with App's error message if the application bootstrap did not complete.
             _ = App.Services;
 
-            if (m_Player == null || m_EnemyPrefab == null || m_EnemyContainer == null)
+            if (m_Player == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null)
             {
-                Debug.LogError("[StageRoot] Player, enemy prefab or enemy container reference is not assigned.", this);
+                Debug.LogError("[StageRoot] Player, player health, enemy prefab or enemy container reference is not assigned.", this);
                 enabled = false;
                 return;
             }
 
-            Run = new RunSession(m_Player, new EnemySystem(m_EnemyPrefab, m_EnemyContainer));
+            Run = new RunSession(m_Player, m_PlayerHealth, new EnemySystem(m_EnemyPrefab, m_EnemyContainer));
         }
 
         private void Update()
         {
-            // Run-state and pause gating are added with RunController and PauseController.
+            // RunSession stops simulating once the run has ended; pause gating is added with PauseController.
             Run.Tick(Time.deltaTime);
         }
     }

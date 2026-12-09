@@ -1,0 +1,92 @@
+using System;
+using Game.Core;
+using UnityEngine;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// The player's health, regeneration and defence (TECHNICAL_DESIGN.md, Sections 7.1 and 7.3). All damage to the
+    /// player goes through <see cref="TakeDamage"/>, which applies the defence reduction.
+    /// </summary>
+    /// <remarks>
+    /// The rules live in <see cref="Health"/>; this component only reads Inspector values and raises events. It has
+    /// no <c>Update()</c>: <see cref="RunSession"/> calls <see cref="Tick"/>. The values are prototype values held
+    /// here, like the move speed on <see cref="PlayerMovement"/>, until the player stat model exists (Section 7.2).
+    /// </remarks>
+    [DisallowMultipleComponent]
+    public sealed class PlayerHealth : MonoBehaviour
+    {
+        [SerializeField, Min(1f)]
+        [Tooltip("Prototype value.")]
+        private float m_MaxHealth = 100f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Health per second. Prototype value.")]
+        private float m_RegenerationPerSecond = 0.5f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Damage reduction: 100 defence halves incoming damage. Prototype value.")]
+        private float m_Defence;
+
+        private Health m_Health;
+
+        public float Current => m_Health.Current;
+        public float Maximum => m_Health.Maximum;
+        public bool IsDead => m_Health.IsDead;
+
+        /// <summary>Raised with (current, maximum) whenever health changes.</summary>
+        public event Action<float, float> HealthChanged;
+
+        /// <summary>Raised with the damage actually taken, when it is above zero.</summary>
+        public event Action<float> Damaged;
+
+        /// <summary>Raised once, on the hit that kills.</summary>
+        public event Action Died;
+
+#if GAME_DEVTOOLS
+        /// <summary>Development builds only: while true, damage is ignored. Set by the developer tools.</summary>
+        public bool IsInvulnerable { get; set; }
+#endif
+
+        private void Awake()
+        {
+            m_Health = new Health(m_MaxHealth);
+        }
+
+        /// <summary>Regenerates health. Called by RunSession after player movement.</summary>
+        public void Tick(float deltaTime)
+        {
+            if (m_Health.Regenerate(m_RegenerationPerSecond, deltaTime) > 0f)
+                HealthChanged?.Invoke(m_Health.Current, m_Health.Maximum);
+        }
+
+        /// <summary>The single damage path. Returns the damage actually taken after defence.</summary>
+        public float TakeDamage(float baseDamage)
+        {
+#if GAME_DEVTOOLS
+            if (IsInvulnerable)
+                return 0f;
+#endif
+            float taken = m_Health.ApplyDamage(baseDamage, m_Defence);
+            if (taken <= 0f)
+                return 0f;
+
+            Damaged?.Invoke(taken);
+            HealthChanged?.Invoke(m_Health.Current, m_Health.Maximum);
+            if (m_Health.IsDead)
+                Died?.Invoke();
+
+            return taken;
+        }
+
+        /// <summary>Heals up to the maximum; the excess is wasted. Returns the amount actually healed.</summary>
+        public float Heal(float amount)
+        {
+            float healed = m_Health.Heal(amount);
+            if (healed > 0f)
+                HealthChanged?.Invoke(m_Health.Current, m_Health.Maximum);
+
+            return healed;
+        }
+    }
+}
