@@ -9,7 +9,7 @@ namespace Game.Tests
         [Test]
         public void StartsPlaying()
         {
-            Assert.That(new RunController().State, Is.EqualTo(RunState.Playing));
+            Assert.That(new RunController().Phase, Is.EqualTo(RunPhase.Playing));
         }
 
         [Test]
@@ -21,7 +21,7 @@ namespace Game.Tests
             controller.Ended += outcome => { calls++; received = outcome; };
 
             Assert.That(controller.EndRun(RunOutcome.Defeat), Is.True);
-            Assert.That(controller.State, Is.EqualTo(RunState.Ended));
+            Assert.That(controller.Phase, Is.EqualTo(RunPhase.Ended));
             Assert.That(controller.Outcome, Is.EqualTo(RunOutcome.Defeat));
             Assert.That(calls, Is.EqualTo(1));
             Assert.That(received, Is.EqualTo(RunOutcome.Defeat));

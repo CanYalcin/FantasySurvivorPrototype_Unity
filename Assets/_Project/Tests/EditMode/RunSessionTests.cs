@@ -73,7 +73,7 @@ namespace Game.Tests
             m_Session.Tick(0.25f);
 
             Assert.That(m_Session.RunTime, Is.EqualTo(0.25f).Within(1e-6f));
-            Assert.That(m_Session.Controller.State, Is.EqualTo(RunState.Playing));
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Playing));
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace Game.Tests
 
             m_Session.Tick(0.25f);
 
-            Assert.That(m_Session.Controller.State, Is.EqualTo(RunState.Ended));
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
             Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Defeat));
             Assert.That(m_Session.RunTime, Is.EqualTo(0f));
         }

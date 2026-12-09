@@ -33,7 +33,7 @@ namespace Game.Runtime
 
         public void Tick(float deltaTime)
         {
-            if (Controller.State != RunState.Playing)
+            if (Controller.Phase != RunPhase.Playing)
                 return;
 
             // Damage from outside the tick (developer tools) can kill between frames; end before anything simulates.

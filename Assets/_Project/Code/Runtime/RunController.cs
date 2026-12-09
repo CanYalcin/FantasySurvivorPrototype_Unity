@@ -2,7 +2,7 @@ using System;
 
 namespace Game.Runtime
 {
-    public enum RunState
+    public enum RunPhase
     {
         Playing,
         Ended,
@@ -24,9 +24,9 @@ namespace Game.Runtime
     /// </remarks>
     public sealed class RunController
     {
-        public RunState State { get; private set; } = RunState.Playing;
+        public RunPhase Phase { get; private set; } = RunPhase.Playing;
 
-        /// <summary>How the run ended; meaningful only once <see cref="State"/> is Ended.</summary>
+        /// <summary>How the run ended; meaningful only once <see cref="Phase"/> is Ended.</summary>
         public RunOutcome Outcome { get; private set; }
 
         /// <summary>Raised once, when the run ends.</summary>
@@ -35,10 +35,10 @@ namespace Game.Runtime
         /// <summary>Ends the run. Returns false, and changes nothing, if the run has already ended.</summary>
         public bool EndRun(RunOutcome outcome)
         {
-            if (State == RunState.Ended)
+            if (Phase == RunPhase.Ended)
                 return false;
 
-            State = RunState.Ended;
+            Phase = RunPhase.Ended;
             Outcome = outcome;
             Ended?.Invoke(outcome);
             return true;
