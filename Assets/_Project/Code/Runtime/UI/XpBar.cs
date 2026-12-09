@@ -25,6 +25,9 @@ namespace Game.Runtime
         /// <summary>The bar's rectangle, for placing other overlays below it.</summary>
         public RectTransform Rect => (RectTransform)transform;
 
+        /// <summary>The level number's rectangle; the number is taller than the bar, so overlays clear it too.</summary>
+        public RectTransform LevelTextRect => m_LevelText != null ? m_LevelText.rectTransform : Rect;
+
         public void Initialize(RunState progress)
         {
             m_Progress = progress;

@@ -398,9 +398,13 @@ namespace Game.DevTools
             float y = Screen.height - safeArea.yMax + m_EdgeMargin;
             if (m_XpBar != null)
             {
-                // Below the XP bar, so the HUD keeps its full width. An overlay canvas's world corners are screen pixels.
+                // Below the XP bar and its level number, so the HUD keeps its full width. An overlay canvas's world
+                // corners are screen pixels with y up.
                 m_XpBar.Rect.GetWorldCorners(s_Corners);
-                y = Mathf.Max(y, Screen.height - s_Corners[0].y + k_Margin);
+                float bottom = s_Corners[0].y;
+                m_XpBar.LevelTextRect.GetWorldCorners(s_Corners);
+                bottom = Mathf.Min(bottom, s_Corners[0].y);
+                y = Mathf.Max(y, Screen.height - bottom + k_Margin);
             }
 
             if (!m_IsExpanded)
