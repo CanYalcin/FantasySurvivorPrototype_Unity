@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.7  
+**Version:** 0.8  
 **Last updated:** 2026-12-09  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -176,6 +176,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - This gives four active attack/skill components in total, counting the built-in basic attack.
 - The character develops skills rather than collecting conventional weapons.
 - The prototype uses one fixed character and one fixed Level 1 basic attack. The prototype's basic attack is not associated with an element. Character-dependent starting attacks are a full-game direction, not prototype content.
+- The prototype character is a **warrior**. Its basic attack is a **melee arc** swung automatically in the facing direction that hits every enemy inside it. Reach, arc angle, damage, and cooldown are tuned so that the player can kill approaching enemies before being overwhelmed; values remain [Open].
+- **[Deferred]** Knockback, and skills that increase knockback distance, are possible after the prototype; the prototype has no knockback.
 
 ### Damage and enemy contact
 

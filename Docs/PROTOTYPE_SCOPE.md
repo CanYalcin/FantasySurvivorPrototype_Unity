@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.7  
+**Version:** 0.8  
 **Last updated:** 2026-12-09  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -86,7 +86,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Play area | One bounded stage play area (crossing it takes roughly 40–120 s) with small static obstacles; distant enemies removed, distant bosses moved near the player | [Agreed]; sizes, thresholds, and edge visuals [Open] |
 | Stage | One 15-minute reference stage | [Agreed]; pacing is a [Working Proposal] |
 | Run | One fresh play attempt through the test stage at a time | [Agreed] |
-| Characters | One playable character with one fixed, non-elemental Level 1 basic attack | [Agreed] |
+| Characters | One playable warrior character with one fixed, non-elemental Level 1 basic attack: a melee arc in the facing direction | [Agreed]; values [Open] |
 | Active skill loadout | 4 total slots: built-in basic attack plus up to 3 acquired skills | [Agreed] |
 | Acquired skill pool | 5 additional skills: Fire, Ice, Wind, Earth/Stone, and one non-elemental | [Agreed]; specific skills [Open] |
 | Passive loadout | 4 slots | [Agreed] |
@@ -185,7 +185,7 @@ Everything in this section is required for prototype completion unless an item i
 **Status:** [Agreed] unless marked
 
 - Automatic attacks; no manual attack button.
-- The character begins with one built-in Level 1 basic attack.
+- The character begins with one built-in Level 1 basic attack. The prototype character is a warrior whose basic attack is a melee arc swung in the facing direction, hitting every enemy inside it; it has no knockback.
 - Up to three additional acquired skills may be selected, for four active skill slots in total including the basic attack.
 - **[Working Proposal]** Skills use different attack/targeting patterns. The prototype includes a small representative set, such as nearest-target, random-target, fixed-direction, and/or area attacks; not every pattern is required if it adds unnecessary work.
 - Fixed-direction attacks use the character's current/last facing or movement direction, not an arbitrary world axis.
@@ -745,6 +745,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Back-action behaviour on the Main Menu.
 - **[Open]** Frame-rate target and enemy-count performance target (test device: Redmi Note 8 Pro).
 - **[Deferred]** Full character roster and character-specific basic attacks.
+- **[Deferred]** Knockback, and skills that increase knockback distance.
 - **[Deferred]** Full skill, passive, and evolution catalogue.
 - **[Deferred]** Full bestiary milestone rewards and global permanent-bonus caps.
 - **[Deferred]** Full achievement catalogue and platform achievement selection.
@@ -810,6 +811,7 @@ Completion of these criteria triggers a review and a separate decision about the
 46. **Gameplay HUD and feedback:** the agreed HUD contents (Section 5.15); rate-limited, player-only damage feedback; a static low-health edge tint; HUD and touch controls inside the device-reported safe area plus a margin.
 47. **Controls:** automatic attacks only; the joystick is the only direct gameplay control, usable with either hand from the full-width lower safe area, invisible while idle; its device-accepted feel is preserved.
 48. **Test device:** Redmi Note 8 Pro.
+49. **Prototype character:** a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; no knockback in the prototype (knockback and knockback-increasing skills are possible later).
 
 ### Working Proposals to validate through playtesting or review
 
