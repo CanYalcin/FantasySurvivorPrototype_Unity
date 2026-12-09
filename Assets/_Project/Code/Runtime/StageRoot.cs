@@ -59,6 +59,9 @@ namespace Game.Runtime
         private HealthBar m_HealthBar;
 
         [SerializeField]
+        private XpBar m_XpBar;
+
+        [SerializeField]
         private LowHealthOverlay m_LowHealthOverlay;
 
         [SerializeField]
@@ -77,7 +80,7 @@ namespace Game.Runtime
 
             if (m_Player == null || m_Camera == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
-                m_PlayerHitFeedback == null || m_HealthBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
+                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
                 m_MeleeArcView == null)
             {
                 Debug.LogError("[StageRoot] A player, enemy, skill, XP, feedback or HUD reference is not assigned.", this);
@@ -98,6 +101,7 @@ namespace Game.Runtime
 
             m_PlayerHitFeedback.Initialize(m_PlayerHealth);
             m_HealthBar.Initialize(m_PlayerHealth);
+            m_XpBar.Initialize(Run.Progress);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
             m_DefeatOverlay.Initialize(Run.Controller);
             m_MeleeArcView.Initialize(basicAttack);
