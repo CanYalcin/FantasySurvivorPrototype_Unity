@@ -46,7 +46,7 @@ namespace Game.Tests
         public void StartsEmptyAtLevelOne()
         {
             Assert.That(m_Fill.anchorMax.x, Is.EqualTo(0f));
-            Assert.That(m_Text.text, Is.EqualTo("Lv 1"));
+            Assert.That(m_Text.text, Is.EqualTo("1"));
         }
 
         [Test]
@@ -62,7 +62,7 @@ namespace Game.Tests
         {
             m_Progress.AddXp(6);
 
-            Assert.That(m_Text.text, Is.EqualTo("Lv 2"));
+            Assert.That(m_Text.text, Is.EqualTo("2"));
             Assert.That(m_Fill.anchorMax.x, Is.EqualTo(1f / 8f).Within(1e-5f));
         }
     }

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// The XP bar along the top of the safe area, with the level at its right end (GAME_DESIGN_OVERVIEW.md, Gameplay
+    /// The XP bar along the top of the safe area, with the level number large at its right end (GAME_DESIGN_OVERVIEW.md, Gameplay
     /// HUD; TECHNICAL_DESIGN.md, Section 7.9).
     /// </summary>
     /// <remarks>Updates on XP changes only, never every frame; the level text uses the allocation-free SetText.</remarks>
@@ -49,7 +49,7 @@ namespace Game.Runtime
             if (m_LevelText != null && m_Progress.Level != m_ShownLevel)
             {
                 m_ShownLevel = m_Progress.Level;
-                m_LevelText.SetText("Lv {0}", m_ShownLevel);
+                m_LevelText.SetText("{0}", m_ShownLevel);
             }
         }
     }

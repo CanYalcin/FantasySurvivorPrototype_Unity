@@ -37,7 +37,6 @@ namespace Game.Runtime
 
         public int Value { get; private set; }
         public bool IsPulled { get; internal set; }
-        public bool IsActive => RegistryIndex >= 0;
 
         public Vector2 Position
         {

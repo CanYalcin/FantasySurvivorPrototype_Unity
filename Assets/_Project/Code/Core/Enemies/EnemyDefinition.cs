@@ -40,11 +40,12 @@ namespace Game.Core
         [Tooltip("Seconds between this enemy's contact hits. Prototype value.")]
         private float m_ContactCooldown = 1f;
 
-        [Header("Placeholder visuals")]
+        [Header("Rewards")]
         [SerializeField, Min(0)]
         [Tooltip("XP of the pickup this enemy drops when killed; 0 drops nothing.")]
         private int m_XpReward = 1;
 
+        [Header("Placeholder visuals")]
         [SerializeField]
         private Color m_Tint = Color.white;
 
