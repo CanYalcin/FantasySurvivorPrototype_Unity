@@ -13,6 +13,10 @@ namespace Game.Runtime
     [DisallowMultipleComponent]
     public sealed class HealthBar : MonoBehaviour
     {
+        // Regeneration changes health every frame; smaller steps than this are not redrawn, so the canvas is not
+        // rebuilt every frame. Empty and full are always shown exactly.
+        private const float k_MinVisibleStep = 0.005f;
+
         [SerializeField]
         [Tooltip("Plain image stretched over the bar; its right anchor shows the current health fraction.")]
         private Image m_Fill;
@@ -38,7 +42,12 @@ namespace Game.Runtime
                 return;
 
             RectTransform rect = m_Fill.rectTransform;
-            rect.anchorMax = new Vector2(Mathf.Clamp01(current / maximum), rect.anchorMax.y);
+            float fraction = Mathf.Clamp01(current / maximum);
+            float shown = rect.anchorMax.x;
+            if (Mathf.Abs(fraction - shown) < k_MinVisibleStep && fraction > 0f && fraction < 1f)
+                return;
+
+            rect.anchorMax = new Vector2(fraction, rect.anchorMax.y);
         }
     }
 }
