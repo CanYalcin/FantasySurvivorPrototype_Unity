@@ -21,6 +21,10 @@ namespace Game.Runtime
         private const int k_DefaultPoolCapacity = 128;
         private const int k_MaxPoolSize = 1024;
 
+        // The on-screen test uses pickup centres; this margin covers the largest pickup sprite, so a pickup that is
+        // partly visible at the screen edge never merges away in view.
+        private const float k_OnScreenMargin = 0.5f;
+
         private readonly Pickup m_Prefab;
         private readonly Transform m_Container;
         private readonly PickupSettings m_Settings;
@@ -135,8 +139,12 @@ namespace Game.Runtime
 
         private bool IsCandidate(Pickup pickup, in PickupTickContext context)
         {
+            Rect visible = context.VisibleWorldArea;
+            Vector2 position = pickup.Position;
+            bool onScreen = position.x >= visible.xMin - k_OnScreenMargin && position.x <= visible.xMax + k_OnScreenMargin
+                && position.y >= visible.yMin - k_OnScreenMargin && position.y <= visible.yMax + k_OnScreenMargin;
             return !pickup.IsPulled
-                && !context.VisibleWorldArea.Contains(pickup.Position)
+                && !onScreen
                 && (pickup.Position - context.PlayerPosition).sqrMagnitude > m_Settings.MergeDistance * m_Settings.MergeDistance;
         }
 

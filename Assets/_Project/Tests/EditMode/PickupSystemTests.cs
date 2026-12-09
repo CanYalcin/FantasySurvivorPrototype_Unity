@@ -205,6 +205,20 @@ namespace Game.Tests
         }
 
         [Test]
+        public void PartlyVisiblePickupsDoNotMerge()
+        {
+            // Centres just outside the view's left edge (x = 15), far from the player: the sprites still show.
+            PickupSystem system = CreateSystem(softCap: 0);
+            system.Spawn(1, new Vector2(14.9f, 0f));
+            system.Spawn(1, new Vector2(14.6f, 0f));
+
+            for (int i = 0; i < 10; i++)
+                Tick(system, Vector2.zero, new Rect(15f, -3f, 10f, 6f));
+
+            Assert.That(system.ActiveCount, Is.EqualTo(2));
+        }
+
+        [Test]
         public void AtMostFourMergesPerFrame()
         {
             PickupSystem system = CreateSystem(softCap: 0);

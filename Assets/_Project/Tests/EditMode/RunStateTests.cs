@@ -36,6 +36,14 @@ namespace Game.Tests
         }
 
         [Test]
+        public void CurveNeverAsksForLessThanOneXp()
+        {
+            // A misconfigured asset must not make AddXp loop forever.
+            Assert.That(XpCurve.ToNextLevel(1, 0, 0), Is.EqualTo(1));
+            Assert.That(XpCurve.ToNextLevel(3, -5, 0), Is.EqualTo(1));
+        }
+
+        [Test]
         public void StartsAtLevelOneWithNoXp()
         {
             Assert.That(m_State.Level, Is.EqualTo(1));
