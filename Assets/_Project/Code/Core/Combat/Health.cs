@@ -12,16 +12,23 @@ namespace Game.Core
     {
         public Health(float maximum)
         {
+            Reset(maximum);
+        }
+
+        public float Current { get; private set; }
+        public float Maximum { get; private set; }
+        public bool IsDead { get; private set; }
+
+        /// <summary>Restores full health with a new maximum and clears death, so pooled owners reuse one pool.</summary>
+        public void Reset(float maximum)
+        {
             if (maximum <= 0f)
                 throw new ArgumentOutOfRangeException(nameof(maximum), maximum, "Maximum health must be positive.");
 
             Maximum = maximum;
             Current = maximum;
+            IsDead = false;
         }
-
-        public float Current { get; private set; }
-        public float Maximum { get; }
-        public bool IsDead { get; private set; }
 
         /// <summary>Applies damage reduced by defence. Returns the damage actually taken.</summary>
         public float ApplyDamage(float baseDamage, float defence)

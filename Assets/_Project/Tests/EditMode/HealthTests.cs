@@ -102,5 +102,28 @@ namespace Game.Tests
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new Health(0f));
         }
+
+        [Test]
+        public void ResetRestoresFullHealthAndClearsDeath()
+        {
+            var health = new Health(10f);
+            health.ApplyDamage(10f, 0f);
+
+            health.Reset(25f);
+
+            Assert.That(health.Current, Is.EqualTo(25f));
+            Assert.That(health.Maximum, Is.EqualTo(25f));
+            Assert.That(health.IsDead, Is.False);
+            Assert.That(health.ApplyDamage(5f, 0f), Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void ResetWithNonPositiveMaximumThrows()
+        {
+            var health = new Health(10f);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => health.Reset(0f));
+            Assert.Throws<ArgumentOutOfRangeException>(() => health.Reset(-1f));
+        }
     }
 }
