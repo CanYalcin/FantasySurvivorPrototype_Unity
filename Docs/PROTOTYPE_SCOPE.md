@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.6  
-**Last updated:** 2026-12-04  
+**Version:** 0.7  
+**Last updated:** 2026-12-09  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
 > This document describes the prototype, not the eventual full commercial game. The prototype is a deliberately small, reviewable slice of the intended game. Its completion does not mean the commercial game is finished or ready for store publication.
@@ -76,14 +76,14 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Area | Prototype target | Status |
 |---|---|---|
 | Genre | 2D top-down survivor-like / bullet heaven | [Agreed] |
-| Initial device | Android phone for hands-on testing | [Agreed] |
-| Orientation | Compare portrait and landscape | [Agreed]; final choice [Open] |
+| Initial device | Android phone for hands-on testing: Redmi Note 8 Pro | [Agreed] |
+| Orientation | Landscape primary; portrait also supported and playable | [Agreed]; final choice [Open] |
 | Rendering | 2D; no 2.5D/3D | [Agreed] |
 | Players | Single-player, offline | [Agreed] |
 | Main menu | Play and Settings; a title/logo may be displayed; no Shop button | [Agreed]; final title/logo [Open] |
 | Stage selection | One playable stage, access to the Shop, and navigation back to the Main Menu | [Agreed] |
 | Results | Shown after victory or defeat; continuing returns to Stage Selection | [Agreed] |
-| Arena | One open test arena; no enclosing arena walls | [Agreed] |
+| Play area | One bounded stage play area (crossing it takes roughly 40–120 s) with small static obstacles; distant enemies removed, distant bosses moved near the player | [Agreed]; sizes, thresholds, and edge visuals [Open] |
 | Stage | One 15-minute reference stage | [Agreed]; pacing is a [Working Proposal] |
 | Run | One fresh play attempt through the test stage at a time | [Agreed] |
 | Characters | One playable character with one fixed, non-elemental Level 1 basic attack | [Agreed] |
@@ -94,7 +94,8 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Evolutions | 2 paths: basic attack and 1 additional skill, each with one designated passive | [Agreed]; pairs [Open] |
 | XP expectations | About Level 33–35 at baseline; about Level 40 with XP bonuses; no level cap | [Agreed]; curve [Open] |
 | Level-up fallback | Heal or Gold in the normal level-up interface when no normal progression options remain | [Agreed]; amounts [Open] |
-| Defence | Generic armour/defence that reduces incoming damage | [Agreed]; formula [Open] |
+| Defence | Generic armour/defence: DamageTaken = BaseDamage × 100 / (100 + Defence) | [Agreed]; values [Open] |
+| Gameplay HUD | Health, level and XP bar, run Gold, timer, skill and passive icons, pause button, boss health bar, off-screen boss indicators; safe-area aware | [Agreed]; layout [Open] |
 | Enemies | 4 ordinary enemy types/behaviour samples | [Agreed] |
 | Mini-bosses | 1 mini-boss archetype, used at two encounters; second appearance numerically strengthened | [Agreed]; values [Open] |
 | Stage boss | 1 mandatory stage boss | [Agreed] |
@@ -166,13 +167,18 @@ Everything in this section is required for prototype completion unless an item i
 **Status:** [Agreed] unless marked
 
 - One controllable character.
-- Mobile virtual joystick.
-- Test both portrait and landscape layouts.
+- Mobile virtual joystick, usable with either hand: it starts anywhere in the full-width lower part of the safe area, appears at the touch point, and is invisible while idle. It is the only direct gameplay control. Its device-accepted feel is preserved.
+- Landscape is the primary design orientation and the reference for layout and UI. Portrait is also supported and playable; the orientation is not locked. Test both layouts.
 - Keep gameplay rules substantially the same between orientations.
 - **[Working Proposal]** Comparison hypothesis: keep the short side of the visible play area consistent in world units, then compare comfort, visibility, usable space, and potential future PC-port implications.
 - Calculate enemy spawn positions relative to camera-visible bounds so enemies enter from outside the visible screen.
-- Use an open arena without enclosing walls.
+- Use one bounded play area for the stage. Crossing it from edge to edge takes roughly 40–120 seconds at base movement speed. The player cannot leave it, and enemies spawn only inside it and never inside an obstacle.
+- Include small static obstacles that block movement. The player and enemies slide along them; enemies do not use pathfinding and may be held up by an obstacle until the player moves. Projectiles pass over obstacles. Stage design avoids long walls and enclosing shapes.
+- An ordinary enemy left off-screen and far from the player is removed silently (no rewards or death effect), and ordinary spawning refills the population. A mini-boss or stage boss left off-screen and far away is moved to an off-screen position near the player, keeping its health and state.
+- Off-screen bosses are shown by direction indicators at the screen edge.
 - Evaluate camera framing, spawn behaviour, and usable play area in each orientation.
+- **[Deferred]** Boss pathfinding; added only if obstacles trap a boss in practice.
+- **[Open]** Stage size, distance thresholds, play-area edge visuals, and camera behaviour near the edge.
 
 ### 5.2 Combat and damage
 
@@ -186,6 +192,7 @@ Everything in this section is required for prototype completion unless an item i
 - Automatic targeting must respect a practical skill range.
 - Ranged enemies must not hit the player from off-screen before entering the visible play area.
 - Melee enemies damage the player on contact.
+- Each enemy type defines a contact range that is longer than its stopping distance near the player, so enemies that reach the player can damage it while enemies held farther back in a crowd cannot.
 - Each enemy instance has its own contact-damage cooldown. There is no global invulnerability window after a hit; another enemy may damage the player independently.
 - Ranged and special enemies use their representative projectile or special attack behaviour with readable attack cues.
 - No elemental resistance system.
@@ -201,9 +208,10 @@ Everything in this section is required for prototype completion unless an item i
 - Ordinary enemies may drop health pickups/orbs at a low probability.
 - Mini-bosses provide a more reliable health pickup.
 - Damage cooldown is tracked per enemy instance; there is no global post-hit invulnerability window.
-- Generic armour/defence is required and must functionally reduce incoming damage.
+- Generic armour/defence is required and must functionally reduce incoming damage, using DamageTaken = BaseDamage × 100 / (100 + Defence). Defence never goes below zero. Health is tracked with fractional precision and displayed rounded.
+- Healing beyond maximum health is wasted; health pickups are still collected, and Heal can still be chosen, at full health.
 - No elemental resistance.
-- **[Open]** Regeneration rate, drop rules, healing amounts, and the armour/defence damage-reduction formula and values.
+- **[Open]** Regeneration rate, drop rules, healing amounts, and armour/defence values.
 
 ### 5.4 XP collection and progression budget
 
@@ -211,6 +219,7 @@ Everything in this section is required for prototype completion unless an item i
 
 - Enemies drop experience pickups.
 - The player has a base pickup radius. At least one passive increases XP pickup radius across its levels.
+- Active XP pickups have a high soft cap. Above it, only off-screen pickups far from the player merge with a nearby off-screen pickup, at that position, into one higher-tier pickup holding the combined XP. On-screen pickups and pickups being pulled toward the player never merge. XP is never deleted; if nothing can merge, the cap is temporarily exceeded.
 - XP progression expectations for the 15-minute reference stage:
   - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
   - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
@@ -328,6 +337,7 @@ Do not permanently bind behaviour to lore factions or creature identities. A bir
 - There is no automatic victory or automatic failure at 15:00, and no hard time limit in the prototype.
 - **Victory:** defeat every mini-boss and the stage boss that spawned during the stage. Victory grants the stage completion reward (Section 5.13).
 - **Defeat:** player health reaches zero, or the player confirms Abandon Run. Both use the same defeat/results flow and settlement rules.
+- If the run ends (defeat or victory) at the same moment a level-up is earned, the run end takes precedence and the level-up interface is not shown.
 
 Shorter stages (5, 10, or other durations) are not required in the first prototype.
 
@@ -428,7 +438,10 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 - Settings → the screen from which Settings was opened.
 - Pause menu → resumes gameplay.
 - Level-up selection → no effect. The back action must not close, dismiss, skip, or cancel the level-up interface; the player cannot resume gameplay without selecting an option.
-- **[Open]** Back-action behaviour on screens not listed above, such as the Main Menu, the Results screen, active gameplay without the pause menu open, and the Abandon Run confirmation dialog.
+- Active gameplay without the pause menu open → opens the pause menu.
+- Results → Continue (returns to Stage Selection).
+- Abandon Run confirmation dialog → cancels the dialog and returns to the pause menu. Any future confirmation dialog follows the same rule.
+- **[Open]** Back-action behaviour on the Main Menu.
 
 ### 5.13 Prototype shop and Gold
 
@@ -455,7 +468,7 @@ This is a limited, functional prototype shop, not the complete commercial game's
 
 1. **Initial wallet balance:** the player starts with a small amount of persistent Gold so the shop is usable from the beginning. It is granted when a fresh local player save is initialized. Resetting the local save creates a fresh save, so the normal initial balance is granted again.
 2. **Level-up fallback:** the Gold option in the Heal/Gold fallback (Section 5.5).
-3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object.
+3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object. Once the stage boss has spawned, ordinary enemies no longer award Gold; mini-bosses and the stage boss still do. This prevents unlimited Gold farming while the stage boss is kept alive. The Gold fallback still grants Gold on later level-ups; this is accepted because rising XP requirements make it slow, and a long farming session is checked during balancing.
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.
 
 - A development-only debug utility may set or override the Gold balance to test shop purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
@@ -495,6 +508,22 @@ Boundaries:
 - No backend, remote database, accounts, cloud saves, cloud synchronization, online services, or server credentials. Do not introduce a backend or database to support the prototype.
 - A person who clones the public repository and builds the project runs an independent local instance. It does not connect to or modify any private project database or service.
 - A development-only save reset/debug utility may exist for development and testing. It must not be exposed as a normal player feature. Resetting the local save creates a fresh save, which grants the normal initial wallet balance again.
+
+### 5.15 Gameplay HUD and player feedback
+
+**Status:** [Agreed] unless marked
+
+- The gameplay HUD shows the health bar, the player level and XP bar, the run Gold counter (Section 5.13), the run timer, the icons of owned active skills and passives with their levels (1–5) and an evolved-form marker, and the pause button.
+- While a mini-boss or the stage boss is alive, a boss health bar is shown. Off-screen bosses are shown by direction indicators at the screen edge (Section 5.1).
+- No cooldown indicators on skill icons, kill counter, or minimap.
+- **Damage feedback** stays readable without making the game hard to play when many enemies hit in quick succession:
+  - a brief, subtle tint on the player character only, with no full-screen flash;
+  - rate-limited to at most about once every 0.3 seconds, which stays within the accessibility guideline of no more than three flashes per second;
+  - no screen shake for ordinary hits; boss hits may use stronger feedback;
+  - below about 30% health, a static, non-pulsing red tint at the screen edges.
+- **Safe area:** the game world fills the whole screen. The HUD and every touch control stay inside the device-reported safe area plus a small extra margin, following the platform standard rather than a margin tuned for one phone. Touch targets are comfortably large, and the layout follows safe-area changes such as rotation. The layout is verified against a range of device profiles, not only the test phone.
+- Touching a HUD control, such as the pause button, never starts the joystick.
+- **[Open]** The exact HUD layout in each orientation.
 
 ## 6. Optional and deferred items
 
@@ -554,7 +583,8 @@ Even with placeholder art, the prototype should demonstrate the intended quality
 - Player-facing UI text displays correctly in both Turkish and English.
 - Saved settings, Gold, and shop upgrades load reliably after restarting the application.
 - Enemy count and effects do not cause unacceptable performance drops on the target test phone.
-- **[Open]** The exact device, frame-rate target, and enemy-count target. They must be set before performance acceptance testing.
+- The target test phone is the Redmi Note 8 Pro.
+- **[Open]** The frame-rate target and enemy-count target. They must be set before performance acceptance testing.
 - App backgrounding pauses the game. The prototype supports resuming the run if the app remains in memory. Restoring a run after Android terminates the process is not required.
 
 The prototype should use generic placeholders clear enough to judge gameplay readability, not final commercial character names or artwork.
@@ -578,6 +608,8 @@ The prototype is successful when it gives us evidence to answer these questions:
 - Does per-enemy contact-damage cooldown feel fair without global invulnerability?
 - Does baseline health regeneration plus health pickups provide enough recovery?
 - Does armour/defence have a noticeable but not trivializing effect on incoming damage?
+- Is damage feedback readable without becoming distracting when many enemies hit in quick succession?
+- Do obstacles create interesting positioning decisions without enemies looking stuck?
 - Do the different skill targeting patterns feel distinct?
 - Are the four elemental skills and the two non-elemental skills visually and functionally distinguishable?
 - Are attack effects satisfying without hiding threats?
@@ -634,7 +666,7 @@ The prototype can be considered complete when:
 1. The main menu shows Play and Settings (with an optional title/logo) and no Shop button.
 2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to the Shop, and navigation back to the Main Menu; selecting the stage enables a Play button that starts the run.
 3. The player can play the reference stage and reach either victory or defeat, followed by the Results screen; continuing from Results returns to Stage Selection.
-4. The agreed back-action rules work: Stage Selection → Main Menu, Shop → Stage Selection, Settings → originating screen, pause menu → resume, and the level-up interface cannot be dismissed.
+4. The agreed back-action rules work: Stage Selection → Main Menu, Shop → Stage Selection, Settings → originating screen, pause menu → resume, gameplay → pause menu, Results → Continue, Abandon Run confirmation → cancel, and the level-up interface cannot be dismissed.
 
 **Core gameplay**
 
@@ -645,7 +677,7 @@ The prototype can be considered complete when:
 9. One mini-boss archetype appears at both scheduled mini-boss encounters, with the second appearance using the same attack patterns and strengthened only numerically.
 10. One mandatory stage boss appears around minute 15.
 11. Boss spawns continue on schedule even if an earlier boss remains alive; victory requires defeating all spawned bosses.
-12. Per-enemy contact-damage cooldown, baseline health regeneration, health pickups, and armour/defence damage reduction work.
+12. Per-enemy contact range and contact-damage cooldown, baseline health regeneration, health pickups, and armour/defence damage reduction with the agreed formula work.
 
 **In-run progression**
 
@@ -680,7 +712,14 @@ The prototype can be considered complete when:
 32. Enemy pressure and boss pacing can be tested against the 15-minute reference.
 33. Portrait and landscape have both been evaluated and the result documented.
 34. The public repository contains the Unity project source and documentation needed to clone and build the project, and contains no prebuilt APK/AAB files, signing keystores, credentials, or other secrets.
-35. The project has a clear README, setup instructions, known limitations, and screenshots or gameplay capture. A developer can clone the public repository and build the project using the documented setup instructions; builds created from different clones use independent local saves. The configured playable test build is shared privately and is not committed to the repository.
+35. The project has a clear README, setup instructions, known limitations, and screenshots or gameplay capture. The README states honestly that the project was developed with an AI-assisted workflow (Claude Code), and that the design decisions, review, and device testing are the developer's own. Commits and pull requests carry no AI attribution lines; this single README statement is the disclosure. A developer can clone the public repository and build the project using the documented setup instructions; builds created from different clones use independent local saves. The configured playable test build is shared privately and is not committed to the repository.
+
+**Play area, HUD, and feedback**
+
+36. The stage play area is bounded and contains static obstacles; the player and enemies slide along obstacles, and no enemy spawns outside the play area or inside an obstacle.
+37. Distant ordinary enemies are removed without rewards and the population is refilled; distant bosses are moved near the player with their health kept; off-screen bosses have direction indicators.
+38. The XP pickup cap merges only distant off-screen pickups and never loses XP.
+39. The gameplay HUD shows the agreed elements inside the safe area across a range of device profiles, and damage feedback stays within the rate limit when many enemies hit at once.
 
 Completion of these criteria triggers a review and a separate decision about the full game's scope. It does **not** automatically authorize expanding the prototype or beginning full production.
 
@@ -693,15 +732,18 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Which additional skill evolves, and the specific skill-to-passive evolution pairs, to be designed after the skill and passive pools are defined.
 - **[Open]** Whether one passive may be the designated passive for more than one skill.
 - **[Open]** Exact enemy stats, spawn rates, boss health/damage tuning, second mini-boss numerical adjustments, and health-drop rates.
-- **[Open]** Armour/defence damage-reduction formula and values.
+- **[Open]** Armour/defence values.
+- **[Open]** Stage play-area size, distance thresholds for distant enemies and bosses, XP pickup cap, and merge radius.
+- **[Open]** Play-area edge visuals, camera behaviour near the edge, and the exact HUD layout in each orientation.
+- **[Deferred]** Boss pathfinding (only if obstacles trap a boss in practice) and a magnet item that pulls every XP pickup.
 - **[Open]** Exact XP curve, pickup-radius values, and bonus amounts.
 - **[Open]** Heal and Gold fallback amounts.
 - **[Open]** Initial wallet amount, victory reward amount, and the enemy-kill Gold reward model, probabilities, and enemy-specific values.
 - **[Open]** Prototype shop product list, upgrade values, prices, and maximum levels.
 - **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping.
 - **[Open]** Final game title/logo.
-- **[Open]** Back-action behaviour on screens not covered by the agreed rules.
-- **[Open]** Reference Android device, frame-rate target, and enemy-count performance target.
+- **[Open]** Back-action behaviour on the Main Menu.
+- **[Open]** Frame-rate target and enemy-count performance target (test device: Redmi Note 8 Pro).
 - **[Deferred]** Full character roster and character-specific basic attacks.
 - **[Deferred]** Full skill, passive, and evolution catalogue.
 - **[Deferred]** Full bestiary milestone rewards and global permanent-bonus caps.
@@ -721,7 +763,7 @@ Completion of these criteria triggers a review and a separate decision about the
 ### Agreed decisions
 
 1. **Prototype intent:** a polished, playable portfolio project demonstrating a complete but deliberately limited game experience, including functional menus, settings, progression, and a shop.
-2. **Orientation test:** compare portrait and landscape in the prototype; do not lock orientation beforehand.
+2. **Orientation:** landscape is the primary design orientation; portrait remains supported and playable; no orientation lock or orientation-specific gameplay rules; the final choice is revisited once the HUD and gameplay UI exist.
 3. **Stage/run terminology:** a stage is the map/story encounter; a run is one play attempt through that stage.
 4. **Loadout:** one built-in Level 1 basic attack plus up to three acquired skills, for four active skill slots in total.
 5. **Passive capacity:** four passive slots.
@@ -740,13 +782,13 @@ Completion of these criteria triggers a review and a separate decision about the
 18. **Boss schedule and victory:** mini-boss appearances around minutes 5 and 10; stage boss around minute 15; timer and spawning continue; no automatic victory or failure at 15:00; victory requires defeating all spawned bosses; player death or confirmed abandonment is defeat.
 19. **Contact damage:** each enemy has its own contact-damage cooldown; no global post-hit invulnerability.
 20. **Healing:** baseline passive health regeneration plus health pickups; exact values remain open.
-21. **Defence:** generic armour/defence is required and functionally reduces incoming damage; formula and values remain open; no elemental resistance.
+21. **Defence:** generic armour/defence is required and reduces incoming damage by DamageTaken = BaseDamage × 100 / (100 + Defence); Defence never goes below zero; health has fractional precision and is displayed rounded; values remain open; no elemental resistance.
 22. **XP pickup radius:** a base pickup radius exists, and at least one passive increases it through its levels.
-23. **Arena:** open arena without enclosing walls in the prototype.
+23. **Play area:** each stage has its own bounded play area (crossing it takes roughly 40–120 seconds), supporting the premise of travelling through the regions of the world; small static obstacles that the player and enemies slide along; no enemy pathfinding; projectiles pass over obstacles.
 24. **Main menu:** Play and Settings only; a title/logo may be displayed; no Shop button; no How to Play screen; no Exit button required.
 25. **Stage selection:** Play opens Stage Selection with the single stage, access to the Shop, and navigation back to the Main Menu; selecting the stage enables Play; structure allows more stages later without implementing them.
 26. **Navigation:** Shop returns to Stage Selection; Results continue to Stage Selection; Settings returns to the originating screen.
-27. **Back action:** Stage Selection → Main Menu; Shop → Stage Selection; Settings → originating screen; pause menu → resume; level-up interface cannot be dismissed.
+27. **Back action:** Stage Selection → Main Menu; Shop → Stage Selection; Settings → originating screen; pause menu → resume; gameplay → pause menu; Results → Continue; confirmation dialogs → cancel; level-up interface cannot be dismissed.
 28. **Pause menu:** manual pause with Resume, Settings, and Abandon Run; Restart Run is not required; automatic pause on backgrounding remains.
 29. **Abandon Run:** requires confirmation, then triggers the normal defeat flow and Results screen, with defeat settlement and no victory reward.
 30. **Settings:** master, music, and sound effects volume plus language selection; accessible from the main menu and pause menu; no complex settings framework.
@@ -759,6 +801,15 @@ Completion of these criteria triggers a review and a separate decision about the
 37. **Local persistence:** settings, Gold, purchased upgrades, and minimal shop-related progression data are saved locally; no backend, remote database, accounts, cloud saves, online services, or server credentials; cloned builds run independent local instances; any save reset utility is development-only.
 38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project.
 39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or the friend's contributed content in the public prototype without separately approved permissions and redistribution rights.
+40. **Distant entities:** distant off-screen ordinary enemies are removed without rewards and the population is refilled from the current spawn schedule; distant off-screen bosses are moved near the player, keeping their health and state; off-screen bosses have edge-of-screen direction indicators.
+41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so only enemies that reach the player deal contact damage.
+42. **XP pickup cap:** a high soft cap; above it, only distant off-screen pickups merge locally into higher-tier pickups; XP is never deleted.
+43. **Healing at full health:** excess healing is wasted; health pickups are collected and Heal can be chosen at full health.
+44. **Gold after the stage boss spawns:** ordinary enemies no longer award Gold; mini-bosses and the stage boss still do; the Gold fallback keeps working and its slowing gain is checked during balancing.
+45. **Same-moment precedence:** a run end takes precedence over a level-up earned at the same moment.
+46. **Gameplay HUD and feedback:** the agreed HUD contents (Section 5.15); rate-limited, player-only damage feedback; a static low-health edge tint; HUD and touch controls inside the device-reported safe area plus a margin.
+47. **Controls:** automatic attacks only; the joystick is the only direct gameplay control, usable with either hand from the full-width lower safe area, invisible while idle; its device-accepted feel is preserved.
+48. **Test device:** Redmi Note 8 Pro.
 
 ### Working Proposals to validate through playtesting or review
 

@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.1  
-**Last updated:** 2026-12-07  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.6 and `PROTOTYPE_SCOPE.md` v0.6 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Version:** 0.2  
+**Last updated:** 2026-12-09  
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.7 and `PROTOTYPE_SCOPE.md` v0.7 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -30,14 +30,14 @@ The eventual commercial game will be a separate, clean project. The architecture
 | Unity Editor | **6000.3.11f1**, pinned through `ProjectSettings/ProjectVersion.txt`. Do not upgrade preemptively. A newer 6.3 LTS patch is evaluated only if a concrete bug, incompatibility, or technical issue justifies it. |
 | Render pipeline | Universal Render Pipeline (URP) with the **2D Renderer**. Simple sprites using unlit sprite materials. No 2D lights, shadows, or post-processing until they provide a demonstrated benefit. |
 | Input | Unity **Input System** package. **Active Input Handling = Input System Package (New)** (the legacy Input Manager is disabled). UI uses the Input System UI input module. |
-| Joystick | The Input System's **On-Screen Stick** with a dynamic origin is tested on a real Android device first. A custom joystick built on the Input System's touch API is considered only if that test is unsatisfactory. **[Open]** Final joystick implementation. |
+| Joystick | The Input System's **On-Screen Stick** with a dynamic origin, accepted after the device test (2026-12-05). One stick writes the single Move action, and its activation region spans the full width of the lower safe area so either hand can use it; never two sticks writing to the same control. `JoystickView` only draws it, appearing at the touch origin and invisible while idle. The accepted tuning values are preserved unless there is a concrete technical reason. |
 | UI | uGUI with TextMeshPro. |
 | Visual effects | Built-in Particle System where effects are needed. No VFX Graph. |
 | Physics | No 2D physics is required by the settled collision decisions (Section 9). Physics2D is used only if it is selected for projectile hit detection. |
 | Serialization | `JsonUtility` for save files. No Newtonsoft dependency. |
 | Domain reload | Unity's default Enter Play Mode behaviour (domain reload enabled). |
 | Target platform | Android. IL2CPP scripting backend, ARM64 architecture. |
-| Orientation | Portrait and landscape are both supported for comparison throughout the prototype. A development-only switch changes orientation at runtime. **[Open]** Final orientation (decided after the prototype review, per the design documents). |
+| Orientation | Landscape is the primary design orientation and the layout reference; portrait is also supported, with no orientation lock and no orientation-specific gameplay logic. A development-only switch changes orientation at runtime. **[Open]** Final orientation (revisited once the HUD and gameplay UI exist, per the design documents). |
 | Frame rate | `Application.targetFrameRate` is set explicitly at startup from a single configuration value, because Android otherwise renders at a fixed 30 fps. **[Working Proposal]** Initial development value: 60. **[Open]** Final operating frame rate, chosen after device testing (Section 13). |
 
 ### Packages
@@ -46,7 +46,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 
 - Keep: URP and the 2D packages the project actually uses, Input System, uGUI (includes TextMeshPro), Test Framework.
 - Remove unused template packages (for example Visual Scripting or Timeline, if present) to keep the project and build lean.
-- Not used: Addressables, Cinemachine (a simple follow camera is sufficient for the open arena), Unity Localization package, VFX Graph, dependency-injection frameworks, Newtonsoft JSON, Unity Gaming Services, ads or IAP SDKs.
+- Not used: Addressables, Cinemachine (a simple follow camera is sufficient for the stage play area), Unity Localization package, VFX Graph, dependency-injection frameworks, Newtonsoft JSON, Unity Gaming Services, ads or IAP SDKs.
 - 2D Animation and other art-pipeline packages are added only when the art style and asset approach are selected. **[Open]**
 
 ### Android build and signing
@@ -255,12 +255,14 @@ Tick order within a frame:
 
 1. Read the movement input.
 2. Player: move, regenerate health.
-3. `EnemySystem`: behaviours, movement, and player-contact checks using this frame's positions.
+3. `EnemySystem`: behaviours, movement (including obstacle sliding), and player-contact checks using this frame's positions.
 4. `SkillSystem`: cooldowns, targeting, area damage, projectile spawning.
 5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
-6. `PickupSystem`: magnet and collection.
+6. `PickupSystem`: magnet, collection, and over-cap merging.
 7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue.
-8. Run checks: boss schedule, victory and defeat conditions.
+8. Run checks: boss schedule, distant-enemy removal and boss relocation, victory and defeat conditions.
+
+The level-up interface is opened only after step 8. If the run ended during the frame, the queued level-ups are discarded and `EndRun` proceeds: a run end takes precedence over a level-up earned in the same frame.
 
 HUD updates happen in `LateUpdate` and only for values that changed.
 
@@ -288,14 +290,21 @@ Every system reads positions written earlier in the same tick, so no system quer
 
 **Status:** [Agreed] unless marked
 
-- The player moves by Transform from the joystick vector. The player needs no Rigidbody2D: enemies pass through one another, contact damage uses distance checks, and the arena is open.
+- The player moves by Transform from the joystick vector. The player needs no Rigidbody2D: enemies pass through one another, contact damage uses distance checks, and the play-area boundary and obstacles use simple geometric checks (Section 7.10).
 - The player tracks a current/last facing direction for fixed-direction attacks.
-- Health, baseline regeneration, and defence belong to the player. The defence damage-reduction formula is implemented as a single function in `Game.Core`. **[Open]** Formula and values.
+- Health, baseline regeneration, and defence belong to the player. The defence damage reduction is a single function in `Game.Core`: `DamageTaken = BaseDamage × 100 / (100 + Defence)`, with Defence clamped to zero or more. **[Open]** Values.
+- Health is stored as a `float` and displayed rounded, so small hits are not lost to rounding. Healing is clamped to maximum health; the excess is wasted.
 - When maximum health increases during a run, current health increases by the same amount and never exceeds the new maximum.
-- The camera follows the player with a simple script.
+- The camera follows the player with a simple script. **[Open]** Camera behaviour near the play-area edge.
 - **[Working Proposal]** Camera sizing keeps the short side of the visible play area constant in world units across orientations.
-- Spawn positions are derived from the camera's visible bounds plus a margin, so spawning works in both orientations without orientation-specific logic.
-- The HUD root respects the device safe area.
+- Spawn positions are derived from the camera's visible bounds plus a margin, so spawning works in both orientations without orientation-specific logic. A position outside the play area or inside an obstacle is replaced by a valid position inside the play area.
+- **Safe area:**
+  - The game world renders edge to edge. The HUD root and every touch control are fitted to `Screen.safeArea` plus a fixed extra margin (about 16 dp), which also covers rounded corners and system gesture areas that the safe area may not include.
+  - On Android 15 and later, Unity always renders into the display cutout and `Screen.safeArea` excludes it ([Screen.safeArea](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/screen/safearea)).
+  - The fitted rectangle is recomputed when `Screen.safeArea` or the orientation changes.
+  - Touch targets are at least 48 dp.
+  - Layouts are verified with Device Simulator profiles covering different cutouts and aspect ratios (from 16:9 to about 20:9 phones, plus a 4:3 tablet), then on the test device.
+- Touches that begin on a HUD control, such as the pause button, do not start the joystick.
 
 ### 7.2 Player stats (StatBlock)
 
@@ -314,6 +323,9 @@ Constraints that already apply:
 **Status:** [Agreed]
 
 - All damage to the player goes through one path that applies the defence reduction.
+- Each `EnemyDefinition` has a **contact range**. An enemy deals contact damage when its distance to the player is within that range and its cooldown has expired.
+- The contact range must be longer than the behaviour's stopping distance. An Editor validation warning flags a definition whose contact range is not, because that enemy could never damage the player. Enemies that a crowd holds farther back (Chaser Crowd Stop Variation, Section 7.4) stay outside the range, which limits how many enemies hit at once.
+- **[Working Proposal]** Chaser starting contact range: 1.1 world units, between its stopping distance (1.0) and the farthest crowded stopping distance (1.35). It is verified visually in the Editor against the sprites.
 - Each enemy has its own contact-damage cooldown, stored on its Enemy component. There is no global post-hit invulnerability window.
 - Ranged enemy attacks must not hit the player from outside the visible play area.
 
@@ -374,7 +386,12 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - The mini-boss appears around minute 5, its strengthened second appearance around minute 10, and the stage boss around minute 15. A scheduled boss spawn is never postponed because an earlier boss is still alive.
 - The timer and ordinary spawning continue while bosses are alive.
 - `RunController` tracks spawned bosses. Victory requires defeating every spawned mini-boss and the stage boss. There is no automatic victory or failure at 15:00.
-- **[Open]** Spawn rates, the enemy population cap, and boss stats (set during balancing).
+- Once the stage boss has spawned, ordinary enemy kills add no Run Gold; mini-boss and stage boss rewards are unaffected. The Gold fallback is unchanged; a DevTools long-farming test during balancing checks that its slowing gain stays insignificant.
+- **Distant entities** (checked in tick step 8 with squared distances and the camera's visible bounds):
+  - An ordinary enemy that is off-screen and beyond the despawn distance is despawned through the normal deferred removal. No XP, Gold, drop, death effect, or `EnemyKilled` event is produced. `SpawnDirector` refills the freed population from the spawn entries active at the current time.
+  - A mini-boss or stage boss that is off-screen and beyond the relocation distance is moved to an off-screen spawn position near the player, inside the play area. Its Enemy state (health, behaviour state) is kept.
+  - The HUD's off-screen boss indicators read the list of living bosses that `RunController` already tracks.
+- **[Open]** Spawn rates, the enemy population cap, boss stats, and the despawn and relocation distances (set during balancing).
 
 ### 7.6 Skills, passives, and evolution
 
@@ -409,6 +426,12 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 **Status:** [Agreed] unless marked
 
 - `PickupSystem` owns pooled XP pickups. The magnet radius comes from the player stats. There are no physical Gold pickups.
+- **XP pickup cap and merging:**
+  - The number of active XP pickups has a soft cap.
+  - While the cap is exceeded, `PickupSystem` performs a small, fixed number of merges per frame, so merging never causes a spike.
+  - A candidate is a pickup that is off-screen, beyond the merge distance from the player, and not being pulled by the magnet. It merges into another candidate within the merge radius, which keeps its position and receives the combined XP. The visual tier follows the XP value.
+  - XP is never deleted. If no merge is possible, the cap is exceeded.
+  - **[Open]** Cap (set from device profiling), merge distance, and merge radius.
 - The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
 - `ProjectileSystem` owns pooled projectiles, their movement, lifetime, piercing state, and hit detection (Section 9).
 
@@ -418,7 +441,25 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 
 - `RunState` holds Run Gold. Sources during a run: enemy kills and the Gold fallback choice. The victory reward is added at settlement.
 - The HUD shows a compact Run Gold counter at the top, updated immediately when Run Gold changes. No floating text, coin objects, or reward animations.
+- HUD contents (from the design documents): the health bar, level and XP bar, Run Gold counter, run timer, the icons of owned skills and passives with level pips (1–5) and an evolved-form marker, the pause button, a boss health bar while a boss is alive, and off-screen boss direction indicators.
 - HUD elements update when their values change (events or dirty flags), not every frame. The timer text updates once per second. Numeric text uses allocation-free TextMeshPro `SetText` overloads. Frequently changing HUD elements use a separate canvas from static UI.
+- **Damage feedback:**
+  - A short tint on the player sprite, started from `PlayerDamaged` and rate-limited to at most one every 0.3 seconds. This keeps it within the WCAG 2.3.1 limit of three flashes per second ([reference](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
+  - No screen shake for ordinary hits.
+  - Low health (below about 30%) shows a static screen-edge tint that changes only when it crosses the threshold, so it costs nothing per frame.
+
+### 7.10 Play area and obstacles
+
+**Status:** [Agreed] unless marked
+
+- `StageDefinition` defines the play-area bounds. The player's position is clamped inside them.
+- Obstacles are static. No Physics2D is used: obstacle collision is resolved with simple geometry after movement.
+  - The player and every enemy push out of an overlapping obstacle along the contact normal. Only the part of the movement that points into the obstacle is removed, so movement slides around it.
+  - There is no pathfinding. **[Deferred]** Boss pathfinding (for example grid A* for the few bosses) only if a stage's obstacles trap a boss in practice.
+- Projectiles ignore obstacles.
+- Spawn positions inside an obstacle are rejected and replaced.
+- **[Working Proposal]** Obstacles are circles. A static uniform grid of obstacles, built once at run start, keeps each entity's checks to the obstacles near it rather than every obstacle. Other shapes are added only when a stage design needs them.
+- The collision push-out and slide are pure functions in `Game.Core` and covered by EditMode tests.
 
 ## 8. Data and content
 
@@ -452,6 +493,8 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 | Player contact | Each enemy performs its contact-distance check during its tick, invoked centrally by `EnemySystem`, after its movement. Enemy components have no individual Unity `Update()` methods |
 | XP pickup magnet | Distance check against the `PickupSystem` registry |
 | Enemy–enemy | **No physical collision.** Enemies may overlap. Only Chasers apply a subtle soft separation, using distance checks against the `EnemySystem` registry (Section 7.4) |
+| Player/enemy–obstacle | Geometric push-out and slide against static obstacles found through a static grid (Section 7.10). Projectiles ignore obstacles |
+| Distant entities | Squared distance to the player plus the camera's visible bounds (Section 7.5) |
 
 Different use cases may use different approaches; there is no universal collision system.
 
@@ -514,12 +557,14 @@ Correctness requirements, whichever approach is used:
 - **Stage scene:** HUD, LevelUpScreen, PauseScreen (Resume, Settings, Abandon Run with confirmation), SettingsScreen, and ResultsScreen. A `BackRouter` sends the back action to the topmost screen.
 - Navigation and back-action behaviour follow `PROTOTYPE_SCOPE.md`:
   - Stage Selection → Main Menu; Shop → Stage Selection; Settings → the screen it was opened from; pause menu → resume; level-up → no effect.
+  - Active gameplay without the pause menu → opens the pause menu.
   - Results → Continue → Stage Selection.
+  - Abandon Run confirmation (and any future confirmation dialog) → cancel.
 - Each screen decides how it handles the back action; the router only delivers it to the topmost screen.
 - Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
 - Abandon Run, once confirmed, calls `EndRun(Defeat)`.
 - Only screens with meaningful logic (Shop, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
-- **[Open]** Back-action behaviour on screens not covered by the design documents (Main Menu, Results, active gameplay without the pause menu, the Abandon Run confirmation dialog).
+- **[Open]** Back-action behaviour on the Main Menu.
 - **[Open]** Verify that the back action, including predictive back gestures on Android 13 and later, reaches the Input System on the test device.
 
 ## 12. Localization, audio, and settings
@@ -590,7 +635,9 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 - level-up choice generation, slot rules, evolution eligibility, fallback activation, reroll rules;
 - Gold settlement, including victory, defeat, abandonment, and the exactly-once guard;
 - save loading, validation, migration, and recovery;
-- defence damage reduction (once the formula is defined);
+- defence damage reduction;
+- obstacle push-out and slide geometry;
+- XP pickup merging preserves the total XP;
 - definition ID uniqueness and text-key coverage;
 - the stateless behaviour rule (Section 7.4).
 
@@ -601,6 +648,8 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 - background and resume, including during the level-up interface;
 - persistence of Gold, upgrades, and settings across restarts;
 - both languages and both orientations on every screen (Device Simulator in the Editor, then the device);
+- HUD and touch controls inside the safe area across several Device Simulator profiles;
+- joystick touches near the screen edges do not conflict with the system back gesture;
 - demanding gameplay over a full stage run, observing frame rate and device heating.
 
 ## 15. Developer tools and build profiles
@@ -630,13 +679,14 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 |---|---|---|---|---|
 | 0 | **Foundation:** project on 6000.3.11f1, URP 2D, Input System only, IL2CPP/ARM64, explicit frame-rate setting, assemblies, AppRoot bootstrap, Menu and Stage scenes, both Build Profiles, DevTools overlay, repository with ignore rules | — | An empty build running on the device | APK installs and runs; developer tools present in Dev and absent in Tester builds |
 | 1 | **Movement, camera, orientation:** On-Screen Stick test, player movement, camera sizing, orientation switch, safe-area HUD root | 0 | Joystick decision | Touch feel on the device in both orientations |
-| 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, projectiles with the starting hit-detection approach, basic attack, health, defence, contact cooldown, XP pickups and magnet, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
-| 3 | **In-run progression:** skills and passives with placeholder effects, `LevelUpService` and tests, mandatory level-up interface with queue, reroll, two evolutions, Heal/Gold fallback, Run Gold counter, `LocalizationService` with English and text keys | 2 | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
-| 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, mini-boss appearances, stage boss, victory and defeat, enemy Gold and victory reward, `SaveService` and `ProgressionService` with settlement, Results, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests; Gold persists across restarts |
+| 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, projectiles with the starting hit-detection approach, basic attack, health, defence, contact range and cooldown, damage feedback, XP pickups, magnet and pickup cap merging, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
+| 2b | **Play area and obstacles:** play-area bounds in `StageDefinition`, player clamping, static circle obstacles with push-out and slide, spawn-position validation | 2 | A bounded stage with obstacles | EditMode geometry tests; enemies slide around obstacles in a crowded scene without visible sticking |
+| 3 | **In-run progression:** skills and passives with placeholder effects, `LevelUpService` and tests, mandatory level-up interface with queue, reroll, two evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
+| 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, `SaveService` and `ProgressionService` with settlement, Results, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests; Gold persists across restarts |
 | 5 | **Front end and shop:** Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
 | 7 | **Feel and performance:** effects and feedback, HUD readability, demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
-| 8 | **Portfolio packaging:** README, setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
+| 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
 
 Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support and text keys are maintained from phases 1 and 3 respectively, so they do not require rework later.
 
@@ -647,7 +697,6 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 | Item | When | Notes |
 |---|---|---|
 | Projectile hit detection | Phase 2, revisited if problems appear | Start with the distance-based approach (Section 9.2) |
-| Final joystick implementation | Phase 1 | On-Screen Stick first |
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
 | Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
@@ -663,8 +712,9 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 | StatBlock model | After stats, passives, and shop upgrades are listed (Section 7.2) |
 | Skills, passives, effects, designated passive pairs, evolving skill | Design documents mark these [Open] |
 | Post-evolution upgrades and evolution offer weighting | Design documents mark these [Open] |
-| Balance values (XP curve, Gold amounts, defence formula, enemy and boss stats, spawn rates, population cap) | Set during gameplay testing |
-| Reference Android device(s) | Needed before device profiling in phase 2 |
+| Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
+| Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
+| Frame-rate and enemy-count targets | Test device: Redmi Note 8 Pro; targets set before performance acceptance testing |
 | Art style and asset approach | Needed before phase 7 (affects camera, sprite import, and pixel density settings) |
 | Final orientation | After the prototype review |
 | Final audio assets and sound-event mapping | Decided separately |
