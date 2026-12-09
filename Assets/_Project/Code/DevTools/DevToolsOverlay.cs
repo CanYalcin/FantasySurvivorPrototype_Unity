@@ -24,7 +24,9 @@ namespace Game.DevTools
     public sealed class DevToolsOverlay : MonoBehaviour
     {
         private const float k_SampleWindowSeconds = 0.5f;
-        private const float k_Margin = 8f;
+        private const float k_Margin = 8f; // between elements
+        private const float k_EdgeMarginDp = 16f; // from the safe-area edge, like the HUD (SafeAreaFitter)
+        private const float k_MinTouchDp = 48f; // minimum size of the open and close targets
         private const string k_TestEnemyId = "chaser";
         private const float k_SpawnMarginWorldUnits = 1f;
         private const float k_RowHeightScale = 2f; // taller rows, because these buttons are tapped repeatedly
@@ -84,11 +86,13 @@ namespace Game.DevTools
 
         private GUIStyle m_Style;
         private GUIStyle m_SelectedStyle;
+        private GUIStyle m_CenteredStyle;
         private Texture2D m_Background;
         private int m_StyledForShortSide;
         private Vector2 m_BoxSize;
         private float m_ShortWidth;
-        private float m_CloseWidth;
+        private float m_CloseSize;
+        private float m_EdgeMargin;
         private float m_ButtonWidth;
         private float m_SpawnWidth;
         private float m_ClearWidth;
@@ -292,14 +296,14 @@ namespace Game.DevTools
 
             // IMGUI's origin is the top-left corner; Screen.safeArea's origin is the bottom-left.
             Rect safeArea = Screen.safeArea;
-            float right = safeArea.xMax - k_Margin;
-            float y = Screen.height - safeArea.yMax + k_Margin;
+            float right = safeArea.xMax - m_EdgeMargin;
+            float y = Screen.height - safeArea.yMax + m_EdgeMargin;
 
             if (!m_IsExpanded)
             {
                 ClearPanelRects();
-                m_CollapsedRect = new Rect(right - m_ShortWidth, y, m_ShortWidth, m_BoxSize.y);
-                GUI.Label(m_CollapsedRect, m_ShortContent, m_Style);
+                m_CollapsedRect = new Rect(right - m_ShortWidth, y, m_ShortWidth, m_CloseSize);
+                GUI.Label(m_CollapsedRect, m_ShortContent, m_CenteredStyle);
                 return;
             }
 
@@ -307,10 +311,10 @@ namespace Game.DevTools
             float x = right - m_PanelWidth;
 
             GUI.Label(new Rect(x, y, m_BoxSize.x, m_BoxSize.y), m_Content, m_Style);
-            m_CloseRect = new Rect(right - m_CloseWidth, y, m_CloseWidth, m_BoxSize.y);
-            GUI.Label(m_CloseRect, s_CloseLabel, m_Style);
+            m_CloseRect = new Rect(right - m_CloseSize, y, m_CloseSize, m_CloseSize);
+            GUI.Label(m_CloseRect, s_CloseLabel, m_CenteredStyle);
 
-            y += m_BoxSize.y + k_Margin;
+            y += m_CloseSize + k_Margin;
             for (int i = 0; i < s_OrientationLabels.Length; i++)
             {
                 var rect = new Rect(x + i * (m_ButtonWidth + k_Margin), y, m_ButtonWidth, m_BoxSize.y);
@@ -430,10 +434,13 @@ namespace Game.DevTools
                 normal = { textColor = Color.white, background = m_Background },
             };
             m_SelectedStyle = new GUIStyle(m_Style) { normal = { textColor = new Color(1f, 0.8f, 0.3f), background = m_Background } };
+            m_CenteredStyle = new GUIStyle(m_Style) { alignment = TextAnchor.MiddleCenter };
 
             m_BoxSize = m_Style.CalcSize(s_WidestReading);
-            m_ShortWidth = m_Style.CalcSize(s_WidestShortReading).x;
-            m_CloseWidth = Mathf.Max(m_Style.CalcSize(s_CloseLabel).x, m_BoxSize.y);
+            // Converted with the HUD's dp rule; the overlay draws in screen pixels (canvas scale 1).
+            m_EdgeMargin = SafeAreaFitter.MarginInCanvasUnits(k_EdgeMarginDp, Screen.dpi, 1f);
+            m_CloseSize = Mathf.Max(SafeAreaFitter.MarginInCanvasUnits(k_MinTouchDp, Screen.dpi, 1f), m_BoxSize.y);
+            m_ShortWidth = Mathf.Max(m_Style.CalcSize(s_WidestShortReading).x, m_CloseSize);
             m_ButtonWidth = 0f;
             foreach (GUIContent label in s_OrientationLabels)
                 m_ButtonWidth = Mathf.Max(m_ButtonWidth, m_Style.CalcSize(label).x);
@@ -448,7 +455,7 @@ namespace Game.DevTools
             m_RestartWidth = m_Style.CalcSize(s_RestartLabel).x;
 
             // The panel is as wide as its widest row; it is right-aligned to the safe area.
-            float readingRow = m_BoxSize.x + k_Margin + m_CloseWidth;
+            float readingRow = m_BoxSize.x + k_Margin + m_CloseSize;
             float orientationRow = s_OrientationLabels.Length * (m_ButtonWidth + k_Margin) - k_Margin;
             float enemyRow = m_SpawnWidth + m_ClearWidth + m_CountWidth + 2f * k_Margin;
             float playerRow = m_HealthWidth + m_HurtWidth + m_HealWidth + m_InvulnerableWidth + m_RestartWidth + 4f * k_Margin;
