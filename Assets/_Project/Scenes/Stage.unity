@@ -740,6 +740,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 867880459}
   m_Mesh: {fileID: 0}
+--- !u!1 &1012509017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1012509018}
+  m_Layer: 0
+  m_Name: Pickups
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1012509018
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1012509017}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1076050150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1240,10 +1271,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.StageRoot
   m_Player: {fileID: 1603757854}
+  m_Camera: {fileID: 273367859}
   m_PlayerHealth: {fileID: 1603757857}
   m_EnemyPrefab: {fileID: 1137154754766407331, guid: 3d8e7826f72c05e44803faae321e4f8c, type: 3}
   m_EnemyContainer: {fileID: 770078251}
   m_BasicAttack: {fileID: 11400000, guid: d0169b2e9e9480d45b4d17324c6f9e43, type: 2}
+  m_Economy: {fileID: 11400000, guid: 3cf43851f0791524cb022c0e1b974399, type: 2}
+  m_PickupPrefab: {fileID: 3416917251484368282, guid: 93dfe63f7fb588e45af33c4850d8fed0, type: 3}
+  m_PickupContainer: {fileID: 1012509018}
+  m_PickupSettings:
+    PickupRadius: 1.5
+    CollectRadius: 0.3
+    StartSpeed: 5
+    Acceleration: 20
+    MaxSpeed: 12
+    SoftCap: 300
+    MergeDistance: 10
+    MergeRadius: 1.5
+    MaxMergesPerFrame: 4
+    CandidateBudget: 16
   m_PlayerHitFeedback: {fileID: 1603757858}
   m_HealthBar: {fileID: 266912944}
   m_LowHealthOverlay: {fileID: 800716201}
@@ -1694,3 +1740,4 @@ SceneRoots:
   - {fileID: 1525017799}
   - {fileID: 62165508}
   - {fileID: 770078251}
+  - {fileID: 1012509018}
