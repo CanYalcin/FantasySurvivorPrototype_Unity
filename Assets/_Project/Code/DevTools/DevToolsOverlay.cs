@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 namespace Game.DevTools
 {
     /// <summary>
-    /// Development-only overlay: frame-rate readout, runtime orientation switch, enemy test spawning and player health
-    /// controls (TECHNICAL_DESIGN.md, Section 15).
+    /// Development-only overlay: frame-rate readout, runtime orientation switch, enemy test spawning, player health
+    /// controls and a read-only basic attack reading (TECHNICAL_DESIGN.md, Section 15).
     /// </summary>
     /// <remarks>
     /// Compiled only when GAME_DEVTOOLS is defined (the Android – Dev build profile). It creates itself at startup,
@@ -60,11 +60,13 @@ namespace Game.DevTools
         private static readonly GUIContent s_HealLabel = new GUIContent("Heal 25");
         private static readonly GUIContent s_InvulnerableLabel = new GUIContent("Invuln");
         private static readonly GUIContent s_RestartLabel = new GUIContent("Restart");
+        private static readonly GUIContent s_WidestAttack = new GUIContent("Attack 000  0.00 s  reach 0.0  000°");
 
         private readonly GUIContent m_Content = new GUIContent("FPS --");
         private readonly GUIContent m_ShortContent = new GUIContent("--");
         private readonly GUIContent m_EnemyCount = new GUIContent("Enemies 0");
         private readonly GUIContent m_HealthReading = new GUIContent("HP --");
+        private readonly GUIContent m_AttackReading = new GUIContent("Attack --");
         private readonly Rect[] m_OrientationRects = new Rect[3]; // IMGUI coordinates, from the last repaint
         private Rect m_CollapsedRect;
         private Rect m_CloseRect;
@@ -79,6 +81,8 @@ namespace Game.DevTools
         private int m_ShownEnemyCount = -1;
         private int m_ShownHealth = -1;
         private int m_ShownMaxHealth = -1;
+        private MeleeArcBehaviour.Level m_ShownAttack;
+        private bool m_HasShownAttack;
         private bool m_IsExpanded;
 
         private StageRoot m_StageRoot;
@@ -102,6 +106,7 @@ namespace Game.DevTools
         private float m_HealWidth;
         private float m_InvulnerableWidth;
         private float m_RestartWidth;
+        private float m_AttackWidth;
         private float m_PanelWidth;
 
         /// <summary>The orientation last requested through the overlay; AutoRotation until a button is used.</summary>
@@ -177,6 +182,7 @@ namespace Game.DevTools
             UpdateFrameRate();
             UpdateEnemyCount();
             UpdateHealthReading();
+            UpdateAttackReading();
         }
 
         private void HandleButtonPress()
@@ -287,6 +293,30 @@ namespace Game.DevTools
             m_HealthReading.text = "HP " + current.ToString(CultureInfo.InvariantCulture) + "/" + maximum.ToString(CultureInfo.InvariantCulture);
         }
 
+        // Values are tuned in the Inspector on the behaviour asset; the text is rebuilt only when they change.
+        private void UpdateAttackReading()
+        {
+            if (!HasRun())
+                return;
+
+            var skills = m_StageRoot.Run.Skills.Instances;
+            for (int i = 0; i < skills.Count; i++)
+            {
+                if (!(skills[i].Definition.Behaviour is MeleeArcBehaviour arc))
+                    continue;
+
+                MeleeArcBehaviour.Level level = arc.GetLevel(skills[i].Level);
+                if (m_HasShownAttack && level.Equals(m_ShownAttack))
+                    return;
+
+                m_HasShownAttack = true;
+                m_ShownAttack = level;
+                m_AttackReading.text = string.Format(CultureInfo.InvariantCulture, "Attack {0:0.#}  {1:0.##} s  reach {2:0.#}  {3:0}°",
+                    level.Damage, level.Cooldown, level.Reach, level.AngleDegrees);
+                return;
+            }
+        }
+
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint)
@@ -348,6 +378,9 @@ namespace Game.DevTools
             GUI.Label(m_HealRect, s_HealLabel, m_Style);
             GUI.Label(m_InvulnerableRect, s_InvulnerableLabel, m_StageRoot.Run.PlayerHealth.IsInvulnerable ? m_SelectedStyle : m_Style);
             GUI.Label(m_RestartRect, s_RestartLabel, m_Style);
+
+            y += rowHeight + k_Margin;
+            GUI.Label(new Rect(x, y, m_AttackWidth, m_BoxSize.y), m_AttackReading, m_Style);
         }
 
         // Hidden elements must not react to taps.
@@ -453,13 +486,14 @@ namespace Game.DevTools
             m_HealWidth = m_Style.CalcSize(s_HealLabel).x;
             m_InvulnerableWidth = m_Style.CalcSize(s_InvulnerableLabel).x;
             m_RestartWidth = m_Style.CalcSize(s_RestartLabel).x;
+            m_AttackWidth = m_Style.CalcSize(s_WidestAttack).x;
 
             // The panel is as wide as its widest row; it is right-aligned to the safe area.
             float readingRow = m_BoxSize.x + k_Margin + m_CloseSize;
             float orientationRow = s_OrientationLabels.Length * (m_ButtonWidth + k_Margin) - k_Margin;
             float enemyRow = m_SpawnWidth + m_ClearWidth + m_CountWidth + 2f * k_Margin;
             float playerRow = m_HealthWidth + m_HurtWidth + m_HealWidth + m_InvulnerableWidth + m_RestartWidth + 4f * k_Margin;
-            m_PanelWidth = Mathf.Max(Mathf.Max(readingRow, orientationRow), Mathf.Max(enemyRow, playerRow));
+            m_PanelWidth = Mathf.Max(Mathf.Max(Mathf.Max(readingRow, orientationRow), Mathf.Max(enemyRow, playerRow)), m_AttackWidth);
 
             m_StyledForShortSide = shortSide;
         }

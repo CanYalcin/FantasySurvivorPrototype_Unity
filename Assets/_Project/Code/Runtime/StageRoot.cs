@@ -46,6 +46,9 @@ namespace Game.Runtime
         [SerializeField]
         private DefeatOverlay m_DefeatOverlay;
 
+        [SerializeField]
+        private MeleeArcView m_MeleeArcView;
+
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
 
@@ -55,7 +58,8 @@ namespace Game.Runtime
             _ = App.Services;
 
             if (m_Player == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
-                m_PlayerHitFeedback == null || m_HealthBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null)
+                m_PlayerHitFeedback == null || m_HealthBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
+                m_MeleeArcView == null)
             {
                 Debug.LogError("[StageRoot] A player, enemy, skill, feedback or HUD reference is not assigned.", this);
                 enabled = false;
@@ -63,7 +67,8 @@ namespace Game.Runtime
             }
 
             var skills = new SkillSystem();
-            if (skills.Add(m_BasicAttack) == null)
+            SkillInstance basicAttack = skills.Add(m_BasicAttack);
+            if (basicAttack == null)
             {
                 enabled = false;
                 return;
@@ -75,6 +80,7 @@ namespace Game.Runtime
             m_HealthBar.Initialize(m_PlayerHealth);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
             m_DefeatOverlay.Initialize(Run.Controller);
+            m_MeleeArcView.Initialize(basicAttack);
         }
 
         private void Update()
