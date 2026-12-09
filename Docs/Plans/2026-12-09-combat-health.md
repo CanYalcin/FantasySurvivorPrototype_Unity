@@ -239,7 +239,7 @@ git commit -m "Add player health, enemy contact damage and the defeat run end"
 
 - [ ] **Step 3: `LowHealthOverlay`** — serialized `Image m_Overlay` (`raycastTarget = false`). In `Awake` it builds a soft red edge gradient once (a small `Texture2D`, alpha rising from 0 in the centre to about 0.45 at the edges, wrapped in a `Sprite`); the texture and sprite are destroyed in `OnDestroy`. It shows the overlay while `current / maximum < 0.3` and hides it otherwise, changing state only when the threshold is crossed. No animation.
 
-- [ ] **Step 4: `DefeatOverlay`** — serialized `GameObject m_Root` (inactive by default) holding a centred "Defeated" text (as built: legacy uGUI Text, because TMP Essential Resources are not imported); activates it when `Ended` reports `RunOutcome.Defeat`. Summary marks it as temporary placeholder UI that the Results screen replaces in phase 4.
+- [ ] **Step 4: `DefeatOverlay`** — serialized `GameObject m_Root` (inactive by default) holding a centred "Defeated" text (as built: TextMeshPro, after importing TMP Essential Resources at the user's request); activates it when `Ended` reports `RunOutcome.Defeat`. Summary marks it as temporary placeholder UI that the Results screen replaces in phase 4.
 
 - [ ] **Step 5: `SafeAreaFitter` margin** — serialized `float m_ExtraMarginDp = 16f`. Margin in canvas units = `m_ExtraMarginDp × (Screen.dpi > 0 ? Screen.dpi : 160) / 160 / canvas.scaleFactor` (canvas from `GetComponentInParent<Canvas>()`, factor 1 if none); `offsetMin = (m, m)`, `offsetMax = (-m, -m)`. Re-applied under the same change check as now.
 
