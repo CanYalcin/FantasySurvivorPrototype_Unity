@@ -1,4 +1,6 @@
 using System;
+using Game.Core;
+using UnityEngine;
 
 namespace Game.Runtime
 {
@@ -7,33 +9,48 @@ namespace Game.Runtime
     /// (TECHNICAL_DESIGN.md, Section 6).
     /// </summary>
     /// <remarks>
-    /// Tick order so far: 1–2. player input, movement and regeneration, 3. enemies (including contact damage),
-    /// 4. skills, 7. resolution (dead enemies removed), 8. run checks (defeat). Projectiles and pickups (5–6) are
-    /// inserted in the agreed order as they are implemented. Nothing simulates once the run has ended.
+    /// Tick order so far: 1–2. player input, movement and regeneration, 3. enemies (including contact damage; a death
+    /// here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 6. pickups (magnet,
+    /// collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP pickups and are
+    /// removed), 8. run checks (defeat). Projectiles (5) are inserted when they exist. Nothing simulates once the run
+    /// has ended.
     /// </remarks>
     public sealed class RunSession
     {
         private readonly PlayerMovement m_Movement;
+        private readonly Action<Enemy> m_OnEnemyKilled;
 
-        public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills)
+        public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
+            PickupSystem pickups, RunState progress, RunEvents events)
         {
             m_Movement = movement != null ? movement : throw new ArgumentNullException(nameof(movement));
             PlayerHealth = health != null ? health : throw new ArgumentNullException(nameof(health));
             Enemies = enemies ?? throw new ArgumentNullException(nameof(enemies));
             Skills = skills ?? throw new ArgumentNullException(nameof(skills));
+            Pickups = pickups ?? throw new ArgumentNullException(nameof(pickups));
+            Progress = progress ?? throw new ArgumentNullException(nameof(progress));
+            Events = events ?? throw new ArgumentNullException(nameof(events));
+            m_OnEnemyKilled = OnEnemyKilled; // cached, so step 7 allocates nothing
         }
 
         public PlayerHealth PlayerHealth { get; }
         public EnemySystem Enemies { get; }
         public SkillSystem Skills { get; }
+        public PickupSystem Pickups { get; }
+
+        /// <summary>Level, XP and pending level-ups.</summary>
+        public RunState Progress { get; }
+
+        public RunEvents Events { get; }
         public RunController Controller { get; } = new RunController();
 
         /// <summary>Seconds of gameplay ticked in this run.</summary>
         public float RunTime { get; private set; }
 
-        public void Tick(float deltaTime)
+        /// <param name="visibleWorldArea">The camera's visible area in world units, for pickup merging.</param>
+        public void Tick(float deltaTime, Rect visibleWorldArea)
         {
-            if (Controller.State != RunState.Playing)
+            if (Controller.Phase != RunPhase.Playing)
                 return;
 
             // Damage from outside the tick (developer tools) can kill between frames; end before anything simulates.
@@ -46,13 +63,41 @@ namespace Game.Runtime
             RunTime += deltaTime;
             m_Movement.Tick(deltaTime);
             PlayerHealth.Tick(deltaTime);
-            Enemies.Tick(new EnemyTickContext(m_Movement.Position, Enemies.ActiveEnemies, PlayerHealth, RunTime), deltaTime);
-            Skills.Tick(new SkillTickContext(m_Movement.Position, m_Movement.FacingDirection, Enemies, RunTime), deltaTime);
-            Enemies.RemoveDead();
+            Vector2 playerPosition = m_Movement.Position;
+            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime), deltaTime);
 
-            // Run checks come last, so a run end takes precedence over anything earned in the same frame.
+            // A run end takes precedence over anything the rest of the frame would grant.
+            if (PlayerHealth.IsDead)
+            {
+                Controller.EndRun(RunOutcome.Defeat);
+                return;
+            }
+
+            Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime), deltaTime);
+            AddXp(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime));
+            Enemies.RemoveDead(m_OnEnemyKilled);
+
             if (PlayerHealth.IsDead)
                 Controller.EndRun(RunOutcome.Defeat);
+        }
+
+        /// <summary>
+        /// The single path for gaining XP, used by pickup collection and developer tools. Raises
+        /// <see cref="RunEvents.LevelGained"/> once per level gained. Returns the number of levels gained.
+        /// </summary>
+        public int AddXp(int amount)
+        {
+            int gained = Progress.AddXp(amount);
+            for (int level = Progress.Level - gained + 1; level <= Progress.Level; level++)
+                Events.RaiseLevelGained(level);
+
+            return gained;
+        }
+
+        private void OnEnemyKilled(Enemy enemy)
+        {
+            Events.RaiseEnemyKilled(enemy.Definition, enemy.Position);
+            Pickups.Spawn(enemy.Definition.XpReward, enemy.Position);
         }
     }
 }

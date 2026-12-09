@@ -6,10 +6,20 @@ using UnityEngine;
 
 namespace Game.Tests
 {
-    /// <summary>The run tick's order, skills, death resolution and defeat handling (TECHNICAL_DESIGN.md, Section 6).</summary>
+    /// <summary>
+    /// The run tick's order, skills, death resolution with XP drops, collection, run events and defeat handling
+    /// (TECHNICAL_DESIGN.md, Sections 6 and 7.8).
+    /// </summary>
     public sealed class RunSessionTests
     {
+        private static readonly Rect s_View = new Rect(-5f, -3f, 10f, 6f);
+
         private GameObject m_Root;
+        private PickupSystem m_Pickups;
+        private EconomyConfig m_Economy;
+        private RunEvents m_Events;
+        private readonly System.Collections.Generic.List<int> m_LevelsGained = new System.Collections.Generic.List<int>();
+        private int m_KilledCount;
         private PlayerHealth m_Health;
         private RunSession m_Session;
         private EnemySystem m_Enemies;
@@ -34,7 +44,17 @@ namespace Game.Tests
             m_Skill = MeleeArcBehaviourTests.CreateSkill(m_Arc);
             var skills = new SkillSystem();
             skills.Add(m_Skill);
-            m_Session = new RunSession(movement, m_Health, m_Enemies, skills);
+
+            var pickupPrefab = new GameObject("Pickup Prefab").AddComponent<Pickup>();
+            pickupPrefab.transform.SetParent(m_Root.transform, false);
+            m_Pickups = new PickupSystem(pickupPrefab, m_Root.transform, PickupSettings.Default);
+            m_Economy = ScriptableObject.CreateInstance<EconomyConfig>(); // base 5, growth 3
+            m_Events = new RunEvents();
+            m_LevelsGained.Clear();
+            m_KilledCount = 0;
+            m_Events.LevelGained += level => m_LevelsGained.Add(level);
+            m_Events.EnemyKilled += (definition, position) => m_KilledCount++;
+            m_Session = new RunSession(movement, m_Health, m_Enemies, skills, m_Pickups, new RunState(m_Economy), m_Events);
 
             m_EnemyBehaviour = ScriptableObject.CreateInstance<TestStillBehaviour>();
             m_EnemyDefinition = ScriptableObject.CreateInstance<EnemyDefinition>();
@@ -52,6 +72,98 @@ namespace Game.Tests
             Object.DestroyImmediate(m_Arc);
             Object.DestroyImmediate(m_EnemyDefinition);
             Object.DestroyImmediate(m_EnemyBehaviour);
+            Object.DestroyImmediate(m_Economy);
+        }
+
+        private EnemyDefinition CreateEnemy(int xpReward, float contactDamage = 0f)
+        {
+            var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            var serialized = new SerializedObject(definition);
+            serialized.FindProperty("m_MaxHealth").floatValue = 10f;
+            serialized.FindProperty("m_Behaviour").objectReferenceValue = m_EnemyBehaviour;
+            serialized.FindProperty("m_XpReward").intValue = xpReward;
+            serialized.FindProperty("m_ContactDamage").floatValue = contactDamage;
+            serialized.FindProperty("m_ContactRange").floatValue = 1.1f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return definition;
+        }
+
+        [Test]
+        public void KillsDropPickupsAndRaiseEnemyKilled()
+        {
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(1f, 0f)); // default XP reward 1
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(1f, 0.3f));
+
+            m_Session.Tick(0.016f, s_View);
+
+            Assert.That(m_Pickups.ActiveCount, Is.EqualTo(2));
+            Assert.That(m_Pickups.ActivePickups[0].Value, Is.EqualTo(1));
+            Assert.That(m_Pickups.TotalXpDropped, Is.EqualTo(2));
+            Assert.That(m_KilledCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ZeroRewardDropsNoPickup()
+        {
+            EnemyDefinition worthless = CreateEnemy(xpReward: 0);
+            try
+            {
+                m_Enemies.Spawn(worthless, new Vector2(1f, 0f));
+
+                m_Session.Tick(0.016f, s_View);
+
+                Assert.That(m_KilledCount, Is.EqualTo(1));
+                Assert.That(m_Pickups.ActiveCount, Is.EqualTo(0));
+            }
+            finally
+            {
+                Object.DestroyImmediate(worthless);
+            }
+        }
+
+        [Test]
+        public void DeathFrameGrantsNothing()
+        {
+            EnemyDefinition biter = CreateEnemy(xpReward: 1, contactDamage: 5f);
+            try
+            {
+                m_Health.TakeDamage(99.5f);
+                Enemy enemy = m_Enemies.Spawn(biter, new Vector2(0.5f, 0f)); // in contact range and inside the arc
+                m_Pickups.Spawn(5, Vector2.zero); // would level up if collected
+
+                m_Session.Tick(0.016f, s_View);
+
+                Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+                Assert.That(enemy.CurrentHealth, Is.EqualTo(10f), "the skill must not swing in the death frame");
+                Assert.That(m_Pickups.TotalXpDropped, Is.EqualTo(5), "no pickup may drop in the death frame");
+                Assert.That(m_Session.Progress.Level, Is.EqualTo(1), "no XP may be collected");
+                Assert.That(m_Session.Progress.Xp, Is.EqualTo(0));
+                Assert.That(m_Pickups.ActiveCount, Is.EqualTo(1));
+                Assert.That(m_KilledCount, Is.EqualTo(0));
+            }
+            finally
+            {
+                Object.DestroyImmediate(biter);
+            }
+        }
+
+        [Test]
+        public void CollectingRaisesLevelGained()
+        {
+            m_Pickups.Spawn(5, Vector2.zero);
+
+            m_Session.Tick(0.016f, s_View);
+
+            Assert.That(m_Session.Progress.Level, Is.EqualTo(2));
+            Assert.That(m_LevelsGained, Is.EqualTo(new[] { 2 }));
+        }
+
+        [Test]
+        public void AddXpRaisesLevelGainedPerLevel()
+        {
+            Assert.That(m_Session.AddXp(13), Is.EqualTo(2));
+
+            Assert.That(m_LevelsGained, Is.EqualTo(new[] { 2, 3 }));
         }
 
         [Test]
@@ -61,7 +173,7 @@ namespace Game.Tests
             m_Enemies.Spawn(m_EnemyDefinition, new Vector2(1f, 0.3f));
             Enemy behind = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(-1f, 0f));
 
-            m_Session.Tick(0.016f); // the player has not moved: facing is the default, right
+            m_Session.Tick(0.016f, s_View); // the player has not moved: facing is the default, right
 
             Assert.That(m_Enemies.ActiveCount, Is.EqualTo(1));
             Assert.That(m_Enemies.ActiveEnemies[0], Is.SameAs(behind));
@@ -70,10 +182,10 @@ namespace Game.Tests
         [Test]
         public void TickAdvancesRunTimeWhilePlaying()
         {
-            m_Session.Tick(0.25f);
+            m_Session.Tick(0.25f, s_View);
 
             Assert.That(m_Session.RunTime, Is.EqualTo(0.25f).Within(1e-6f));
-            Assert.That(m_Session.Controller.State, Is.EqualTo(RunState.Playing));
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Playing));
         }
 
         [Test]
@@ -81,9 +193,9 @@ namespace Game.Tests
         {
             m_Health.TakeDamage(1000f); // for example, from a developer tool
 
-            m_Session.Tick(0.25f);
+            m_Session.Tick(0.25f, s_View);
 
-            Assert.That(m_Session.Controller.State, Is.EqualTo(RunState.Ended));
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
             Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Defeat));
             Assert.That(m_Session.RunTime, Is.EqualTo(0f));
         }
@@ -93,7 +205,7 @@ namespace Game.Tests
         {
             m_Session.Controller.EndRun(RunOutcome.Defeat);
 
-            m_Session.Tick(0.25f);
+            m_Session.Tick(0.25f, s_View);
 
             Assert.That(m_Session.RunTime, Is.EqualTo(0f));
         }

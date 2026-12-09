@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.8  
+**Version:** 0.9  
 **Last updated:** 2026-12-09  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -261,6 +261,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - a boss health bar while a mini-boss or the stage boss is alive;
   - the off-screen boss direction indicators (Section 3).
 - Not shown: cooldown indicators on skill icons (attacks are automatic), a kill counter, or a minimap.
+- **Placement (agreed 2026-12-09):** the player's health bar sits above the character's head and moves with it, so it stays readable where the player is already looking. The XP bar spans the top of the screen with the level at its right end. **[Open]** The placement of the remaining elements.
 - **Damage feedback** must stay readable, and must never make the game hard to play, when many enemies hit in quick succession:
   - A brief, subtle tint on the player character only; no full-screen flash.
   - Rate-limited: at most about once every 0.3 seconds, however many hits land. This keeps it within the accessibility guideline of no more than three flashes per second.

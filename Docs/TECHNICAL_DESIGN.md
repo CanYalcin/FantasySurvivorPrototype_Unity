@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.3  
+**Version:** 0.4  
 **Last updated:** 2026-12-09  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.8 and `PROTOTYPE_SCOPE.md` v0.8 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.9 and `PROTOTYPE_SCOPE.md` v0.9 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -255,7 +255,7 @@ Tick order within a frame:
 
 1. Read the movement input.
 2. Player: move, regenerate health.
-3. `EnemySystem`: behaviours, movement (including obstacle sliding), and player-contact checks using this frame's positions.
+3. `EnemySystem`: behaviours, movement (including obstacle sliding), and player-contact checks using this frame's positions. If the player is dead after this step, the run ends and the frame stops there: no skills, pickups or resolution run, so the death frame grants nothing.
 4. `SkillSystem`: cooldowns, targeting, area damage, projectile spawning.
 5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
 6. `PickupSystem`: magnet, collection, and over-cap merging.
@@ -434,8 +434,10 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - While the cap is exceeded, `PickupSystem` performs a small, fixed number of merges per frame, so merging never causes a spike.
   - A candidate is a pickup that is off-screen, beyond the merge distance from the player, and not being pulled by the magnet. It merges into another candidate within the merge radius, which keeps its position and receives the combined XP. The visual tier follows the XP value.
   - XP is never deleted. If no merge is possible, the cap is exceeded.
-  - **[Open]** Cap (set from device profiling), merge distance, and merge radius.
-- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
+  - **[Open]** Cap (set from device profiling), merge distance, and merge radius. Starting values: cap 300, merge distance 10 units, merge radius 1.5 units, at most 4 merges and 16 examined pickups per frame.
+- **Implemented behaviour (phase 2):** each enemy killed in step 7 drops one pickup worth its definition's XP reward (Chaser 1; 0 drops nothing) and raises `RunEvents.EnemyKilled`. A pickup inside the pickup radius flies to the player, accelerating from the player's speed to a maximum above it, and keeps flying once pulled. All XP goes through `RunSession.AddXp`, which raises `RunEvents.LevelGained` once per level gained. Starting values, **[Open]**: pickup radius 1.5, collect radius 0.3, pull speed 5 → 12 units/s at 20 units/s². The pickup radius is a `StageRoot` setting until StatBlock exists. The pull's maximum speed (12) stays above the player's speed: player speed bonuses are planned at no more than +20–40% (about 6–7 units/s; user, 2026-12-09).
+- `RunState` (Core) holds the level, XP within the level, and pending level-ups; until the phase 3 level-up interface exists, gained levels only accumulate there. The run lifecycle enum is `RunPhase` (Playing, Ended) on `RunController`.
+- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; temporary curve: `5 + 3 × (level − 1)` XP per level. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
 - `ProjectileSystem` owns pooled projectiles, their movement, lifetime, piercing state, and hit detection (Section 9).
 
 ### 7.9 Run Gold and HUD
@@ -445,6 +447,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - `RunState` holds Run Gold. Sources during a run: enemy kills and the Gold fallback choice. The victory reward is added at settlement.
 - The HUD shows a compact Run Gold counter at the top, updated immediately when Run Gold changes. No floating text, coin objects, or reward animations.
 - HUD contents (from the design documents): the health bar, level and XP bar, Run Gold counter, run timer, the icons of owned skills and passives with level pips (1–5) and an evolved-form marker, the pause button, a boss health bar while a boss is alive, and off-screen boss direction indicators.
+- **Placement:** the player's health bar is a world-space bar above the character, drawn above enemies; the XP bar spans the top of the safe area with the level text at its right end. The development overlay sits below the XP bar.
 - HUD elements update when their values change (events or dirty flags), not every frame. The timer text updates once per second. Numeric text uses allocation-free TextMeshPro `SetText` overloads. Frequently changing HUD elements use a separate canvas from static UI.
 - **Damage feedback:**
   - A short tint on the player sprite, started from `PlayerDamaged` and rate-limited to at most one every 0.3 seconds. This keeps it within the WCAG 2.3.1 limit of three flashes per second ([reference](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
@@ -715,14 +718,21 @@ Decisions taken during implementation on the user's behalf, and review findings 
 
 | Item | Origin | Check when | Notes |
 |---|---|---|---|
-| Kills in the defeat frame | Basic attack (ruling) | XP slice | The skill tick still runs in the frame the player dies, so enemies can die then. Harmless now; once step 7 awards XP and Gold, make sure the death frame grants nothing (a run end takes precedence) |
 | Swing visual timed with `Time.time` | Basic attack (ruling) | `PauseController` | `MeleeArcView` and `PlayerHitFeedback` use real time, not run time; decide whether visuals freeze or finish during pause |
 | Swing visual inherits the player's scale | Basic attack (ruling) | When the player is scaled or flipped | Uniform scale 1 today. A non-uniform scale would make the fan stop matching the hit area; a negative-scale flip is harmless (the fan is symmetric) |
 | Lingering arc instead of a swept blade | Basic attack (ruling, delegated by the user) | When the warrior swing animation is made | The hit area is the whole arc for its 0.25 s window, the genre's usual slash model; an animation is layered on top without changing the hit rule. Revisit only if the animation makes hits look early or late |
 | Hit set and pooled enemies | Basic attack (ruling) | If active windows grow long | An enemy instance that dies and respawns from the pool within one active window is not hit again by that swing. Harmless at 0.25 s |
 | No catch-up swings after a long frame | Basic attack (ruling) | Attack-speed passives | At most one swing per tick, the next scheduled from that tick. Fine at current cooldowns; revisit if very short cooldowns are ever reached |
 | Near-zero joystick input gives a zero facing | Basic attack (ruling) | If a custom stick or deadzone change is made | `PlayerMovement` keeps the last facing only for exactly zero input; the stick's deadzone prevents tiny non-zero input today |
-| Enemies hit in the defeat frame stay white | Basic attack (deferred minor) | XP slice or death effects | Behind the defeat overlay; cosmetic. Fixed together with the defeat-frame item above |
+| Enemies hit just before defeat stay white | Basic attack (deferred minor); narrowed in the XP slice | When real enemy sprites and animations arrive | The death frame now stops after step 3, so it adds no white enemy; enemies hit in the last frames before death can still stay white behind the defeat overlay. The user judged this not a concern for now |
+| Pickup radius lives on `StageRoot` | XP pickups (ruling, approved) | Phase 3 (StatBlock) | Move it to the player stats so passives can raise it |
+| Collected pickups removed immediately | XP pickups (ruling) | If another system iterates pickups during their tick | `PickupSystem` swap-removes while iterating backwards instead of deferring despawns; add deferral if a second iterator appears |
+| Level-ups only accumulate | XP pickups (design) | Phase 3 (level-up interface) | `RunState.PendingLevelUps` counts them; the interface must consume the queue and pause the game |
+| Pickup cap and merge values | XP pickups (design) | Device profiling | Starting values in Section 7.8 are placeholders |
+| XP can be added after the run ends | XP pickups (deferred minor) | If a non-developer caller of `RunSession.AddXp` appears | `AddXp` does not check the run phase. Only the developer "+XP" button can call it after defeat; the user judged that not a concern |
+| Merged pickups vary in value within a tier | User feedback after the device test | Full-run playtest (phase 4) | Two pickups that look the same can give different XP after merging (genre-typical). Noticeable with "Spawn 50 pickups"; judge it in normal play, then consider more tiers if it matters |
+| Merge partner search is linear | XP pickups (deferred minor; user: evaluate in performance testing) | Device profiling with thousands of pickups | 16 donors × a full scan per frame; fine at the 300 cap |
+| A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
 | Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |
 | Spec Tick signature wording | Basic attack (deferred minor) | Phase 3 skills | The implementation passes the state separately, like `EnemyTickBehaviour`; the spec text omits it |

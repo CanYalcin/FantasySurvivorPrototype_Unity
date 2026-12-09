@@ -94,13 +94,18 @@ namespace Game.Runtime
         /// Removes every dead enemy (tick step 7, TECHNICAL_DESIGN.md Section 6). Deaths are resolved here rather than
         /// at the killing hit, so no system changes the registry while another iterates it.
         /// </summary>
-        public void RemoveDead()
+        /// <param name="onKilled">Called for each dead enemy just before its removal, for drops and events.</param>
+        public void RemoveDead(Action<Enemy> onKilled = null)
         {
             // Backwards, so the swap-remove only moves enemies that were already checked.
             for (int i = m_Active.Count - 1; i >= 0; i--)
             {
-                if (m_Active[i].IsDead)
-                    Despawn(m_Active[i]);
+                Enemy enemy = m_Active[i];
+                if (!enemy.IsDead)
+                    continue;
+
+                onKilled?.Invoke(enemy);
+                Despawn(enemy);
             }
         }
 
