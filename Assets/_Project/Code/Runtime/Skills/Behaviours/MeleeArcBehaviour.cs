@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using Game.Core;
+using UnityEngine;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// The warrior's basic attack: on its cooldown, a melee arc toward the facing direction stays active for a short
+    /// window, and every living enemy whose centre is inside it during that window is hit once per swing
+    /// (TECHNICAL_DESIGN.md, Sections 7.6 and 9.1). No knockback.
+    /// </summary>
+    /// <remarks>
+    /// The direction is locked when the swing starts; the arc follows the player's position while active. The active
+    /// window matches the swing visual, so an enemy that walks into the visible arc is hit. It swings even when no
+    /// enemy is inside, so the rhythm stays readable. At most one swing per tick: after a long frame the next swing is
+    /// scheduled from now, without catch-up swings. Only Level 1 is used in this slice.
+    /// </remarks>
+    [CreateAssetMenu(menuName = "Game/Skills/Melee Arc", fileName = "MeleeArcBehaviour")]
+    public sealed class MeleeArcBehaviour : SkillTickBehaviour
+    {
+        /// <summary>One level's values. Prototype values, not balance decisions.</summary>
+        [Serializable]
+        public struct Level : IEquatable<Level>
+        {
+            [Min(0f)] public float Damage;
+            [Min(0.05f), Tooltip("Seconds between swings.")] public float Cooldown;
+            [Min(0.1f), Tooltip("World units.")] public float Reach;
+            [Range(1f, 360f)] public float AngleDegrees;
+
+            // Typed, so callers that compare every frame (the developer panel) do not box.
+            public bool Equals(Level other)
+            {
+                return Damage == other.Damage && Cooldown == other.Cooldown && Reach == other.Reach && AngleDegrees == other.AngleDegrees;
+            }
+
+            public override bool Equals(object obj) => obj is Level other && Equals(other);
+
+            public override int GetHashCode() => HashCode.Combine(Damage, Cooldown, Reach, AngleDegrees);
+        }
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Seconds the arc stays active after a swing starts; the swing visual lasts as long.")]
+        private float m_ActiveSeconds = 0.25f;
+
+        [SerializeField]
+        [Tooltip("Levels 1 to 5.")]
+        private Level[] m_Levels =
+        {
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
+        };
+
+        /// <summary>The values of a level, clamped to the table (1 to its length).</summary>
+        public Level GetLevel(int level)
+        {
+            return m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
+        }
+
+        public override SkillBehaviourState CreateState()
+        {
+            return new State();
+        }
+
+        public override void Tick(SkillInstance skill, SkillBehaviourState state, in SkillTickContext context, float deltaTime)
+        {
+            var arc = (State)state;
+            Level level = GetLevel(skill.Level);
+
+            if (context.RunTime >= arc.NextSwingTime)
+            {
+                arc.NextSwingTime = context.RunTime + level.Cooldown;
+                arc.ActiveUntil = context.RunTime + m_ActiveSeconds;
+                arc.Direction = context.Facing;
+                arc.Hit.Clear();
+                skill.RaiseActivated(arc.Direction, level.Reach, level.AngleDegrees, m_ActiveSeconds);
+            }
+            else if (context.RunTime >= arc.ActiveUntil)
+            {
+                return;
+            }
+
+            float cosHalfAngle = Mathf.Cos(level.AngleDegrees * 0.5f * Mathf.Deg2Rad);
+            EnemySystem enemies = context.Enemies;
+            IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
+            for (int i = 0; i < active.Count; i++)
+            {
+                Enemy enemy = active[i];
+                if (enemy.IsDead || arc.Hit.Contains(enemy))
+                    continue;
+
+                if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach, cosHalfAngle, enemy.Position))
+                {
+                    enemies.ApplyDamage(enemy, level.Damage, context.RunTime);
+                    arc.Hit.Add(enemy);
+                }
+            }
+        }
+
+        [Serializable]
+        private sealed class State : SkillBehaviourState
+        {
+            public float NextSwingTime;
+            public float ActiveUntil = -1f;
+            public Vector2 Direction;
+
+            // Enemies hit by the current swing; reused across swings, so swinging allocates nothing once warmed up.
+            // shortcut: a pooled enemy that dies and respawns within one active window is not hit again by that swing; harmless at 0.25 s.
+            [NonSerialized] public readonly HashSet<Enemy> Hit = new HashSet<Enemy>();
+        }
+    }
+}

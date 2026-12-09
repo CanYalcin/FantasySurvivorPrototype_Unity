@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.2  
+**Version:** 0.3  
 **Last updated:** 2026-12-09  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.7 and `PROTOTYPE_SCOPE.md` v0.7 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.8 and `PROTOTYPE_SCOPE.md` v0.8 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -259,7 +259,7 @@ Tick order within a frame:
 4. `SkillSystem`: cooldowns, targeting, area damage, projectile spawning.
 5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
 6. `PickupSystem`: magnet, collection, and over-cap merging.
-7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue.
+7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue. Enemies killed during steps 3–5 stay registered, marked dead, until this step removes them, so no system changes the registry while another iterates it; dead enemies are skipped by targeting and deal no contact damage.
 8. Run checks: boss schedule, distant-enemy removal and boss relocation, victory and defeat conditions.
 
 The level-up interface is opened only after step 8. If the run ended during the frame, the queued level-ups are discarded and `EndRun` proceeds: a run end takes precedence over a level-up earned in the same frame.
@@ -398,7 +398,10 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 **Status:** [Agreed] unless marked
 
 - `SkillDefinition` holds the ID, element (Fire, Ice, Wind, Earth/Stone, or none), text keys, icon, per-level data for five levels, the designated passive, the evolved form, and its behaviour.
-- `SkillInstance` (runtime) holds the definition and current level.
+- `SkillInstance` (runtime) holds the definition, current level, and per-skill behaviour state, and raises an `Activated` event for views.
+- Skill behaviours follow the enemy behaviour pattern: a stateless `SkillBehaviour` ScriptableObject (Core) creates a per-skill state object, and a `SkillTickBehaviour` (Runtime) ticks it. Behaviours hold only private serialized configuration, enforced by the same EditMode rule test as enemy behaviours. `SkillSystem`, owned by `RunSession`, ticks the run's skill instances in tick step 4 and starts with the character's basic attack.
+- All damage to enemies goes through `EnemySystem.ApplyDamage`, which also starts the hit flash.
+- The prototype basic attack, `MeleeArcBehaviour`, swings on its cooldown toward the facing direction (locked at swing start). The arc stays active for a short window that matches its visual (0.25 s) and follows the player's position; every living enemy inside it during the window is hit once per swing, tracked by a reused per-swing hit set (Section 9.1). It swings even when no enemy is inside.
 - Each skill's behaviour is a **hand-written class** with a small lifecycle (tick, level changed) using shared helpers for targeting, projectile spawning, and area damage. Shared code is extracted when a second or third skill needs it. There is no generic skill-composition system.
 - The built-in basic attack uses the same skill rules as acquired skills.
 - `PassiveDefinition` holds the ID, text keys, icon, and per-level effects that feed the player stats (Section 7.2).
@@ -490,6 +493,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 |---|---|
 | Nearest-enemy targeting | Distance check (squared distance) against the `EnemySystem` registry, limited to the skill's targeting range |
 | Area damage | Distance check against the `EnemySystem` registry |
+| Melee arc | Squared-distance check for reach plus a dot-product check of the direction to the enemy centre against the cosine of the arc's half-angle (`ArcRules`); boundaries inclusive; no trigonometry per enemy |
 | Player contact | Each enemy performs its contact-distance check during its tick, invoked centrally by `EnemySystem`, after its movement. Enemy components have no individual Unity `Update()` methods |
 | XP pickup magnet | Distance check against the `PickupSystem` registry |
 | Enemy–enemy | **No physical collision.** Enemies may overlap. Only Chasers apply a subtle soft separation, using distance checks against the `EnemySystem` registry (Section 7.4) |
@@ -679,9 +683,9 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 |---|---|---|---|---|
 | 0 | **Foundation:** project on 6000.3.11f1, URP 2D, Input System only, IL2CPP/ARM64, explicit frame-rate setting, assemblies, AppRoot bootstrap, Menu and Stage scenes, both Build Profiles, DevTools overlay, repository with ignore rules | — | An empty build running on the device | APK installs and runs; developer tools present in Dev and absent in Tester builds |
 | 1 | **Movement, camera, orientation:** On-Screen Stick test, player movement, camera sizing, orientation switch, safe-area HUD root | 0 | Joystick decision | Touch feel on the device in both orientations |
-| 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, projectiles with the starting hit-detection approach, basic attack, health, defence, contact range and cooldown, damage feedback, XP pickups, magnet and pickup cap merging, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
+| 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, basic attack (warrior melee arc) with the minimal skill structure, health, defence, contact range and cooldown, damage feedback, XP pickups, magnet and pickup cap merging, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
 | 2b | **Play area and obstacles:** play-area bounds in `StageDefinition`, player clamping, static circle obstacles with push-out and slide, spawn-position validation | 2 | A bounded stage with obstacles | EditMode geometry tests; enemies slide around obstacles in a crowded scene without visible sticking |
-| 3 | **In-run progression:** skills and passives with placeholder effects, `LevelUpService` and tests, mandatory level-up interface with queue, reroll, two evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
+| 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, two evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, `SaveService` and `ProgressionService` with settlement, Results, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests; Gold persists across restarts |
 | 5 | **Front end and shop:** Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
@@ -696,7 +700,7 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 
 | Item | When | Notes |
 |---|---|---|
-| Projectile hit detection | Phase 2, revisited if problems appear | Start with the distance-based approach (Section 9.2) |
+| Projectile hit detection | With the first projectile skill (phase 3) or the ranged enemy (phase 4), revisited if problems appear | Start with the distance-based approach (Section 9.2) |
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
 | Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
@@ -704,6 +708,25 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 | Audio Mixer values applied in `Start` | Phase 6 | Verify |
 | Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
 | Git LFS | When real assets arrive | Not needed for placeholders |
+
+### Follow-ups from implemented slices
+
+Decisions taken during implementation on the user's behalf, and review findings deliberately deferred. Each one names when it must be checked, so none of them surfaces unexpectedly.
+
+| Item | Origin | Check when | Notes |
+|---|---|---|---|
+| Kills in the defeat frame | Basic attack (ruling) | XP slice | The skill tick still runs in the frame the player dies, so enemies can die then. Harmless now; once step 7 awards XP and Gold, make sure the death frame grants nothing (a run end takes precedence) |
+| Swing visual timed with `Time.time` | Basic attack (ruling) | `PauseController` | `MeleeArcView` and `PlayerHitFeedback` use real time, not run time; decide whether visuals freeze or finish during pause |
+| Swing visual inherits the player's scale | Basic attack (ruling) | When the player is scaled or flipped | Uniform scale 1 today. A non-uniform scale would make the fan stop matching the hit area; a negative-scale flip is harmless (the fan is symmetric) |
+| Lingering arc instead of a swept blade | Basic attack (ruling, delegated by the user) | When the warrior swing animation is made | The hit area is the whole arc for its 0.25 s window, the genre's usual slash model; an animation is layered on top without changing the hit rule. Revisit only if the animation makes hits look early or late |
+| Hit set and pooled enemies | Basic attack (ruling) | If active windows grow long | An enemy instance that dies and respawns from the pool within one active window is not hit again by that swing. Harmless at 0.25 s |
+| No catch-up swings after a long frame | Basic attack (ruling) | Attack-speed passives | At most one swing per tick, the next scheduled from that tick. Fine at current cooldowns; revisit if very short cooldowns are ever reached |
+| Near-zero joystick input gives a zero facing | Basic attack (ruling) | If a custom stick or deadzone change is made | `PlayerMovement` keeps the last facing only for exactly zero input; the stick's deadzone prevents tiny non-zero input today |
+| Enemies hit in the defeat frame stay white | Basic attack (deferred minor) | XP slice or death effects | Behind the defeat overlay; cosmetic. Fixed together with the defeat-frame item above |
+| Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
+| Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |
+| Spec Tick signature wording | Basic attack (deferred minor) | Phase 3 skills | The implementation passes the state separately, like `EnemyTickBehaviour`; the spec text omits it |
+| Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items
 

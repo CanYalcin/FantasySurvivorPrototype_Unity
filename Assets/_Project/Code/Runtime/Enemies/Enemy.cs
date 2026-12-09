@@ -22,9 +22,6 @@ namespace Game.Runtime
         [SerializeField]
         private EnemyDefinition m_Definition;
 
-        [SerializeField]
-        private float m_CurrentHealth;
-
         [SerializeReference]
         private EnemyBehaviourState m_BehaviourState;
 
@@ -32,7 +29,12 @@ namespace Game.Runtime
         [Tooltip("Run time at which this enemy may next deal contact damage.")]
         private float m_NextContactTime;
 
+        [SerializeField]
+        [Tooltip("Run time at which the white hit flash ends; 0 while not flashing.")]
+        private float m_FlashEndTime;
+
         private EnemyTickBehaviour m_Behaviour;
+        private Health m_Health;
         private Transform m_Transform;
         private Vector2 m_Position;
 
@@ -42,8 +44,14 @@ namespace Game.Runtime
         /// <summary>True while a despawn requested during the tick is waiting to be applied.</summary>
         internal bool IsDespawnPending { get; set; }
 
+        /// <summary>How long the white hit flash lasts, in seconds of run time.</summary>
+        internal const float k_HitFlashSeconds = 0.1f;
+
         public EnemyDefinition Definition => m_Definition;
-        public float CurrentHealth => m_CurrentHealth;
+        public float CurrentHealth => IsActive ? m_Health.Current : 0f;
+
+        /// <summary>True from the killing hit until EnemySystem.RemoveDead removes the enemy in tick step 7.</summary>
+        public bool IsDead => IsActive && m_Health.IsDead;
         public EnemyBehaviourState BehaviourState => m_BehaviourState;
 
         /// <summary>True while the enemy is registered with the EnemySystem (spawned and not yet despawned).</summary>
@@ -77,15 +85,22 @@ namespace Game.Runtime
                 return false;
             }
 
-            // Awake does not run for instances created in EditMode tests; every life starts here, so cache it here too.
+            // Awake does not run for instances created in EditMode tests; every life starts here, so cache them here too.
             if (m_Transform == null)
                 m_Transform = transform;
+            if (m_Renderer == null)
+                m_Renderer = GetComponent<SpriteRenderer>();
 
             m_Definition = definition;
             m_Behaviour = behaviour;
             m_BehaviourState = behaviour.CreateState();
-            m_CurrentHealth = definition.MaxHealth;
+            if (m_Health == null)
+                m_Health = new Health(definition.MaxHealth);
+            else
+                m_Health.Reset(definition.MaxHealth);
+
             m_NextContactTime = 0f;
+            m_FlashEndTime = 0f;
             IsDespawnPending = false;
 
             m_Transform.localScale = new Vector3(definition.Scale, definition.Scale, 1f);
@@ -96,8 +111,33 @@ namespace Game.Runtime
             return true;
         }
 
+        /// <summary>Applies damage (enemies have no defence yet) and starts the hit flash. Use EnemySystem.ApplyDamage.</summary>
+        internal float TakeDamage(float damage, float runTime)
+        {
+            float taken = m_Health.ApplyDamage(damage, 0f);
+            if (taken > 0f)
+            {
+                m_FlashEndTime = runTime + k_HitFlashSeconds;
+                if (m_Renderer != null)
+                    m_Renderer.color = Color.white;
+            }
+
+            return taken;
+        }
+
         internal void Tick(in EnemyTickContext context, float deltaTime)
         {
+            if (m_FlashEndTime > 0f && context.RunTime >= m_FlashEndTime)
+            {
+                m_FlashEndTime = 0f;
+                if (m_Renderer != null)
+                    m_Renderer.color = m_Definition.Tint;
+            }
+
+            // A dead enemy waits for removal in tick step 7: it neither moves nor deals contact damage.
+            if (m_Health.IsDead)
+                return;
+
             m_Behaviour.Tick(this, m_BehaviourState, context, deltaTime);
 
             // An enemy its behaviour removed this tick (for example an exploder) deals no contact damage as well.
@@ -126,8 +166,8 @@ namespace Game.Runtime
             m_Definition = null;
             m_Behaviour = null;
             m_BehaviourState = null;
-            m_CurrentHealth = 0f;
             m_NextContactTime = 0f;
+            m_FlashEndTime = 0f;
             RegistryIndex = -1;
             IsDespawnPending = false;
         }
