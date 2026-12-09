@@ -57,11 +57,14 @@ package). Ask before closing or restarting the user's Editor.
   status and remaining decisions. Keep small reports short.
 
 ## Git
-- Read-only inspection needs no approval. Before any state-changing operation or sequence (staging,
-  commits, branch creation or switching, fetch/pull/push, PRs, merges, stashing, restoring, cleanup):
-  explain the intent, show the commands, name affected files and branches, state the risks, and wait
-  for explicit approval. Destructive operations need especially clear approval. Never merge into `main`
-  without explicit approval.
+- Routine operations need no approval; do them and report what was done: fetch, fast-forward pull,
+  branch creation or switching, explicit staging, commits, pushing feature branches, opening PRs, and
+  deleting merged branches.
+- Ask first, explaining the intent, commands, affected files and branches, and risks, for genuinely
+  important decisions: destructive operations (reset --hard, clean, force push, deleting unmerged
+  branches, discarding changes, rewriting history), stashing or restoring the user's work, and anything
+  unusual or hard to undo. Never merge into `main`; the user merges pull requests.
+- No AI attribution lines in commits or PRs; the README states the AI-assisted workflow once.
 - One feature branch per substantial slice from an up-to-date `main`. Focused commits; avoid broad
   staging; inspect the staged files and diff before committing; include `.meta` files with assets.
 - Never commit builds, APK/AAB files, keystores, credentials or generated folders.
