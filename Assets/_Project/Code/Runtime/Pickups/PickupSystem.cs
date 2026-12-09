@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Pool;
+using Object = UnityEngine.Object;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// Owns a run's XP pickups: pooling, spawning, the registry, and the central tick in step 6 with magnet, collection
+    /// and bounded merging (TECHNICAL_DESIGN.md, Sections 6 and 7.8).
+    /// </summary>
+    /// <remarks>
+    /// XP is never deleted: pickups are removed only when collected or merged into another pickup. While the active
+    /// count exceeds the soft cap, a fixed budget of pickups is examined per frame and at most a fixed number merge,
+    /// so merging never causes a spike. The tick removes collected pickups with swap-remove while iterating
+    /// backwards, so no deferred despawn is needed.
+    /// </remarks>
+    public sealed class PickupSystem
+    {
+        private const int k_DefaultPoolCapacity = 128;
+        private const int k_MaxPoolSize = 1024;
+
+        private readonly Pickup m_Prefab;
+        private readonly Transform m_Container;
+        private readonly PickupSettings m_Settings;
+        private readonly ObjectPool<Pickup> m_Pool;
+        private readonly List<Pickup> m_Active = new List<Pickup>(k_DefaultPoolCapacity);
+        private int m_MergeCursor;
+        private int m_CreatedCount;
+
+        public PickupSystem(Pickup prefab, Transform container, PickupSettings settings)
+        {
+            m_Prefab = prefab != null ? prefab : throw new ArgumentNullException(nameof(prefab));
+            m_Container = container;
+            m_Settings = settings;
+            m_Pool = new ObjectPool<Pickup>(CreatePooled, OnTakeFromPool, OnReturnToPool, OnDestroyPooled,
+                collectionCheck: Application.isEditor, defaultCapacity: k_DefaultPoolCapacity, maxSize: k_MaxPoolSize);
+        }
+
+        /// <summary>The registry of active pickups. Iterate by index.</summary>
+        public IReadOnlyList<Pickup> ActivePickups => m_Active;
+
+        public int ActiveCount => m_Active.Count;
+
+        /// <summary>Total XP put into pickups this run; merging does not change it.</summary>
+        public int TotalXpDropped { get; private set; }
+
+        /// <summary>Spawns a pickup worth <paramref name="value"/> XP. Returns null for a non-positive value.</summary>
+        public Pickup Spawn(int value, Vector2 position)
+        {
+            if (value <= 0)
+                return null;
+
+            Pickup pickup = m_Pool.Get();
+            pickup.Initialize(value, position);
+            pickup.RegistryIndex = m_Active.Count;
+            m_Active.Add(pickup);
+            TotalXpDropped += value;
+            return pickup;
+        }
+
+        public void DespawnAll()
+        {
+            for (int i = m_Active.Count - 1; i >= 0; i--)
+                RemoveAndRelease(m_Active[i]);
+        }
+
+        /// <summary>Moves pulled pickups, collects those that reach the player, then merges. Returns the XP collected.</summary>
+        public int Tick(in PickupTickContext context, float deltaTime)
+        {
+            Vector2 player = context.PlayerPosition;
+            float pickupRadiusSqr = m_Settings.PickupRadius * m_Settings.PickupRadius;
+            float collectRadiusSqr = m_Settings.CollectRadius * m_Settings.CollectRadius;
+            int collected = 0;
+
+            // Backwards, so the swap-remove only moves pickups that were already ticked.
+            for (int i = m_Active.Count - 1; i >= 0; i--)
+            {
+                Pickup pickup = m_Active[i];
+                Vector2 offset = player - pickup.Position;
+                float sqrDistance = offset.sqrMagnitude;
+
+                if (!pickup.IsPulled && sqrDistance <= pickupRadiusSqr)
+                {
+                    pickup.IsPulled = true;
+                    pickup.Speed = m_Settings.StartSpeed;
+                }
+
+                if (pickup.IsPulled && sqrDistance > 0f)
+                {
+                    pickup.Speed = Mathf.Min(pickup.Speed + m_Settings.Acceleration * deltaTime, m_Settings.MaxSpeed);
+                    float distance = Mathf.Sqrt(sqrDistance);
+                    float step = pickup.Speed * deltaTime;
+                    pickup.Position = step >= distance ? player : pickup.Position + offset * (step / distance);
+                    sqrDistance = (player - pickup.Position).sqrMagnitude;
+                }
+
+                if (sqrDistance <= collectRadiusSqr)
+                {
+                    collected += pickup.Value;
+                    RemoveAndRelease(pickup);
+                }
+            }
+
+            if (m_Active.Count > m_Settings.SoftCap)
+                Merge(context);
+
+            return collected;
+        }
+
+        private void Merge(in PickupTickContext context)
+        {
+            int merges = 0;
+            for (int examined = 0;
+                 examined < m_Settings.CandidateBudget && merges < m_Settings.MaxMergesPerFrame && m_Active.Count > m_Settings.SoftCap;
+                 examined++)
+            {
+                if (m_MergeCursor >= m_Active.Count)
+                    m_MergeCursor = 0;
+
+                Pickup donor = m_Active[m_MergeCursor];
+                Pickup receiver = IsCandidate(donor, context) ? FindMergePartner(donor, context) : null;
+                if (receiver == null)
+                {
+                    m_MergeCursor++;
+                    continue;
+                }
+
+                receiver.AddValue(donor.Value);
+                RemoveAndRelease(donor); // swap-remove puts an unexamined pickup at the cursor
+                merges++;
+            }
+        }
+
+        private bool IsCandidate(Pickup pickup, in PickupTickContext context)
+        {
+            return !pickup.IsPulled
+                && !context.VisibleWorldArea.Contains(pickup.Position)
+                && (pickup.Position - context.PlayerPosition).sqrMagnitude > m_Settings.MergeDistance * m_Settings.MergeDistance;
+        }
+
+        private Pickup FindMergePartner(Pickup donor, in PickupTickContext context)
+        {
+            float radiusSqr = m_Settings.MergeRadius * m_Settings.MergeRadius;
+            for (int i = 0; i < m_Active.Count; i++)
+            {
+                Pickup other = m_Active[i];
+                if (other != donor && (other.Position - donor.Position).sqrMagnitude <= radiusSqr && IsCandidate(other, context))
+                    return other;
+            }
+
+            return null;
+        }
+
+        private void RemoveAndRelease(Pickup pickup)
+        {
+            int index = pickup.RegistryIndex;
+            int lastIndex = m_Active.Count - 1;
+            Pickup last = m_Active[lastIndex];
+            m_Active[index] = last;
+            last.RegistryIndex = index;
+            m_Active.RemoveAt(lastIndex);
+
+            m_Pool.Release(pickup);
+        }
+
+        private Pickup CreatePooled()
+        {
+            Pickup pickup = Object.Instantiate(m_Prefab, m_Container);
+            pickup.name = "Pickup " + (++m_CreatedCount);
+            return pickup;
+        }
+
+        private static void OnTakeFromPool(Pickup pickup)
+        {
+            pickup.gameObject.SetActive(true);
+        }
+
+        private static void OnReturnToPool(Pickup pickup)
+        {
+            pickup.ResetForPool();
+            pickup.gameObject.SetActive(false);
+        }
+
+        private static void OnDestroyPooled(Pickup pickup)
+        {
+            if (pickup != null)
+                Object.Destroy(pickup.gameObject);
+        }
+    }
+}
