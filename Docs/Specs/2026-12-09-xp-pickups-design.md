@@ -131,7 +131,7 @@ A pickup dropped in step 7 is first ticked on the next frame.
   - It replaces the screen-space `HealthBar`, which is removed. Its rule stays: it updates when health changes visibly, never every frame (steps under 0.5% from regeneration are skipped; empty and full are shown exactly).
   - The low-health edge tint and the hit tint stay unchanged.
 - **XP bar:**
-  - A thin bar spanning the full width of the safe area at the top, with the level text ("Lv 4") at its right end.
+  - A bar spanning the full width of the safe area at the top, with the level number in large bold text at its right end. After the device test the user found "Lv 4" too small; the bar was made taller and the level shown as a large number, as in comparable mobile survivor-likes.
   - It updates on XP and level changes, never every frame. The text uses the allocation-free TextMeshPro `SetText` overloads.
   - At the start of the run it shows level 1 and an empty bar.
 
