@@ -16,7 +16,7 @@
 - Assemblies: Core ← Runtime ← DevTools. Runtime never references DevTools. No new interface with a single implementation; no stat framework; no `RunEvents` yet.
 - `///` summaries reference the relevant `TECHNICAL_DESIGN.md` section, as in the existing code.
 - No per-object `Update()` for gameplay; `RunSession.Tick` drives gameplay. Avoid allocations in per-frame paths.
-- Prototype values (not balance decisions): player max health 100, regeneration 0.5/s, defence 0; Chaser contact damage 5, range 1.1, cooldown 1.0 s.
+- Prototype values (not balance decisions): player max health 100, regeneration 0.5/s, defence 0; Chaser contact damage 1 (lowered from 5 during implementation, see the spec Section 6.3), range 1.1, cooldown 1.0 s.
 - Feedback constants: hit tint at most once per 0.3 s, lasting about 0.1 s; low-health threshold 30% of maximum; safe-area extra margin 16 dp (160 dpi fallback).
 - Run commands from the project root `FantasySurvivorPrototype/`. Tests: `unity command test run --mode editor [--filter <name>]`. Compile: `unity recompile`. Console: `unity command console status` (groundTruth `consoleErrors: 0`).
 - Scene edits (Stage.unity) are made through the running Editor (Unity CLI `script eval` or by hand) and the scene is saved; never edit scene YAML directly.

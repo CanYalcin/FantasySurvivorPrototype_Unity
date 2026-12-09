@@ -324,8 +324,8 @@ Constraints that already apply:
 
 - All damage to the player goes through one path that applies the defence reduction.
 - Each `EnemyDefinition` has a **contact range**. An enemy deals contact damage when its distance to the player is within that range and its cooldown has expired.
-- The contact range must be longer than the behaviour's stopping distance, or that enemy could never damage the player. An EditMode content test enforces this for every enemy definition; it is a test rather than an Editor warning because `EnemyDefinition` (Core) cannot see the behaviour's stopping distance (Runtime). Enemies that a crowd holds farther back (Chaser Crowd Stop Variation, Section 7.4) stay outside the range, which limits how many enemies hit at once.
-- **[Working Proposal]** Chaser starting contact range: 1.1 world units, between its stopping distance (1.0) and the farthest crowded stopping distance (1.35). It is verified visually in the Editor against the sprites.
+- The contact range must be longer than the behaviour's stopping distance, or that enemy could never damage the player. An EditMode content test enforces this for every enemy definition; it is a test rather than an Editor warning because `EnemyDefinition` (Core) cannot see the behaviour's stopping distance (Runtime). The range does not limit how many enemies hit at once: in a measured crowd of 50 Chasers, 31 stood exactly at the stopping distance and 38 within 1.1. Every touching enemy may hit, and the danger is balanced through contact damage values.
+- **[Working Proposal]** Chaser starting contact values: range 1.1 world units (just beyond its stopping distance of 1.0), damage 1, cooldown 1 second. With these, a player standing still inside a full crowd of 50 Chasers loses about 38 health per second; 8 Chasers deal about 8 per second.
 - Each enemy has its own contact-damage cooldown, stored on its Enemy component. There is no global post-hit invulnerability window.
 - Ranged enemy attacks must not hit the player from outside the visible play area.
 

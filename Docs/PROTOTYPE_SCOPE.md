@@ -192,7 +192,7 @@ Everything in this section is required for prototype completion unless an item i
 - Automatic targeting must respect a practical skill range.
 - Ranged enemies must not hit the player from off-screen before entering the visible play area.
 - Melee enemies damage the player on contact.
-- Each enemy type defines a contact range that is longer than its stopping distance near the player, so enemies that reach the player can damage it while enemies held farther back in a crowd cannot.
+- Each enemy type defines a contact range that is longer than its stopping distance near the player, so enemies that reach the player can damage it. Every enemy touching the player can hit; being surrounded is the main threat, balanced through contact damage values rather than a limit on simultaneous attackers.
 - Each enemy instance has its own contact-damage cooldown. There is no global invulnerability window after a hit; another enemy may damage the player independently.
 - Ranged and special enemies use their representative projectile or special attack behaviour with readable attack cues.
 - No elemental resistance system.
@@ -802,7 +802,7 @@ Completion of these criteria triggers a review and a separate decision about the
 38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project.
 39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or the friend's contributed content in the public prototype without separately approved permissions and redistribution rights.
 40. **Distant entities:** distant off-screen ordinary enemies are removed without rewards and the population is refilled from the current spawn schedule; distant off-screen bosses are moved near the player, keeping their health and state; off-screen bosses have edge-of-screen direction indicators.
-41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so only enemies that reach the player deal contact damage.
+41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so enemies that reach the player deal contact damage; every touching enemy may hit, and being surrounded is balanced through contact damage values, not an attacker limit.
 42. **XP pickup cap:** a high soft cap; above it, only distant off-screen pickups merge locally into higher-tier pickups; XP is never deleted.
 43. **Healing at full health:** excess healing is wasted; health pickups are collected and Heal can be chosen at full health.
 44. **Gold after the stage boss spawns:** ordinary enemies no longer award Gold; mini-bosses and the stage boss still do; the Gold fallback keeps working and its slowing gain is checked during balancing.

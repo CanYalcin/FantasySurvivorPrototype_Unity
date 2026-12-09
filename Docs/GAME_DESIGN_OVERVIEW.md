@@ -182,7 +182,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed]
 
 - Melee enemies damage the player when they make contact.
-- Each enemy type defines its own **contact range**. A melee enemy damages the player while the player is within that range and its cooldown allows it. The contact range is longer than the distance at which the enemy stops near the player, so an enemy that reaches the player can damage it, while enemies held farther back in a crowd cannot. This naturally limits how many enemies in a crowd can hit at the same time.
+- Each enemy type defines its own **contact range**. A melee enemy damages the player while the player is within that range and its cooldown allows it. The contact range is longer than the distance at which the enemy stops near the player, so an enemy that reaches the player can damage it.
+- Every enemy touching the player can deal contact damage; overlapping crowds are not limited to a front row. Being surrounded is therefore the main threat, and the player escapes it by moving. Its danger is balanced through contact damage values, not by limiting how many enemies can hit (decided 2026-12-09 after measuring the Chaser crowd: most Chasers in a crowd stand at the stopping distance).
 - Each enemy instance has its own contact-damage cooldown. After damaging the player, that same enemy cannot damage the player again until its own cooldown expires.
 - There is **no global post-hit invulnerability window**. Different enemies may still damage the player independently if their own cooldowns allow it.
 - Do not add a separate complex melee attack-animation system just to communicate the basic contact-damage rule.

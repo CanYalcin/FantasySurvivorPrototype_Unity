@@ -31,7 +31,8 @@ The player can currently move, and Chasers crowd around them, but nothing can hu
 ## 4. Anti-goals
 
 - Damage feedback that flashes the whole screen, shakes the camera on ordinary hits, or flashes more than three times per second.
-- A contact rule that lets a whole surrounding ring of enemies hit at once, or that never lets a stopped Chaser hit.
+- A contact rule that never lets a stopped Chaser hit.
+- *(Revised 2026-12-09: the original anti-goal "a whole surrounding ring of enemies hits at once" was dropped; see Section 6.3.)*
 - A generic stat or modifier framework, or a dependency-injection mechanism, introduced for this slice.
 - Changing the accepted Chaser crowd behaviour or the joystick feel.
 
@@ -90,8 +91,9 @@ The user chose A.
 ### 6.3 Enemy contact
 
 - **`EnemyDefinition`** gains contact damage (0 means no contact damage), contact range and contact cooldown.
-  - Chaser prototype values: damage 5, range 1.1, cooldown 1.0 second.
-  - Range 1.1 lies between the Chaser's stopping distance (1.0) and the farthest crowded stopping distance (1.0 + Crowd Stop Variation 0.35). Front-row Chasers can therefore hit; Chasers held back by the crowd cannot.
+  - Chaser prototype values: damage 1, range 1.1, cooldown 1.0 second.
+  - Range 1.1 lies just beyond the Chaser's stopping distance (1.0), so a Chaser that reaches the player can hit.
+  - **Revised during implementation (2026-12-09, approved by the user):** the original assumption was that only the front row of a crowd would be in range. Measured in the Editor, 31 of 50 Chasers stood exactly at the stopping distance and 38 within 1.1, because the accepted crowd overlaps. Every touching enemy may therefore hit, as is standard in the genre; being surrounded is the main threat, escaped by moving, and its danger is balanced through the contact damage value (lowered from 5 to 1) rather than an attacker limit.
 - **`Enemy`** stores the run time at which its next contact is allowed. It is reset when the enemy is reused from the pool.
 - After the behaviour's tick, the enemy checks its squared distance to the player against its contact range. If the player is within range and the cooldown has expired, it calls `PlayerHealth.TakeDamage` and schedules its next contact.
 - **`EnemyTickContext`** gains the `PlayerHealth` reference and the current run time. Run time is accumulated from the gameplay tick's delta time, so cooldowns never advance while gameplay is not ticking.
@@ -133,7 +135,7 @@ A player section in the existing overlay:
 
 **Completion:** all EditMode tests pass, a clean compile, and a clean Unity Console.
 
-**A. Unity Editor manual tests:** spawn about 50 Chasers and stand still: only the front row deals damage, the health bar drops, the tint appears at most about three times a second, the edge tint appears below 30%, the run ends at zero health with the overlay, and Restart starts a fresh run. Check the health bar with the safe-area margin in Device Simulator profiles with cutouts, in both orientations.
+**A. Unity Editor manual tests:** spawn about 50 Chasers and stand still: health falls at roughly 1 per touching Chaser per second, the health bar drops, the tint appears at most about three times a second, the edge tint appears below 30%, the run ends at zero health with the overlay, and Restart starts a fresh run. Check the health bar with the safe-area margin in Device Simulator profiles with cutouts, in both orientations.
 
 **B. Android device test:** recommended once at the end, because this is the first HUD element on a real cutout and the first damage feedback to judge in the hand. Confirmed with the user before building.
 
