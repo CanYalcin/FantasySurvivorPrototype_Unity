@@ -27,6 +27,19 @@ namespace Game.Core
         [SerializeField]
         private EnemyBehaviour m_Behaviour;
 
+        [Header("Contact (TECHNICAL_DESIGN.md, Section 7.3)")]
+        [SerializeField, Min(0f)]
+        [Tooltip("Damage per contact hit before defence. 0 = no contact damage. Prototype value.")]
+        private float m_ContactDamage;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("World units between enemy and player centres within which contact hits. Must be longer than the behaviour's stopping distance.")]
+        private float m_ContactRange = 1f;
+
+        [SerializeField, Min(0.05f)]
+        [Tooltip("Seconds between this enemy's contact hits. Prototype value.")]
+        private float m_ContactCooldown = 1f;
+
         [Header("Placeholder visuals")]
         [SerializeField]
         private Color m_Tint = Color.white;
@@ -38,6 +51,9 @@ namespace Game.Core
         public float MaxHealth => m_MaxHealth;
         public float MoveSpeed => m_MoveSpeed;
         public EnemyBehaviour Behaviour => m_Behaviour;
+        public float ContactDamage => m_ContactDamage;
+        public float ContactRange => m_ContactRange;
+        public float ContactCooldown => m_ContactCooldown;
         public Color Tint => m_Tint;
         public float Scale => m_Scale;
     }
