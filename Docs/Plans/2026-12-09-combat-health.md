@@ -151,7 +151,7 @@ Run: `unity recompile` → expected: compile errors for `ContactDamage` / `Conta
 
 - [ ] **Step 3: Add the three fields to `EnemyDefinition`, then set the Chaser asset**
 
-After recompiling, set `Chaser.asset` to damage 5, range 1.1, cooldown 1.0 through the Editor and save only that asset (`AssetDatabase.SaveAssetIfDirty`).
+After recompiling, set `Chaser.asset` to damage 5 (later lowered to 1, see the spec Section 6.3), range 1.1, cooldown 1.0 through the Editor and save only that asset (`AssetDatabase.SaveAssetIfDirty`).
 
 - [ ] **Step 4: Run to verify pass**
 
@@ -207,7 +207,7 @@ Add `PlayerHealth` to the Player object, assign `StageRoot.m_PlayerHealth`, save
 
 - [ ] **Step 6: Verify**
 
-Run: `unity recompile`, then the console check → 0 errors; full EditMode run → all PASS. In Play mode, spawn Chasers with the existing DevTools button and stand still: the Player's `PlayerHealth` drops in the Inspector at about 5 per Chaser per second, and gameplay freezes when it reaches 0.
+Run: `unity recompile`, then the console check → 0 errors; full EditMode run → all PASS. In Play mode, spawn Chasers with the existing DevTools button and stand still: the Player's `PlayerHealth` drops in the Inspector at about the contact damage per touching Chaser per second, and gameplay freezes when it reaches 0.
 
 - [ ] **Step 7: Commit**
 
@@ -233,13 +233,13 @@ git commit -m "Add player health, enemy contact damage and the defeat run end"
 - Consumes: `PlayerHealth` events (Task 4), `RunController.Ended` (Task 2).
 - Produces: `HealthBar.Initialize(PlayerHealth health)`, `LowHealthOverlay.Initialize(PlayerHealth health)`, `DefeatOverlay.Initialize(RunController controller)`, `PlayerHitFeedback.Initialize(PlayerHealth health)`. Each unsubscribes in `OnDestroy`. `StageRoot` calls all four after creating the `RunSession`.
 
-- [ ] **Step 1: `HealthBar`** — serialized `Image m_Fill` (Filled, Horizontal); sets `fillAmount = current / maximum` on `HealthChanged` and once in `Initialize`. No `Update()`.
+- [ ] **Step 1: `HealthBar`** — serialized `Image m_Fill`; shows `current / maximum` on `HealthChanged` and once in `Initialize`. No `Update()`. (As built: the fill's right anchor follows the fraction instead of `fillAmount`, and steps under 0.5% are not redrawn; see the ledger rulings.)
 
 - [ ] **Step 2: `PlayerHitFeedback`** — on the Player; serialized `SpriteRenderer m_Renderer`, `Color m_HitColor` (a strong red). On `Damaged`: if at least 0.3 s of `Time.time` have passed since the last tint started, store the original colour, apply the hit colour and enable the component; `LateUpdate` restores the original colour after 0.1 s and disables the component again, so it runs only while a tint is showing.
 
 - [ ] **Step 3: `LowHealthOverlay`** — serialized `Image m_Overlay` (`raycastTarget = false`). In `Awake` it builds a soft red edge gradient once (a small `Texture2D`, alpha rising from 0 in the centre to about 0.45 at the edges, wrapped in a `Sprite`); the texture and sprite are destroyed in `OnDestroy`. It shows the overlay while `current / maximum < 0.3` and hides it otherwise, changing state only when the threshold is crossed. No animation.
 
-- [ ] **Step 4: `DefeatOverlay`** — serialized `GameObject m_Root` (inactive by default) holding a centred TextMeshPro text "Defeated"; activates it when `Ended` reports `RunOutcome.Defeat`. Summary marks it as temporary placeholder UI that the Results screen replaces in phase 4.
+- [ ] **Step 4: `DefeatOverlay`** — serialized `GameObject m_Root` (inactive by default) holding a centred "Defeated" text (as built: legacy uGUI Text, because TMP Essential Resources are not imported); activates it when `Ended` reports `RunOutcome.Defeat`. Summary marks it as temporary placeholder UI that the Results screen replaces in phase 4.
 
 - [ ] **Step 5: `SafeAreaFitter` margin** — serialized `float m_ExtraMarginDp = 16f`. Margin in canvas units = `m_ExtraMarginDp × (Screen.dpi > 0 ? Screen.dpi : 160) / 160 / canvas.scaleFactor` (canvas from `GetComponentInParent<Canvas>()`, factor 1 if none); `offsetMin = (m, m)`, `offsetMax = (-m, -m)`. Re-applied under the same change check as now.
 
@@ -284,7 +284,7 @@ git commit -m "Add the health bar, damage feedback, defeat overlay and safe-area
 
 - [ ] **Step 3: Verify everything**
 
-Compile, console 0 errors, full EditMode run all PASS. The overlay starts collapsed in the top-right corner, opens on tap, collapses with `✕`, and never covers the health bar. Then the spec's Editor manual test: about 50 Chasers, only the front row deals damage; tint rate limit; edge tint below 30%; defeat at 0; Restart starts a fresh run with full health; with `Invuln` on, health stays and no tint appears; a Chaser despawned with Clear and respawned hits on first contact.
+Compile, console 0 errors, full EditMode run all PASS. The overlay starts collapsed in the top-right corner, opens on tap, collapses with `✕`, and never covers the health bar. Then the spec's Editor manual test: about 50 Chasers, health falls at about the contact damage per touching Chaser per second; tint rate limit; edge tint below 30%; defeat at 0; Restart starts a fresh run with full health; with `Invuln` on, health stays and no tint appears; a Chaser despawned with Clear and respawned hits on first contact.
 
 - [ ] **Step 4: Commit, push and open the PR**
 

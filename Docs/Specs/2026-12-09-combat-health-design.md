@@ -108,7 +108,7 @@ The user chose A.
 
 ### 6.5 Feedback and HUD
 
-- **Health bar:** a horizontal filled image under the safe-area root, top-left in landscape as a placeholder position (the final layout is open). Bar only, without a number. It updates when health changes, not every frame.
+- **Health bar:** a horizontal bar under the safe-area root, top-left in landscape as a placeholder position (the final layout is open). Bar only, without a number. The fill's width follows the health fraction; it updates when health changes visibly (steps under 0.5% from regeneration are not redrawn), never every frame.
 - **Player hit tint:** when the player takes damage and at least 0.3 seconds have passed since the last tint started, the player sprite is tinted red for about 0.1 seconds and then restored to its original colour. Hits during the rate-limit window show no extra tint. No full-screen flash, no screen shake.
 - **Low-health edge tint:** a full-screen, non-interactive overlay with a soft red edge gradient, shown while health is below 30% of the maximum and hidden otherwise. It changes only when health crosses the threshold and does not animate. The gradient texture is generated once at startup, so no art asset is needed.
 - **Safe area:** `SafeAreaFitter` adds a fixed 16 dp margin inside `Screen.safeArea`, converted to canvas units using the screen density (160 dpi if the device reports none) and the canvas scale factor.
