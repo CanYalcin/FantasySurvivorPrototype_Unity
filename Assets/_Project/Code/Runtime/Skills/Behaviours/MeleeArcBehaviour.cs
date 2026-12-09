@@ -18,12 +18,22 @@ namespace Game.Runtime
     {
         /// <summary>One level's values. Prototype values, not balance decisions.</summary>
         [Serializable]
-        public struct Level
+        public struct Level : IEquatable<Level>
         {
             [Min(0f)] public float Damage;
             [Min(0.05f), Tooltip("Seconds between swings.")] public float Cooldown;
             [Min(0.1f), Tooltip("World units.")] public float Reach;
             [Range(1f, 360f)] public float AngleDegrees;
+
+            // Typed, so callers that compare every frame (the developer panel) do not box.
+            public bool Equals(Level other)
+            {
+                return Damage == other.Damage && Cooldown == other.Cooldown && Reach == other.Reach && AngleDegrees == other.AngleDegrees;
+            }
+
+            public override bool Equals(object obj) => obj is Level other && Equals(other);
+
+            public override int GetHashCode() => HashCode.Combine(Damage, Cooldown, Reach, AngleDegrees);
         }
 
         [SerializeField]

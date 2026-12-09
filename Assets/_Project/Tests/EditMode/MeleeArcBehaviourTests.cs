@@ -4,6 +4,8 @@ using Game.Runtime;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Game.Tests
 {
@@ -164,6 +166,20 @@ namespace Game.Tests
             Tick(0f, Vector2.right);
 
             Assert.That(m_Swings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ComparingLevelsDoesNotAllocate()
+        {
+            // The developer panel compares the shown level every frame.
+            MeleeArcBehaviour.Level first = m_Arc.GetLevel(1);
+            MeleeArcBehaviour.Level second = m_Arc.GetLevel(1);
+
+            TestDelegate compare = () => first.Equals(second);
+            compare(); // first call JIT-compiles; measure the steady state
+            Assert.That(compare, Is.Not.AllocatingGCMemory());
+            Assert.That(first.Equals(second), Is.True);
+            Assert.That(first.Equals(m_Arc.GetLevel(2)), Is.False);
         }
 
         [Test]
