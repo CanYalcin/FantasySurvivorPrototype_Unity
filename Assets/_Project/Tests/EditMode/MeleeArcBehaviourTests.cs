@@ -1,0 +1,176 @@
+using System.Collections.Generic;
+using Game.Core;
+using Game.Runtime;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Tests
+{
+    /// <summary>The warrior's melee arc basic attack and the skill tick (TECHNICAL_DESIGN.md, Sections 7.6 and 9.1).</summary>
+    public sealed class MeleeArcBehaviourTests
+    {
+        private const float k_Frame = 1f / 60f;
+
+        private GameObject m_Root;
+        private EnemySystem m_Enemies;
+        private TestStillBehaviour m_EnemyBehaviour;
+        private EnemyDefinition m_EnemyDefinition;
+        private MeleeArcBehaviour m_Arc;
+        private SkillDefinition m_Skill;
+        private SkillSystem m_Skills;
+        private SkillInstance m_Instance;
+        private readonly List<(Vector2 direction, float reach, float angle)> m_Swings = new List<(Vector2, float, float)>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_Swings.Clear();
+            m_Root = new GameObject("Test Root");
+            var prefab = new GameObject("Enemy Prefab").AddComponent<Enemy>();
+            prefab.transform.SetParent(m_Root.transform, false);
+            m_Enemies = new EnemySystem(prefab, m_Root.transform);
+
+            m_EnemyBehaviour = ScriptableObject.CreateInstance<TestStillBehaviour>();
+            m_EnemyDefinition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            var enemy = new SerializedObject(m_EnemyDefinition);
+            enemy.FindProperty("m_MaxHealth").floatValue = 10f;
+            enemy.FindProperty("m_Behaviour").objectReferenceValue = m_EnemyBehaviour;
+            enemy.ApplyModifiedPropertiesWithoutUndo();
+
+            m_Arc = CreateLevelOneArc();
+            m_Skill = CreateSkill(m_Arc);
+            m_Skills = new SkillSystem();
+            m_Instance = m_Skills.Add(m_Skill);
+            m_Instance.Activated += (direction, reach, angle) => m_Swings.Add((direction, reach, angle));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(m_Root);
+            Object.DestroyImmediate(m_EnemyDefinition);
+            Object.DestroyImmediate(m_EnemyBehaviour);
+            Object.DestroyImmediate(m_Skill);
+            Object.DestroyImmediate(m_Arc);
+        }
+
+        /// <summary>A melee arc whose Level 1 is the prototype's 10 damage, 1.2 s, reach 2, 120°.</summary>
+        internal static MeleeArcBehaviour CreateLevelOneArc()
+        {
+            var arc = ScriptableObject.CreateInstance<MeleeArcBehaviour>();
+            var serialized = new SerializedObject(arc);
+            SerializedProperty levels = serialized.FindProperty("m_Levels");
+            levels.arraySize = 5;
+            for (int i = 0; i < 5; i++)
+            {
+                SerializedProperty level = levels.GetArrayElementAtIndex(i);
+                level.FindPropertyRelative("Damage").floatValue = 10f + i;
+                level.FindPropertyRelative("Cooldown").floatValue = 1.2f;
+                level.FindPropertyRelative("Reach").floatValue = 2f;
+                level.FindPropertyRelative("AngleDegrees").floatValue = 120f;
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return arc;
+        }
+
+        internal static SkillDefinition CreateSkill(SkillBehaviour behaviour)
+        {
+            var skill = ScriptableObject.CreateInstance<SkillDefinition>();
+            var serialized = new SerializedObject(skill);
+            serialized.FindProperty("m_Id").stringValue = "basic_attack";
+            serialized.FindProperty("m_Behaviour").objectReferenceValue = behaviour;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return skill;
+        }
+
+        private Enemy Spawn(float x, float y) => m_Enemies.Spawn(m_EnemyDefinition, new Vector2(x, y));
+
+        private void Tick(float runTime, Vector2 facing, float deltaTime = k_Frame)
+        {
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, facing, m_Enemies, runTime), deltaTime);
+        }
+
+        [Test]
+        public void HitsEnemiesInsideTheArcOnly()
+        {
+            Enemy front = Spawn(1f, 0f);
+            Enemy frontSide = Spawn(1.5f, 0.5f);
+            Enemy behind = Spawn(-1f, 0f);
+            Enemy above = Spawn(0f, 1.5f);
+            Enemy beyond = Spawn(2.5f, 0f);
+
+            Tick(0f, Vector2.right);
+
+            Assert.That(front.IsDead, Is.True);
+            Assert.That(frontSide.IsDead, Is.True);
+            Assert.That(behind.CurrentHealth, Is.EqualTo(10f));
+            Assert.That(above.CurrentHealth, Is.EqualTo(10f));
+            Assert.That(beyond.CurrentHealth, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void SwingsTowardTheFacingDirection()
+        {
+            Enemy up = Spawn(0f, 1f);
+            Enemy right = Spawn(1f, 0f);
+
+            Tick(0f, Vector2.up);
+
+            Assert.That(up.IsDead, Is.True);
+            Assert.That(right.CurrentHealth, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void FirstSwingHappensAtRunStart()
+        {
+            Tick(0f, Vector2.right);
+
+            Assert.That(m_Swings.Count, Is.EqualTo(1));
+            Assert.That(m_Swings[0].direction, Is.EqualTo(Vector2.right));
+            Assert.That(m_Swings[0].reach, Is.EqualTo(2f));
+            Assert.That(m_Swings[0].angle, Is.EqualTo(120f));
+        }
+
+        [Test]
+        public void RespectsItsCooldown()
+        {
+            Tick(0f, Vector2.right);
+            Tick(1.19f, Vector2.right);
+            Assert.That(m_Swings.Count, Is.EqualTo(1));
+
+            Tick(1.2f, Vector2.right);
+            Assert.That(m_Swings.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void AtMostOneSwingPerTick()
+        {
+            Tick(0f, Vector2.right);
+            Tick(5f, Vector2.right, deltaTime: 5f);
+            Assert.That(m_Swings.Count, Is.EqualTo(2));
+
+            Tick(6.19f, Vector2.right);
+            Assert.That(m_Swings.Count, Is.EqualTo(2));
+
+            Tick(6.2f, Vector2.right);
+            Assert.That(m_Swings.Count, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void SwingsWithNoEnemyInside()
+        {
+            Tick(0f, Vector2.right);
+
+            Assert.That(m_Swings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GetLevelClampsToTheTable()
+        {
+            Assert.That(m_Arc.GetLevel(0).Damage, Is.EqualTo(10f));
+            Assert.That(m_Arc.GetLevel(9).Damage, Is.EqualTo(14f));
+        }
+    }
+}
