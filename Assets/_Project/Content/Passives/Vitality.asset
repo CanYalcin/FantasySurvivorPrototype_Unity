@@ -15,4 +15,4 @@ MonoBehaviour:
   m_Id: vitality
   m_NameKey: passive.vitality
   m_Stat: 0
-  m_BonusPerLevel: 0.2
+  m_BonusPerLevel: 0.15

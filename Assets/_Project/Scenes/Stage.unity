@@ -9154,6 +9154,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1619138409
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1619138410}
+  m_Layer: 0
+  m_Name: Projectiles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1619138410
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619138409}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1637845785
 GameObject:
   m_ObjectHideFlags: 0
@@ -9422,6 +9453,8 @@ MonoBehaviour:
   m_LowHealthOverlay: {fileID: 800716201}
   m_DefeatOverlay: {fileID: 1427191229}
   m_MeleeArcView: {fileID: 867880461}
+  m_ProjectilePrefab: {fileID: 7623072183144133004, guid: 9864d76db9d2630418992497408b2b31, type: 3}
+  m_ProjectileContainer: {fileID: 1619138410}
   m_ObstacleView: {fileID: 2079954029}
   m_PlayAreaBorderView: {fileID: 897380879}
   m_RunTimer: {fileID: 1956440786}
@@ -11651,3 +11684,4 @@ SceneRoots:
   - {fileID: 1012509018}
   - {fileID: 2079954030}
   - {fileID: 897380880}
+  - {fileID: 1619138410}

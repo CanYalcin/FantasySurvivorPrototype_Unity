@@ -77,6 +77,14 @@ namespace Game.Runtime
         [SerializeField]
         private MeleeArcView m_MeleeArcView;
 
+        [Header("Projectiles")]
+        [SerializeField]
+        private Projectile m_ProjectilePrefab;
+
+        [SerializeField]
+        [Tooltip("Parent for pooled projectiles.")]
+        private Transform m_ProjectileContainer;
+
         [Header("Play area")]
         [SerializeField]
         private ObstacleView m_ObstacleView;
@@ -126,9 +134,9 @@ namespace Game.Runtime
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null ||
-                m_RunGoldCounter == null || m_SlotRows == null)
+                m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null)
             {
-                Debug.LogError("[StageRoot] A player, stage, enemy, skill, XP, feedback, HUD or pause reference is not assigned.", this);
+                Debug.LogError("[StageRoot] A player, stage, enemy, skill, projectile, XP, feedback, HUD or pause reference is not assigned.", this);
                 enabled = false;
                 return;
             }
@@ -143,7 +151,8 @@ namespace Game.Runtime
 
             Run = new RunSession(m_Player, m_PlayerHealth, new EnemySystem(m_EnemyPrefab, m_EnemyContainer), skills,
                 new PickupSystem(m_PickupPrefab, m_PickupContainer, m_PickupSettings), new RunState(m_Economy), new RunEvents(),
-                new StageWorld(m_Stage.PlayAreaSize, m_Stage.Obstacles));
+                new StageWorld(m_Stage.PlayAreaSize, m_Stage.Obstacles),
+                new ProjectileSystem(m_ProjectilePrefab, m_ProjectileContainer, new System.Random()));
 
             m_ObstacleView.Initialize(m_Stage.Obstacles);
             m_PlayAreaBorderView.Initialize(m_Stage.PlayAreaSize);
