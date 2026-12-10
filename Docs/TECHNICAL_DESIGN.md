@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.6  
+**Version:** 0.7  
 **Last updated:** 2026-12-10  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.11 and `PROTOTYPE_SCOPE.md` v0.11 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.12 and `PROTOTYPE_SCOPE.md` v0.12 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -311,7 +311,9 @@ Every system reads positions written earlier in the same tick, so no system quer
 
 **Status:** [Open]
 
-The stat model is **intentionally undecided** until the actual player stats, passive effects, and shop upgrades are listed. Do not build a generalized formula or modifier framework before then.
+**Phase 3a (implemented):** `PlayerStats` (Core) is deliberately minimal. Four explicit stats (max health, move speed, damage multiplier, pickup radius), each `base × (1 + Σ bonus × level)`, are recomputed when a passive level changes. The base values come from `PlayerHealth`, `PlayerMovement` and `PickupSettings`. It is not a modifier framework; shop upgrades join as a source in phase 5.
+
+The general stat model stays **intentionally undecided** until the actual player stats, passive effects, and shop upgrades are listed. Do not build a generalized formula or modifier framework before then.
 
 Constraints that already apply:
 
@@ -423,7 +425,15 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 
 `LevelUpScreen` presents the choices. The selection is mandatory and the queue presents multiple level-ups in sequence.
 
-**[Open]** Evolved-form offer weighting, Heal and Gold amounts.
+**Phase 3a (implemented):**
+- `LevelUpService.Generate` picks up to three distinct candidates uniformly at random, or exactly Heal and Gold.
+- `Loadout` holds the slots and levels.
+- `LevelUpFlow` (Runtime) opens after the frame's run checks with the `LevelUp` pause reason, applies the choice, and offers the next pending level-up or closes. Nothing opens after the run ends.
+- **Reroll:** it redraws with repeats allowed, and is unavailable with three or fewer candidates or during the fallback.
+- Heal (20%) and Gold (25) live in `EconomyConfig`.
+- **Card stat lines:** they come from `SkillBehaviour.DescribeLevel` and `StatLines`.
+
+**[Open]** Evolved-form offer weighting; the Heal and Gold amounts (starting values above).
 
 ### 7.8 XP, pickups, and projectiles
 
@@ -449,7 +459,9 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - The HUD shows a compact Run Gold counter at the top, updated immediately when Run Gold changes. No floating text, coin objects, or reward animations.
 - HUD contents (from the design documents): the health bar, level and XP bar, Run Gold counter, run timer, the icons of owned skills and passives with level pips (1–5) and an evolved-form marker, the pause button, a boss health bar while a boss is alive, and off-screen boss direction indicators.
 - **Placement:** the player's health bar is a world-space bar above the character, drawn above enemies; the XP bar spans the top of the safe area with the level text at its right end. The development overlay sits below the XP bar.
-- The run timer is centred below the XP bar and counts down from `StageDefinition.BossTime` to 00:00, rounded up to the whole second; at the boss time it turns red and stays at 00:00. The pause button sits at the top left below the XP bar; the pause screen is a full-screen dim overlay with a Resume button (Settings and Abandon Run arrive in phases 6 and 4).
+- **Layout:** the top row holds the pause button (left), the run timer (centred) and Run Gold (right). The XP bar sits below it, and under the bar's left end are the active and passive slot rows (`SlotRowsView`, updated on loadout changes).
+- **Run timer:** it counts down from `StageDefinition.BossTime` to 00:00, rounded up to the whole second; at the boss time it turns red and stays at 00:00.
+- **Pause screen:** the pause screen is a full-screen dim overlay with a Resume button (Settings and Abandon Run arrive in phases 6 and 4).
 - HUD elements update when their values change (events or dirty flags), not every frame. The timer text updates once per second. Numeric text uses allocation-free TextMeshPro `SetText` overloads. Frequently changing HUD elements use a separate canvas from static UI.
 - **Damage feedback:**
   - A short tint on the player sprite, started from `PlayerDamaged` and rate-limited to at most one every 0.3 seconds. This keeps it within the WCAG 2.3.1 limit of three flashes per second ([reference](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
@@ -589,7 +601,7 @@ Correctness requirements, whichever approach is used:
 
 **Status:** [Agreed] unless marked
 
-- A single tab-separated text table with columns: key, English, Turkish.
+- A single tab-separated text table with columns: key, English, Turkish, at `Assets/_Project/Localization/strings.txt` (a `.txt` extension, because Unity does not import `.tsv` as a text asset). `AppRoot` loads it, and `App.Services.Localization` reaches roots only.
 - `LocalizationService` loads the table at startup and exposes `Get(key)` and `Format(key, args)`.
 - **No static facade.** Scene roots pass the service to screens. Screens initialize their `LocalizedText` child components (TextMeshPro text plus a key), which refresh when the language changes and unsubscribe when disabled.
 - Gameplay systems use text keys only; they never need the service.
@@ -733,20 +745,21 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | No catch-up swings after a long frame | Basic attack (ruling) | Attack-speed passives | At most one swing per tick, the next scheduled from that tick. Fine at current cooldowns; revisit if very short cooldowns are ever reached |
 | Near-zero joystick input gives a zero facing | Basic attack (ruling) | If a custom stick or deadzone change is made | `PlayerMovement` keeps the last facing only for exactly zero input; the stick's deadzone prevents tiny non-zero input today |
 | Enemies hit just before defeat stay white | Basic attack (deferred minor); narrowed in the XP slice | When real enemy sprites and animations arrive | The death frame now stops after step 3, so it adds no white enemy; enemies hit in the last frames before death can still stay white behind the defeat overlay. The user judged this not a concern for now |
-| Pickup radius lives on `StageRoot` | XP pickups (ruling, approved) | Phase 3 (StatBlock) | Move it to the player stats so passives can raise it |
 | Collected pickups removed immediately | XP pickups (ruling) | If another system iterates pickups during their tick | `PickupSystem` swap-removes while iterating backwards instead of deferring despawns; add deferral if a second iterator appears |
-| Level-ups only accumulate | XP pickups (design) | Phase 3 (level-up interface) | `RunState.PendingLevelUps` counts them; the interface must consume the queue and pause the game |
 | Pickup cap and merge values | XP pickups (design) | Device profiling | Starting values in Section 7.8 are placeholders |
 | XP can be added after the run ends | XP pickups (deferred minor) | If a non-developer caller of `RunSession.AddXp` appears | `AddXp` does not check the run phase. Only the developer "+XP" button can call it after defeat; the user judged that not a concern |
 | Merged pickups vary in value within a tier | User feedback after the device test | Full-run playtest (phase 4) | Two pickups that look the same can give different XP after merging (genre-typical). Noticeable with "Spawn 50 pickups"; judge it in normal play, then consider more tiers if it matters |
 | Merge partner search is linear | XP pickups (deferred minor; user: evaluate in performance testing) | Device profiling with thousands of pickups | 16 donors × a full scan per frame; fine at the 300 cap |
 | Developer overlay works while paused | Pause slice (design review) | If the overlay grows tools that should respect pause | IMGUI is not blocked by the pause screen; actions take effect on the first tick after Resume. Accepted for Dev builds |
-| Pause screen text is not localized | Pause slice (design) | Phase 3 (`LocalizationService`) | "Paused" and "Resume" become text keys |
 | `RunTimer` exposes `SetBossTime` and `Refresh` publicly | Pause slice (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Narrow them to internal then |
 | `StageRoot.OnAppAway` guards on `Run`, not `Pause` | Pause slice (deferred minor) | Next edit of `StageRoot` | If a HUD `Initialize` throws between creating the run and the pause controller, focus changes throw. Guard on `Pause` or create it first |
 | `PauseController` hard-codes three reasons | Pause slice (deferred minor) | When a fourth pause reason is added | `IsPaused` ORs three flags; switch to a bitmask so new reasons count |
 | HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
 | HUD visual polish | User feedback after the pause device test | When real UI art arrives (phase 7) | The pause button (top-left corner), the XP bar below it (5% narrower) and the timer below that are placed and approved; their styling waits for art |
+| Level-up choices are not reproducible from a seed | Level-up slice (ruling) | If replays or seeded runs are wanted | `LevelUpFlow` seeds from `Environment.TickCount`, so choices differ every run |
+| "→" renders small on cards | Level-up slice (observed) | Phase 6 (Turkish font) | LiberationSans lacks the arrow, so TextMeshPro falls back. Include it in the final font atlas |
+| TMP fallback font asset changes at runtime | Level-up slice (observed) | Phase 6 (font work) | The dynamic fallback atlas grows when new glyphs appear. Use a static atlas for the final font, and do not commit the runtime changes |
+| Developer overlay measures widths every repaint | Level-up slice (ruling) | If the overlay shows up in profiling | `CalcSize` runs at draw time instead of cached widths; Dev builds only |
 | Obstacle density | Play-area slice (design) | User's Editor and device test | 400 obstacles on 300 × 300 is about one per screen, and some screens show none. Raise the count in the stage asset and regenerate if the stage feels empty |
 | Tightly hand-placed obstacles | Play-area slice (ruling) | When layouts are hand-edited | Two obstacles closer than an entity's diameter can hold it for a few frames while the push-out passes settle. An obstacle closer to the area edge than an entity's diameter makes the push-out and the edge clamp undo each other, so the entity keeps overlapping. The generator's 3-unit gap and 2-unit edge margin prevent both |
 | Long frames can pass through small obstacles | Play-area slice (deferred minor) | If frame hitches are seen on device, or movement speed rises | At the 0.333 s maximum delta time the player moves 1.67 units, enough to cross the smallest obstacle. Clamp delta time or sub-step |

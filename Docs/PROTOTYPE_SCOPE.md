@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.11  
+**Version:** 0.12  
 **Last updated:** 2026-12-09  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -516,7 +516,7 @@ Boundaries:
 - The gameplay HUD shows the health bar, the player level and XP bar, the run Gold counter (Section 5.13), the run timer, the icons of owned active skills and passives with their levels (1–5) and an evolved-form marker, and the pause button.
 - While a mini-boss or the stage boss is alive, a boss health bar is shown. Off-screen bosses are shown by direction indicators at the screen edge (Section 5.1).
 - No cooldown indicators on skill icons, kill counter, or minimap.
-- The player's health bar sits above the character's head and moves with it; the XP bar spans the top of the screen with the level at its right end; the run timer is centred below it and the pause button at the top left. **[Open]** The placement of the remaining elements.
+- The top row holds the pause button (left), the run timer (centred) and the Run Gold counter (right). The XP bar sits below it with the level number at its right end, and under the bar's left end are four active and four passive slots with level pips. The player's health bar sits above the character's head. **[Open]** The placement of the remaining elements.
 - The run timer counts down to the stage boss (15:00 in the prototype stage; set per stage). At 00:00 the stage boss spawns and the timer stays red at 00:00.
 - **Damage feedback** stays readable without making the game hard to play when many enemies hit in quick succession:
   - a brief, subtle tint on the player character only, with no full-screen flash;
@@ -817,6 +817,14 @@ Completion of these criteria triggers a review and a separate decision about the
 50. **HUD placement:** the player's health bar above the character's head; the XP bar along the top of the screen with the level at its right end; the run timer centred below it; the pause button at the top left.
 51. **Run timer and focus loss:** the timer counts down to the stage boss and stays red at 00:00 when the boss spawns; boss time is per stage (prototype 15:00); XP keeps flowing after 00:00. Losing focus pauses the game like entering the background.
 52. **Play area and layout:** the prototype stage's play area is 300 × 300 world units (about 60 s to cross); each stage has one fixed obstacle layout, the same every run, generated in the Editor and editable by hand.
+53. **Level-up flow (phase 3a):**
+    - Cards side by side in landscape and stacked in portrait, each with up to five stat lines.
+    - The reroll redraws at random with no guarantee, and is unavailable with three or fewer candidates.
+    - No card that could not be taken is ever shown.
+    - Starting values, all [Open]:
+      - basic attack levels 10/1.2 s/2.0/120°, 13/…, 15/…/150°, 15/1.0 s/…, 20/1.0 s/2.4/150°;
+      - temporary passives Vitality +20%, Swiftness +8%, Might +10% and Magnet +10% per level;
+      - Heal 20% of maximum health; Gold 25.
 
 ### Working Proposals to validate through playtesting or review
 
