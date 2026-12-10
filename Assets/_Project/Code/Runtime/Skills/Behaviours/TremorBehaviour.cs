@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Game.Core;
+using UnityEngine;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// Tremor: on its cooldown, a ground wave around the player damages and stuns every living enemy within its radius
+    /// (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-2 design, Section 7.2).
+    /// </summary>
+    /// <remarks>It pulses even with no enemy near, so its rhythm stays readable like the basic attack's.</remarks>
+    [CreateAssetMenu(menuName = "Game/Skills/Tremor", fileName = "TremorBehaviour")]
+    public sealed class TremorBehaviour : SkillTickBehaviour
+    {
+        /// <summary>One level's values. Prototype values, not balance decisions.</summary>
+        [Serializable]
+        public struct Level
+        {
+            [Min(0f)] public float Damage;
+            [Min(0.05f), Tooltip("Seconds between pulses.")] public float Cooldown;
+            [Min(0.1f), Tooltip("World units.")] public float Radius;
+            [Min(0f), Tooltip("Seconds.")] public float StunSeconds;
+        }
+
+        [SerializeField, Min(0f), Tooltip("Seconds the pulse visual shows.")]
+        private float m_VisualSeconds = 0.3f;
+
+        [SerializeField]
+        [Tooltip("Levels 1 to 5.")]
+        private Level[] m_Levels =
+        {
+            new Level { Damage = 8f, Cooldown = 3f, Radius = 2.5f, StunSeconds = 0.5f },
+            new Level { Damage = 11f, Cooldown = 3f, Radius = 2.5f, StunSeconds = 0.5f },
+            new Level { Damage = 11f, Cooldown = 3f, Radius = 3f, StunSeconds = 0.5f },
+            new Level { Damage = 11f, Cooldown = 2.6f, Radius = 3f, StunSeconds = 0.8f },
+            new Level { Damage = 15f, Cooldown = 2.6f, Radius = 3.5f, StunSeconds = 0.8f },
+        };
+
+        public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
+
+        public override void DescribeLevel(int level, List<StatLine> lines)
+        {
+            Level values = GetLevel(level);
+            CultureInfo c = CultureInfo.InvariantCulture;
+            lines.Clear();
+            lines.Add(new StatLine("stat.damage", values.Damage.ToString("0.#", c)));
+            lines.Add(new StatLine("stat.cooldown", values.Cooldown.ToString("0.0#", c) + " s"));
+            lines.Add(new StatLine("stat.radius", values.Radius.ToString("0.#", c)));
+            lines.Add(new StatLine("stat.stun", values.StunSeconds.ToString("0.0#", c) + " s"));
+        }
+
+        public override SkillBehaviourState CreateState()
+        {
+            return new State();
+        }
+
+        public override void Tick(SkillInstance skill, SkillBehaviourState state, in SkillTickContext context, float deltaTime)
+        {
+            var tremor = (State)state;
+            if (context.RunTime < tremor.NextPulseTime)
+                return;
+
+            Level values = GetLevel(skill.Level);
+            tremor.NextPulseTime = context.RunTime + values.Cooldown * context.CooldownMultiplier;
+            float radius = values.Radius * context.AreaMultiplier;
+            float radiusSqr = radius * radius;
+            float damage = values.Damage * context.DamageMultiplier;
+
+            EnemySystem enemies = context.Enemies;
+            IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
+            for (int i = 0; i < active.Count; i++)
+            {
+                Enemy enemy = active[i];
+                if (enemy.IsDead || (enemy.Position - context.PlayerPosition).sqrMagnitude > radiusSqr)
+                    continue;
+
+                enemies.ApplyDamage(enemy, damage, context.RunTime);
+                enemies.ApplyStun(enemy, values.StunSeconds, context.RunTime);
+            }
+
+            skill.RaiseActivated(Vector2.right, radius, 360f, m_VisualSeconds);
+        }
+
+        [Serializable]
+        private sealed class State : SkillBehaviourState
+        {
+            public float NextPulseTime;
+        }
+    }
+}

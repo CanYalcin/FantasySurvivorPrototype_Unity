@@ -142,6 +142,7 @@ namespace Game.Runtime
             }
 
             var skills = new SkillSystem();
+            skills.Added += CreateSkillView;
             SkillInstance basicAttack = skills.Add(m_BasicAttack);
             if (basicAttack == null)
             {
@@ -218,6 +219,20 @@ namespace Game.Runtime
                 Pause.ReturnFromBackground();
             else if (Run.Controller.Phase == RunPhase.Playing)
                 Pause.EnterBackground();
+        }
+
+        // Skills that join the run with a view prefab (Tremor, Orbiting Blades) get their visual under the player.
+        private void CreateSkillView(SkillInstance skill)
+        {
+            GameObject prefab = skill.Definition.ViewPrefab;
+            if (prefab == null)
+                return;
+
+            GameObject view = Instantiate(prefab, m_Player.transform);
+            if (view.TryGetComponent(out ISkillView skillView))
+                skillView.Initialize(skill);
+            else
+                Debug.LogError($"[StageRoot] The view prefab of skill '{skill.Definition.Id}' has no ISkillView.", prefab);
         }
 
         private void ApplyStats()

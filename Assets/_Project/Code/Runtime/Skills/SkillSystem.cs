@@ -15,6 +15,9 @@ namespace Game.Runtime
 
         public IReadOnlyList<SkillInstance> Instances => m_Instances;
 
+        /// <summary>Raised once when a skill joins the run (never on a level change), so its view can be created.</summary>
+        public event Action<SkillInstance> Added;
+
         /// <summary>Adds a skill at Level 1. Returns null if its behaviour cannot be ticked.</summary>
         public SkillInstance Add(SkillDefinition definition)
         {
@@ -29,6 +32,7 @@ namespace Game.Runtime
 
             var instance = new SkillInstance(definition, behaviour);
             m_Instances.Add(instance);
+            Added?.Invoke(instance);
             return instance;
         }
 

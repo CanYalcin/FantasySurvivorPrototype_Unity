@@ -16,7 +16,12 @@ namespace Game.Core
         [SerializeField]
         private SkillBehaviour m_Behaviour;
 
+        [SerializeField]
+        [Tooltip("Optional visual created when the skill joins the run; its root carries an ISkillView. A GameObject, because Core cannot reference Runtime components.")]
+        private GameObject m_ViewPrefab;
+
         public string Id => m_Id;
         public SkillBehaviour Behaviour => m_Behaviour;
+        public GameObject ViewPrefab => m_ViewPrefab;
     }
 }
