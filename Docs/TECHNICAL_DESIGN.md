@@ -803,6 +803,10 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
 | Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
 | Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
+| Burn and the explosion cannot be seen yet | User's Editor test of 3b-1 | Slice 3b-2, or when tougher enemies arrive (phase 4) | Chasers (10 health) die to one fireball (12 damage), so neither burn ticks nor the explosion show in play; EditMode tests cover both. A developer tool to spawn tougher enemies would make them visible |
+| Gale Blade evolution fires in four directions | User's Editor test of 3b-1 | Evolution slice (3c) | The user wants the evolved Gale Blade to fire forward, backward, up and down |
+| Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
+| Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items
