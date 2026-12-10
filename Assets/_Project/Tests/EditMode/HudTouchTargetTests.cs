@@ -53,6 +53,28 @@ namespace Game.Tests
         }
 
         [Test]
+        public void LevelUpContentIsInsideTheSafeArea()
+        {
+            LevelUpScreen screen = Find<LevelUpScreen>();
+            Assert.That(screen, Is.Not.Null);
+
+            foreach (string name in new[] { "Title", "Cards", "Reroll" })
+            {
+                Transform element = FindChild(screen.transform, name);
+                Assert.That(element, Is.Not.Null, name);
+                Assert.That(element.GetComponentInParent<SafeAreaFitter>(true), Is.Not.Null, name + " must sit under a SafeAreaFitter");
+            }
+        }
+
+        private static Transform FindChild(Transform root, string name)
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+                if (child.name == name)
+                    return child;
+            return null;
+        }
+
+        [Test]
         public void ResumeButtonIsAtLeast48dp()
         {
             Button resume = Find<PauseScreen>().GetComponentInChildren<Button>(true);
