@@ -28,6 +28,12 @@ namespace Game.Core
         public float MaxHealth { get; private set; }
         public float MoveSpeed { get; private set; }
         public float DamageMultiplier { get; private set; }
+
+        /// <summary>What skills multiply their cooldowns by (Haste): 1 minus the bonus.</summary>
+        public float CooldownMultiplier { get; private set; }
+
+        /// <summary>What skills multiply their hit areas by (Expanse); never targeting or shot ranges.</summary>
+        public float AreaMultiplier { get; private set; }
         public float PickupRadius { get; private set; }
 
         public event Action Changed;
@@ -45,7 +51,7 @@ namespace Game.Core
 
         private void Recompute()
         {
-            float health = 0f, speed = 0f, damage = 0f, radius = 0f;
+            float health = 0f, speed = 0f, damage = 0f, radius = 0f, cooldown = 0f, area = 0f;
             foreach (KeyValuePair<PassiveDefinition, int> entry in m_Levels)
             {
                 float bonus = entry.Key.BonusPerLevel * entry.Value;
@@ -55,12 +61,17 @@ namespace Game.Core
                     case PassiveStat.MoveSpeed: speed += bonus; break;
                     case PassiveStat.Damage: damage += bonus; break;
                     case PassiveStat.PickupRadius: radius += bonus; break;
+                    case PassiveStat.Cooldown: cooldown += bonus; break;
+                    case PassiveStat.Area: area += bonus; break;
                 }
             }
 
             MaxHealth = m_BaseMaxHealth * (1f + health);
             MoveSpeed = m_BaseMoveSpeed * (1f + speed);
             DamageMultiplier = 1f + damage;
+            // shortcut: no floor below 0.7 is reachable with one Haste at level 5; clamp if cooldown sources stack.
+            CooldownMultiplier = 1f - cooldown;
+            AreaMultiplier = 1f + area;
             PickupRadius = m_BasePickupRadius * (1f + radius);
         }
     }

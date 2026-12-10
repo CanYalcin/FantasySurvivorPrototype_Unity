@@ -226,6 +226,8 @@ namespace Game.Runtime
             m_Player.SetMoveSpeed(Stats.MoveSpeed);
             Run.Pickups.SetPickupRadius(Stats.PickupRadius);
             Run.DamageMultiplier = Stats.DamageMultiplier;
+            Run.CooldownMultiplier = Stats.CooldownMultiplier;
+            Run.AreaMultiplier = Stats.AreaMultiplier;
         }
 
         private void OnDestroy()

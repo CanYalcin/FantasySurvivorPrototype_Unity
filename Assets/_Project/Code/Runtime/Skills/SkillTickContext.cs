@@ -7,8 +7,10 @@ namespace Game.Runtime
     public readonly struct SkillTickContext
     {
         public SkillTickContext(Vector2 playerPosition, Vector2 facing, EnemySystem enemies, float runTime, float damageMultiplier = 1f,
-            ProjectileSystem projectiles = null, System.Random random = null)
+            ProjectileSystem projectiles = null, System.Random random = null, float cooldownMultiplier = 1f, float areaMultiplier = 1f)
         {
+            CooldownMultiplier = cooldownMultiplier;
+            AreaMultiplier = areaMultiplier;
             Projectiles = projectiles;
             Random = random;
             PlayerPosition = playerPosition;
@@ -28,6 +30,12 @@ namespace Game.Runtime
 
         /// <summary>The player's damage multiplier from passives; skills scale their damage by it.</summary>
         public float DamageMultiplier { get; }
+
+        /// <summary>What skills multiply their cooldowns by (Haste).</summary>
+        public float CooldownMultiplier { get; }
+
+        /// <summary>What skills multiply their hit areas by (Expanse); never targeting or shot ranges.</summary>
+        public float AreaMultiplier { get; }
 
         /// <summary>Where projectile skills spawn their projectiles; null when the run has none (tests).</summary>
         public ProjectileSystem Projectiles { get; }

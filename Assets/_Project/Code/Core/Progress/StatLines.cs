@@ -43,7 +43,9 @@ namespace Game.Core
                 return;
 
             float percent = passive.BonusPerLevel * level * 100f;
-            result.Add(new StatLine(LabelKey(passive.Stat), "+" + percent.ToString("0.#", CultureInfo.InvariantCulture) + "%"));
+            // Haste lowers cooldowns; an ASCII hyphen, because the font lacks the minus sign.
+            string sign = passive.Stat == PassiveStat.Cooldown ? "-" : "+";
+            result.Add(new StatLine(LabelKey(passive.Stat), sign + percent.ToString("0.#", CultureInfo.InvariantCulture) + "%"));
         }
 
         private static string LabelKey(PassiveStat stat)
@@ -53,6 +55,8 @@ namespace Game.Core
                 case PassiveStat.MaxHealth: return "stat.max_health";
                 case PassiveStat.MoveSpeed: return "stat.move_speed";
                 case PassiveStat.Damage: return "stat.might";
+                case PassiveStat.Cooldown: return "stat.cooldown";
+                case PassiveStat.Area: return "stat.area";
                 default: return "stat.pickup_radius";
             }
         }

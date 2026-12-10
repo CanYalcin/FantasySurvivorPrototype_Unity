@@ -73,13 +73,13 @@ namespace Game.Runtime
             {
                 Position = context.PlayerPosition,
                 Velocity = direction * m_Speed,
-                Radius = m_Radius,
+                Radius = m_Radius * context.AreaMultiplier,
                 Damage = values.Damage * context.DamageMultiplier,
                 Range = m_Range,
                 MaxHits = values.Pierce,
                 Sprite = m_Sprite,
                 Color = m_Color,
-                Size = m_Size,
+                Size = m_Size * context.AreaMultiplier,
             });
         }
     }

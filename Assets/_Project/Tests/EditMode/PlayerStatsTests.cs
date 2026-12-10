@@ -86,5 +86,26 @@ namespace Game.Tests
 
             Assert.That(m_Changed, Is.EqualTo(1));
         }
+    
+        [Test]
+        public void HasteAndExpanseScaleTheirMultipliers()
+        {
+            PassiveDefinition haste = CreatePassive(PassiveStat.Cooldown, 0.06f);
+            PassiveDefinition expanse = CreatePassive(PassiveStat.Area, 0.08f);
+            try
+            {
+                Assert.That(m_Stats.CooldownMultiplier, Is.EqualTo(1f));
+                Assert.That(m_Stats.AreaMultiplier, Is.EqualTo(1f));
+                m_Stats.SetPassiveLevel(haste, 5);
+                m_Stats.SetPassiveLevel(expanse, 5);
+                Assert.That(m_Stats.CooldownMultiplier, Is.EqualTo(0.7f).Within(1e-5f));
+                Assert.That(m_Stats.AreaMultiplier, Is.EqualTo(1.4f).Within(1e-5f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(haste);
+                Object.DestroyImmediate(expanse);
+            }
+        }
     }
 }

@@ -89,7 +89,7 @@ namespace Game.Runtime
                 {
                     Position = context.PlayerPosition,
                     Velocity = direction * m_Speed,
-                    Radius = m_Radius,
+                    Radius = m_Radius * context.AreaMultiplier,
                     Damage = values.Damage * context.DamageMultiplier,
                     Range = m_ShotRange,
                     MaxHits = 1,
@@ -97,7 +97,7 @@ namespace Game.Runtime
                     SlowDuration = values.SlowDuration,
                     Sprite = m_Sprite,
                     Color = m_Color,
-                    Size = m_Size,
+                    Size = m_Size * context.AreaMultiplier,
                 });
             }
 

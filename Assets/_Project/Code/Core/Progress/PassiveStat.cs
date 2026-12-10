@@ -7,5 +7,11 @@ namespace Game.Core
         MoveSpeed,
         Damage,
         PickupRadius,
+
+        /// <summary>Skill cooldowns shrink by the bonus (Haste).</summary>
+        Cooldown,
+
+        /// <summary>Skill hit areas grow by the bonus (Expanse).</summary>
+        Area,
     }
 }

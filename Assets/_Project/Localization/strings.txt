@@ -29,12 +29,22 @@ stat.slow	Slow
 stat.pierce	Pierce	
 stat.range	Range	
 stat.explosion	Explosion	
+stat.area	Area	
+stat.radius	Radius	
+stat.stun	Stun	
+stat.blades	Blades	
+stat.active	Active	
+stat.always_active	Always active	
 # Skills and passives
 skill.basic_attack	Sword Swing	
 skill.fireball	Fireball	
 skill.icicle_shard	Icicle Shard	
 skill.gale_blade	Gale Blade	
+skill.tremor	Tremor	
+skill.orbiting_blades	Orbiting Blades	
 passive.vitality	Vitality	
 passive.swiftness	Swiftness	
 passive.might	Might	
 passive.magnet	Magnet	
+passive.haste	Haste	
+passive.expanse	Expanse	

@@ -19,7 +19,7 @@ namespace Game.Runtime
         {
             var fire = (State)state;
             if (context.RunTime >= fire.NextFireTime && Fire(skill.Level, context))
-                fire.NextFireTime = context.RunTime + Cooldown(skill.Level);
+                fire.NextFireTime = context.RunTime + Cooldown(skill.Level) * context.CooldownMultiplier;
         }
 
         /// <summary>Fires the level's projectiles; returns false when there was nothing to fire at.</summary>

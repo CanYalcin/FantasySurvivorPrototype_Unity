@@ -19,6 +19,8 @@ namespace Game.Tests
         private SkillSystem m_Skills;
         private Vector2 m_Facing;
         private float m_Multiplier;
+        private float m_CooldownMultiplier;
+        private float m_AreaMultiplier;
 
         [SetUp]
         public void SetUp()
@@ -41,6 +43,8 @@ namespace Game.Tests
             m_Skills = new SkillSystem();
             m_Facing = Vector2.right;
             m_Multiplier = 1f;
+            m_CooldownMultiplier = 1f;
+            m_AreaMultiplier = 1f;
         }
 
         [TearDown]
@@ -69,7 +73,8 @@ namespace Game.Tests
 
         private void Tick(float runTime)
         {
-            m_Skills.Tick(new SkillTickContext(Vector2.zero, m_Facing, m_Enemies, runTime, m_Multiplier, m_Projectiles, new System.Random(1)), 0.1f);
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, m_Facing, m_Enemies, runTime, m_Multiplier, m_Projectiles, new System.Random(1),
+                m_CooldownMultiplier, m_AreaMultiplier), 0.1f);
         }
 
         private ProjectileSpec Shot(int index) => m_Projectiles.ActiveProjectiles[index].Spec;
@@ -284,6 +289,34 @@ namespace Game.Tests
                 new StatLine("stat.damage", "14"), new StatLine("stat.cooldown", "1.5 s"), new StatLine("stat.pierce", "5"),
                 new StatLine("stat.projectiles", "2"), new StatLine("stat.range", "8"),
             }));
+        }
+    
+        [Test]
+        public void ProjectileSizeFollowsAreaButRangeDoesNot()
+        {
+            Add<FireballBehaviour>(5);
+            m_AreaMultiplier = 1.5f;
+            Spawn(3f);
+
+            Tick(0f);
+            Assert.That(Shot(0).Radius, Is.EqualTo(0.45f).Within(1e-5f));
+            Assert.That(Shot(0).ExplosionRadius, Is.EqualTo(1.8f).Within(1e-5f));
+            Assert.That(Shot(0).Size.x, Is.EqualTo(0.9f).Within(1e-5f));
+            Assert.That(Shot(0).Range, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void ProjectileCooldownFollowsHaste()
+        {
+            Add<FireballBehaviour>();
+            m_CooldownMultiplier = 0.5f;
+            Spawn(3f);
+
+            Tick(0f);
+            Tick(0.69f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(1));
+            Tick(0.7f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(2));
         }
     }
 }
