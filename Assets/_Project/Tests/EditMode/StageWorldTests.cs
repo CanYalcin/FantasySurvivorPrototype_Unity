@@ -127,6 +127,22 @@ namespace Game.Tests
         }
 
         [Test]
+        public void CornerSpawnsStayOffScreenOverManyTries()
+        {
+            // A landscape view (22.2 × 10) around a player clamped into the top-right corner.
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            var view = new Rect(138.4f, 144.5f, 22.2f, 10f);
+            var random = new System.Random(11);
+
+            for (int i = 0; i < 3000; i++)
+            {
+                Vector2 point = world.FindSpawnPoint(view, 1f, 0.4f, random);
+                Assert.That(world.IsValidSpawn(point, 0.4f), Is.True, $"try {i}: {point}");
+                Assert.That(view.Contains(point), Is.False, $"try {i}: {point}");
+            }
+        }
+
+        [Test]
         public void FindSpawnPointAtACornerIsValid()
         {
             var world = new StageWorld(s_Area, new ObstacleData[0]);

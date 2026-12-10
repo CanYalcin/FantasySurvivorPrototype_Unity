@@ -46,6 +46,8 @@ namespace Game.Core
             float halfWidth = view.width * 0.5f + expand;
             float halfHeight = view.height * 0.5f + expand;
             Vector2 centre = view.center;
+            float limitX = AreaSize.x * 0.5f - radius;
+            float limitY = AreaSize.y * 0.5f - radius;
 
             for (int i = 0; i < k_SpawnAttempts; i++)
             {
@@ -54,6 +56,14 @@ namespace Game.Core
                 float scaleX = Mathf.Abs(direction.x) > 1e-4f ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
                 float scaleY = Mathf.Abs(direction.y) > 1e-4f ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
                 Vector2 candidate = centre + direction * Mathf.Min(scaleX, scaleY);
+
+                // Near an edge, a point past it is mirrored to the opposite side of the view, which stays off-screen
+                // and lies inside the area whenever the view is smaller than the area.
+                if (Mathf.Abs(candidate.x) > limitX)
+                    candidate.x = 2f * centre.x - candidate.x;
+                if (Mathf.Abs(candidate.y) > limitY)
+                    candidate.y = 2f * centre.y - candidate.y;
+
                 if (IsValidSpawn(candidate, radius))
                     return candidate;
 
