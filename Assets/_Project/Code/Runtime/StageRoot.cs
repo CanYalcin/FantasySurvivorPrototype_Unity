@@ -94,11 +94,21 @@ namespace Game.Runtime
         [SerializeField]
         private PauseScreen m_PauseScreen;
 
+        [Header("Level-up")]
+        [SerializeField]
+        private LevelUpScreen m_LevelUpScreen;
+
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
 
         /// <summary>The run's pause reasons; null if the scene is not wired correctly.</summary>
         public PauseController Pause { get; private set; }
+
+        /// <summary>The run's level-up flow; null if the scene is not wired correctly.</summary>
+        public LevelUpFlow LevelUp { get; private set; }
+
+        /// <summary>The player's stats, fed by passives.</summary>
+        public PlayerStats Stats { get; private set; }
 
         private void Awake()
         {
@@ -109,7 +119,7 @@ namespace Game.Runtime
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
-                m_ObstacleView == null || m_PlayAreaBorderView == null)
+                m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null)
             {
                 Debug.LogError("[StageRoot] A player, stage, enemy, skill, XP, feedback, HUD or pause reference is not assigned.", this);
                 enabled = false;
@@ -144,6 +154,12 @@ namespace Game.Runtime
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
             m_PauseButton.Initialize(Pause, Run.Controller);
             m_PauseScreen.Initialize(Pause, localization);
+
+            Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius);
+            Stats.Changed += ApplyStats;
+            LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, App.Services.ContentCatalog.Passives, m_Economy,
+                System.Environment.TickCount);
+            m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);
         }
 
         private void Update()
@@ -158,6 +174,9 @@ namespace Game.Runtime
             // RunSession stops simulating once the run has ended.
             if (!Pause.IsPaused)
                 Run.Tick(Time.deltaTime, VisibleWorldArea(m_Camera));
+
+            // After the run checks, so a run end takes precedence over a level-up earned in the same frame.
+            LevelUp.Tick();
         }
 
         private void OnApplicationPause(bool paused)
@@ -181,6 +200,14 @@ namespace Game.Runtime
                 Pause.ReturnFromBackground();
             else if (Run.Controller.Phase == RunPhase.Playing)
                 Pause.EnterBackground();
+        }
+
+        private void ApplyStats()
+        {
+            m_PlayerHealth.SetMaximum(Stats.MaxHealth);
+            m_Player.SetMoveSpeed(Stats.MoveSpeed);
+            Run.Pickups.SetPickupRadius(Stats.PickupRadius);
+            Run.DamageMultiplier = Stats.DamageMultiplier;
         }
 
         private void OnDestroy()

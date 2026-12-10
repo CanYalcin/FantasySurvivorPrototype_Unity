@@ -49,6 +49,9 @@ namespace Game.Runtime
         public StageWorld World { get; }
         public RunController Controller { get; } = new RunController();
 
+        /// <summary>The player's damage multiplier from passives, passed to skills each tick.</summary>
+        public float DamageMultiplier { get; set; } = 1f;
+
         /// <summary>Seconds of gameplay ticked in this run.</summary>
         public float RunTime { get; private set; }
 
@@ -80,7 +83,7 @@ namespace Game.Runtime
                 return;
             }
 
-            Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime), deltaTime);
+            Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier), deltaTime);
             AddXp(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime));
             Enemies.RemoveDead(m_OnEnemyKilled);
 

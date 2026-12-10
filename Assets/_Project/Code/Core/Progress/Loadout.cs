@@ -24,14 +24,14 @@ namespace Game.Core
         /// <summary>Raised whenever a skill or passive is added or levelled.</summary>
         public event Action Changed;
 
-        /// <summary>Adds a skill at level 1, if a slot is free and it is not owned yet.</summary>
-        public void AddSkill(SkillDefinition skill)
+        /// <summary>Adds a skill (at level 1 unless given), if a slot is free and it is not owned yet.</summary>
+        public void AddSkill(SkillDefinition skill, int level = 1)
         {
             if (m_SkillLevels.ContainsKey(skill) || m_Skills.Count >= SkillSlots)
                 return;
 
             m_Skills.Add(skill);
-            m_SkillLevels[skill] = 1;
+            m_SkillLevels[skill] = Math.Max(1, Math.Min(level, MaxLevel));
             Changed?.Invoke();
         }
 
