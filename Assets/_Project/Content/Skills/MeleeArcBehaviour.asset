@@ -18,19 +18,19 @@ MonoBehaviour:
     Cooldown: 1.2
     Reach: 2
     AngleDegrees: 120
-  - Damage: 10
+  - Damage: 13
     Cooldown: 1.2
     Reach: 2
     AngleDegrees: 120
-  - Damage: 10
+  - Damage: 15
     Cooldown: 1.2
     Reach: 2
-    AngleDegrees: 120
-  - Damage: 10
-    Cooldown: 1.2
+    AngleDegrees: 150
+  - Damage: 15
+    Cooldown: 1
     Reach: 2
-    AngleDegrees: 120
-  - Damage: 10
-    Cooldown: 1.2
-    Reach: 2
-    AngleDegrees: 120
+    AngleDegrees: 150
+  - Damage: 20
+    Cooldown: 1
+    Reach: 2.4
+    AngleDegrees: 150

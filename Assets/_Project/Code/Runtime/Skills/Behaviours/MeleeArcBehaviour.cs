@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Game.Core;
 using UnityEngine;
 
@@ -60,6 +61,16 @@ namespace Game.Runtime
             return m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
         }
 
+        public override void DescribeLevel(int level, List<StatLine> lines)
+        {
+            Level values = GetLevel(level);
+            lines.Clear();
+            lines.Add(new StatLine("stat.damage", values.Damage.ToString("0.#", CultureInfo.InvariantCulture)));
+            lines.Add(new StatLine("stat.cooldown", values.Cooldown.ToString("0.0#", CultureInfo.InvariantCulture) + " s"));
+            lines.Add(new StatLine("stat.reach", values.Reach.ToString("0.#", CultureInfo.InvariantCulture)));
+            lines.Add(new StatLine("stat.angle", values.AngleDegrees.ToString("0", CultureInfo.InvariantCulture) + "°"));
+        }
+
         public override SkillBehaviourState CreateState()
         {
             return new State();
@@ -94,7 +105,7 @@ namespace Game.Runtime
 
                 if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach, cosHalfAngle, enemy.Position))
                 {
-                    enemies.ApplyDamage(enemy, level.Damage, context.RunTime);
+                    enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime);
                     arc.Hit.Add(enemy);
                 }
             }

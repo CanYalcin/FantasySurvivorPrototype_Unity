@@ -30,6 +30,7 @@ namespace Game.Runtime
         private readonly PickupSettings m_Settings;
         private readonly ObjectPool<Pickup> m_Pool;
         private readonly List<Pickup> m_Active = new List<Pickup>(k_DefaultPoolCapacity);
+        private float m_PickupRadius;
         private int m_MergeCursor;
         private int m_CreatedCount;
 
@@ -38,6 +39,7 @@ namespace Game.Runtime
             m_Prefab = prefab != null ? prefab : throw new ArgumentNullException(nameof(prefab));
             m_Container = container;
             m_Settings = settings;
+            m_PickupRadius = settings.PickupRadius;
             m_Pool = new ObjectPool<Pickup>(CreatePooled, OnTakeFromPool, OnReturnToPool, OnDestroyPooled,
                 collectionCheck: Application.isEditor, defaultCapacity: k_DefaultPoolCapacity, maxSize: k_MaxPoolSize);
         }
@@ -46,6 +48,11 @@ namespace Game.Runtime
         public IReadOnlyList<Pickup> ActivePickups => m_Active;
 
         public int ActiveCount => m_Active.Count;
+
+        /// <summary>The current pickup radius; starts at the settings value and follows the player's stats.</summary>
+        public float PickupRadius => m_PickupRadius;
+
+        public void SetPickupRadius(float radius) => m_PickupRadius = radius;
 
         /// <summary>Total XP put into pickups this run; merging does not change it.</summary>
         public int TotalXpDropped { get; private set; }
@@ -74,7 +81,7 @@ namespace Game.Runtime
         public int Tick(in PickupTickContext context, float deltaTime)
         {
             Vector2 player = context.PlayerPosition;
-            float pickupRadiusSqr = m_Settings.PickupRadius * m_Settings.PickupRadius;
+            float pickupRadiusSqr = m_PickupRadius * m_PickupRadius;
             float collectRadiusSqr = m_Settings.CollectRadius * m_Settings.CollectRadius;
             int collected = 0;
 
