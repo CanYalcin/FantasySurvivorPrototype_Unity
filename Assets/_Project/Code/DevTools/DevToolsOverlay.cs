@@ -34,6 +34,7 @@ namespace Game.DevTools
         private const float k_HealAmount = 25f;
         private const int k_XpAmount = 10;
         private const int k_SpawnPickupCount = 50;
+        private const float k_PickupRadius = 0.25f;
 
         // Sizes the boxes for the widest reading, so their widths stay constant as the text changes.
         private static readonly GUIContent s_WidestReading = new GUIContent("FPS 000.0  000.0 ms  target 000");
@@ -103,6 +104,7 @@ namespace Game.DevTools
         private bool m_IsExpanded;
 
         private StageRoot m_StageRoot;
+        private readonly System.Random m_SpawnRandom = new System.Random();
         private XpBar m_XpBar;
         private EnemyDefinition m_TestEnemy;
 
@@ -161,7 +163,7 @@ namespace Game.DevTools
             if (run == null || view == null || definition == null)
                 return false;
 
-            return run.Enemies.Spawn(definition, RandomPointOutsideView(view, k_SpawnMarginWorldUnits)) != null;
+            return run.Enemies.Spawn(definition, SpawnPoint(run, view, definition.CollisionRadius)) != null;
         }
 
         /// <summary>Despawns every active enemy. Called by the overlay's button.</summary>
@@ -330,7 +332,7 @@ namespace Game.DevTools
                 return;
 
             for (int i = 0; i < k_SpawnPickupCount; i++)
-                m_StageRoot.Run.Pickups.Spawn(1, RandomPointOutsideView(view, k_SpawnMarginWorldUnits));
+                m_StageRoot.Run.Pickups.Spawn(1, SpawnPoint(m_StageRoot.Run, view, k_PickupRadius));
         }
 
         private void UpdateProgressReadings()
@@ -521,16 +523,14 @@ namespace Game.DevTools
             return m_TestEnemy;
         }
 
-        // A random point on the rectangle around the camera's visible area, expanded by the margin.
-        private static Vector2 RandomPointOutsideView(Camera view, float margin)
+        // Just outside the camera's view, inside the play area and clear of obstacles (the stage's spawn rule).
+        private Vector2 SpawnPoint(RunSession run, Camera view, float radius)
         {
-            float halfHeight = view.orthographicSize + margin;
-            float halfWidth = view.orthographicSize * view.aspect + margin;
-            float angle = Random.value * Mathf.PI * 2f;
-            var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            float scaleX = Mathf.Abs(direction.x) > 1e-4f ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
-            float scaleY = Mathf.Abs(direction.y) > 1e-4f ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
-            return (Vector2)view.transform.position + direction * Mathf.Min(scaleX, scaleY);
+            float halfHeight = view.orthographicSize;
+            float halfWidth = halfHeight * view.aspect;
+            Vector2 centre = view.transform.position;
+            var rect = new Rect(centre.x - halfWidth, centre.y - halfHeight, halfWidth * 2f, halfHeight * 2f);
+            return run.World.FindSpawnPoint(rect, k_SpawnMarginWorldUnits, radius, m_SpawnRandom);
         }
 
         private void EnsureStyle()

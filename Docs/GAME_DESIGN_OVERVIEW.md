@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.10  
+**Version:** 0.11  
 **Last updated:** 2026-12-09  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -102,6 +102,7 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 **Obstacles**
 
 - Stages may contain **static obstacles** that block movement, such as rocks or trees. Decorations without collision are also allowed.
+- Each stage has **one fixed obstacle layout**, the same in every run (agreed 2026-12-10), so the player can learn the region as a place. Layouts are generated from rules in the Editor and can then be adjusted by hand.
 - Obstacles are small and compact. Stage design avoids long walls and enclosing shapes (for example U shapes) that would trap enemies.
 - The player and enemies **slide along** an obstacle instead of stopping dead against it.
 - Enemies do not use pathfinding. An ordinary enemy blocked by an obstacle may be held up until the player moves; this is acceptable.

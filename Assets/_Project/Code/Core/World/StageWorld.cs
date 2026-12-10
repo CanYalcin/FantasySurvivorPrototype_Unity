@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// The stage's play area and obstacles at runtime: resolves moving circles and picks valid spawn positions
+    /// (TECHNICAL_DESIGN.md, Section 7.10). The area is centred on the origin.
+    /// </summary>
+    public sealed class StageWorld
+    {
+        private const int k_SpawnAttempts = 8;
+
+        private readonly ObstacleField m_Field;
+        private readonly Vector2[] m_Candidates = new Vector2[k_SpawnAttempts];
+
+        public StageWorld(Vector2 areaSize, IReadOnlyList<ObstacleData> obstacles)
+        {
+            AreaSize = areaSize;
+            m_Field = new ObstacleField(obstacles, areaSize);
+        }
+
+        public Vector2 AreaSize { get; }
+
+        /// <summary>Pushes a circle out of obstacles, then keeps it inside the area.</summary>
+        public Vector2 Resolve(Vector2 position, float radius)
+        {
+            return CollisionRules.ClampToArea(m_Field.PushOut(position, radius), radius, AreaSize);
+        }
+
+        /// <summary>Inside the area and not overlapping an obstacle.</summary>
+        public bool IsValidSpawn(Vector2 position, float radius)
+        {
+            float halfWidth = AreaSize.x * 0.5f - radius;
+            float halfHeight = AreaSize.y * 0.5f - radius;
+            return Mathf.Abs(position.x) <= halfWidth && Mathf.Abs(position.y) <= halfHeight && !m_Field.Overlaps(position, radius);
+        }
+
+        /// <summary>
+        /// A valid spawn point just outside <paramref name="view"/>: tries several random directions; if none is valid,
+        /// resolves the candidates into the area and prefers one that is still off-screen.
+        /// </summary>
+        public Vector2 FindSpawnPoint(Rect view, float margin, float radius, System.Random random)
+        {
+            float expand = margin + radius;
+            float halfWidth = view.width * 0.5f + expand;
+            float halfHeight = view.height * 0.5f + expand;
+            Vector2 centre = view.center;
+            float limitX = AreaSize.x * 0.5f - radius;
+            float limitY = AreaSize.y * 0.5f - radius;
+
+            for (int i = 0; i < k_SpawnAttempts; i++)
+            {
+                float angle = (float)(random.NextDouble() * Mathf.PI * 2.0);
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                float scaleX = Mathf.Abs(direction.x) > 1e-4f ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
+                float scaleY = Mathf.Abs(direction.y) > 1e-4f ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
+                Vector2 candidate = centre + direction * Mathf.Min(scaleX, scaleY);
+
+                // Near an edge, a point past it is mirrored to the opposite side of the view, which stays off-screen
+                // and lies inside the area whenever the view is smaller than the area.
+                if (Mathf.Abs(candidate.x) > limitX)
+                    candidate.x = 2f * centre.x - candidate.x;
+                if (Mathf.Abs(candidate.y) > limitY)
+                    candidate.y = 2f * centre.y - candidate.y;
+
+                if (IsValidSpawn(candidate, radius))
+                    return candidate;
+
+                m_Candidates[i] = candidate;
+            }
+
+            for (int i = 0; i < k_SpawnAttempts; i++)
+            {
+                Vector2 resolved = Resolve(m_Candidates[i], radius);
+                if (!view.Contains(resolved) && IsValidSpawn(resolved, radius))
+                    return resolved;
+            }
+
+            return Resolve(m_Candidates[0], radius);
+        }
+    }
+}

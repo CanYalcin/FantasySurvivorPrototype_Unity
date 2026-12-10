@@ -40,6 +40,10 @@ namespace Game.Core
         [Tooltip("Seconds between this enemy's contact hits. Prototype value.")]
         private float m_ContactCooldown = 1f;
 
+        [SerializeField, Min(0.05f)]
+        [Tooltip("Radius used against obstacles and the play-area edge, in world units.")]
+        private float m_CollisionRadius = 0.4f;
+
         [Header("Rewards")]
         [SerializeField, Min(0)]
         [Tooltip("XP of the pickup this enemy drops when killed; 0 drops nothing.")]
@@ -59,6 +63,7 @@ namespace Game.Core
         public float ContactDamage => m_ContactDamage;
         public float ContactRange => m_ContactRange;
         public float ContactCooldown => m_ContactCooldown;
+        public float CollisionRadius => m_CollisionRadius;
         public int XpReward => m_XpReward;
         public Color Tint => m_Tint;
         public float Scale => m_Scale;

@@ -13,3 +13,813 @@ MonoBehaviour:
   m_Name: Stage01
   m_EditorClassIdentifier: Game.Core::Game.Core.StageDefinition
   m_BossTime: 900
+  m_PlayAreaSize: {x: 300, y: 300}
+  m_LayoutSettings:
+    Seed: 1
+    Count: 400
+    MinRadius: 0.6
+    MaxRadius: 1.6
+    MinGap: 3
+    StartClearRadius: 10
+    EdgeMargin: 2
+  m_Obstacles:
+  - Position: {x: -114.55909, y: -9.708845}
+    Radius: 0.8486686
+  - Position: {x: 46.19349, y: -19.71196}
+    Radius: 1.3716042
+  - Position: {x: 130.53627, y: -117.26428}
+    Radius: 0.9540838
+  - Position: {x: -138.3522, y: -73.957245}
+    Radius: 1.2424556
+  - Position: {x: 144.0698, y: 53.5733}
+    Radius: 0.92011017
+  - Position: {x: -63.76685, y: 33.853046}
+    Radius: 1.2548879
+  - Position: {x: 59.205433, y: 131.96118}
+    Radius: 1.3042516
+  - Position: {x: -99.90123, y: -34.77288}
+    Radius: 0.6933885
+  - Position: {x: -96.91359, y: 86.138565}
+    Radius: 1.3979478
+  - Position: {x: 95.03029, y: 113.693756}
+    Radius: 0.90722823
+  - Position: {x: 63.65205, y: 58.530678}
+    Radius: 1.1563023
+  - Position: {x: 144.99168, y: 90.28937}
+    Radius: 0.61361444
+  - Position: {x: -128.22263, y: 4.2185574}
+    Radius: 1.4587436
+  - Position: {x: -66.73249, y: 145.05241}
+    Radius: 1.1252582
+  - Position: {x: -33.26903, y: -19.267593}
+    Radius: 1.2911044
+  - Position: {x: 52.05251, y: -7.9599023}
+    Radius: 1.2754055
+  - Position: {x: -43.121235, y: 7.726442}
+    Radius: 0.8445188
+  - Position: {x: -45.17393, y: 56.44672}
+    Radius: 0.7694273
+  - Position: {x: -101.35099, y: 132.25638}
+    Radius: 0.9951431
+  - Position: {x: 139.55334, y: -3.5203147}
+    Radius: 0.68503964
+  - Position: {x: -133.00787, y: -111.29361}
+    Radius: 1.238999
+  - Position: {x: -121.824234, y: -55.370243}
+    Radius: 0.8147969
+  - Position: {x: -56.8327, y: 146.23187}
+    Radius: 1.1487334
+  - Position: {x: 86.7846, y: -81.98734}
+    Radius: 1.4758215
+  - Position: {x: -94.56796, y: -20.924856}
+    Radius: 0.70095265
+  - Position: {x: -28.619831, y: 80.336754}
+    Radius: 1.5559821
+  - Position: {x: -110.55918, y: -2.3182006}
+    Radius: 1.5476372
+  - Position: {x: -128.63258, y: -8.958787}
+    Radius: 0.9209089
+  - Position: {x: -33.267742, y: -38.187347}
+    Radius: 0.9602169
+  - Position: {x: 34.92354, y: 99.22337}
+    Radius: 0.60760087
+  - Position: {x: 80.2191, y: -120.50366}
+    Radius: 1.4564648
+  - Position: {x: 113.84888, y: -80.769714}
+    Radius: 0.62634206
+  - Position: {x: -6.943179, y: -58.475353}
+    Radius: 1.4729625
+  - Position: {x: -109.96562, y: -38.03121}
+    Radius: 0.7224311
+  - Position: {x: -38.58332, y: 16.849308}
+    Radius: 1.0749836
+  - Position: {x: -126.94957, y: -97.78969}
+    Radius: 0.9060268
+  - Position: {x: -17.90337, y: 74.4503}
+    Radius: 0.86272347
+  - Position: {x: -106.76646, y: 103.38521}
+    Radius: 0.7755451
+  - Position: {x: 104.06831, y: 58.487637}
+    Radius: 1.2512896
+  - Position: {x: 12.048371, y: 55.075455}
+    Radius: 1.5417566
+  - Position: {x: -141.5386, y: -140.63055}
+    Radius: 0.7612951
+  - Position: {x: -125.293, y: -61.047546}
+    Radius: 0.73137903
+  - Position: {x: -122.75652, y: 125.40493}
+    Radius: 0.8030019
+  - Position: {x: 95.56256, y: 145.71255}
+    Radius: 1.0738294
+  - Position: {x: -130.6114, y: -53.20425}
+    Radius: 1.5122045
+  - Position: {x: 72.09066, y: -94.40942}
+    Radius: 0.8025517
+  - Position: {x: 53.304886, y: 40.15891}
+    Radius: 0.68359995
+  - Position: {x: -138.22194, y: 20.063875}
+    Radius: 0.8377327
+  - Position: {x: -81.91619, y: 35.826393}
+    Radius: 0.84182364
+  - Position: {x: -93.753204, y: 25.114275}
+    Radius: 1.201184
+  - Position: {x: -54.670155, y: -44.208652}
+    Radius: 1.2828615
+  - Position: {x: -95.56578, y: 145.06277}
+    Radius: 1.1348996
+  - Position: {x: -129.02373, y: -42.157803}
+    Radius: 1.4748604
+  - Position: {x: 59.132126, y: -55.053864}
+    Radius: 1.4270196
+  - Position: {x: 109.8402, y: -8.158226}
+    Radius: 1.4552443
+  - Position: {x: 70.34354, y: 88.38063}
+    Radius: 0.8901338
+  - Position: {x: -124.06582, y: -47.464397}
+    Radius: 1.1087141
+  - Position: {x: 115.742935, y: -134.00757}
+    Radius: 0.98613876
+  - Position: {x: 135.28705, y: 106.001335}
+    Radius: 1.3245648
+  - Position: {x: 109.62911, y: 42.519943}
+    Radius: 0.9042491
+  - Position: {x: -18.12735, y: 9.476934}
+    Radius: 1.0103302
+  - Position: {x: -36.08592, y: 111.627464}
+    Radius: 0.94467175
+  - Position: {x: -50.6848, y: 54.463768}
+    Radius: 0.92453647
+  - Position: {x: -71.35934, y: 140.48042}
+    Radius: 1.4231689
+  - Position: {x: -34.56627, y: -101.30323}
+    Radius: 0.92410517
+  - Position: {x: 133.07144, y: -5.1297297}
+    Radius: 0.6960045
+  - Position: {x: -81.99428, y: -17.158623}
+    Radius: 1.4213376
+  - Position: {x: -95.54697, y: -77.412384}
+    Radius: 1.3892848
+  - Position: {x: -103.53766, y: -64.556015}
+    Radius: 0.61090356
+  - Position: {x: -102.42865, y: -117.586975}
+    Radius: 1.5496292
+  - Position: {x: 6.6902013, y: 96.68426}
+    Radius: 1.0947948
+  - Position: {x: -16.165756, y: -18.655928}
+    Radius: 1.2676649
+  - Position: {x: 130.4848, y: -40.487404}
+    Radius: 1.539928
+  - Position: {x: -129.97346, y: -25.92278}
+    Radius: 1.5208476
+  - Position: {x: 54.657505, y: 94.593254}
+    Radius: 0.7110992
+  - Position: {x: 37.671093, y: -143.73105}
+    Radius: 1.4886259
+  - Position: {x: -5.0247693, y: 44.794197}
+    Radius: 0.9787587
+  - Position: {x: 35.635036, y: -69.42084}
+    Radius: 0.80306196
+  - Position: {x: -48.90666, y: -79.86434}
+    Radius: 0.89624333
+  - Position: {x: -36.72758, y: -94.71762}
+    Radius: 1.198541
+  - Position: {x: -50.393963, y: 68.65286}
+    Radius: 1.1866126
+  - Position: {x: 46.071598, y: 128.86548}
+    Radius: 0.7501339
+  - Position: {x: -100.89396, y: -144.85382}
+    Radius: 1.3191803
+  - Position: {x: 117.967735, y: -98.98198}
+    Radius: 0.7208079
+  - Position: {x: 44.586662, y: -121.489914}
+    Radius: 1.0148787
+  - Position: {x: -113.12416, y: -135.5676}
+    Radius: 0.6890549
+  - Position: {x: -10.422533, y: 95.362015}
+    Radius: 0.776731
+  - Position: {x: 42.30876, y: 32.88888}
+    Radius: 0.77223814
+  - Position: {x: 7.207188, y: -42.039066}
+    Radius: 0.8341183
+  - Position: {x: -85.706825, y: -27.814577}
+    Radius: 0.68730474
+  - Position: {x: -97.06825, y: -8.080211}
+    Radius: 1.1735839
+  - Position: {x: -71.35453, y: 24.297253}
+    Radius: 0.6032607
+  - Position: {x: -96.04902, y: 130.12251}
+    Radius: 1.0883744
+  - Position: {x: 111.83469, y: 53.39987}
+    Radius: 1.3755884
+  - Position: {x: 96.80683, y: -54.808292}
+    Radius: 0.74181706
+  - Position: {x: -0.716788, y: -84.42555}
+    Radius: 1.25566
+  - Position: {x: 138.90213, y: -90.418686}
+    Radius: 1.2939509
+  - Position: {x: 13.827895, y: 3.650281}
+    Radius: 0.71370554
+  - Position: {x: 143.3515, y: 22.986858}
+    Radius: 0.9945339
+  - Position: {x: 86.92741, y: -101.75535}
+    Radius: 1.0825307
+  - Position: {x: -50.785847, y: -16.914778}
+    Radius: 0.731431
+  - Position: {x: -89.12891, y: 114.897804}
+    Radius: 1.2811338
+  - Position: {x: -122.06707, y: 105.52829}
+    Radius: 0.64925164
+  - Position: {x: 55.35521, y: -61.275978}
+    Radius: 1.0574378
+  - Position: {x: 23.071802, y: -139.11362}
+    Radius: 0.96753
+  - Position: {x: -31.408403, y: -77.840225}
+    Radius: 0.74483323
+  - Position: {x: -11.810725, y: 36.061607}
+    Radius: 0.8137562
+  - Position: {x: -145.6731, y: -36.180183}
+    Radius: 0.6042376
+  - Position: {x: 42.270092, y: 15.772531}
+    Radius: 1.3891609
+  - Position: {x: 31.279343, y: -25.937592}
+    Radius: 1.0223464
+  - Position: {x: -77.48925, y: -63.21607}
+    Radius: 0.9542526
+  - Position: {x: -78.319695, y: -102.464035}
+    Radius: 1.5003405
+  - Position: {x: -10.283823, y: 145.52165}
+    Radius: 1.3500717
+  - Position: {x: -113.432686, y: -83.26876}
+    Radius: 0.6845749
+  - Position: {x: 143.32567, y: 127.898026}
+    Radius: 0.72677004
+  - Position: {x: -9.603594, y: 69.587395}
+    Radius: 0.8068756
+  - Position: {x: -120.894684, y: -6.7481713}
+    Radius: 0.8690544
+  - Position: {x: -13.741568, y: 53.590282}
+    Radius: 1.1877066
+  - Position: {x: -119.57695, y: 73.97302}
+    Radius: 1.5142283
+  - Position: {x: 55.95353, y: 9.048033}
+    Radius: 0.80852973
+  - Position: {x: 130.47339, y: 138.34723}
+    Radius: 1.4611708
+  - Position: {x: -54.650276, y: -79.90816}
+    Radius: 1.5506499
+  - Position: {x: -85.21212, y: -104.67452}
+    Radius: 1.0722108
+  - Position: {x: 123.486404, y: 115.006165}
+    Radius: 0.8742257
+  - Position: {x: 47.820896, y: 46.398193}
+    Radius: 0.75988925
+  - Position: {x: -137.19557, y: 144.81525}
+    Radius: 1.2195703
+  - Position: {x: -101.588165, y: 5.0540643}
+    Radius: 1.4960568
+  - Position: {x: 78.07949, y: 82.99102}
+    Radius: 1.5346961
+  - Position: {x: 142.72006, y: -105.444984}
+    Radius: 1.2025334
+  - Position: {x: 12.213482, y: 80.81209}
+    Radius: 0.99780047
+  - Position: {x: -81.283005, y: -97.030594}
+    Radius: 1.0654175
+  - Position: {x: 3.4153454, y: -89.46494}
+    Radius: 0.8453297
+  - Position: {x: -71.48567, y: -101.47405}
+    Radius: 1.3773795
+  - Position: {x: 87.2072, y: 111.3841}
+    Radius: 1.1091996
+  - Position: {x: -54.8615, y: 9.864499}
+    Radius: 0.93327826
+  - Position: {x: 74.57645, y: -20.684364}
+    Radius: 1.39167
+  - Position: {x: 26.20837, y: 46.377605}
+    Radius: 0.6949326
+  - Position: {x: 136.61565, y: 85.73591}
+    Radius: 1.13743
+  - Position: {x: 53.038227, y: -139.8817}
+    Radius: 1.0548007
+  - Position: {x: -44.661774, y: -50.78187}
+    Radius: 0.9735278
+  - Position: {x: -125.390366, y: 49.638397}
+    Radius: 0.6863329
+  - Position: {x: 90.80878, y: 57.71223}
+    Radius: 0.9689223
+  - Position: {x: 100.56195, y: 81.234825}
+    Radius: 1.0615424
+  - Position: {x: 29.768534, y: -13.7765}
+    Radius: 1.2381098
+  - Position: {x: 91.48723, y: -78.9393}
+    Radius: 0.84977543
+  - Position: {x: -57.834072, y: 132.77734}
+    Radius: 1.3113917
+  - Position: {x: 126.07023, y: -71.19927}
+    Radius: 0.7174467
+  - Position: {x: 85.428314, y: 97.36838}
+    Radius: 0.9779254
+  - Position: {x: -28.311443, y: 120.17018}
+    Radius: 0.7719828
+  - Position: {x: -22.611355, y: 65.20561}
+    Radius: 1.4266582
+  - Position: {x: 136.6965, y: 1.375581}
+    Radius: 0.8106606
+  - Position: {x: -125.85517, y: 99.59801}
+    Radius: 1.437279
+  - Position: {x: 39.249092, y: 72.60989}
+    Radius: 0.8786708
+  - Position: {x: 58.046722, y: 22.932194}
+    Radius: 1.4809957
+  - Position: {x: 93.08472, y: -123.72898}
+    Radius: 1.0354433
+  - Position: {x: -110.488144, y: 10.939695}
+    Radius: 1.1709695
+  - Position: {x: -36.84344, y: 79.99881}
+    Radius: 0.6955306
+  - Position: {x: -72.90916, y: 111.7206}
+    Radius: 1.3158963
+  - Position: {x: -46.116516, y: -110.506424}
+    Radius: 1.0379684
+  - Position: {x: -61.903313, y: -18.138239}
+    Radius: 0.91965103
+  - Position: {x: -142.81395, y: 135.97859}
+    Radius: 1.4683156
+  - Position: {x: -21.295984, y: 40.232037}
+    Radius: 1.234015
+  - Position: {x: -19.781147, y: 49.82915}
+    Radius: 0.9919936
+  - Position: {x: -77.58573, y: -79.51381}
+    Radius: 0.80581355
+  - Position: {x: 29.626812, y: -64.49596}
+    Radius: 1.3520837
+  - Position: {x: 67.96498, y: -132.93623}
+    Radius: 0.97085595
+  - Position: {x: -1.5335295, y: 62.352276}
+    Radius: 1.550891
+  - Position: {x: -29.557638, y: 66.79588}
+    Radius: 1.2238524
+  - Position: {x: 134.66194, y: -45.81516}
+    Radius: 1.3157488
+  - Position: {x: -143.36131, y: 54.541622}
+    Radius: 0.9084298
+  - Position: {x: 88.490746, y: -32.51543}
+    Radius: 1.2142663
+  - Position: {x: 36.027363, y: 62.09149}
+    Radius: 1.0419898
+  - Position: {x: 2.9703243, y: -142.87177}
+    Radius: 0.7020647
+  - Position: {x: 75.70343, y: -29.168306}
+    Radius: 1.2509189
+  - Position: {x: 19.89859, y: 55.526768}
+    Radius: 0.75019294
+  - Position: {x: -0.7480899, y: -64.327515}
+    Radius: 0.75823975
+  - Position: {x: 53.649433, y: 126.76277}
+    Radius: 1.5160649
+  - Position: {x: -51.401318, y: -142.61295}
+    Radius: 1.5241816
+  - Position: {x: -127.538956, y: -105.42644}
+    Radius: 1.1445014
+  - Position: {x: -55.762302, y: 140.48364}
+    Radius: 1.1845961
+  - Position: {x: 102.76026, y: 142.78166}
+    Radius: 0.7057052
+  - Position: {x: 138.76076, y: 41.480194}
+    Radius: 1.2978559
+  - Position: {x: 19.28301, y: -31.928883}
+    Radius: 0.92692494
+  - Position: {x: 58.26969, y: -112.215576}
+    Radius: 1.0038421
+  - Position: {x: 5.2336144, y: -59.354225}
+    Radius: 1.0565569
+  - Position: {x: 83.431656, y: -138.6943}
+    Radius: 1.29807
+  - Position: {x: 81.22893, y: 33.11804}
+    Radius: 1.0685194
+  - Position: {x: -115.40533, y: 56.34695}
+    Radius: 1.3912535
+  - Position: {x: 19.303925, y: -71.37087}
+    Radius: 0.85956466
+  - Position: {x: 26.227058, y: 124.28668}
+    Radius: 1.3101099
+  - Position: {x: 91.33638, y: 98.38113}
+    Radius: 0.85396767
+  - Position: {x: -80.1603, y: -43.465115}
+    Radius: 1.5480033
+  - Position: {x: 50.19483, y: 72.83205}
+    Radius: 0.6822488
+  - Position: {x: -109.63717, y: 86.15248}
+    Radius: 0.6227495
+  - Position: {x: 108.7995, y: 84.940216}
+    Radius: 1.2803992
+  - Position: {x: 40.442337, y: -126.05368}
+    Radius: 0.60029846
+  - Position: {x: 119.563866, y: 107.77634}
+    Radius: 0.9719827
+  - Position: {x: -126.72084, y: 146.43877}
+    Radius: 1.5492078
+  - Position: {x: 131.11823, y: 17.905722}
+    Radius: 0.7339787
+  - Position: {x: -102.80275, y: 113.87686}
+    Radius: 1.1915829
+  - Position: {x: -50.88985, y: -117.57098}
+    Radius: 1.5464308
+  - Position: {x: -33.318962, y: -115.41274}
+    Radius: 1.5166032
+  - Position: {x: -122.29686, y: 136.4992}
+    Radius: 1.4655052
+  - Position: {x: -138.20375, y: 64.246574}
+    Radius: 1.0651882
+  - Position: {x: -72.55222, y: -96.26069}
+    Radius: 0.73417306
+  - Position: {x: 22.295048, y: -52.87085}
+    Radius: 1.361889
+  - Position: {x: -22.741653, y: 34.78673}
+    Radius: 1.0850899
+  - Position: {x: 132.05075, y: 66.33549}
+    Radius: 0.71073
+  - Position: {x: -112.77511, y: 144.50043}
+    Radius: 0.78639996
+  - Position: {x: 70.15229, y: 35.10964}
+    Radius: 1.0797241
+  - Position: {x: 68.73951, y: 13.078178}
+    Radius: 1.100803
+  - Position: {x: -122.15144, y: -73.08596}
+    Radius: 1.2908578
+  - Position: {x: 49.569614, y: 122.0115}
+    Radius: 1.162401
+  - Position: {x: -12.48385, y: 116.133965}
+    Radius: 1.4421711
+  - Position: {x: 6.4887104, y: 126.892494}
+    Radius: 1.3146682
+  - Position: {x: 89.87766, y: -18.217922}
+    Radius: 1.0802159
+  - Position: {x: 52.663803, y: 136.94394}
+    Radius: 0.9808675
+  - Position: {x: 100.99755, y: -0.5644968}
+    Radius: 1.574973
+  - Position: {x: 136.14091, y: -59.880955}
+    Radius: 1.4180727
+  - Position: {x: -16.690918, y: -97.176735}
+    Radius: 0.77410865
+  - Position: {x: 86.57875, y: -126.10468}
+    Radius: 1.5222583
+  - Position: {x: 24.777323, y: 87.553955}
+    Radius: 1.0958239
+  - Position: {x: 14.171234, y: -64.66198}
+    Radius: 1.3878455
+  - Position: {x: -45.66907, y: 46.779278}
+    Radius: 1.4097238
+  - Position: {x: 78.08835, y: -83.48536}
+    Radius: 0.6945797
+  - Position: {x: 8.522199, y: -66.717064}
+    Radius: 1.2869524
+  - Position: {x: -84.93189, y: -65.21333}
+    Radius: 1.2408574
+  - Position: {x: 25.062283, y: 95.97708}
+    Radius: 1.412915
+  - Position: {x: 124.79076, y: 81.98366}
+    Radius: 1.4581645
+  - Position: {x: 71.86555, y: 60.12282}
+    Radius: 0.9324728
+  - Position: {x: 85.777695, y: 66.46735}
+    Radius: 1.3262312
+  - Position: {x: -7.052732, y: 110.491646}
+    Radius: 1.4629898
+  - Position: {x: 56.670128, y: -71.42471}
+    Radius: 0.70566
+  - Position: {x: 111.907005, y: -123.61115}
+    Radius: 0.9061772
+  - Position: {x: -108.53811, y: -19.024979}
+    Radius: 0.8814475
+  - Position: {x: 9.800935, y: -78.79553}
+    Radius: 0.623115
+  - Position: {x: 40.515354, y: 46.662613}
+    Radius: 0.84217095
+  - Position: {x: -13.154489, y: 89.60826}
+    Radius: 0.618269
+  - Position: {x: -91.03087, y: 51.731228}
+    Radius: 1.175074
+  - Position: {x: -38.640923, y: 138.72592}
+    Radius: 1.2454634
+  - Position: {x: 95.186646, y: -131.30563}
+    Radius: 1.0900427
+  - Position: {x: 45.50909, y: -143.1522}
+    Radius: 0.6202777
+  - Position: {x: 15.2746105, y: -133.5706}
+    Radius: 1.0924958
+  - Position: {x: -131.72925, y: 33.215294}
+    Radius: 1.2999058
+  - Position: {x: 28.427666, y: -107.461136}
+    Radius: 0.8690642
+  - Position: {x: 97.96442, y: 53.681908}
+    Radius: 1.3814212
+  - Position: {x: 24.524485, y: -34.9316}
+    Radius: 1.0535437
+  - Position: {x: 47.1667, y: 3.534943}
+    Radius: 1.2587101
+  - Position: {x: 85.84367, y: -56.808575}
+    Radius: 0.707176
+  - Position: {x: 37.488644, y: 146.44553}
+    Radius: 0.9822329
+  - Position: {x: 73.50651, y: -121.98161}
+    Radius: 0.79570735
+  - Position: {x: -53.32375, y: -28.081093}
+    Radius: 1.2131541
+  - Position: {x: -57.11429, y: 27.497297}
+    Radius: 0.79079247
+  - Position: {x: 106.92549, y: 10.065489}
+    Radius: 1.1413552
+  - Position: {x: -95.03603, y: -15.364239}
+    Radius: 0.8148327
+  - Position: {x: 19.635633, y: -126.24347}
+    Radius: 0.881274
+  - Position: {x: 27.237806, y: -70.607445}
+    Radius: 1.1333474
+  - Position: {x: 113.80108, y: 138.0064}
+    Radius: 0.90605044
+  - Position: {x: -127.52427, y: 136.13153}
+    Radius: 0.73675734
+  - Position: {x: -52.738922, y: 109.24385}
+    Radius: 0.82811725
+  - Position: {x: 30.886637, y: 78.9044}
+    Radius: 1.3526034
+  - Position: {x: -69.545845, y: -65.240875}
+    Radius: 1.4326503
+  - Position: {x: 93.00635, y: 93.093735}
+    Radius: 1.5777755
+  - Position: {x: -19.640297, y: -57.23015}
+    Radius: 1.1502475
+  - Position: {x: 18.378996, y: 122.28478}
+    Radius: 0.9840023
+  - Position: {x: -123.709625, y: 66.42906}
+    Radius: 0.794399
+  - Position: {x: 113.31058, y: -23.802782}
+    Radius: 0.74472684
+  - Position: {x: -28.005447, y: 87.19149}
+    Radius: 1.2242856
+  - Position: {x: -128.77917, y: 44.836708}
+    Radius: 1.1720645
+  - Position: {x: -11.109742, y: 21.132391}
+    Radius: 0.9319999
+  - Position: {x: 101.29162, y: 63.460342}
+    Radius: 1.3935099
+  - Position: {x: -87.57643, y: 64.494415}
+    Radius: 1.0417258
+  - Position: {x: 25.413353, y: 39.33227}
+    Radius: 1.1187676
+  - Position: {x: 100.99289, y: 75.81287}
+    Radius: 1.2570643
+  - Position: {x: 55.38352, y: -35.952282}
+    Radius: 0.64339405
+  - Position: {x: -98.63407, y: 62.35559}
+    Radius: 1.4582587
+  - Position: {x: 80.09989, y: 60.416615}
+    Radius: 0.76521033
+  - Position: {x: 108.85629, y: 141.98058}
+    Radius: 1.4784966
+  - Position: {x: 26.676975, y: 63.98665}
+    Radius: 0.6011578
+  - Position: {x: -117.820145, y: 7.13476}
+    Radius: 0.7994585
+  - Position: {x: 59.458813, y: 53.514282}
+    Radius: 1.5505004
+  - Position: {x: -115.74122, y: 93.32716}
+    Radius: 1.2997475
+  - Position: {x: 122.20671, y: -83.23379}
+    Radius: 0.7631315
+  - Position: {x: -36.114933, y: 118.38382}
+    Radius: 1.4943659
+  - Position: {x: 127.50595, y: 53.314556}
+    Radius: 1.5259736
+  - Position: {x: -119.40485, y: -103.21842}
+    Radius: 0.6036738
+  - Position: {x: -65.874756, y: -20.626781}
+    Radius: 0.61899924
+  - Position: {x: 41.34791, y: 63.38802}
+    Radius: 0.6142601
+  - Position: {x: 45.75874, y: -72.31209}
+    Radius: 1.2493873
+  - Position: {x: 75.387505, y: -12.258112}
+    Radius: 0.6412659
+  - Position: {x: -120.01389, y: 142.95387}
+    Radius: 0.6012677
+  - Position: {x: -100.19601, y: -129.70372}
+    Radius: 1.2953037
+  - Position: {x: -67.308136, y: -30.761974}
+    Radius: 1.1387868
+  - Position: {x: 97.386604, y: -77.3796}
+    Radius: 1.4011462
+  - Position: {x: -89.66135, y: -145.93726}
+    Radius: 0.6350596
+  - Position: {x: 126.88343, y: -21.616985}
+    Radius: 0.97437394
+  - Position: {x: 4.048989, y: -70.96947}
+    Radius: 0.70304674
+  - Position: {x: 103.4133, y: 35.422855}
+    Radius: 1.5637248
+  - Position: {x: -133.70631, y: 12.488497}
+    Radius: 1.0456176
+  - Position: {x: -78.980675, y: 81.15352}
+    Radius: 1.375778
+  - Position: {x: -114.77743, y: -70.9116}
+    Radius: 1.2240504
+  - Position: {x: -5.8072896, y: -145.07649}
+    Radius: 1.2591505
+  - Position: {x: -84.55409, y: 90.81168}
+    Radius: 0.6347537
+  - Position: {x: -21.86679, y: 23.719568}
+    Radius: 1.0789573
+  - Position: {x: -144.97942, y: 17.619469}
+    Radius: 1.1983812
+  - Position: {x: 37.293186, y: -99.5143}
+    Radius: 1.0535631
+  - Position: {x: -16.851442, y: -7.9224324}
+    Radius: 1.1584368
+  - Position: {x: 22.093504, y: -24.21085}
+    Radius: 0.83161664
+  - Position: {x: -42.366425, y: 84.186}
+    Radius: 1.3743188
+  - Position: {x: -15.249819, y: 101.084984}
+    Radius: 1.2935928
+  - Position: {x: -26.078133, y: -121.09122}
+    Radius: 1.4785016
+  - Position: {x: 63.126595, y: -14.287387}
+    Radius: 1.3464081
+  - Position: {x: -82.91694, y: -8.121036}
+    Radius: 1.0208147
+  - Position: {x: 36.418457, y: -120.86884}
+    Radius: 1.2571293
+  - Position: {x: -39.513992, y: 101.79361}
+    Radius: 1.2783718
+  - Position: {x: 144.99767, y: -24.110085}
+    Radius: 0.6609386
+  - Position: {x: -83.11236, y: 84.69743}
+    Radius: 0.9810985
+  - Position: {x: -137.87204, y: -53.724785}
+    Radius: 0.90371597
+  - Position: {x: -21.22743, y: 118.68018}
+    Radius: 1.5356631
+  - Position: {x: -70.34211, y: 104.99566}
+    Radius: 1.1879268
+  - Position: {x: 84.11347, y: 140.76375}
+    Radius: 0.62103975
+  - Position: {x: 64.49673, y: 27.923948}
+    Radius: 1.3362076
+  - Position: {x: 60.873238, y: 120.97079}
+    Radius: 1.0732311
+  - Position: {x: -106.314354, y: -80.770195}
+    Radius: 1.310104
+  - Position: {x: 128.40448, y: -98.01082}
+    Radius: 0.60065037
+  - Position: {x: 15.67161, y: -85.438835}
+    Radius: 0.8346118
+  - Position: {x: 62.66088, y: -40.091923}
+    Radius: 1.1708508
+  - Position: {x: 91.129486, y: -62.26238}
+    Radius: 1.3693979
+  - Position: {x: 97.77177, y: 134.36977}
+    Radius: 1.1461382
+  - Position: {x: 39.951855, y: 99.43958}
+    Radius: 1.2147883
+  - Position: {x: 130.25217, y: 42.850655}
+    Radius: 0.710604
+  - Position: {x: 50.235947, y: -123.473045}
+    Radius: 1.1065114
+  - Position: {x: -57.834377, y: -118.706314}
+    Radius: 1.1633588
+  - Position: {x: 59.209656, y: 110.2282}
+    Radius: 0.7498492
+  - Position: {x: 44.70153, y: -7.9710546}
+    Radius: 1.094111
+  - Position: {x: 52.719612, y: -104.09618}
+    Radius: 1.3468723
+  - Position: {x: -98.64354, y: -57.32069}
+    Radius: 1.2239807
+  - Position: {x: -33.586864, y: -59.006985}
+    Radius: 0.8671959
+  - Position: {x: -110.59526, y: 32.67357}
+    Radius: 0.92880833
+  - Position: {x: -53.109253, y: -109.92922}
+    Radius: 1.1642542
+  - Position: {x: 35.17506, y: -114.84065}
+    Radius: 0.8838669
+  - Position: {x: 103.0982, y: 92.84026}
+    Radius: 1.0134008
+  - Position: {x: -40.07218, y: -69.86429}
+    Radius: 0.96585464
+  - Position: {x: -136.27759, y: 112.78193}
+    Radius: 1.1003704
+  - Position: {x: 112.47282, y: 2.0666058}
+    Radius: 0.9884895
+  - Position: {x: -59.775238, y: 122.34494}
+    Radius: 1.374985
+  - Position: {x: 94.13155, y: 22.589714}
+    Radius: 1.3963108
+  - Position: {x: -108.53459, y: 58.243137}
+    Radius: 0.8632082
+  - Position: {x: 28.113804, y: -91.8586}
+    Radius: 1.4313703
+  - Position: {x: 126.503914, y: -121.82671}
+    Radius: 1.4733738
+  - Position: {x: -84.86568, y: -54.757236}
+    Radius: 1.386716
+  - Position: {x: 104.82272, y: -68.99391}
+    Radius: 1.0889221
+  - Position: {x: 136.18658, y: 76.56513}
+    Radius: 0.91553104
+  - Position: {x: 55.94524, y: 141.229}
+    Radius: 0.84179866
+  - Position: {x: -36.52755, y: -89.259575}
+    Radius: 0.7344712
+  - Position: {x: -3.6596165, y: 87.788414}
+    Radius: 0.95451665
+  - Position: {x: 144.05908, y: 60.427242}
+    Radius: 0.7178903
+  - Position: {x: 29.840075, y: 50.416122}
+    Radius: 1.3995894
+  - Position: {x: 121.53184, y: -126.85487}
+    Radius: 1.4167674
+  - Position: {x: -94.19298, y: 66.275795}
+    Radius: 1.0149217
+  - Position: {x: 57.72693, y: -82.11216}
+    Radius: 1.4099041
+  - Position: {x: 5.521769, y: -16.363003}
+    Radius: 1.5896928
+  - Position: {x: -72.3609, y: -129.3466}
+    Radius: 0.88577706
+  - Position: {x: -17.016083, y: -121.218666}
+    Radius: 0.7785216
+  - Position: {x: 59.38957, y: -144.65501}
+    Radius: 1.3575363
+  - Position: {x: 63.236267, y: -77.435005}
+    Radius: 1.5404205
+  - Position: {x: 59.570396, y: 90.82958}
+    Radius: 1.2522342
+  - Position: {x: -33.88647, y: 98.85865}
+    Radius: 1.5796905
+  - Position: {x: -121.56636, y: -115.09111}
+    Radius: 1.1478992
+  - Position: {x: -119.8192, y: -41.277466}
+    Radius: 1.1717098
+  - Position: {x: 95.32983, y: 41.644062}
+    Radius: 1.0296179
+  - Position: {x: -77.37691, y: 69.67856}
+    Radius: 1.2304068
+  - Position: {x: 0.58721757, y: 75.200424}
+    Radius: 1.237139
+  - Position: {x: -78.890594, y: 93.180466}
+    Radius: 0.7300082
+  - Position: {x: 23.678776, y: 69.857635}
+    Radius: 0.65822226
+  - Position: {x: -16.280594, y: -91.966705}
+    Radius: 1.1908842
+  - Position: {x: 57.59018, y: -46.73611}
+    Radius: 1.3406041
+  - Position: {x: -92.50848, y: 32.543453}
+    Radius: 0.7748868
+  - Position: {x: 3.1706154, y: 114.92686}
+    Radius: 1.2473402
+  - Position: {x: -140.39725, y: -9.815864}
+    Radius: 1.1939688
+  - Position: {x: -46.393112, y: 112.6419}
+    Radius: 0.67210126
+  - Position: {x: -24.192379, y: 104.282715}
+    Radius: 0.68138814
+  - Position: {x: 84.09022, y: 46.48099}
+    Radius: 1.4095254
+  - Position: {x: 99.43704, y: -35.295727}
+    Radius: 1.2223765
+  - Position: {x: -58.29055, y: 64.137924}
+    Radius: 1.0548937
+  - Position: {x: 116.25693, y: 89.61422}
+    Radius: 1.408977
+  - Position: {x: 133.79156, y: -133.36485}
+    Radius: 1.0155326
+  - Position: {x: -79.019455, y: 123.17597}
+    Radius: 1.2466161
+  - Position: {x: 143.11258, y: -77.190384}
+    Radius: 0.8014946
+  - Position: {x: -136.19362, y: -60.25459}
+    Radius: 0.9328454
+  - Position: {x: 126.426796, y: 120.10399}
+    Radius: 1.359941
+  - Position: {x: -139.94672, y: 50.691883}
+    Radius: 0.69890094
+  - Position: {x: -106.03123, y: 64.68035}
+    Radius: 1.111802
+  - Position: {x: -69.47649, y: -15.833525}
+    Radius: 1.348331
+  - Position: {x: -121.39506, y: -19.639353}
+    Radius: 1.4076059
+  - Position: {x: -99.14924, y: 16.48479}
+    Radius: 0.93390185
+  - Position: {x: 78.741806, y: -50.247242}
+    Radius: 0.8738202
+  - Position: {x: -132.56258, y: 136.82265}
+    Radius: 1.0230918
+  - Position: {x: 68.39047, y: -138.53333}
+    Radius: 1.496141
+  - Position: {x: -115.58137, y: 77.9352}
+    Radius: 0.9739913

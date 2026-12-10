@@ -22,7 +22,13 @@ namespace Game.Runtime
         [Tooltip("World units per second at full deflection. Initial prototype value, not a balance decision.")]
         private float m_MoveSpeed = 5f;
 
+        [SerializeField, Min(0.05f)]
+        [Tooltip("Radius used against obstacles and the play-area edge, in world units.")]
+        private float m_CollisionRadius = 0.5f;
+
         private InputAction m_Move;
+
+        public float CollisionRadius => m_CollisionRadius;
 
         /// <summary>The current or last non-zero movement direction (unit length), for fixed-direction attacks.</summary>
         public Vector2 FacingDirection { get; private set; } = Vector2.right;
@@ -51,7 +57,11 @@ namespace Game.Runtime
         }
 
         /// <summary>The player's current world position.</summary>
-        public Vector2 Position => transform.position;
+        public Vector2 Position
+        {
+            get => transform.position;
+            set => transform.position = new Vector3(value.x, value.y, transform.position.z);
+        }
 
         /// <summary>Reads the movement input and moves the player. Called by RunSession; there is no Update().</summary>
         public void Tick(float deltaTime)
