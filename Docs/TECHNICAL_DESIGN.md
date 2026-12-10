@@ -403,7 +403,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - `SkillDefinition` holds the ID, element (Fire, Ice, Wind, Earth/Stone, or none), text keys, icon, per-level data for five levels, the designated passive, the evolved form, and its behaviour.
 - `SkillInstance` (runtime) holds the definition, current level, and per-skill behaviour state, and raises an `Activated` event for views.
 - Skill behaviours follow the enemy behaviour pattern: a stateless `SkillBehaviour` ScriptableObject (Core) creates a per-skill state object, and a `SkillTickBehaviour` (Runtime) ticks it. Behaviours hold only private serialized configuration, enforced by the same EditMode rule test as enemy behaviours. `SkillSystem`, owned by `RunSession`, ticks the run's skill instances in tick step 4 and starts with the character's basic attack.
-- All damage to enemies goes through `EnemySystem.ApplyDamage`, which also starts the hit flash.
+- All damage to enemies goes through `EnemySystem.ApplyDamage`, which also starts the hit flash. The one exception is burn ticks, which `Enemy` deals to itself during its own tick without the flash (phase 3b-1; see Section 17).
 - The prototype basic attack, `MeleeArcBehaviour`, swings on its cooldown toward the facing direction (locked at swing start). The arc stays active for a short window that matches its visual (0.25 s) and follows the player's position; every living enemy inside it during the window is hit once per swing, tracked by a reused per-swing hit set (Section 9.1). It swings even when no enemy is inside.
 - Each skill's behaviour is a **hand-written class** with a small lifecycle (tick, level changed) using shared helpers for targeting, projectile spawning, and area damage. Shared code is extracted when a second or third skill needs it. There is no generic skill-composition system.
 - The built-in basic attack uses the same skill rules as acquired skills.
@@ -548,19 +548,15 @@ Different use cases may use different approaches; there is no universal collisio
 - A per-projectile hit set prevents double hits; pooled projectiles reset their hit set, hit count and travelled distance.
 - The tick allocates nothing once warm (EditMode test).
 
-Projectile hit detection starts with the simplest reasonable approach and is validated for correctness and performance once real gameplay exists.
+Requirements that any future change must keep:
 
-**[Working Proposal]** Starting approach: a distance-based check of each projectile against the `EnemySystem` registry, testing the projectile's movement during the frame (from its previous to its current position) rather than only its end position.
+- **Fast projectiles** must not pass through enemies between frames.
+- **Moving enemies:** moving-projectile versus moving-enemy cases stay covered by tests (the relative swept test handles them).
+- **Piercing projectiles** hit each enemy at most once.
+- **Pooled projectiles** reset their hit set, hit count and travelled distance when reused.
+- Hit detection allocates nothing per frame (Section 13).
 
-Alternatives, considered only if the starting approach shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
-
-Correctness requirements, whichever approach is used:
-
-- **Fast projectiles** must not pass through enemies between frames. Test the path travelled during the frame, not only the end position.
-- **Moving enemies:** the starting approach tests the projectile's swept path against enemies' positions for the current frame (guaranteed by the tick order in Section 6). Current positions alone do not account for an enemy that also moved during the same frame, so **moving-projectile versus moving-enemy scenarios must be tested** (for example fast projectiles against fast or charging enemies). If the initial approach misses valid hits, relative-motion collision checks can be considered at that point. No more elaborate solution is designed or implemented in advance.
-- **Piercing projectiles** hit each enemy at most once, tracked by a small per-projectile set of enemies already hit.
-- **Pooled projectiles** reset their position history, hit set, and piercing count when reused.
-- Hit detection avoids unnecessary allocations, as it runs every frame (Section 13).
+Alternatives, considered only if profiling or play shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
 
 ### 9.3 If Physics2D is selected later
 
@@ -802,6 +798,11 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | `Projectile.Spec` is public | Skills slice 3b-1 (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Read-only, so tests can inspect fired shots; narrow it to internal then |
 | Icicle Shard shares one static target list | Skills slice 3b-1 (ruling) | If skills ever tick off the main thread | Skills tick one at a time, so one scratch list serves every Icicle Shard instance without allocating |
 | Placeholder projectile looks | Skills slice 3b-1 (design) | Phase 7 (art) | Tinted, stretched circles: orange fireball, pale-blue shard, white crescent-like blade |
+| Burn ticks bypass `EnemySystem.ApplyDamage` | Skills slice 3b-1 (review, deferred minor) | When anything is added to the damage path (damage numbers, damage stats, kill credit) | `Enemy` deals burn damage to itself without the flash; give `ApplyDamage` a flash option and route burn through it then |
+| Hits ordered by closest approach | Skills slice 3b-1 (review, deferred minor) | If frame hitches are seen, or projectiles get much faster | Two enemies in one frame step are ordered by closest approach, not first contact, and the explosion point sits at closest approach. About 0.15 units per frame at 60 fps |
+| Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
+| Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
+| Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items

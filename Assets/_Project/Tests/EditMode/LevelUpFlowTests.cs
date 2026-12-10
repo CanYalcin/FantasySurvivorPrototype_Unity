@@ -122,6 +122,22 @@ namespace Game.Tests
         }
 
         [Test]
+        public void GrantIsRefusedWhileTheScreenIsOpen()
+        {
+            SkillDefinition fireball = CreateFireball();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>(), new List<SkillDefinition> { fireball });
+            m_Run.AddXp(5);
+            flow.Tick();
+            int newSkill = IndexOf(flow, LevelUpChoiceKind.NewSkill);
+
+            Assert.That(flow.GrantSkill(fireball), Is.False);
+            flow.Choose(newSkill);
+
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(2));
+            Assert.That(m_Loadout.SkillLevel(fireball), Is.EqualTo(1));
+        }
+
+        [Test]
         public void GrantRefusesAMaxedSkill()
         {
             LevelUpFlow flow = CreateFlow();

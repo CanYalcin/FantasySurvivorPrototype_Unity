@@ -88,12 +88,13 @@ namespace Game.Runtime
 
         /// <summary>
         /// Adds a skill or raises its level through the normal apply path, outside a level-up (developer tools).
-        /// Returns false when it is maxed or would need a free skill slot that does not exist.
+        /// Returns false while the level-up screen is open (its cards would go stale), when the skill is maxed, or when
+        /// it would need a free skill slot that does not exist.
         /// </summary>
         public bool GrantSkill(SkillDefinition skill)
         {
             int level = Loadout.SkillLevel(skill);
-            if (level >= Loadout.MaxLevel || (level == 0 && Loadout.Skills.Count >= Loadout.SkillSlots))
+            if (IsOpen || level >= Loadout.MaxLevel || (level == 0 && Loadout.Skills.Count >= Loadout.SkillSlots))
                 return false;
 
             Apply(new LevelUpChoice(level == 0 ? LevelUpChoiceKind.NewSkill : LevelUpChoiceKind.UpgradeSkill, skill, level, level + 1));
