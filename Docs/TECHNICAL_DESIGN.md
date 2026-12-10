@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.4  
+**Version:** 0.5  
 **Last updated:** 2026-12-09  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.9 and `PROTOTYPE_SCOPE.md` v0.9 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.10 and `PROTOTYPE_SCOPE.md` v0.10 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -282,7 +282,8 @@ Every system reads positions written earlier in the same tick, so no system quer
   - On return, the pause menu opens (adding `PauseMenu`) before `AppBackground` is removed, so no gameplay frame runs unpaused.
   - If the level-up interface was open, it is preserved and the pause menu is not shown.
   - During Results, nothing changes.
-- **[Open]** Focus loss without backgrounding (notification shade, system dialogs, app switcher, screen lock). `OnApplicationFocus` and `OnApplicationPause` behaviour is logged on the device before deciding whether focus loss alone pauses the game.
+- **Focus loss** without backgrounding (notification shade, system dialogs, app switcher, screen lock) is treated like entering the background (agreed 2026-12-09): `StageRoot` routes both `OnApplicationFocus(false)` and `OnApplicationPause(true)` to `PauseController.EnterBackground()`, and the return to `ReturnFromBackground()`; repeated calls act as one. The callbacks are logged in Editor and Dev builds for device checks.
+- **Implementation:** `PauseController` (plain C#) holds the reasons and the background and back-action flows; `StageRoot` applies it to `Time.timeScale`, ticks the run only while not paused, reads the back action (the Escape key) during `Playing`, and restores `Time.timeScale = 1` when destroyed. Visuals timed with `Time.time` freeze while paused, because `Time.time` stops at time scale 0. No pause reason is added after the run has ended.
 
 ## 7. Gameplay systems
 
@@ -448,6 +449,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - The HUD shows a compact Run Gold counter at the top, updated immediately when Run Gold changes. No floating text, coin objects, or reward animations.
 - HUD contents (from the design documents): the health bar, level and XP bar, Run Gold counter, run timer, the icons of owned skills and passives with level pips (1–5) and an evolved-form marker, the pause button, a boss health bar while a boss is alive, and off-screen boss direction indicators.
 - **Placement:** the player's health bar is a world-space bar above the character, drawn above enemies; the XP bar spans the top of the safe area with the level text at its right end. The development overlay sits below the XP bar.
+- The run timer is centred below the XP bar and counts down from `StageDefinition.BossTime` to 00:00, rounded up to the whole second; at the boss time it turns red and stays at 00:00. The pause button sits at the top left below the XP bar; the pause screen is a full-screen dim overlay with a Resume button (Settings and Abandon Run arrive in phases 6 and 4).
 - HUD elements update when their values change (events or dirty flags), not every frame. The timer text updates once per second. Numeric text uses allocation-free TextMeshPro `SetText` overloads. Frequently changing HUD elements use a separate canvas from static UI.
 - **Damage feedback:**
   - A short tint on the player sprite, started from `PlayerDamaged` and rate-limited to at most one every 0.3 seconds. This keeps it within the WCAG 2.3.1 limit of three flashes per second ([reference](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
@@ -473,6 +475,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 
 ### Definitions versus runtime state
 
+- `StageDefinition` exists from phase 2 with `BossTime` (seconds until the stage boss; prototype 900); phase 4 adds the spawn schedule, bosses and play-area size.
 - Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, `ShopProductDefinition`, `EconomyConfig` (starting Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
 - Definition fields are private and serialized, exposed through read-only accessors.
 - **ScriptableObject assets are never modified at runtime.** In the Editor, changes made to an asset during Play mode are written to the asset file; in a build they are lost. Runtime state lives in components and plain C# objects.
@@ -718,7 +721,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 
 | Item | Origin | Check when | Notes |
 |---|---|---|---|
-| Swing visual timed with `Time.time` | Basic attack (ruling) | `PauseController` | `MeleeArcView` and `PlayerHitFeedback` use real time, not run time; decide whether visuals freeze or finish during pause |
 | Swing visual inherits the player's scale | Basic attack (ruling) | When the player is scaled or flipped | Uniform scale 1 today. A non-uniform scale would make the fan stop matching the hit area; a negative-scale flip is harmless (the fan is symmetric) |
 | Lingering arc instead of a swept blade | Basic attack (ruling, delegated by the user) | When the warrior swing animation is made | The hit area is the whole arc for its 0.25 s window, the genre's usual slash model; an animation is layered on top without changing the hit rule. Revisit only if the animation makes hits look early or late |
 | Hit set and pooled enemies | Basic attack (ruling) | If active windows grow long | An enemy instance that dies and respawns from the pool within one active window is not hit again by that swing. Harmless at 0.25 s |
@@ -732,6 +734,9 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | XP can be added after the run ends | XP pickups (deferred minor) | If a non-developer caller of `RunSession.AddXp` appears | `AddXp` does not check the run phase. Only the developer "+XP" button can call it after defeat; the user judged that not a concern |
 | Merged pickups vary in value within a tier | User feedback after the device test | Full-run playtest (phase 4) | Two pickups that look the same can give different XP after merging (genre-typical). Noticeable with "Spawn 50 pickups"; judge it in normal play, then consider more tiers if it matters |
 | Merge partner search is linear | XP pickups (deferred minor; user: evaluate in performance testing) | Device profiling with thousands of pickups | 16 donors × a full scan per frame; fine at the 300 cap |
+| Developer overlay works while paused | Pause slice (design review) | If the overlay grows tools that should respect pause | IMGUI is not blocked by the pause screen; actions take effect on the first tick after Resume. Accepted for Dev builds |
+| Pause screen text is not localized | Pause slice (design) | Phase 3 (`LocalizationService`) | "Paused" and "Resume" become text keys |
+| `RunTimer` exposes `SetBossTime` and `Refresh` publicly | Pause slice (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Narrow them to internal then |
 | A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
 | Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |

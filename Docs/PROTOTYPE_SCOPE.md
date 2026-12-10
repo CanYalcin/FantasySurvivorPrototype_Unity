@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.9  
+**Version:** 0.10  
 **Last updated:** 2026-12-09  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -156,7 +156,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 9. Win by defeating all mini-bosses and the stage boss that spawned during the stage; lose if player health reaches zero or the player confirms Abandon Run.
 10. Show the Results screen.
 
-During a run, the player can pause manually through the pause menu. The game also pauses automatically when the application enters the background.
+During a run, the player can pause manually through the pause menu. The game also pauses automatically when the application enters the background or loses focus.
 
 ## 5. Required prototype features
 
@@ -516,7 +516,8 @@ Boundaries:
 - The gameplay HUD shows the health bar, the player level and XP bar, the run Gold counter (Section 5.13), the run timer, the icons of owned active skills and passives with their levels (1–5) and an evolved-form marker, and the pause button.
 - While a mini-boss or the stage boss is alive, a boss health bar is shown. Off-screen bosses are shown by direction indicators at the screen edge (Section 5.1).
 - No cooldown indicators on skill icons, kill counter, or minimap.
-- The player's health bar sits above the character's head and moves with it; the XP bar spans the top of the screen with the level at its right end. **[Open]** The placement of the remaining elements.
+- The player's health bar sits above the character's head and moves with it; the XP bar spans the top of the screen with the level at its right end; the run timer is centred below it and the pause button at the top left. **[Open]** The placement of the remaining elements.
+- The run timer counts down to the stage boss (15:00 in the prototype stage; set per stage). At 00:00 the stage boss spawns and the timer stays red at 00:00.
 - **Damage feedback** stays readable without making the game hard to play when many enemies hit in quick succession:
   - a brief, subtle tint on the player character only, with no full-screen flash;
   - rate-limited to at most about once every 0.3 seconds, which stays within the accessibility guideline of no more than three flashes per second;
@@ -813,7 +814,8 @@ Completion of these criteria triggers a review and a separate decision about the
 47. **Controls:** automatic attacks only; the joystick is the only direct gameplay control, usable with either hand from the full-width lower safe area, invisible while idle; its device-accepted feel is preserved.
 48. **Test device:** Redmi Note 8 Pro.
 49. **Prototype character:** a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; no knockback in the prototype (knockback and knockback-increasing skills are possible later).
-50. **HUD placement:** the player's health bar above the character's head; the XP bar along the top of the screen with the level at its right end.
+50. **HUD placement:** the player's health bar above the character's head; the XP bar along the top of the screen with the level at its right end; the run timer centred below it; the pause button at the top left.
+51. **Run timer and focus loss:** the timer counts down to the stage boss and stays red at 00:00 when the boss spawns; boss time is per stage (prototype 15:00); XP keeps flowing after 00:00. Losing focus pauses the game like entering the background.
 
 ### Working Proposals to validate through playtesting or review
 

@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.9  
+**Version:** 0.10  
 **Last updated:** 2026-12-09  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -261,7 +261,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - a boss health bar while a mini-boss or the stage boss is alive;
   - the off-screen boss direction indicators (Section 3).
 - Not shown: cooldown indicators on skill icons (attacks are automatic), a kill counter, or a minimap.
-- **Placement (agreed 2026-12-09):** the player's health bar sits above the character's head and moves with it, so it stays readable where the player is already looking. The XP bar spans the top of the screen with the level at its right end. **[Open]** The placement of the remaining elements.
+- **Placement (agreed 2026-12-09):** the player's health bar sits above the character's head and moves with it, so it stays readable where the player is already looking. The XP bar spans the top of the screen with the level at its right end. The run timer is centred below the XP bar and the pause button sits at the top left below it. **[Open]** The placement of the remaining elements.
+- **Run timer (agreed 2026-12-09):** a countdown to the stage boss in `mm:ss`. When it reaches 00:00 the stage boss spawns, and the timer turns red and stays at 00:00 to mark that the dangerous event has begun; it does not count on. The boss time is set per stage (15:00 in the prototype), so later stages can differ. XP keeps flowing after 00:00; only the Gold from ordinary enemies stops.
 - **Damage feedback** must stay readable, and must never make the game hard to play, when many enemies hit in quick succession:
   - A brief, subtle tint on the player character only; no full-screen flash.
   - Rate-limited: at most about once every 0.3 seconds, however many hits land. This keeps it within the accessibility guideline of no more than three flashes per second.
@@ -275,7 +276,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 
 **Status:** [Agreed] for the prototype
 
-- The player can pause manually during a run. The game also pauses automatically when the application enters the background.
+- The player can pause manually during a run. The game also pauses automatically when the application enters the background or loses focus (for example the notification shade, the app switcher or the screen lock), and the pause menu is open on return.
 - The pause menu contains **Resume**, **Settings**, and **Abandon Run**. Restart Run is not a required option.
 - Using the back action while the pause menu is open resumes gameplay.
 - Selecting Abandon Run shows a confirmation dialog. If confirmed, the run follows the normal defeat flow and shows the same defeat/results experience as when the player's health reaches zero. It does not bypass the results screen or return directly to the main menu.
