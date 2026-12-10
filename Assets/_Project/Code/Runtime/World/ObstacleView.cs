@@ -14,7 +14,7 @@ namespace Game.Runtime
         private Sprite m_Sprite;
 
         [SerializeField]
-        private Color m_Color = new Color(0.32f, 0.32f, 0.36f, 1f);
+        private Color m_Color = new Color(0.56f, 0.56f, 0.6f, 1f);
 
         [SerializeField]
         private int m_SortingOrder = -6;

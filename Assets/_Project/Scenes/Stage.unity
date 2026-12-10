@@ -3270,7 +3270,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.ObstacleView
   m_Sprite: {fileID: 21300000, guid: 8d8c5a3b1f4acab458d15c8a001cb14e, type: 3}
-  m_Color: {r: 0.32, g: 0.32, b: 0.36, a: 1}
+  m_Color: {r: 0.56, g: 0.56, b: 0.6, a: 1}
   m_SortingOrder: -6
 --- !u!4 &2079954030
 Transform:
