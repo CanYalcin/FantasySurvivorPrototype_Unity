@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game.Core
 {
     /// <summary>
-    /// Static data of one stage (TECHNICAL_DESIGN.md, Sections 7.5 and 8). Starts with the stage boss time; phase 4 adds
-    /// the spawn schedule, boss data and play-area size.
+    /// Static data of one stage (TECHNICAL_DESIGN.md, Sections 7.5, 7.10 and 8): the stage boss time, the play area and
+    /// the obstacle layout generated in the Editor. Phase 4 adds the spawn schedule and boss data.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Stage Definition", fileName = "StageDefinition")]
     public sealed class StageDefinition : ScriptableObject
@@ -13,6 +14,28 @@ namespace Game.Core
         [Tooltip("Seconds from run start until the stage boss spawns; the run timer counts down to it. Prototype: 900 (15:00).")]
         private float m_BossTime = 900f;
 
+        [Header("Play area")]
+        [SerializeField]
+        [Tooltip("World units, centred on the origin where the player starts. Prototype: 300 × 300 (about 60 s to cross).")]
+        private Vector2 m_PlayAreaSize = new Vector2(300f, 300f);
+
+        [SerializeField]
+        [Tooltip("Rules for the Generate Obstacles button; the generated layout below is what the game uses.")]
+        private ObstacleLayoutSettings m_LayoutSettings = ObstacleLayoutSettings.Default;
+
+        [SerializeField]
+        [Tooltip("The generated obstacle layout; editable by hand.")]
+        private ObstacleData[] m_Obstacles = new ObstacleData[0];
+
         public float BossTime => m_BossTime;
+        public Vector2 PlayAreaSize => m_PlayAreaSize;
+        public ObstacleLayoutSettings LayoutSettings => m_LayoutSettings;
+        public IReadOnlyList<ObstacleData> Obstacles => m_Obstacles;
+
+        /// <summary>Replaces the obstacle layout. Called by the Editor's Generate and Clear buttons.</summary>
+        public void SetObstacles(ObstacleData[] obstacles)
+        {
+            m_Obstacles = obstacles ?? new ObstacleData[0];
+        }
     }
 }
