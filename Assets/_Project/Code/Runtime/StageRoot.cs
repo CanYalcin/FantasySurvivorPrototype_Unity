@@ -1,5 +1,6 @@
 using Game.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Game.Runtime
 {
@@ -11,13 +12,19 @@ namespace Game.Runtime
     /// <c>Awake</c> and wires the scene: it passes services and the specific <see cref="Game.Core.ContentCatalog"/>
     /// definitions each system needs. It contains wiring only, no gameplay or UI logic. Other scene objects
     /// never access <see cref="App"/> themselves.
-    /// It owns the only gameplay <c>Update()</c>, which ticks the <see cref="RunSession"/>.
+    /// It owns the only gameplay <c>Update()</c>, which ticks the <see cref="RunSession"/> while not paused, and it
+    /// applies the <see cref="PauseController"/> to <c>Time.timeScale</c>. Losing focus is treated like going to the
+    /// background (Section 6, Pause model).
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class StageRoot : MonoBehaviour
     {
         [SerializeField]
         private PlayerMovement m_Player;
+
+        [SerializeField]
+        [Tooltip("The stage being played; its boss time drives the run timer.")]
+        private StageDefinition m_Stage;
 
         [SerializeField]
         [Tooltip("The gameplay camera (orthographic); its visible area keeps on-screen pickups from merging.")]
@@ -70,8 +77,21 @@ namespace Game.Runtime
         [SerializeField]
         private MeleeArcView m_MeleeArcView;
 
+        [Header("Pause and timer")]
+        [SerializeField]
+        private RunTimer m_RunTimer;
+
+        [SerializeField]
+        private PauseButton m_PauseButton;
+
+        [SerializeField]
+        private PauseScreen m_PauseScreen;
+
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
+
+        /// <summary>The run's pause reasons; null if the scene is not wired correctly.</summary>
+        public PauseController Pause { get; private set; }
 
         private void Awake()
         {
@@ -81,9 +101,9 @@ namespace Game.Runtime
             if (m_Player == null || m_Camera == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
-                m_MeleeArcView == null)
+                m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null)
             {
-                Debug.LogError("[StageRoot] A player, enemy, skill, XP, feedback or HUD reference is not assigned.", this);
+                Debug.LogError("[StageRoot] A player, stage, enemy, skill, XP, feedback, HUD or pause reference is not assigned.", this);
                 enabled = false;
                 return;
             }
@@ -105,12 +125,61 @@ namespace Game.Runtime
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
             m_DefeatOverlay.Initialize(Run.Controller);
             m_MeleeArcView.Initialize(basicAttack);
+
+            Pause = new PauseController();
+            Pause.PausedChanged += paused => Time.timeScale = paused ? 0f : 1f;
+            m_RunTimer.Initialize(Run, m_Stage.BossTime);
+            m_PauseButton.Initialize(Pause, Run.Controller);
+            m_PauseScreen.Initialize(Pause);
         }
 
         private void Update()
         {
-            // RunSession stops simulating once the run has ended; pause gating is added with PauseController.
-            Run.Tick(Time.deltaTime, VisibleWorldArea(m_Camera));
+            bool playing = Run.Controller.Phase == RunPhase.Playing;
+
+            // The Android back action arrives as Escape; it is read while paused too, because input is not gameplay.
+            Keyboard keyboard = Keyboard.current;
+            if (playing && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                Pause.HandleBack();
+
+            // RunSession stops simulating once the run has ended.
+            if (!Pause.IsPaused)
+                Run.Tick(Time.deltaTime, VisibleWorldArea(m_Camera));
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            LogApplicationEvent("OnApplicationPause", paused);
+            OnAppAway(paused);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            LogApplicationEvent("OnApplicationFocus", focused);
+            OnAppAway(!focused);
+        }
+
+        private void OnAppAway(bool away)
+        {
+            if (Run == null)
+                return;
+
+            if (!away)
+                Pause.ReturnFromBackground();
+            else if (Run.Controller.Phase == RunPhase.Playing)
+                Pause.EnterBackground();
+        }
+
+        private void OnDestroy()
+        {
+            // A scene reload (developer Restart) must not inherit a paused time scale.
+            Time.timeScale = 1f;
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("GAME_DEVTOOLS")]
+        private static void LogApplicationEvent(string callback, bool value)
+        {
+            Debug.Log($"[StageRoot] {callback}({value})");
         }
 
         private static Rect VisibleWorldArea(Camera view)
