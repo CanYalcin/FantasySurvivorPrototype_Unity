@@ -2,7 +2,7 @@
 
 **Document status:** Pre-production working document  
 **Version:** 0.6  
-**Last updated:** 2026-12-09  
+**Last updated:** 2026-12-10  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.11 and `PROTOTYPE_SCOPE.md` v0.11 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
@@ -748,7 +748,11 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
 | HUD visual polish | User feedback after the pause device test | When real UI art arrives (phase 7) | The pause button (top-left corner), the XP bar below it (5% narrower) and the timer below that are placed and approved; their styling waits for art |
 | Obstacle density | Play-area slice (design) | User's Editor and device test | 400 obstacles on 300 × 300 is about one per screen, and some screens show none. Raise the count in the stage asset and regenerate if the stage feels empty |
-| Tightly hand-placed obstacles | Play-area slice (ruling) | When layouts are hand-edited | Two obstacles closer than an entity's diameter can hold it for a few frames while the push-out passes settle; the generator's 3-unit gap prevents this |
+| Tightly hand-placed obstacles | Play-area slice (ruling) | When layouts are hand-edited | Two obstacles closer than an entity's diameter can hold it for a few frames while the push-out passes settle. An obstacle closer to the area edge than an entity's diameter makes the push-out and the edge clamp undo each other, so the entity keeps overlapping. The generator's 3-unit gap and 2-unit edge margin prevent both |
+| Long frames can pass through small obstacles | Play-area slice (deferred minor) | If frame hitches are seen on device, or movement speed rises | At the 0.333 s maximum delta time the player moves 1.67 units, enough to cross the smallest obstacle. Clamp delta time or sub-step |
+| Enemies write their transform twice per frame | Play-area slice (deferred minor) | Performance profiling | `Enemy` sets `Position` after the behaviour and again after `Resolve`, even when nothing changed |
+| Stage Inspector warning wording and `Handles.color` | Play-area slice (deferred minor) | Next edit of `StageDefinitionEditor` | "Placed N of M" blames the area when obstacles were deleted by hand; the preview leaves `Handles.color` changed (use `Handles.DrawingScope`) |
+| `StageRoot` error message and DevTools world guard | Play-area slice (deferred minor) | Next edit of `StageRoot` or the developer overlay | The missing-reference message does not name the obstacle and border views; DevTools spawning assumes `run.World` is set (always true in the Stage scene) |
 | `Chaser.asset` lacks the serialized collision radius | Play-area slice (ruling) | Next edit of the Chaser asset | It uses the field default (0.4); the YAML gains the field on the next save |
 | A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
