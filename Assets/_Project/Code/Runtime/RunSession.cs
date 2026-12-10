@@ -20,9 +20,11 @@ namespace Game.Runtime
         private readonly PlayerMovement m_Movement;
         private readonly Action<Enemy> m_OnEnemyKilled;
 
+        /// <param name="world">The play area and obstacles the player and enemies resolve against; null means unbounded.</param>
         public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
-            PickupSystem pickups, RunState progress, RunEvents events)
+            PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null)
         {
+            World = world;
             m_Movement = movement != null ? movement : throw new ArgumentNullException(nameof(movement));
             PlayerHealth = health != null ? health : throw new ArgumentNullException(nameof(health));
             Enemies = enemies ?? throw new ArgumentNullException(nameof(enemies));
@@ -42,6 +44,9 @@ namespace Game.Runtime
         public RunState Progress { get; }
 
         public RunEvents Events { get; }
+
+        /// <summary>The play area and obstacles; null when the run is unbounded (tests).</summary>
+        public StageWorld World { get; }
         public RunController Controller { get; } = new RunController();
 
         /// <summary>Seconds of gameplay ticked in this run.</summary>
@@ -62,9 +67,11 @@ namespace Game.Runtime
 
             RunTime += deltaTime;
             m_Movement.Tick(deltaTime);
+            if (World != null)
+                m_Movement.Position = World.Resolve(m_Movement.Position, m_Movement.CollisionRadius);
             PlayerHealth.Tick(deltaTime);
             Vector2 playerPosition = m_Movement.Position;
-            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime), deltaTime);
+            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime, World), deltaTime);
 
             // A run end takes precedence over anything the rest of the frame would grant.
             if (PlayerHealth.IsDead)

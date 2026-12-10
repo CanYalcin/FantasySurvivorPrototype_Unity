@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Runtime
@@ -20,8 +21,13 @@ namespace Game.Runtime
         /// <summary>Seconds of gameplay ticked in this run; contact cooldowns are measured against it.</summary>
         public readonly float RunTime;
 
-        public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies, PlayerHealth player, float runTime)
+        /// <summary>The play area and obstacles each enemy resolves against after moving; null means unbounded.</summary>
+        public readonly StageWorld World;
+
+        public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies, PlayerHealth player, float runTime,
+            StageWorld world = null)
         {
+            World = world;
             PlayerPosition = playerPosition;
             ActiveEnemies = activeEnemies;
             Player = player;

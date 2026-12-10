@@ -88,6 +88,36 @@ namespace Game.Tests
             return definition;
         }
 
+        private RunSession CreateSessionWithWorld(StageWorld world)
+        {
+            var movement = m_Health.GetComponent<PlayerMovement>();
+            var skills = new SkillSystem();
+            return new RunSession(movement, m_Health, m_Enemies, skills, m_Pickups, new RunState(m_Economy), m_Events, world);
+        }
+
+        [Test]
+        public void PlayerCannotLeaveTheArea()
+        {
+            RunSession session = CreateSessionWithWorld(new StageWorld(new Vector2(10f, 10f), new ObstacleData[0]));
+            m_Health.transform.position = new Vector3(4.9f, 0f, 0f); // past the edge for a 0.5 radius
+
+            session.Tick(0.016f, s_View);
+
+            Assert.That((Vector2)m_Health.transform.position, Is.EqualTo(new Vector2(4.5f, 0f)));
+        }
+
+        [Test]
+        public void PlayerIsPushedOutOfAnObstacle()
+        {
+            var obstacle = new ObstacleData { Position = new Vector2(2f, 0f), Radius = 1f };
+            RunSession session = CreateSessionWithWorld(new StageWorld(new Vector2(300f, 300f), new[] { obstacle }));
+            m_Health.transform.position = new Vector3(1.2f, 0f, 0f);
+
+            session.Tick(0.016f, s_View);
+
+            Assert.That(m_Health.transform.position.x, Is.EqualTo(0.5f).Within(1e-4f));
+        }
+
         [Test]
         public void KillsDropPickupsAndRaiseEnemyKilled()
         {
