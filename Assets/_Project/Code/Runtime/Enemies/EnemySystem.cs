@@ -43,14 +43,17 @@ namespace Game.Runtime
         public int ActiveCount => m_Active.Count;
         public int PooledCount => m_Pool.CountInactive;
 
-        /// <summary>Spawns an enemy of the given definition at a world position. Returns null if it cannot be spawned.</summary>
-        public Enemy Spawn(EnemyDefinition definition, Vector2 position)
+        /// <summary>
+        /// Spawns an enemy of the given definition at a world position, its maximum health scaled by
+        /// <paramref name="healthMultiplier"/>. Returns null if it cannot be spawned.
+        /// </summary>
+        public Enemy Spawn(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f)
         {
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
 
             Enemy enemy = m_Pool.Get();
-            if (!enemy.Initialize(definition, position))
+            if (!enemy.Initialize(definition, position, healthMultiplier))
             {
                 m_Pool.Release(enemy);
                 return null;
