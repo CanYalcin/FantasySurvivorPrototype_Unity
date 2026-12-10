@@ -30,6 +30,23 @@ namespace Game.Core
             IsDead = false;
         }
 
+        /// <summary>
+        /// Changes the maximum (TECHNICAL_DESIGN.md, Section 7.1): raising it raises current health by the same amount,
+        /// capped at the new maximum; lowering it caps current health. A dead pool stays dead.
+        /// </summary>
+        public void SetMaximum(float maximum)
+        {
+            if (maximum <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(maximum), maximum, "Maximum health must be positive.");
+
+            float delta = maximum - Maximum;
+            Maximum = maximum;
+            if (IsDead)
+                return;
+
+            Current = Mathf.Min(delta > 0f ? Current + delta : Current, maximum);
+        }
+
         /// <summary>Applies damage reduced by defence. Returns the damage actually taken.</summary>
         public float ApplyDamage(float baseDamage, float defence)
         {
