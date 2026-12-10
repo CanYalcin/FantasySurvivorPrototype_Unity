@@ -98,6 +98,12 @@ namespace Game.Runtime
         [SerializeField]
         private LevelUpScreen m_LevelUpScreen;
 
+        [SerializeField]
+        private RunGoldCounter m_RunGoldCounter;
+
+        [SerializeField]
+        private SlotRowsView m_SlotRows;
+
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
 
@@ -119,7 +125,8 @@ namespace Game.Runtime
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
-                m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null)
+                m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null ||
+                m_RunGoldCounter == null || m_SlotRows == null)
             {
                 Debug.LogError("[StageRoot] A player, stage, enemy, skill, XP, feedback, HUD or pause reference is not assigned.", this);
                 enabled = false;
@@ -160,6 +167,8 @@ namespace Game.Runtime
             LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, App.Services.ContentCatalog.Passives, m_Economy,
                 System.Environment.TickCount);
             m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);
+            m_RunGoldCounter.Initialize(Run.Progress);
+            m_SlotRows.Initialize(LevelUp.Loadout);
         }
 
         private void Update()
