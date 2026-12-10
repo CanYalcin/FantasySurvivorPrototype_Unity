@@ -100,7 +100,7 @@ There is one sensible way, set by `TECHNICAL_DESIGN.md`:
   - Fireball level 5 explodes only when it hits an enemy.
   - Every other living enemy within 1.2 units of the impact point takes half the fireball's damage once.
   - The enemy that was hit takes only the impact.
-  - Enemies caught in the explosion do not roll for burn.
+  - Each enemy caught in the explosion rolls the fireball's burn chance on its own, independently of the impact's roll *(user decision, 2026-12-10)*.
 - **Visuals:** a sprite per projectile kind (placeholders):
   - Fireball: an orange circle;
   - Icicle Shard: a small pale-blue diamond;
