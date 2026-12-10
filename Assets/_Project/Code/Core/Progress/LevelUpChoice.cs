@@ -2,9 +2,10 @@ using UnityEngine;
 
 namespace Game.Core
 {
-    /// <summary>What a level-up choice does (TECHNICAL_DESIGN.md, Section 7.7). 3b adds new skills; 3c adds evolutions.</summary>
+    /// <summary>What a level-up choice does (TECHNICAL_DESIGN.md, Section 7.7). 3c adds evolutions.</summary>
     public enum LevelUpChoiceKind
     {
+        NewSkill,
         NewPassive,
         UpgradePassive,
         UpgradeSkill,

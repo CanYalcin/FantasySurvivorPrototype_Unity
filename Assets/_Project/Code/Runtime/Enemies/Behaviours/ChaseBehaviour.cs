@@ -84,7 +84,7 @@ namespace Game.Runtime
             float distance = toPlayer.magnitude;
             chase.DistanceToPlayer = distance;
 
-            float maxStep = enemy.Definition.MoveSpeed * deltaTime;
+            float maxStep = enemy.Definition.MoveSpeed * enemy.MoveSpeedMultiplier * deltaTime;
             Vector2 step = Vector2.zero;
 
             float remaining = distance - m_StoppingDistance;

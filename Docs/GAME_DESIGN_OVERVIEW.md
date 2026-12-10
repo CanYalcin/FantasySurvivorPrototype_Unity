@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.12  
-**Last updated:** 2026-12-09  
+**Version:** 0.13  
+**Last updated:** 2026-12-10  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -383,7 +383,8 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
   - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
   - These are balancing expectations, not level caps or strict limits. The player may reach Level 50, Level 100, or higher; high levels are not prevented artificially.
 - **[Working Proposal]** The baseline expectation of approximately Level 33–35 leaves enough room for meaningful build choices throughout the stage.
-- **[Open]** The specific skills, passives, and their effects; the exact XP curve, pickup-radius values, and bonus amounts, to be determined through implementation and gameplay testing.
+- The specific skills and passives are listed in the Element system section below.
+- **[Open]** Their balance; the exact XP curve, pickup-radius values, and bonus amounts, to be determined through implementation and gameplay testing.
 
 ### Element system
 
@@ -399,7 +400,20 @@ The initial elemental families are:
 - Element distribution: one Fire, one Ice, one Wind, and one Earth/Stone acquired skill, plus one non-elemental acquired skill. The built-in basic attack is also non-elemental. In total, the prototype has four elemental and two non-elemental active skills.
 - Each element should have a recognizable gameplay identity.
 - The prototype has no elemental reaction matrix and no elemental resistance system.
-- **[Open]** Each element's exact effects, status behaviour, and balancing.
+- **Effects belong to skills, not to elements** (decided 2026-12-10). A skill's element is its family label; burning, slowing, stunning and piercing are properties of the particular skills below. A future fire skill need not burn.
+- **Prototype content** (decided 2026-12-10; every value [Open] and balanced through play):
+
+  | Skill | Element | Behaviour | Level 1 |
+  |---|---|---|---|
+  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion whose victims each roll the burn chance. | 12 damage, 30% burn (2/s for 3 s), 1.4 s |
+  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
+  | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
+  | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.5, 0.5 s stun, 3 s |
+  | Orbiting Blades | None | Blades circling the player that hit what they touch at intervals. | 2 blades, 5 damage, radius 1.8 |
+
+  Passives (per level): Might +10% damage, Haste −6% skill cooldowns, Expanse +8% area and reach, Swiftness +8% move speed, Vitality +15% maximum health, Magnet +10% pickup radius.
+- **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
+- **[Open]** Balancing of every skill, passive and status value.
 - **[Deferred]** Element combinations/reactions (for example, fire plus wind creating lightning) and elemental resistance.
 
 ## 7. Enemy design model
@@ -629,14 +643,14 @@ These are core quality requirements, not optional polish tasks:
 - Final portrait or landscape orientation and exact camera framing.
 - Target frame rate and target on-screen enemy count (the hands-on test device is the Redmi Note 8 Pro).
 - Exact attack targeting rules and numerical tuning for each skill.
-- The specific prototype skills, passives, and effects.
+- Balance of the prototype skills, passives, and effects.
 - Exact skill-specific level-up curves, evolved-skill offer weighting, and post-evolution upgrade rules.
 - Which additional skill evolves, and the specific skill-to-passive evolution pairs, to be designed after the skill and passive pools are defined.
 - Whether one passive may be the designated passive for more than one skill.
 - Heal and Gold fallback amounts.
 - Gold amounts: initial wallet balance, victory reward, and the enemy-kill reward model, probabilities, and enemy-specific values.
 - Prototype shop product list, upgrade values, prices, and maximum levels.
-- Exact element identities/status effects and armour/defence values.
+- Status-effect values and armour/defence values.
 - Distance thresholds for distant enemies and bosses; XP pickup cap and merge radius; stage play-area sizes.
 - Visual treatment of the play-area edge and camera behaviour near it.
 - Exact HUD layout in each orientation.

@@ -20,6 +20,7 @@ namespace Game.Tests
         private List<PassiveDefinition> m_Pool;
         private Loadout m_Loadout;
         private PlayerStats m_Stats;
+        private readonly List<Object> m_Created = new List<Object>();
 
         [SetUp]
         public void SetUp()
@@ -59,11 +60,92 @@ namespace Game.Tests
             Object.DestroyImmediate(m_Arc);
             foreach (PassiveDefinition p in m_Pool)
                 Object.DestroyImmediate(p);
+            foreach (Object created in m_Created)
+                Object.DestroyImmediate(created);
+            m_Created.Clear();
         }
 
-        private LevelUpFlow CreateFlow(IReadOnlyList<PassiveDefinition> pool = null)
+        private SkillDefinition CreateFireball()
         {
-            return new LevelUpFlow(m_Run, m_Pause, m_Loadout, m_Stats, pool ?? m_Pool, m_Economy, 1);
+            var behaviour = ScriptableObject.CreateInstance<FireballBehaviour>();
+            SkillDefinition skill = MeleeArcBehaviourTests.CreateSkill(behaviour);
+            m_Created.Add(behaviour);
+            m_Created.Add(skill);
+            return skill;
+        }
+
+        private LevelUpFlow CreateFlow(IReadOnlyList<PassiveDefinition> pool = null, IReadOnlyList<SkillDefinition> skills = null)
+        {
+            return new LevelUpFlow(m_Run, m_Pause, m_Loadout, m_Stats, skills ?? new List<SkillDefinition>(), pool ?? m_Pool, m_Economy, 1);
+        }
+
+        [Test]
+        public void ChoosingANewSkillAddsItToTheRun()
+        {
+            SkillDefinition fireball = CreateFireball();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>(), new List<SkillDefinition> { fireball });
+            m_Run.AddXp(5);
+            flow.Tick();
+
+            flow.Choose(IndexOf(flow, LevelUpChoiceKind.NewSkill));
+
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(2));
+            Assert.That(m_Run.Skills.Instances[1].Definition, Is.SameAs(fireball));
+            Assert.That(m_Loadout.SkillLevel(fireball), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GrantAddsThenLevelsASkill()
+        {
+            SkillDefinition fireball = CreateFireball();
+            LevelUpFlow flow = CreateFlow(skills: new List<SkillDefinition> { fireball });
+
+            Assert.That(flow.GrantSkill(fireball), Is.True);
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(2));
+            Assert.That(flow.GrantSkill(fireball), Is.True);
+            Assert.That(m_Loadout.SkillLevel(fireball), Is.EqualTo(2));
+            Assert.That(m_Run.Skills.Instances[1].Level, Is.EqualTo(2));
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void GrantRefusesANewSkillWhenSlotsAreFull()
+        {
+            var skills = new List<SkillDefinition> { CreateFireball(), CreateFireball(), CreateFireball(), CreateFireball() };
+            LevelUpFlow flow = CreateFlow(skills: skills);
+            for (int i = 0; i < 3; i++)
+                Assert.That(flow.GrantSkill(skills[i]), Is.True);
+
+            Assert.That(flow.GrantSkill(skills[3]), Is.False);
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(4));
+            Assert.That(m_Loadout.SkillLevel(skills[3]), Is.Zero);
+        }
+
+        [Test]
+        public void GrantIsRefusedWhileTheScreenIsOpen()
+        {
+            SkillDefinition fireball = CreateFireball();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>(), new List<SkillDefinition> { fireball });
+            m_Run.AddXp(5);
+            flow.Tick();
+            int newSkill = IndexOf(flow, LevelUpChoiceKind.NewSkill);
+
+            Assert.That(flow.GrantSkill(fireball), Is.False);
+            flow.Choose(newSkill);
+
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(2));
+            Assert.That(m_Loadout.SkillLevel(fireball), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GrantRefusesAMaxedSkill()
+        {
+            LevelUpFlow flow = CreateFlow();
+            while (m_Loadout.SkillLevel(m_Skill) < Loadout.MaxLevel)
+                Assert.That(flow.GrantSkill(m_Skill), Is.True);
+
+            Assert.That(flow.GrantSkill(m_Skill), Is.False);
+            Assert.That(m_BasicAttack.Level, Is.EqualTo(5));
         }
 
         private int IndexOf(LevelUpFlow flow, LevelUpChoiceKind kind)

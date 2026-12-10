@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.7  
+**Version:** 0.8  
 **Last updated:** 2026-12-10  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.12 and `PROTOTYPE_SCOPE.md` v0.12 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.13 and `PROTOTYPE_SCOPE.md` v0.13 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -403,13 +403,23 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - `SkillDefinition` holds the ID, element (Fire, Ice, Wind, Earth/Stone, or none), text keys, icon, per-level data for five levels, the designated passive, the evolved form, and its behaviour.
 - `SkillInstance` (runtime) holds the definition, current level, and per-skill behaviour state, and raises an `Activated` event for views.
 - Skill behaviours follow the enemy behaviour pattern: a stateless `SkillBehaviour` ScriptableObject (Core) creates a per-skill state object, and a `SkillTickBehaviour` (Runtime) ticks it. Behaviours hold only private serialized configuration, enforced by the same EditMode rule test as enemy behaviours. `SkillSystem`, owned by `RunSession`, ticks the run's skill instances in tick step 4 and starts with the character's basic attack.
-- All damage to enemies goes through `EnemySystem.ApplyDamage`, which also starts the hit flash.
+- All damage to enemies goes through `EnemySystem.ApplyDamage`, which also starts the hit flash. The one exception is burn ticks, which `Enemy` deals to itself during its own tick without the flash (phase 3b-1; see Section 17).
 - The prototype basic attack, `MeleeArcBehaviour`, swings on its cooldown toward the facing direction (locked at swing start). The arc stays active for a short window that matches its visual (0.25 s) and follows the player's position; every living enemy inside it during the window is hit once per swing, tracked by a reused per-swing hit set (Section 9.1). It swings even when no enemy is inside.
 - Each skill's behaviour is a **hand-written class** with a small lifecycle (tick, level changed) using shared helpers for targeting, projectile spawning, and area damage. Shared code is extracted when a second or third skill needs it. There is no generic skill-composition system.
 - The built-in basic attack uses the same skill rules as acquired skills.
 - `PassiveDefinition` holds the ID, text keys, icon, and per-level effects that feed the player stats (Section 7.2).
 - Evolution replaces the skill instance in the same slot with the evolved form. Its name, icon, visual effect, and attack behaviour change.
-- **[Open]** Specific skills, passives, effects, designated passive pairs, which additional skill evolves, whether evolved skills keep leveling, and evolved-form offer weighting.
+- **Phase 3b-1 (implemented):**
+  - **Projectile skills:** Fireball, Icicle Shard and Gale Blade derive from `ProjectileSkillBehaviour`. On its cooldown a skill tries to fire, and the cooldown starts only when it fired, so a skill with no target fires as soon as one appears. Targets come from `SkillTargeting` (nearest, or every living enemy in range).
+  - **`ProjectileSpec`:** each shot carries the projectile's speed, radius, damage, range, `MaxHits` (the total enemies it can hit) and its on-hit payload (burn chance, rate and duration; slow; explosion radius). Damage and burn rate already include the Might multiplier.
+  - **Statuses** are per-enemy state in `Enemy`, applied through `EnemySystem.ApplyBurn`, `ApplySlow` and `ApplyStun`:
+    - Burn ticks every 0.5 s without the hit flash; re-burning replaces the rate and end time but keeps the schedule.
+    - A slow at least as strong as the active one replaces it.
+    - A stun skips the behaviour and contact damage.
+    - `Enemy.MoveSpeedMultiplier` feeds the movement behaviours.
+    - Tint priority: hit flash > stun > slow > burn > the definition's tint.
+  - **Skill pool:** `ContentCatalog.Skills` holds the acquirable skills offered as `NewSkill` choices.
+- **[Open]** Designated passive pairs, which additional skill evolves, whether evolved skills keep leveling, evolved-form offer weighting, and every skill and status value.
 
 ### 7.7 Level-up
 
@@ -449,7 +459,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - **Implemented behaviour (phase 2):** each enemy killed in step 7 drops one pickup worth its definition's XP reward (Chaser 1; 0 drops nothing) and raises `RunEvents.EnemyKilled`. A pickup inside the pickup radius flies to the player, accelerating from the player's speed to a maximum above it, and keeps flying once pulled. All XP goes through `RunSession.AddXp`, which raises `RunEvents.LevelGained` once per level gained. Starting values, **[Open]**: pickup radius 1.5, collect radius 0.3, pull speed 5 → 12 units/s at 20 units/s². The pickup radius is a `StageRoot` setting until StatBlock exists. The pull's maximum speed (12) stays above the player's speed: player speed bonuses are planned at no more than +20–40% (about 6–7 units/s; user, 2026-12-09).
 - `RunState` (Core) holds the level, XP within the level, and pending level-ups; until the phase 3 level-up interface exists, gained levels only accumulate there. The run lifecycle enum is `RunPhase` (Playing, Ended) on `RunController`.
 - The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; temporary curve: `5 + 3 × (level − 1)` XP per level. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
-- `ProjectileSystem` owns pooled projectiles, their movement, lifetime, piercing state, and hit detection (Section 9).
+- `ProjectileSystem` owns pooled projectiles, their movement, range, piercing state, hit detection (Section 9.2) and the burn rolls (its own `System.Random`; each hit and each explosion victim rolls independently). It is ticked in step 5. Projectiles ignore obstacles.
 
 ### 7.9 Run Gold and HUD
 
@@ -528,21 +538,25 @@ Different use cases may use different approaches; there is no universal collisio
 
 ### 9.2 Projectile hit detection
 
-**Status:** [Open] — implementation-stage decision
+**Status:** [Agreed] — implemented in phase 3b-1 (relative swept test below); revisited only if profiling or play shows a problem
 
-Projectile hit detection starts with the simplest reasonable approach and is validated for correctness and performance once real gameplay exists.
+**Implemented (phase 3b-1):**
+- Each frame, each projectile's path from its previous to its new position is tested against every living enemy, **relative to the enemy's own movement that frame**: from `start − enemy.PreviousPosition` to `end − enemy.Position`.
+- A hit means the closest point of that relative segment is within the projectile radius plus the enemy's collision radius. This covers fast projectiles and crossings with oncoming enemies.
+- Hits are sorted along the path (insertion into a reused list) and applied in order until `MaxHits` is spent.
+- The step is clipped at the projectile's range, so nothing beyond the range is hit.
+- A per-projectile hit set prevents double hits; pooled projectiles reset their hit set, hit count and travelled distance.
+- The tick allocates nothing once warm (EditMode test).
 
-**[Working Proposal]** Starting approach: a distance-based check of each projectile against the `EnemySystem` registry, testing the projectile's movement during the frame (from its previous to its current position) rather than only its end position.
+Requirements that any future change must keep:
 
-Alternatives, considered only if the starting approach shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
+- **Fast projectiles** must not pass through enemies between frames.
+- **Moving enemies:** moving-projectile versus moving-enemy cases stay covered by tests (the relative swept test handles them).
+- **Piercing projectiles** hit each enemy at most once.
+- **Pooled projectiles** reset their hit set, hit count and travelled distance when reused.
+- Hit detection allocates nothing per frame (Section 13).
 
-Correctness requirements, whichever approach is used:
-
-- **Fast projectiles** must not pass through enemies between frames. Test the path travelled during the frame, not only the end position.
-- **Moving enemies:** the starting approach tests the projectile's swept path against enemies' positions for the current frame (guaranteed by the tick order in Section 6). Current positions alone do not account for an enemy that also moved during the same frame, so **moving-projectile versus moving-enemy scenarios must be tested** (for example fast projectiles against fast or charging enemies). If the initial approach misses valid hits, relative-motion collision checks can be considered at that point. No more elaborate solution is designed or implemented in advance.
-- **Piercing projectiles** hit each enemy at most once, tracked by a small per-projectile set of enemies already hit.
-- **Pooled projectiles** reset their position history, hit set, and piercing count when reused.
-- Hit detection avoids unnecessary allocations, as it runs every frame (Section 13).
+Alternatives, considered only if profiling or play shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
 
 ### 9.3 If Physics2D is selected later
 
@@ -724,7 +738,7 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 
 | Item | When | Notes |
 |---|---|---|
-| Projectile hit detection | With the first projectile skill (phase 3) or the ranged enemy (phase 4), revisited if problems appear | Start with the distance-based approach (Section 9.2) |
+| Projectile hit detection | Implemented in phase 3b-1; revisit with the ranged enemy (phase 4) or if problems appear | Relative swept test against the registry (Section 9.2) |
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
 | Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
@@ -776,6 +790,23 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
 | Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |
 | Spec Tick signature wording | Basic attack (deferred minor) | Phase 3 skills | The implementation passes the state separately, like `EnemyTickBehaviour`; the spec text omits it |
+| Burn rolled per hit by `ProjectileSystem` | Skills slice 3b-1 (user decision, 2026-12-10) | When a skill needs a burn roll outside projectiles (Tremor stuns only) | The impact and each explosion victim roll on their own; the system owns its own `System.Random`, separate from the skills' random source in `RunSession` |
+| Explosion uses centre distance | Skills slice 3b-1 (ruling) | When explosions get visuals or other users | Fireball's explosion damages enemies whose centre is within the radius (the design's "within 1.2 units"), not circle overlap, unlike the projectile hit test |
+| Projectile hit set and pooled enemies | Skills slice 3b-1 (ruling) | If projectiles get long lifetimes | A pooled enemy that dies and respawns while a projectile flies is not hit by it again; the same accepted limit as the melee swing |
+| Projectile skills need a `ProjectileSystem` | Skills slice 3b-1 (ruling) | If a projectile skill is ticked in a run built without one | `SkillTickContext.Projectiles` is null in tests that build `RunSession` without projectiles; projectile skills do not guard against it. The Stage always passes one |
+| Projectiles freeze when the run ends | Skills slice 3b-1 (ruling) | Results screen (phase 4) | Projectiles are not despawned at defeat; they stop with the tick behind the defeat overlay |
+| `Projectile.Spec` is public | Skills slice 3b-1 (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Read-only, so tests can inspect fired shots; narrow it to internal then |
+| Icicle Shard shares one static target list | Skills slice 3b-1 (ruling) | If skills ever tick off the main thread | Skills tick one at a time, so one scratch list serves every Icicle Shard instance without allocating |
+| Placeholder projectile looks | Skills slice 3b-1 (design) | Phase 7 (art) | Tinted, stretched circles: orange fireball, pale-blue shard, white crescent-like blade |
+| Burn ticks bypass `EnemySystem.ApplyDamage` | Skills slice 3b-1 (review, deferred minor) | When anything is added to the damage path (damage numbers, damage stats, kill credit) | `Enemy` deals burn damage to itself without the flash; give `ApplyDamage` a flash option and route burn through it then |
+| Hits ordered by closest approach | Skills slice 3b-1 (review, deferred minor) | If frame hitches are seen, or projectiles get much faster | Two enemies in one frame step are ordered by closest approach, not first contact, and the explosion point sits at closest approach. About 0.15 units per frame at 60 fps |
+| Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
+| Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
+| Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
+| Burn and the explosion cannot be seen yet | User's Editor test of 3b-1 | Slice 3b-2, or when tougher enemies arrive (phase 4) | Chasers (10 health) die to one fireball (12 damage), so neither burn ticks nor the explosion show in play; EditMode tests cover both. A developer tool to spawn tougher enemies would make them visible |
+| Gale Blade evolution fires in four directions | User's Editor test of 3b-1 | Evolution slice (3c) | The user wants the evolved Gale Blade to fire forward, backward, up and down |
+| Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
+| Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items
@@ -783,7 +814,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Item | Notes |
 |---|---|
 | StatBlock model | After stats, passives, and shop upgrades are listed (Section 7.2) |
-| Skills, passives, effects, designated passive pairs, evolving skill | Design documents mark these [Open] |
+| Designated passive pairs, evolving skill, skill and status values | Design documents mark these [Open] |
 | Post-evolution upgrades and evolution offer weighting | Design documents mark these [Open] |
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |

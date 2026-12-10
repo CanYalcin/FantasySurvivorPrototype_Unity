@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.12  
-**Last updated:** 2026-12-09  
+**Version:** 0.13  
+**Last updated:** 2026-12-10  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
 > This document describes the prototype, not the eventual full commercial game. The prototype is a deliberately small, reviewable slice of the intended game. Its completion does not mean the commercial game is finished or ready for store publication.
@@ -241,7 +241,8 @@ Everything in this section is required for prototype completion unless an item i
 - Four active skill slots in total, counting the built-in basic attack.
 - Four passive slots.
 - A selected skill or passive cannot be removed or replaced during the current run.
-- **[Open]** The specific skill and passive names, effects, and balance.
+- The skills and passives: Fireball, Icicle Shard, Gale Blade, Tremor and Orbiting Blades; Might, Haste, Expanse, Swiftness, Vitality and Magnet (decided 2026-12-10; see Section 5.6 and the Game Design Overview's Element system).
+- **[Open]** Their balance.
 
 #### Levels
 
@@ -299,7 +300,20 @@ Everything in this section is required for prototype completion unless an item i
 - Give elements recognizable visual/gameplay identities.
 - No elemental resistance system.
 - No element combination/reaction system.
-- **[Open]** Specific skill names, element effects, and balance.
+- **Effects belong to skills, not to elements** (decided 2026-12-10). A skill's element is its family label; burning, slowing, stunning and piercing are properties of the particular skills below. A future fire skill need not burn.
+- **Prototype content** (decided 2026-12-10; every value [Open] and balanced through play):
+
+  | Skill | Element | Behaviour | Level 1 |
+  |---|---|---|---|
+  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion whose victims each roll the burn chance. | 12 damage, 30% burn (2/s for 3 s), 1.4 s |
+  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
+  | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
+  | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.5, 0.5 s stun, 3 s |
+  | Orbiting Blades | None | Blades circling the player that hit what they touch at intervals. | 2 blades, 5 damage, radius 1.8 |
+
+  Passives (per level): Might +10% damage, Haste −6% skill cooldowns, Expanse +8% area and reach, Swiftness +8% move speed, Vitality +15% maximum health, Magnet +10% pickup radius.
+- **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
+- **[Open]** Balance of every skill, passive and status value.
 
 ### 5.7 Enemy content and behaviours
 
@@ -825,6 +839,11 @@ Completion of these criteria triggers a review and a separate decision about the
       - basic attack levels 10/1.2 s/2.0/120°, 13/…, 15/…/150°, 15/1.0 s/…, 20/1.0 s/2.4/150°;
       - temporary passives Vitality +20%, Swiftness +8%, Might +10% and Magnet +10% per level;
       - Heal 20% of maximum health; Gold 25.
+54. **Acquired skills (phase 3b):**
+    - Effects belong to skills, not elements: Fireball burns, Icicle Shard slows, Tremor stuns, Gale Blade pierces; Orbiting Blades has no status.
+    - Burns refresh and never stack; the strongest slow applies; a stunned enemy neither moves nor deals contact damage.
+    - Fireball's level 5 explosion hits other enemies near the impact for half damage, and each rolls the burn chance on its own.
+    - Passives: Might, Haste, Expanse, Swiftness, Vitality (now +15% per level) and Magnet. All values [Open].
 
 ### Working Proposals to validate through playtesting or review
 

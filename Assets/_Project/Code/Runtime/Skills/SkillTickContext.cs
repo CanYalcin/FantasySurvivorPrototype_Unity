@@ -6,8 +6,11 @@ namespace Game.Runtime
     /// <remarks>Damage to enemies goes through <see cref="EnemySystem.ApplyDamage"/>.</remarks>
     public readonly struct SkillTickContext
     {
-        public SkillTickContext(Vector2 playerPosition, Vector2 facing, EnemySystem enemies, float runTime, float damageMultiplier = 1f)
+        public SkillTickContext(Vector2 playerPosition, Vector2 facing, EnemySystem enemies, float runTime, float damageMultiplier = 1f,
+            ProjectileSystem projectiles = null, System.Random random = null)
         {
+            Projectiles = projectiles;
+            Random = random;
             PlayerPosition = playerPosition;
             Facing = facing;
             Enemies = enemies;
@@ -25,5 +28,11 @@ namespace Game.Runtime
 
         /// <summary>The player's damage multiplier from passives; skills scale their damage by it.</summary>
         public float DamageMultiplier { get; }
+
+        /// <summary>Where projectile skills spawn their projectiles; null when the run has none (tests).</summary>
+        public ProjectileSystem Projectiles { get; }
+
+        /// <summary>The run's random source for skills' random choices; null when the run has none (tests).</summary>
+        public System.Random Random { get; }
     }
 }

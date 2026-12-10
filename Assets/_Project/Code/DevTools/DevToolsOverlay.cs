@@ -12,7 +12,7 @@ namespace Game.DevTools
     /// <summary>
     /// Development-only overlay (TECHNICAL_DESIGN.md, Section 15): a frame-rate readout and, when expanded, tabs for
     /// General (orientation, restart), Player (health controls), Enemies (spawning), Progress (XP, levels, loadout,
-    /// basic attack) and Pickups (spawning, counts).
+    /// basic attack), Pickups (spawning, counts) and Skills (granting or levelling each acquirable skill).
     /// </summary>
     /// <remarks>
     /// Compiled only when GAME_DEVTOOLS is defined (the Android – Dev build profile). It creates itself at startup,
@@ -79,7 +79,9 @@ namespace Game.DevTools
             new GUIContent("Enemies"),
             new GUIContent("Progress"),
             new GUIContent("Pickups"),
+            new GUIContent("Skills"),
         };
+        private static readonly GUIContent s_WidestSkill = new GUIContent("icicle_shard Lv 5");
         private static readonly GUIContent s_WidestProgress = new GUIContent("Lv 000  XP 0000/0000  pending 000");
         private static readonly GUIContent s_WidestPickups = new GUIContent("Pickups 0000  dropped 000000 XP");
         private static readonly Vector3[] s_Corners = new Vector3[4];
@@ -94,6 +96,8 @@ namespace Game.DevTools
         private readonly GUIContent m_LoadoutReading = new GUIContent("--");
         private readonly List<Hit> m_Hits = new List<Hit>(24); // tappable elements drawn in the last repaint
         private readonly System.Text.StringBuilder m_LoadoutBuilder = new System.Text.StringBuilder(64);
+        private GUIContent[] m_SkillLabels = new GUIContent[0];
+        private Action[] m_GrantSkill = new Action[0];
         private Rect m_CollapsedRect;
         private int m_FramesInWindow;
         private float m_UnscaledTimeInWindow;
@@ -399,6 +403,27 @@ namespace Game.DevTools
             for (int i = 0; i < loadout.Passives.Count; i++)
                 AppendLoadoutItem(loadout.Passives[i].Id, loadout.PassiveLevel(loadout.Passives[i]));
             m_LoadoutReading.text = m_LoadoutBuilder.ToString();
+            UpdateSkillButtons(loadout);
+        }
+
+        // One button per acquirable skill; labels change only with the loadout, so text is built only then.
+        private void UpdateSkillButtons(Loadout loadout)
+        {
+            IReadOnlyList<SkillDefinition> pool = m_StageRoot.LevelUp.SkillPool;
+            if (m_GrantSkill.Length != pool.Count)
+            {
+                m_GrantSkill = new Action[pool.Count];
+                m_SkillLabels = new GUIContent[pool.Count];
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    int index = i;
+                    m_GrantSkill[i] = () => m_StageRoot.LevelUp.GrantSkill(m_StageRoot.LevelUp.SkillPool[index]);
+                    m_SkillLabels[i] = new GUIContent();
+                }
+            }
+
+            for (int i = 0; i < pool.Count; i++)
+                m_SkillLabels[i].text = pool[i].Id + " Lv " + loadout.SkillLevel(pool[i]);
         }
 
         private void AppendLoadoutItem(string id, int level)
@@ -521,6 +546,10 @@ namespace Game.DevTools
                     Label(Place(ref cursor, y, s_WidestPickups), m_PickupReading);
                     Button(Place(ref cursor, y, s_SpawnPickupsLabel), s_SpawnPickupsLabel, m_SpawnPickups, m_Style);
                     break;
+                case 5:
+                    for (int i = 0; i < m_SkillLabels.Length; i++)
+                        Button(Place(ref cursor, y, s_WidestSkill), m_SkillLabels[i], m_GrantSkill[i], m_Style);
+                    break;
             }
         }
 
@@ -639,7 +668,8 @@ namespace Game.DevTools
                     Mathf.Max(RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel),
                         Mathf.Max(RowWidth(s_SpawnLabel, s_ClearLabel, s_WidestCount),
                             Mathf.Max(RowWidth(s_WidestProgress, s_AddXpLabel, s_AddLevelLabel),
-                                Mathf.Max(RowWidth(s_WidestLoadout), Mathf.Max(RowWidth(s_WidestAttack), RowWidth(s_WidestPickups, s_SpawnPickupsLabel))))))));
+                                Mathf.Max(RowWidth(s_WidestLoadout), Mathf.Max(RowWidth(s_WidestAttack), Mathf.Max(RowWidth(s_WidestPickups, s_SpawnPickupsLabel),
+                                    RowWidth(s_WidestSkill, s_WidestSkill, s_WidestSkill)))))))));
 
             m_StyledForShortSide = shortSide;
         }

@@ -33,10 +33,34 @@ namespace Game.Runtime
         [Tooltip("Run time at which the white hit flash ends; 0 while not flashing.")]
         private float m_FlashEndTime;
 
+        [SerializeField]
+        [Tooltip("Burn damage per second; applies while the burn end time is set.")]
+        private float m_BurnDps;
+
+        [SerializeField]
+        [Tooltip("Run time at which the burn ends; 0 while not burning.")]
+        private float m_BurnEndTime;
+
+        [SerializeField]
+        private float m_NextBurnTime;
+
+        [SerializeField]
+        [Tooltip("Fraction of move speed removed while slowed.")]
+        private float m_SlowFactor;
+
+        [SerializeField]
+        [Tooltip("Run time at which the slow ends; 0 while not slowed.")]
+        private float m_SlowEndTime;
+
+        [SerializeField]
+        [Tooltip("Run time at which the stun ends; 0 while not stunned.")]
+        private float m_StunEndTime;
+
         private EnemyTickBehaviour m_Behaviour;
         private Health m_Health;
         private Transform m_Transform;
         private Vector2 m_Position;
+        private Vector2 m_PreviousPosition;
 
         /// <summary>Index in the EnemySystem registry; -1 while pooled.</summary>
         internal int RegistryIndex { get; set; } = -1;
@@ -47,6 +71,14 @@ namespace Game.Runtime
         /// <summary>How long the white hit flash lasts, in seconds of run time.</summary>
         internal const float k_HitFlashSeconds = 0.1f;
 
+        /// <summary>Seconds between burn damage ticks; the first lands this long after a burn starts.</summary>
+        internal const float k_BurnInterval = 0.5f;
+
+        // Placeholder status tints, in priority order after the hit flash: stun, slow, burn.
+        private static readonly Color s_StunTint = new Color(0.6f, 0.6f, 0.6f);
+        private static readonly Color s_SlowTint = new Color(0.55f, 0.8f, 1f);
+        private static readonly Color s_BurnTint = new Color(1f, 0.55f, 0.2f);
+
         public EnemyDefinition Definition => m_Definition;
         public float CurrentHealth => IsActive ? m_Health.Current : 0f;
 
@@ -56,6 +88,16 @@ namespace Game.Runtime
 
         /// <summary>True while the enemy is registered with the EnemySystem (spawned and not yet despawned).</summary>
         public bool IsActive => RegistryIndex >= 0;
+
+        public bool IsBurning => m_BurnEndTime > 0f;
+        public bool IsSlowed => m_SlowEndTime > 0f;
+        public bool IsStunned => m_StunEndTime > 0f;
+
+        /// <summary>What behaviours multiply the move speed by: 0 while stunned, 1 − slow while slowed, otherwise 1.</summary>
+        public float MoveSpeedMultiplier => IsStunned ? 0f : IsSlowed ? 1f - m_SlowFactor : 1f;
+
+        /// <summary>The position at the start of the enemy's last tick (or its spawn position), for swept projectile hits.</summary>
+        public Vector2 PreviousPosition => m_PreviousPosition;
 
         /// <summary>World position. Cached so that enemy-to-enemy checks do not read the Transform; set it only here.</summary>
         public Vector2 Position
@@ -101,6 +143,7 @@ namespace Game.Runtime
 
             m_NextContactTime = 0f;
             m_FlashEndTime = 0f;
+            ClearStatuses();
             IsDespawnPending = false;
 
             m_Transform.localScale = new Vector3(definition.Scale, definition.Scale, 1f);
@@ -108,34 +151,65 @@ namespace Game.Runtime
                 m_Renderer.color = definition.Tint;
 
             Position = position;
+            m_PreviousPosition = position;
             return true;
         }
 
-        /// <summary>Applies damage (enemies have no defence yet) and starts the hit flash. Use EnemySystem.ApplyDamage.</summary>
-        internal float TakeDamage(float damage, float runTime)
+        /// <summary>
+        /// Applies damage (enemies have no defence yet) and, unless <paramref name="flash"/> is false, starts the hit
+        /// flash. Use EnemySystem.ApplyDamage; only burn ticks call this directly, without the flash.
+        /// </summary>
+        internal float TakeDamage(float damage, float runTime, bool flash = true)
         {
             float taken = m_Health.ApplyDamage(damage, 0f);
-            if (taken > 0f)
+            if (taken > 0f && flash)
             {
                 m_FlashEndTime = runTime + k_HitFlashSeconds;
-                if (m_Renderer != null)
-                    m_Renderer.color = Color.white;
+                RefreshTint();
             }
 
             return taken;
         }
 
+        /// <summary>Starts or refreshes a burn: the rate and end time are replaced, the tick schedule kept. Use EnemySystem.ApplyBurn.</summary>
+        internal void ApplyBurn(float damagePerSecond, float duration, float runTime)
+        {
+            if (!IsBurning)
+                m_NextBurnTime = runTime + k_BurnInterval;
+            m_BurnDps = damagePerSecond;
+            m_BurnEndTime = runTime + duration;
+            RefreshTint();
+        }
+
+        /// <summary>Applies a slow unless a stronger one is active. Use EnemySystem.ApplySlow.</summary>
+        internal void ApplySlow(float factor, float duration, float runTime)
+        {
+            if (IsSlowed && factor < m_SlowFactor)
+                return;
+
+            m_SlowFactor = Mathf.Clamp01(factor);
+            m_SlowEndTime = runTime + duration;
+            RefreshTint();
+        }
+
+        /// <summary>Stuns until at least <paramref name="runTime"/> + <paramref name="duration"/>. Use EnemySystem.ApplyStun.</summary>
+        internal void ApplyStun(float duration, float runTime)
+        {
+            m_StunEndTime = Mathf.Max(m_StunEndTime, runTime + duration);
+            RefreshTint();
+        }
+
         internal void Tick(in EnemyTickContext context, float deltaTime)
         {
-            if (m_FlashEndTime > 0f && context.RunTime >= m_FlashEndTime)
-            {
-                m_FlashEndTime = 0f;
-                if (m_Renderer != null)
-                    m_Renderer.color = m_Definition.Tint;
-            }
+            m_PreviousPosition = m_Position;
+            UpdateStatuses(context.RunTime);
 
             // A dead enemy waits for removal in tick step 7: it neither moves nor deals contact damage.
             if (m_Health.IsDead)
+                return;
+
+            // A stunned enemy neither moves nor deals contact damage.
+            if (IsStunned)
                 return;
 
             m_Behaviour.Tick(this, m_BehaviourState, context, deltaTime);
@@ -164,6 +238,71 @@ namespace Game.Runtime
             m_NextContactTime = context.RunTime + m_Definition.ContactCooldown;
         }
 
+        // Ends the flash and expired statuses and deals due burn ticks, then shows the tint of what remains.
+        private void UpdateStatuses(float runTime)
+        {
+            bool changed = false;
+            if (m_FlashEndTime > 0f && runTime >= m_FlashEndTime)
+            {
+                m_FlashEndTime = 0f;
+                changed = true;
+            }
+
+            if (IsBurning)
+            {
+                while (m_NextBurnTime <= runTime && m_NextBurnTime <= m_BurnEndTime && !m_Health.IsDead)
+                {
+                    TakeDamage(m_BurnDps * k_BurnInterval, runTime, flash: false);
+                    m_NextBurnTime += k_BurnInterval;
+                }
+
+                if (runTime >= m_BurnEndTime)
+                {
+                    m_BurnEndTime = 0f;
+                    m_BurnDps = 0f;
+                    changed = true;
+                }
+            }
+
+            if (IsSlowed && runTime >= m_SlowEndTime)
+            {
+                m_SlowEndTime = 0f;
+                m_SlowFactor = 0f;
+                changed = true;
+            }
+
+            if (IsStunned && runTime >= m_StunEndTime)
+            {
+                m_StunEndTime = 0f;
+                changed = true;
+            }
+
+            if (changed)
+                RefreshTint();
+        }
+
+        private void RefreshTint()
+        {
+            if (m_Renderer == null || m_Definition == null)
+                return;
+
+            m_Renderer.color = m_FlashEndTime > 0f ? Color.white
+                : IsStunned ? s_StunTint
+                : IsSlowed ? s_SlowTint
+                : IsBurning ? s_BurnTint
+                : m_Definition.Tint;
+        }
+
+        private void ClearStatuses()
+        {
+            m_BurnDps = 0f;
+            m_BurnEndTime = 0f;
+            m_NextBurnTime = 0f;
+            m_SlowFactor = 0f;
+            m_SlowEndTime = 0f;
+            m_StunEndTime = 0f;
+        }
+
         /// <summary>Clears all runtime state so nothing survives into the next use of this instance.</summary>
         internal void ResetForPool()
         {
@@ -172,6 +311,7 @@ namespace Game.Runtime
             m_BehaviourState = null;
             m_NextContactTime = 0f;
             m_FlashEndTime = 0f;
+            ClearStatuses();
             RegistryIndex = -1;
             IsDespawnPending = false;
         }

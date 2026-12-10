@@ -9,22 +9,26 @@ namespace Game.Runtime
     /// (TECHNICAL_DESIGN.md, Section 6).
     /// </summary>
     /// <remarks>
-    /// Tick order so far: 1–2. player input, movement and regeneration, 3. enemies (including contact damage; a death
-    /// here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 6. pickups (magnet,
-    /// collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP pickups and are
-    /// removed), 8. run checks (defeat). Projectiles (5) are inserted when they exist. Nothing simulates once the run
-    /// has ended.
+    /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses; a
+    /// death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
+    /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
+    /// pickups and are removed), 8. run checks (defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {
         private readonly PlayerMovement m_Movement;
         private readonly Action<Enemy> m_OnEnemyKilled;
 
+        // Skills draw their random choices (such as Icicle Shard's targets) from it.
+        private readonly System.Random m_Random = new System.Random();
+
         /// <param name="world">The play area and obstacles the player and enemies resolve against; null means unbounded.</param>
+        /// <param name="projectiles">The run's projectiles; null when no skill fires any (tests).</param>
         public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
-            PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null)
+            PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null, ProjectileSystem projectiles = null)
         {
             World = world;
+            Projectiles = projectiles;
             m_Movement = movement != null ? movement : throw new ArgumentNullException(nameof(movement));
             PlayerHealth = health != null ? health : throw new ArgumentNullException(nameof(health));
             Enemies = enemies ?? throw new ArgumentNullException(nameof(enemies));
@@ -39,6 +43,9 @@ namespace Game.Runtime
         public EnemySystem Enemies { get; }
         public SkillSystem Skills { get; }
         public PickupSystem Pickups { get; }
+
+        /// <summary>The run's projectiles; null when the run has none (tests).</summary>
+        public ProjectileSystem Projectiles { get; }
 
         /// <summary>Level, XP and pending level-ups.</summary>
         public RunState Progress { get; }
@@ -83,7 +90,9 @@ namespace Game.Runtime
                 return;
             }
 
-            Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier), deltaTime);
+            Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier,
+                Projectiles, m_Random), deltaTime);
+            Projectiles?.Tick(Enemies, RunTime, deltaTime);
             AddXp(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime));
             Enemies.RemoveDead(m_OnEnemyKilled);
 
