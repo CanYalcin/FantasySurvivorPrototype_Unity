@@ -14,3 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.ContentCatalog
   m_Enemies:
   - {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+  m_Passives:
+  - {fileID: 11400000, guid: 39beaa30a5ec2744da9fafa715de1b12, type: 2}
+  - {fileID: 11400000, guid: 37d46598cb3702b4db91d2455a44b37b, type: 2}
+  - {fileID: 11400000, guid: 2b2c54c623fb0ae4eb0085d9020a89a7, type: 2}
+  - {fileID: 11400000, guid: e4983de0d5f27ab4695cd84da607b08c, type: 2}

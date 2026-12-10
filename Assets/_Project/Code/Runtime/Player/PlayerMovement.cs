@@ -30,6 +30,14 @@ namespace Game.Runtime
 
         public float CollisionRadius => m_CollisionRadius;
 
+        /// <summary>The configured base move speed, before passives.</summary>
+        public float BaseMoveSpeed => m_MoveSpeed;
+
+        private float m_CurrentMoveSpeed = -1f;
+
+        /// <summary>Sets the move speed from the player's stats.</summary>
+        public void SetMoveSpeed(float speed) => m_CurrentMoveSpeed = speed;
+
         /// <summary>The current or last non-zero movement direction (unit length), for fixed-direction attacks.</summary>
         public Vector2 FacingDirection { get; private set; } = Vector2.right;
 
@@ -70,7 +78,7 @@ namespace Game.Runtime
                 return;
 
             Vector2 input = Vector2.ClampMagnitude(m_Move.ReadValue<Vector2>(), 1f);
-            Velocity = input * m_MoveSpeed;
+            Velocity = input * (m_CurrentMoveSpeed >= 0f ? m_CurrentMoveSpeed : m_MoveSpeed);
 
             if (input != Vector2.zero)
                 FacingDirection = input.normalized;

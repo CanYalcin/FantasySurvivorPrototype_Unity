@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.11  
+**Version:** 0.12  
 **Last updated:** 2026-12-09  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -262,7 +262,12 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - a boss health bar while a mini-boss or the stage boss is alive;
   - the off-screen boss direction indicators (Section 3).
 - Not shown: cooldown indicators on skill icons (attacks are automatic), a kill counter, or a minimap.
-- **Placement (agreed 2026-12-09):** the player's health bar sits above the character's head and moves with it, so it stays readable where the player is already looking. The XP bar spans the top of the screen with the level at its right end. The run timer is centred below the XP bar and the pause button sits at the top left below it. **[Open]** The placement of the remaining elements.
+- **Placement (agreed 2026-12-10, following the layout of comparable mobile survivor-likes):**
+  - The top row holds the pause button (left), the run timer (centred) and the Run Gold counter (right).
+  - The XP bar sits below it, 5% narrower than the screen, with the level number at its right end.
+  - Under the bar's left end, a row of four active skill slots and a row of four passive slots. Each slot shows its item's icon and level pips, or an empty frame.
+  - The player's health bar sits above the character's head and moves with it.
+  - **[Open]** The placement of the remaining elements (boss health bar, off-screen indicators).
 - **Run timer (agreed 2026-12-09):** a countdown to the stage boss in `mm:ss`. When it reaches 00:00 the stage boss spawns, and the timer turns red and stays at 00:00 to mark that the dangerous event has begun; it does not count on. The boss time is set per stage (15:00 in the prototype), so later stages can differ. XP keeps flowing after 00:00; only the Gold from ordinary enemies stops.
 - **Damage feedback** must stay readable, and must never make the game hard to play, when many enemies hit in quick succession:
   - A brief, subtle tint on the player character only; no full-screen flash.
@@ -351,11 +356,13 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - The level-up selection is mandatory. The system/device back action must not close, dismiss, skip, or cancel the level-up interface, and gameplay cannot resume without a selection.
 - When normal progression options are available, present up to three valid choices (new skill, new passive, upgrade, or evolution); show fewer if fewer than three valid options remain.
 - The player chooses one option.
-- Provide one free reroll per **run (play attempt)** for normal progression choices.
+- Provide one free reroll per **run (play attempt)** for normal progression choices. It redraws the choices at random and guarantees nothing; the same cards may return. It is unavailable when three or fewer candidates remain, because a redraw could only reshuffle them (agreed 2026-12-10).
+- Choices are final for the run, so a card that cannot be taken is never shown: no new skill once the four skill slots are full, and no new passive once the four passive slots are full.
+- **Level-up screen (agreed 2026-12-10):** cards side by side in landscape and stacked in portrait. Each card shows the item's name, "New" or "Lv a → b", up to five stat lines, and level pips. An upgrade lists only the stats that change ("13 → 15"). Cards must keep five stat lines readable.
 - Fully maxed skills/passives are not offered again, except that a skill eligible to evolve may appear as its evolved-form choice.
 - **Fallback:** when no normal progression options remain, the **same level-up choice interface** presents exactly two choices. There is no separate fallback screen.
-  - **Heal:** restore some player health.
-  - **Gold:** grant run Gold (see Section 9).
+  - **Heal:** restore some player health. Starting value [Open]: 20% of maximum health.
+  - **Gold:** grant run Gold (see Section 9). Starting value [Open]: 25 Run Gold.
 - No reroll is available while the Heal/Gold fallback is shown.
 - The fallback is a simple safety mechanism, not a separate progression system or economy.
 - The normal progression pool is finite. Reaching the fallback is intentional and is not a balancing failure: the player can keep gaining levels after normal choices are exhausted, and each subsequent level-up offers Heal or Gold. Normal choices do not need to remain available until the end of the stage, and there is no hard level cap or limit on total level-ups.

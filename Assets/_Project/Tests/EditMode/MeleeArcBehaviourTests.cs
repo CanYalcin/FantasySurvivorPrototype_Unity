@@ -251,6 +251,33 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AppliesTheDamageMultiplier()
+        {
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_MaxHealth").floatValue = 30f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Enemy target = Spawn(1f, 0f);
+
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0f, 1.5f), k_Frame);
+
+            Assert.That(target.CurrentHealth, Is.EqualTo(15f).Within(1e-4f)); // level 1 damage 10 × 1.5
+        }
+
+        [Test]
+        public void UsesTheSkillLevel()
+        {
+            m_Instance.Level = 3; // the test table gives level 3 damage 12
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_MaxHealth").floatValue = 30f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Enemy target = Spawn(1f, 0f);
+
+            Tick(0f, Vector2.right);
+
+            Assert.That(target.CurrentHealth, Is.EqualTo(18f).Within(1e-4f));
+        }
+
+        [Test]
         public void GetLevelClampsToTheTable()
         {
             Assert.That(m_Arc.GetLevel(0).Damage, Is.EqualTo(10f));

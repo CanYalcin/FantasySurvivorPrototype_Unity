@@ -1,0 +1,31 @@
+key	English	Turkish
+# Pause and defeat
+pause.title	Paused	
+pause.resume	Resume	
+defeat.title	Defeated	
+# Level-up screen
+levelup.title	Level Up!	
+levelup.new	New	
+levelup.level_change	Lv {0} → {1}	
+levelup.reroll	Reroll ({0})	
+levelup.heal	Heal	
+levelup.gold	Gold	
+# HUD
+hud.gold	Gold	
+# Stats
+stat.damage	Damage	
+stat.cooldown	Cooldown	
+stat.reach	Reach	
+stat.angle	Angle	
+stat.max_health	Max health	
+stat.move_speed	Move speed	
+stat.might	Damage	
+stat.pickup_radius	Pickup radius	
+stat.heal	Restores health	
+stat.gold	Run Gold	
+# Skills and passives
+skill.basic_attack	Sword Swing	
+passive.vitality	Vitality	
+passive.swiftness	Swiftness	
+passive.might	Might	
+passive.magnet	Magnet	

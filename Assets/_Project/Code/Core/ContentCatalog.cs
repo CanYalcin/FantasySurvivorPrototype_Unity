@@ -16,6 +16,11 @@ namespace Game.Core
         [SerializeField]
         private EnemyDefinition[] m_Enemies = new EnemyDefinition[0];
 
+        [SerializeField]
+        [Tooltip("The passives offered on level-up.")]
+        private PassiveDefinition[] m_Passives = new PassiveDefinition[0];
+
         public IReadOnlyList<EnemyDefinition> Enemies => m_Enemies;
+        public IReadOnlyList<PassiveDefinition> Passives => m_Passives;
     }
 }

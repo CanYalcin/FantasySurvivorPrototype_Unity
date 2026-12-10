@@ -104,6 +104,57 @@ namespace Game.Tests
         }
 
         [Test]
+        public void RaisingTheMaximumKeepsTheMissingAmount()
+        {
+            var health = new Health(100f);
+            health.ApplyDamage(40f, 0f);
+
+            health.SetMaximum(120f);
+
+            Assert.That(health.Current, Is.EqualTo(80f));
+            Assert.That(health.Maximum, Is.EqualTo(120f));
+        }
+
+        [Test]
+        public void RaisingTheMaximumCapsAtTheNewMaximum()
+        {
+            var health = new Health(100f);
+
+            health.SetMaximum(120f);
+
+            Assert.That(health.Current, Is.EqualTo(120f));
+        }
+
+        [Test]
+        public void LoweringTheMaximumCapsCurrent()
+        {
+            var health = new Health(100f);
+
+            health.SetMaximum(80f);
+
+            Assert.That(health.Current, Is.EqualTo(80f));
+            Assert.That(health.Maximum, Is.EqualTo(80f));
+        }
+
+        [Test]
+        public void RaisingTheMaximumDoesNotReviveTheDead()
+        {
+            var health = new Health(100f);
+            health.ApplyDamage(100f, 0f);
+
+            health.SetMaximum(120f);
+
+            Assert.That(health.IsDead, Is.True);
+            Assert.That(health.Current, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SetMaximumWithNonPositiveValueThrows()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Health(100f).SetMaximum(0f));
+        }
+
+        [Test]
         public void ResetRestoresFullHealthAndClearsDeath()
         {
             var health = new Health(10f);

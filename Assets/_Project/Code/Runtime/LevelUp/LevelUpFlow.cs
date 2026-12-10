@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using Game.Core;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// Runs the level-up flow (TECHNICAL_DESIGN.md, Sections 6 and 7.7): opens the choices for each pending level-up after
+    /// the frame's run checks, keeps the game paused with the <see cref="PauseReason.LevelUp"/> reason until a choice is
+    /// made, applies the choice, and offers the next pending level-up or closes.
+    /// </summary>
+    /// <remarks>Ticked by <see cref="StageRoot"/> after the run tick. A run end takes precedence: nothing opens once it ended.</remarks>
+    public sealed class LevelUpFlow
+    {
+        private readonly RunSession m_Run;
+        private readonly PauseController m_Pause;
+        private readonly PlayerStats m_Stats;
+        private readonly IReadOnlyList<PassiveDefinition> m_Pool;
+        private readonly EconomyConfig m_Economy;
+        private readonly Random m_Random;
+        private readonly List<LevelUpChoice> m_Choices = new List<LevelUpChoice>(LevelUpService.ChoiceCount);
+        private bool m_RerollUnused = true;
+
+        public LevelUpFlow(RunSession run, PauseController pause, Loadout loadout, PlayerStats stats,
+            IReadOnlyList<PassiveDefinition> pool, EconomyConfig economy, int seed)
+        {
+            m_Run = run ?? throw new ArgumentNullException(nameof(run));
+            m_Pause = pause ?? throw new ArgumentNullException(nameof(pause));
+            Loadout = loadout ?? throw new ArgumentNullException(nameof(loadout));
+            m_Stats = stats ?? throw new ArgumentNullException(nameof(stats));
+            m_Pool = pool ?? throw new ArgumentNullException(nameof(pool));
+            m_Economy = economy != null ? economy : throw new ArgumentNullException(nameof(economy));
+            m_Random = new Random(seed);
+
+            // The run starts with the character's skills (the basic attack) in the loadout.
+            IReadOnlyList<SkillInstance> skills = m_Run.Skills.Instances;
+            for (int i = 0; i < skills.Count; i++)
+                Loadout.AddSkill(skills[i].Definition, skills[i].Level);
+        }
+
+        public Loadout Loadout { get; }
+        public bool IsOpen { get; private set; }
+        public IReadOnlyList<LevelUpChoice> Choices => m_Choices;
+
+        /// <summary>The one free reroll, while it can still change the choices.</summary>
+        public bool CanReroll => IsOpen && LevelUpService.CanReroll(m_RerollUnused, m_Choices, LevelUpService.CountCandidates(Loadout, m_Pool));
+
+        /// <summary>Raised when a new set of choices is shown (opening, the next pending level-up, or a reroll).</summary>
+        public event Action ChoicesChanged;
+
+        public event Action Closed;
+
+        public void Tick()
+        {
+            if (m_Run.Controller.Phase != RunPhase.Playing)
+            {
+                if (IsOpen)
+                    Close();
+                return;
+            }
+
+            if (!IsOpen && m_Run.Progress.PendingLevelUps > 0)
+            {
+                IsOpen = true;
+                m_Pause.Add(PauseReason.LevelUp);
+                ShowNextChoices();
+            }
+        }
+
+        public void Choose(int index)
+        {
+            if (!IsOpen || index < 0 || index >= m_Choices.Count)
+                return;
+
+            Apply(m_Choices[index]);
+            m_Run.Progress.ConsumeLevelUp();
+
+            if (m_Run.Progress.PendingLevelUps > 0 && m_Run.Controller.Phase == RunPhase.Playing)
+                ShowNextChoices();
+            else
+                Close();
+        }
+
+        public void Reroll()
+        {
+            if (!CanReroll)
+                return;
+
+            m_RerollUnused = false;
+            ShowNextChoices();
+        }
+
+        private void ShowNextChoices()
+        {
+            LevelUpService.Generate(Loadout, m_Pool, m_Random, m_Choices);
+            ChoicesChanged?.Invoke();
+        }
+
+        private void Apply(LevelUpChoice choice)
+        {
+            switch (choice.Kind)
+            {
+                case LevelUpChoiceKind.UpgradeSkill:
+                    LevelUpService.Apply(Loadout, choice);
+                    IReadOnlyList<SkillInstance> skills = m_Run.Skills.Instances;
+                    for (int i = 0; i < skills.Count; i++)
+                    {
+                        if (skills[i].Definition == choice.Skill)
+                            skills[i].Level = choice.ToLevel;
+                    }
+                    break;
+                case LevelUpChoiceKind.NewPassive:
+                case LevelUpChoiceKind.UpgradePassive:
+                    LevelUpService.Apply(Loadout, choice);
+                    m_Stats.SetPassiveLevel(choice.Passive, choice.ToLevel);
+                    break;
+                case LevelUpChoiceKind.Heal:
+                    m_Run.PlayerHealth.Heal(m_Run.PlayerHealth.Maximum * m_Economy.HealFraction);
+                    break;
+                case LevelUpChoiceKind.Gold:
+                    m_Run.Progress.AddRunGold(m_Economy.FallbackGold);
+                    break;
+            }
+        }
+
+        private void Close()
+        {
+            IsOpen = false;
+            m_Choices.Clear();
+            m_Pause.Remove(PauseReason.LevelUp);
+            Closed?.Invoke();
+        }
+    }
+}

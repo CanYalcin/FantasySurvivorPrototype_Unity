@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game.Core
@@ -14,5 +15,11 @@ namespace Game.Core
     {
         /// <summary>Returns a new state object for one skill instance. Never returns a shared instance.</summary>
         public abstract SkillBehaviourState CreateState();
+
+        /// <summary>The stat lines of a level, for level-up cards (up to five). Damage is shown without passives.</summary>
+        public virtual void DescribeLevel(int level, List<StatLine> lines)
+        {
+            lines.Clear();
+        }
     }
 }

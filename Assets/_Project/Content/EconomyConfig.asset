@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.EconomyConfig
   m_XpBase: 5
   m_XpGrowth: 3
+  m_HealFraction: 0.2
+  m_FallbackGold: 25

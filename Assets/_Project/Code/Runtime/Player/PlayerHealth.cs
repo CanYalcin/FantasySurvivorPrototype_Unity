@@ -51,6 +51,19 @@ namespace Game.Runtime
         public bool IsInvulnerable { get; set; }
 #endif
 
+        /// <summary>Changes the maximum health (passives); raising it raises current health by the same amount.</summary>
+        public void SetMaximum(float maximum)
+        {
+            if (Mathf.Approximately(maximum, Pool.Maximum))
+                return;
+
+            Pool.SetMaximum(maximum);
+            HealthChanged?.Invoke(Pool.Current, Pool.Maximum);
+        }
+
+        /// <summary>The configured base maximum health, before passives.</summary>
+        public float BaseMaximum => m_MaxHealth;
+
         /// <summary>Regenerates health. Called by RunSession after player movement.</summary>
         public void Tick(float deltaTime)
         {
