@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Game.Core;
 using Game.Runtime;
@@ -8,8 +10,9 @@ using UnityEngine.SceneManagement;
 namespace Game.DevTools
 {
     /// <summary>
-    /// Development-only overlay: frame-rate readout, runtime orientation switch, enemy test spawning, player health
-    /// controls, a read-only basic attack reading, and XP and pickup controls (TECHNICAL_DESIGN.md, Section 15).
+    /// Development-only overlay (TECHNICAL_DESIGN.md, Section 15): a frame-rate readout and, when expanded, tabs for
+    /// General (orientation, restart), Player (health controls), Enemies (spawning), Progress (XP, levels, loadout,
+    /// basic attack) and Pickups (spawning, counts).
     /// </summary>
     /// <remarks>
     /// Compiled only when GAME_DEVTOOLS is defined (the Android – Dev build profile). It creates itself at startup,
@@ -18,7 +21,8 @@ namespace Game.DevTools
     /// It starts collapsed to a small FPS box in the top-right corner of the safe area, so it never covers the HUD;
     /// tapping the box opens the panel there, and its close button collapses it again.
     /// The frame-rate reading is averaged over a short window of unscaled time and rebuilt once per window.
-    /// The enemy and player rows appear only while a Stage scene with a running <see cref="RunSession"/> is loaded.
+    /// Only the selected tab's rows are drawn, so the panel stays small. Run tabs appear only while a Stage scene with a
+    /// running <see cref="RunSession"/> is loaded. Taps reach only the elements drawn in the last repaint.
     /// As a development tool root, it reads the content catalog from <see cref="App.Services"/>.
     /// </remarks>
     public sealed class DevToolsOverlay : MonoBehaviour
@@ -66,6 +70,16 @@ namespace Game.DevTools
         private static readonly GUIContent s_WidestAttack = new GUIContent("Attack 000  0.00 s  reach 0.0  000°");
         private static readonly GUIContent s_AddXpLabel = new GUIContent("+XP 10");
         private static readonly GUIContent s_SpawnPickupsLabel = new GUIContent("Spawn 50 pickups");
+        private static readonly GUIContent s_AddLevelLabel = new GUIContent("+1 Level");
+        private static readonly GUIContent s_WidestLoadout = new GUIContent("basic_attack 5 · swiftness 5 · vitality 5");
+        private static readonly GUIContent[] s_TabLabels =
+        {
+            new GUIContent("General"),
+            new GUIContent("Player"),
+            new GUIContent("Enemies"),
+            new GUIContent("Progress"),
+            new GUIContent("Pickups"),
+        };
         private static readonly GUIContent s_WidestProgress = new GUIContent("Lv 000  XP 0000/0000  pending 000");
         private static readonly GUIContent s_WidestPickups = new GUIContent("Pickups 0000  dropped 000000 XP");
         private static readonly Vector3[] s_Corners = new Vector3[4];
@@ -77,17 +91,10 @@ namespace Game.DevTools
         private readonly GUIContent m_AttackReading = new GUIContent("Attack --");
         private readonly GUIContent m_ProgressReading = new GUIContent("Lv --");
         private readonly GUIContent m_PickupReading = new GUIContent("Pickups --");
-        private readonly Rect[] m_OrientationRects = new Rect[3]; // IMGUI coordinates, from the last repaint
+        private readonly GUIContent m_LoadoutReading = new GUIContent("--");
+        private readonly List<Hit> m_Hits = new List<Hit>(24); // tappable elements drawn in the last repaint
+        private readonly System.Text.StringBuilder m_LoadoutBuilder = new System.Text.StringBuilder(64);
         private Rect m_CollapsedRect;
-        private Rect m_CloseRect;
-        private Rect m_SpawnRect;
-        private Rect m_ClearRect;
-        private Rect m_HurtRect;
-        private Rect m_HealRect;
-        private Rect m_InvulnerableRect;
-        private Rect m_RestartRect;
-        private Rect m_AddXpRect;
-        private Rect m_SpawnPickupsRect;
         private int m_FramesInWindow;
         private float m_UnscaledTimeInWindow;
         private int m_ShownEnemyCount = -1;
@@ -102,6 +109,11 @@ namespace Game.DevTools
         private int m_ShownPickups = -1;
         private int m_ShownDropped = -1;
         private bool m_IsExpanded;
+        private int m_Tab; // index into s_TabLabels; kept across open and close
+        private Loadout m_WatchedLoadout;
+        private bool m_LoadoutDirty = true;
+        private float m_RowHeight;
+        private float m_TabWidth;
 
         private StageRoot m_StageRoot;
         private readonly System.Random m_SpawnRandom = new System.Random();
@@ -117,20 +129,6 @@ namespace Game.DevTools
         private float m_ShortWidth;
         private float m_CloseSize;
         private float m_EdgeMargin;
-        private float m_ButtonWidth;
-        private float m_SpawnWidth;
-        private float m_ClearWidth;
-        private float m_CountWidth;
-        private float m_HealthWidth;
-        private float m_HurtWidth;
-        private float m_HealWidth;
-        private float m_InvulnerableWidth;
-        private float m_RestartWidth;
-        private float m_AttackWidth;
-        private float m_AddXpWidth;
-        private float m_SpawnPickupsWidth;
-        private float m_ProgressWidth;
-        private float m_PickupsWidth;
         private float m_PanelWidth;
 
         /// <summary>The orientation last requested through the overlay; AutoRotation until a button is used.</summary>
@@ -180,8 +178,48 @@ namespace Game.DevTools
                 SceneManager.LoadScene(m_StageRoot.gameObject.scene.buildIndex);
         }
 
+        private readonly struct Hit
+        {
+            public Hit(Rect rect, Action action)
+            {
+                Rect = rect;
+                Action = action;
+            }
+
+            public Rect Rect { get; }
+            public Action Action { get; }
+        }
+
+        private Action m_Close, m_Restart, m_Spawn, m_Clear, m_Hurt, m_Heal, m_ToggleInvulnerable, m_AddXp, m_AddLevel, m_SpawnPickups;
+        private Action[] m_SelectTab;
+        private Action[] m_SelectOrientation;
+
         private void Awake()
         {
+            m_Close = () => m_IsExpanded = false;
+            m_Restart = RestartRun;
+            m_Spawn = () => SpawnTestEnemy();
+            m_Clear = ClearEnemies;
+            m_Hurt = () => m_StageRoot.Run.PlayerHealth.TakeDamage(k_HurtAmount);
+            m_Heal = () => m_StageRoot.Run.PlayerHealth.Heal(k_HealAmount);
+            m_ToggleInvulnerable = () => m_StageRoot.Run.PlayerHealth.IsInvulnerable = !m_StageRoot.Run.PlayerHealth.IsInvulnerable;
+            m_AddXp = () => m_StageRoot.Run.AddXp(k_XpAmount);
+            m_AddLevel = () => m_StageRoot.Run.AddXp(m_StageRoot.Run.Progress.XpToNextLevel - m_StageRoot.Run.Progress.Xp);
+            m_SpawnPickups = SpawnTestPickups;
+            m_SelectTab = new Action[s_TabLabels.Length];
+            for (int i = 0; i < m_SelectTab.Length; i++)
+            {
+                int tab = i;
+                m_SelectTab[i] = () => m_Tab = tab;
+            }
+
+            m_SelectOrientation = new Action[s_Orientations.Length];
+            for (int i = 0; i < m_SelectOrientation.Length; i++)
+            {
+                ScreenOrientation orientation = s_Orientations[i];
+                m_SelectOrientation[i] = () => RequestOrientation(orientation);
+            }
+
             // Skip IMGUI's layout pass; everything is positioned manually.
             useGUILayout = false;
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -241,41 +279,14 @@ namespace Game.DevTools
                 return;
             }
 
-            if (m_CloseRect.Contains(guiPosition))
+            for (int i = 0; i < m_Hits.Count; i++)
             {
-                m_IsExpanded = false;
-                return;
-            }
-
-            for (int i = 0; i < m_OrientationRects.Length; i++)
-            {
-                if (m_OrientationRects[i].Contains(guiPosition))
+                if (m_Hits[i].Rect.Contains(guiPosition))
                 {
-                    RequestOrientation(s_Orientations[i]);
+                    m_Hits[i].Action();
                     return;
                 }
             }
-
-            if (!HasRun())
-                return;
-
-            PlayerHealth health = m_StageRoot.Run.PlayerHealth;
-            if (m_SpawnRect.Contains(guiPosition))
-                SpawnTestEnemy();
-            else if (m_ClearRect.Contains(guiPosition))
-                ClearEnemies();
-            else if (m_HurtRect.Contains(guiPosition))
-                health.TakeDamage(k_HurtAmount);
-            else if (m_HealRect.Contains(guiPosition))
-                health.Heal(k_HealAmount);
-            else if (m_InvulnerableRect.Contains(guiPosition))
-                health.IsInvulnerable = !health.IsInvulnerable;
-            else if (m_RestartRect.Contains(guiPosition))
-                RestartRun();
-            else if (m_AddXpRect.Contains(guiPosition))
-                m_StageRoot.Run.AddXp(k_XpAmount);
-            else if (m_SpawnPickupsRect.Contains(guiPosition))
-                SpawnTestPickups();
         }
 
         private void UpdateFrameRate()
@@ -361,7 +372,43 @@ namespace Game.DevTools
                 m_ShownDropped = dropped;
                 m_PickupReading.text = string.Format(CultureInfo.InvariantCulture, "Pickups {0}  dropped {1} XP", count, dropped);
             }
+
+            UpdateLoadoutReading();
         }
+
+        private void UpdateLoadoutReading()
+        {
+            Loadout loadout = m_StageRoot.LevelUp != null ? m_StageRoot.LevelUp.Loadout : null;
+            if (loadout != m_WatchedLoadout)
+            {
+                if (m_WatchedLoadout != null)
+                    m_WatchedLoadout.Changed -= MarkLoadoutDirty;
+                m_WatchedLoadout = loadout;
+                if (loadout != null)
+                    loadout.Changed += MarkLoadoutDirty;
+                m_LoadoutDirty = true;
+            }
+
+            if (!m_LoadoutDirty || loadout == null)
+                return;
+
+            m_LoadoutDirty = false;
+            m_LoadoutBuilder.Clear();
+            for (int i = 0; i < loadout.Skills.Count; i++)
+                AppendLoadoutItem(loadout.Skills[i].Id, loadout.SkillLevel(loadout.Skills[i]));
+            for (int i = 0; i < loadout.Passives.Count; i++)
+                AppendLoadoutItem(loadout.Passives[i].Id, loadout.PassiveLevel(loadout.Passives[i]));
+            m_LoadoutReading.text = m_LoadoutBuilder.ToString();
+        }
+
+        private void AppendLoadoutItem(string id, int level)
+        {
+            if (m_LoadoutBuilder.Length > 0)
+                m_LoadoutBuilder.Append(" · ");
+            m_LoadoutBuilder.Append(id).Append(' ').Append(level);
+        }
+
+        private void MarkLoadoutDirty() => m_LoadoutDirty = true;
 
         // Values are tuned in the Inspector on the behaviour asset; the text is rebuilt only when they change.
         private void UpdateAttackReading()
@@ -393,6 +440,7 @@ namespace Game.DevTools
                 return;
 
             EnsureStyle();
+            m_Hits.Clear();
 
             // IMGUI's origin is the top-left corner; Screen.safeArea's origin is the bottom-left.
             Rect safeArea = Screen.safeArea;
@@ -411,7 +459,6 @@ namespace Game.DevTools
 
             if (!m_IsExpanded)
             {
-                ClearPanelRects();
                 m_CollapsedRect = new Rect(right - m_ShortWidth, y, m_ShortWidth, m_CloseSize);
                 GUI.Label(m_CollapsedRect, m_ShortContent, m_CenteredStyle);
                 return;
@@ -420,81 +467,81 @@ namespace Game.DevTools
             m_CollapsedRect = default;
             float x = right - m_PanelWidth;
 
+            // Header: frame rate and the close button.
             GUI.Label(new Rect(x, y, m_BoxSize.x, m_BoxSize.y), m_Content, m_Style);
-            m_CloseRect = new Rect(right - m_CloseSize, y, m_CloseSize, m_CloseSize);
-            GUI.Label(m_CloseRect, s_CloseLabel, m_CenteredStyle);
+            Button(new Rect(right - m_CloseSize, y, m_CloseSize, m_CloseSize), s_CloseLabel, m_Close, m_CenteredStyle);
+            y += m_CloseSize + k_Margin;
+
+            // Tab strip. Run tabs need a running Stage; without one only General is shown.
+            int tabCount = HasRun() ? s_TabLabels.Length : 1;
+            if (!HasRun())
+                m_Tab = 0;
+            for (int i = 0; i < tabCount; i++)
+            {
+                var rect = new Rect(x + i * (m_TabWidth + k_Margin), y, m_TabWidth, m_CloseSize);
+                Button(rect, s_TabLabels[i], m_SelectTab[i], i == m_Tab ? m_SelectedStyle : m_CenteredStyle);
+            }
 
             y += m_CloseSize + k_Margin;
-            for (int i = 0; i < s_OrientationLabels.Length; i++)
+            float cursor = x;
+            switch (m_Tab)
             {
-                var rect = new Rect(x + i * (m_ButtonWidth + k_Margin), y, m_ButtonWidth, m_BoxSize.y);
-                m_OrientationRects[i] = rect;
-                GUI.Label(rect, s_OrientationLabels[i], s_Orientations[i] == RequestedOrientation ? m_SelectedStyle : m_Style);
+                case 0:
+                    for (int i = 0; i < s_OrientationLabels.Length; i++)
+                        cursor = Button(Place(ref cursor, y, s_OrientationLabels[i]), s_OrientationLabels[i], m_SelectOrientation[i],
+                            s_Orientations[i] == RequestedOrientation ? m_SelectedStyle : m_Style);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    Button(Place(ref cursor, y, s_RestartLabel), s_RestartLabel, m_Restart, m_Style);
+                    break;
+                case 1:
+                    Label(Place(ref cursor, y, s_WidestHealth), m_HealthReading);
+                    Button(Place(ref cursor, y, s_HurtLabel), s_HurtLabel, m_Hurt, m_Style);
+                    Button(Place(ref cursor, y, s_HealLabel), s_HealLabel, m_Heal, m_Style);
+                    Button(Place(ref cursor, y, s_InvulnerableLabel), s_InvulnerableLabel, m_ToggleInvulnerable,
+                        m_StageRoot.Run.PlayerHealth.IsInvulnerable ? m_SelectedStyle : m_Style);
+                    break;
+                case 2:
+                    Button(Place(ref cursor, y, s_SpawnLabel), s_SpawnLabel, m_Spawn, m_Style);
+                    Button(Place(ref cursor, y, s_ClearLabel), s_ClearLabel, m_Clear, m_Style);
+                    Label(Place(ref cursor, y, s_WidestCount), m_EnemyCount);
+                    break;
+                case 3:
+                    Label(Place(ref cursor, y, s_WidestProgress), m_ProgressReading);
+                    Button(Place(ref cursor, y, s_AddXpLabel), s_AddXpLabel, m_AddXp, m_Style);
+                    Button(Place(ref cursor, y, s_AddLevelLabel), s_AddLevelLabel, m_AddLevel, m_Style);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    Label(Place(ref cursor, y, s_WidestLoadout), m_LoadoutReading);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    Label(Place(ref cursor, y, s_WidestAttack), m_AttackReading);
+                    break;
+                case 4:
+                    Label(Place(ref cursor, y, s_WidestPickups), m_PickupReading);
+                    Button(Place(ref cursor, y, s_SpawnPickupsLabel), s_SpawnPickupsLabel, m_SpawnPickups, m_Style);
+                    break;
             }
-
-            if (!HasRun())
-            {
-                ClearRunRects();
-                return;
-            }
-
-            float rowHeight = m_BoxSize.y * k_RowHeightScale;
-
-            y += m_BoxSize.y + k_Margin;
-            m_SpawnRect = new Rect(x, y, m_SpawnWidth, rowHeight);
-            m_ClearRect = new Rect(m_SpawnRect.xMax + k_Margin, y, m_ClearWidth, rowHeight);
-            GUI.Label(m_SpawnRect, s_SpawnLabel, m_Style);
-            GUI.Label(m_ClearRect, s_ClearLabel, m_Style);
-            GUI.Label(new Rect(m_ClearRect.xMax + k_Margin, y, m_CountWidth, rowHeight), m_EnemyCount, m_Style);
-
-            y += rowHeight + k_Margin;
-            var healthRect = new Rect(x, y, m_HealthWidth, rowHeight);
-            m_HurtRect = new Rect(healthRect.xMax + k_Margin, y, m_HurtWidth, rowHeight);
-            m_HealRect = new Rect(m_HurtRect.xMax + k_Margin, y, m_HealWidth, rowHeight);
-            m_InvulnerableRect = new Rect(m_HealRect.xMax + k_Margin, y, m_InvulnerableWidth, rowHeight);
-            m_RestartRect = new Rect(m_InvulnerableRect.xMax + k_Margin, y, m_RestartWidth, rowHeight);
-            GUI.Label(healthRect, m_HealthReading, m_Style);
-            GUI.Label(m_HurtRect, s_HurtLabel, m_Style);
-            GUI.Label(m_HealRect, s_HealLabel, m_Style);
-            GUI.Label(m_InvulnerableRect, s_InvulnerableLabel, m_StageRoot.Run.PlayerHealth.IsInvulnerable ? m_SelectedStyle : m_Style);
-            GUI.Label(m_RestartRect, s_RestartLabel, m_Style);
-
-            y += rowHeight + k_Margin;
-            var progressRect = new Rect(x, y, m_ProgressWidth, rowHeight);
-            m_AddXpRect = new Rect(progressRect.xMax + k_Margin, y, m_AddXpWidth, rowHeight);
-            GUI.Label(progressRect, m_ProgressReading, m_Style);
-            GUI.Label(m_AddXpRect, s_AddXpLabel, m_Style);
-
-            y += rowHeight + k_Margin;
-            var pickupRect = new Rect(x, y, m_PickupsWidth, rowHeight);
-            m_SpawnPickupsRect = new Rect(pickupRect.xMax + k_Margin, y, m_SpawnPickupsWidth, rowHeight);
-            GUI.Label(pickupRect, m_PickupReading, m_Style);
-            GUI.Label(m_SpawnPickupsRect, s_SpawnPickupsLabel, m_Style);
-
-            y += rowHeight + k_Margin;
-            GUI.Label(new Rect(x, y, m_AttackWidth, m_BoxSize.y), m_AttackReading, m_Style);
         }
 
-        // Hidden elements must not react to taps.
-        private void ClearPanelRects()
+        // The next element's rect in the current row, sized for the given (widest) content; advances the cursor.
+        private Rect Place(ref float cursor, float y, GUIContent sizing)
         {
-            m_CloseRect = default;
-            for (int i = 0; i < m_OrientationRects.Length; i++)
-                m_OrientationRects[i] = default;
-
-            ClearRunRects();
+            var rect = new Rect(cursor, y, m_Style.CalcSize(sizing).x, m_RowHeight);
+            cursor = rect.xMax + k_Margin;
+            return rect;
         }
 
-        private void ClearRunRects()
+        private float Button(Rect rect, GUIContent label, Action action, GUIStyle style)
         {
-            m_SpawnRect = default;
-            m_ClearRect = default;
-            m_HurtRect = default;
-            m_HealRect = default;
-            m_InvulnerableRect = default;
-            m_RestartRect = default;
-            m_AddXpRect = default;
-            m_SpawnPickupsRect = default;
+            GUI.Label(rect, label, style);
+            m_Hits.Add(new Hit(rect, action));
+            return rect.xMax + k_Margin;
+        }
+
+        private void Label(Rect rect, GUIContent content)
+        {
+            GUI.Label(rect, content, m_Style);
         }
 
         private bool HasRun()
@@ -533,6 +580,22 @@ namespace Game.DevTools
             return run.World.FindSpawnPoint(rect, k_SpawnMarginWorldUnits, radius, m_SpawnRandom);
         }
 
+        private float Widest(GUIContent[] contents)
+        {
+            float widest = 0f;
+            foreach (GUIContent content in contents)
+                widest = Mathf.Max(widest, m_Style.CalcSize(content).x);
+            return widest;
+        }
+
+        private float RowWidth(params GUIContent[] contents)
+        {
+            float width = -k_Margin;
+            foreach (GUIContent content in contents)
+                width += m_Style.CalcSize(content).x + k_Margin;
+            return width;
+        }
+
         private void EnsureStyle()
         {
             int shortSide = Mathf.Min(Screen.width, Screen.height);
@@ -566,33 +629,17 @@ namespace Game.DevTools
             m_EdgeMargin = SafeAreaFitter.MarginInCanvasUnits(k_EdgeMarginDp, Screen.dpi, 1f);
             m_CloseSize = Mathf.Max(SafeAreaFitter.MarginInCanvasUnits(k_MinTouchDp, Screen.dpi, 1f), m_BoxSize.y);
             m_ShortWidth = Mathf.Max(m_Style.CalcSize(s_WidestShortReading).x, m_CloseSize);
-            m_ButtonWidth = 0f;
-            foreach (GUIContent label in s_OrientationLabels)
-                m_ButtonWidth = Mathf.Max(m_ButtonWidth, m_Style.CalcSize(label).x);
+            m_RowHeight = m_BoxSize.y * k_RowHeightScale;
+            m_TabWidth = Mathf.Max(m_CloseSize, Widest(s_TabLabels));
 
-            m_SpawnWidth = m_Style.CalcSize(s_SpawnLabel).x;
-            m_ClearWidth = m_Style.CalcSize(s_ClearLabel).x;
-            m_CountWidth = m_Style.CalcSize(s_WidestCount).x;
-            m_HealthWidth = m_Style.CalcSize(s_WidestHealth).x;
-            m_HurtWidth = m_Style.CalcSize(s_HurtLabel).x;
-            m_HealWidth = m_Style.CalcSize(s_HealLabel).x;
-            m_InvulnerableWidth = m_Style.CalcSize(s_InvulnerableLabel).x;
-            m_RestartWidth = m_Style.CalcSize(s_RestartLabel).x;
-            m_AttackWidth = m_Style.CalcSize(s_WidestAttack).x;
-            m_AddXpWidth = m_Style.CalcSize(s_AddXpLabel).x;
-            m_SpawnPickupsWidth = m_Style.CalcSize(s_SpawnPickupsLabel).x;
-            m_ProgressWidth = m_Style.CalcSize(s_WidestProgress).x;
-            m_PickupsWidth = m_Style.CalcSize(s_WidestPickups).x;
-
-            // The panel is as wide as its widest row; it is right-aligned to the safe area.
-            float readingRow = m_BoxSize.x + k_Margin + m_CloseSize;
-            float orientationRow = s_OrientationLabels.Length * (m_ButtonWidth + k_Margin) - k_Margin;
-            float enemyRow = m_SpawnWidth + m_ClearWidth + m_CountWidth + 2f * k_Margin;
-            float playerRow = m_HealthWidth + m_HurtWidth + m_HealWidth + m_InvulnerableWidth + m_RestartWidth + 4f * k_Margin;
-            float progressRow = m_ProgressWidth + k_Margin + m_AddXpWidth;
-            float pickupRow = m_PickupsWidth + k_Margin + m_SpawnPickupsWidth;
-            m_PanelWidth = Mathf.Max(Mathf.Max(Mathf.Max(readingRow, orientationRow), Mathf.Max(enemyRow, playerRow)),
-                Mathf.Max(m_AttackWidth, Mathf.Max(progressRow, pickupRow)));
+            // The panel is as wide as its widest row across all tabs; it is right-aligned to the safe area.
+            m_PanelWidth = Mathf.Max(
+                Mathf.Max(m_BoxSize.x + k_Margin + m_CloseSize, s_TabLabels.Length * (m_TabWidth + k_Margin) - k_Margin),
+                Mathf.Max(RowWidth(s_OrientationLabels),
+                    Mathf.Max(RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel),
+                        Mathf.Max(RowWidth(s_SpawnLabel, s_ClearLabel, s_WidestCount),
+                            Mathf.Max(RowWidth(s_WidestProgress, s_AddXpLabel, s_AddLevelLabel),
+                                Mathf.Max(RowWidth(s_WidestLoadout), Mathf.Max(RowWidth(s_WidestAttack), RowWidth(s_WidestPickups, s_SpawnPickupsLabel))))))));
 
             m_StyledForShortSide = shortSide;
         }
