@@ -737,6 +737,9 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Developer overlay works while paused | Pause slice (design review) | If the overlay grows tools that should respect pause | IMGUI is not blocked by the pause screen; actions take effect on the first tick after Resume. Accepted for Dev builds |
 | Pause screen text is not localized | Pause slice (design) | Phase 3 (`LocalizationService`) | "Paused" and "Resume" become text keys |
 | `RunTimer` exposes `SetBossTime` and `Refresh` publicly | Pause slice (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Narrow them to internal then |
+| `StageRoot.OnAppAway` guards on `Run`, not `Pause` | Pause slice (deferred minor) | Next edit of `StageRoot` | If a HUD `Initialize` throws between creating the run and the pause controller, focus changes throw. Guard on `Pause` or create it first |
+| `PauseController` hard-codes three reasons | Pause slice (deferred minor) | When a fourth pause reason is added | `IsPaused` ORs three flags; switch to a bitmask so new reasons count |
+| HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
 | A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
 | Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |
