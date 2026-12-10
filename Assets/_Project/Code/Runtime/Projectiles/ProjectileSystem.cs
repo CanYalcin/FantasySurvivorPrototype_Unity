@@ -73,7 +73,7 @@ namespace Game.Runtime
         /// <summary>Returns true when the projectile is spent.</summary>
         private bool Advance(Projectile projectile, EnemySystem enemies, float runTime, float deltaTime)
         {
-            ref readonly ProjectileSpec spec = ref projectile.Spec;
+            ProjectileSpec spec = projectile.Spec;
             float speed = spec.Velocity.magnitude;
             float travel = Mathf.Min(speed * deltaTime, spec.Range - projectile.Travelled);
             Vector2 start = projectile.Position;
@@ -144,7 +144,7 @@ namespace Game.Runtime
 
         private void Explode(Projectile projectile, EnemySystem enemies, Vector2 impact, float runTime)
         {
-            ref readonly ProjectileSpec spec = ref projectile.Spec;
+            ProjectileSpec spec = projectile.Spec;
             float radiusSqr = spec.ExplosionRadius * spec.ExplosionRadius;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)

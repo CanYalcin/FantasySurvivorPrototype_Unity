@@ -23,8 +23,17 @@ stat.might	Damage
 stat.pickup_radius	Pickup radius	
 stat.heal	Restores health	
 stat.gold	Run Gold	
+stat.projectiles	Projectiles	
+stat.burn	Burn	
+stat.slow	Slow	
+stat.pierce	Pierce	
+stat.range	Range	
+stat.explosion	Explosion	
 # Skills and passives
 skill.basic_attack	Sword Swing	
+skill.fireball	Fireball	
+skill.icicle_shard	Icicle Shard	
+skill.gale_blade	Gale Blade	
 passive.vitality	Vitality	
 passive.swiftness	Swiftness	
 passive.might	Might	

@@ -17,7 +17,10 @@ namespace Game.Runtime
         private Transform m_Transform;
         private Vector2 m_Position;
 
-        internal ProjectileSpec Spec;
+        private ProjectileSpec m_Spec;
+        /// <summary>What it was fired with.</summary>
+        public ProjectileSpec Spec => m_Spec;
+
         internal float Travelled;
         internal int Hits;
 
@@ -43,7 +46,7 @@ namespace Game.Runtime
             if (m_Renderer == null)
                 m_Renderer = GetComponent<SpriteRenderer>();
 
-            Spec = spec;
+            m_Spec = spec;
             Travelled = 0f;
             Hits = 0;
             HitEnemies.Clear();
@@ -62,7 +65,7 @@ namespace Game.Runtime
 
         internal void ResetForPool()
         {
-            Spec = default;
+            m_Spec = default;
             HitEnemies.Clear();
             if (m_Renderer != null)
                 m_Renderer.sprite = null;
