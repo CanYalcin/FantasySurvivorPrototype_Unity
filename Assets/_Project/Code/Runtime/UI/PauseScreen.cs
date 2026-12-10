@@ -6,7 +6,7 @@ namespace Game.Runtime
     /// The pause screen: shown while the pause menu reason is active (GAME_DESIGN_OVERVIEW.md, Pause menu;
     /// TECHNICAL_DESIGN.md, Section 6). Resume only for now; Settings and Abandon Run arrive in phases 6 and 4.
     /// </summary>
-    /// <remarks>Its text is not localized yet (phase 3). Buttons work at <c>Time.timeScale</c> 0.</remarks>
+    /// <remarks>Its texts come from the localization table. Buttons work at <c>Time.timeScale</c> 0.</remarks>
     [DisallowMultipleComponent]
     public sealed class PauseScreen : MonoBehaviour
     {
@@ -16,9 +16,13 @@ namespace Game.Runtime
 
         private PauseController m_Pause;
 
-        public void Initialize(PauseController pause)
+        public void Initialize(PauseController pause, LocalizationService localization = null)
         {
             m_Pause = pause;
+            if (localization != null)
+                foreach (LocalizedText text in GetComponentsInChildren<LocalizedText>(true))
+                    text.Initialize(localization);
+
             m_Pause.Changed += Refresh;
             Refresh();
         }

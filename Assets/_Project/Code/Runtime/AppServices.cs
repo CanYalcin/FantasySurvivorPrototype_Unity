@@ -13,13 +13,17 @@ namespace Game.Runtime
     /// </remarks>
     public sealed class AppServices
     {
-        public AppServices(ContentCatalog contentCatalog)
+        public AppServices(ContentCatalog contentCatalog, LocalizationService localization)
         {
             if (contentCatalog == null)
                 throw new ArgumentNullException(nameof(contentCatalog));
 
             ContentCatalog = contentCatalog;
+            Localization = localization ?? throw new ArgumentNullException(nameof(localization));
         }
+
+        /// <summary>Player-facing text by key; roots pass it to screens (TECHNICAL_DESIGN.md, Section 12).</summary>
+        public LocalizationService Localization { get; }
 
         /// <summary>
         /// Authored, read-only game content. This is an asset reference, not a service:

@@ -45,3 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.AppRoot
   m_ContentCatalog: {fileID: 11400000, guid: bba346122de8e0b4aa5338dda6638e05, type: 2}
+  m_StringTable: {fileID: 4900000, guid: bc7dea6aa01d36a48b087f55f8850d72, type: 3}

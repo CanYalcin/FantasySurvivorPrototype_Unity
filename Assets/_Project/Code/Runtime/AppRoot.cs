@@ -24,6 +24,10 @@ namespace Game.Runtime
         [SerializeField]
         private ContentCatalog m_ContentCatalog;
 
+        [SerializeField]
+        [Tooltip("The tab-separated text table (key, English, Turkish).")]
+        private TextAsset m_StringTable;
+
         // The context this instance created; null for a duplicate or a failed initialization.
         private AppServices m_Services;
 
@@ -58,10 +62,10 @@ namespace Game.Runtime
                 return;
             }
 
-            if (m_ContentCatalog == null)
+            if (m_ContentCatalog == null || m_StringTable == null)
             {
                 Debug.LogError(
-                    "[AppRoot] Initialization failed: the ContentCatalog reference on the AppRoot prefab is not assigned. " +
+                    "[AppRoot] Initialization failed: the ContentCatalog or string table reference on the AppRoot prefab is not assigned. " +
                     "The application is not initialized.", this);
                 Destroy(gameObject);
                 return;
@@ -71,7 +75,7 @@ namespace Game.Runtime
             Application.targetFrameRate = k_TargetFrameRate;
 
             // Application services are created here, in the agreed order, as they are implemented (Section 4).
-            m_Services = new AppServices(m_ContentCatalog);
+            m_Services = new AppServices(m_ContentCatalog, new LocalizationService(LocalizationTable.Parse(m_StringTable.text)));
             App.Initialize(m_Services);
         }
 

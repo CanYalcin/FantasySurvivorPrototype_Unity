@@ -135,14 +135,15 @@ namespace Game.Runtime
             m_HealthBar.Initialize(m_PlayerHealth);
             m_XpBar.Initialize(Run.Progress);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
-            m_DefeatOverlay.Initialize(Run.Controller);
+            LocalizationService localization = App.Services.Localization;
+            m_DefeatOverlay.Initialize(Run.Controller, localization);
             m_MeleeArcView.Initialize(basicAttack);
 
             Pause = new PauseController();
             Pause.PausedChanged += paused => Time.timeScale = paused ? 0f : 1f;
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
             m_PauseButton.Initialize(Pause, Run.Controller);
-            m_PauseScreen.Initialize(Pause);
+            m_PauseScreen.Initialize(Pause, localization);
         }
 
         private void Update()

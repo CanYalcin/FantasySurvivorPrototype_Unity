@@ -4,7 +4,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Temporary placeholder shown when the run ends in defeat (TECHNICAL_DESIGN.md, Section 6). The Results screen
-    /// replaces it in phase 4; its text is not localized.
+    /// replaces it in phase 4; its text comes from the localization table.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DefeatOverlay : MonoBehaviour
@@ -15,9 +15,13 @@ namespace Game.Runtime
 
         private RunController m_Controller;
 
-        public void Initialize(RunController controller)
+        public void Initialize(RunController controller, LocalizationService localization = null)
         {
             m_Controller = controller;
+            if (localization != null)
+                foreach (LocalizedText text in GetComponentsInChildren<LocalizedText>(true))
+                    text.Initialize(localization);
+
             m_Controller.Ended += OnEnded;
         }
 

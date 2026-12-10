@@ -1347,6 +1347,7 @@ GameObject:
   - component: {fileID: 697839569}
   - component: {fileID: 697839571}
   - component: {fileID: 697839570}
+  - component: {fileID: 697839572}
   m_Layer: 0
   m_Name: Title
   m_TagString: Untagged
@@ -1473,6 +1474,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 697839568}
   m_CullTransparentMesh: 1
+--- !u!114 &697839572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697839568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37d7c325910a6e44a319a73ad60c34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.LocalizedText
+  m_Text: {fileID: 697839570}
+  m_Key: pause.title
 --- !u!1 &770078250
 GameObject:
   m_ObjectHideFlags: 0
@@ -2156,6 +2171,7 @@ GameObject:
   - component: {fileID: 1429413344}
   - component: {fileID: 1429413346}
   - component: {fileID: 1429413345}
+  - component: {fileID: 1429413347}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -2282,6 +2298,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1429413343}
   m_CullTransparentMesh: 1
+--- !u!114 &1429413347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429413343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37d7c325910a6e44a319a73ad60c34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.LocalizedText
+  m_Text: {fileID: 1429413345}
+  m_Key: pause.resume
 --- !u!1 &1525017796
 GameObject:
   m_ObjectHideFlags: 0
@@ -2754,6 +2784,7 @@ GameObject:
   - component: {fileID: 1673029942}
   - component: {fileID: 1673029944}
   - component: {fileID: 1673029945}
+  - component: {fileID: 1673029946}
   m_Layer: 5
   m_Name: DefeatedText
   m_TagString: Untagged
@@ -2880,6 +2911,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1673029946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1673029941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37d7c325910a6e44a319a73ad60c34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.LocalizedText
+  m_Text: {fileID: 1673029945}
+  m_Key: defeat.title
 --- !u!1 &1701848339
 GameObject:
   m_ObjectHideFlags: 0
