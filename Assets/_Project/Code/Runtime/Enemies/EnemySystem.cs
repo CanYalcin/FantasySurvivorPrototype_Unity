@@ -90,6 +90,29 @@ namespace Game.Runtime
             return enemy.TakeDamage(damage, runTime);
         }
 
+        /// <summary>Burns an enemy (TECHNICAL_DESIGN.md, Section 7.6); re-burning refreshes it without stacking.</summary>
+        public void ApplyBurn(Enemy enemy, float damagePerSecond, float duration, float runTime)
+        {
+            if (CanTakeStatus(enemy))
+                enemy.ApplyBurn(damagePerSecond, duration, runTime);
+        }
+
+        /// <summary>Slows an enemy by <paramref name="factor"/> of its speed; the strongest active slow applies.</summary>
+        public void ApplySlow(Enemy enemy, float factor, float duration, float runTime)
+        {
+            if (CanTakeStatus(enemy))
+                enemy.ApplySlow(factor, duration, runTime);
+        }
+
+        /// <summary>Stuns an enemy: it neither moves nor deals contact damage.</summary>
+        public void ApplyStun(Enemy enemy, float duration, float runTime)
+        {
+            if (CanTakeStatus(enemy))
+                enemy.ApplyStun(duration, runTime);
+        }
+
+        private static bool CanTakeStatus(Enemy enemy) => enemy != null && enemy.IsActive && !enemy.IsDespawnPending && !enemy.IsDead;
+
         /// <summary>
         /// Removes every dead enemy (tick step 7, TECHNICAL_DESIGN.md Section 6). Deaths are resolved here rather than
         /// at the killing hit, so no system changes the registry while another iterates it.
