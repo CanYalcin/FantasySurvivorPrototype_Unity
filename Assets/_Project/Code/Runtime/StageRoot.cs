@@ -164,7 +164,7 @@ namespace Game.Runtime
 
             Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius);
             Stats.Changed += ApplyStats;
-            LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, App.Services.ContentCatalog.Passives, m_Economy,
+            LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, App.Services.ContentCatalog.Skills, App.Services.ContentCatalog.Passives, m_Economy,
                 System.Environment.TickCount);
             m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);
             m_RunGoldCounter.Initialize(Run.Progress);

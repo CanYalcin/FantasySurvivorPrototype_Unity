@@ -13,6 +13,8 @@ namespace Game.Tests
         private List<PassiveDefinition> m_Pool;
         private Loadout m_Loadout;
         private readonly List<LevelUpChoice> m_Choices = new List<LevelUpChoice>();
+        private readonly List<SkillDefinition> m_NoSkills = new List<SkillDefinition>();
+        private readonly List<SkillDefinition> m_Skills = new List<SkillDefinition>();
 
         [SetUp]
         public void SetUp()
@@ -32,6 +34,62 @@ namespace Game.Tests
             Object.DestroyImmediate(m_BasicAttack);
             foreach (PassiveDefinition p in m_Pool)
                 Object.DestroyImmediate(p);
+            foreach (SkillDefinition s in m_Skills)
+                Object.DestroyImmediate(s);
+            m_Skills.Clear();
+        }
+
+        private SkillDefinition NewSkill()
+        {
+            var skill = ScriptableObject.CreateInstance<SkillDefinition>();
+            m_Skills.Add(skill);
+            return skill;
+        }
+
+        [Test]
+        public void OffersNewSkillsWhileASkillSlotIsFree()
+        {
+            var pool = new List<SkillDefinition> { NewSkill(), NewSkill(), NewSkill() };
+            var offered = new HashSet<SkillDefinition>();
+            for (int seed = 0; seed < 50; seed++)
+            {
+                LevelUpService.Generate(m_Loadout, pool, new List<PassiveDefinition>(), new System.Random(seed), m_Choices);
+                foreach (LevelUpChoice choice in m_Choices.Where(c => c.Kind == LevelUpChoiceKind.NewSkill))
+                {
+                    Assert.That(choice.FromLevel, Is.EqualTo(0));
+                    Assert.That(choice.ToLevel, Is.EqualTo(1));
+                    offered.Add(choice.Skill);
+                }
+            }
+
+            Assert.That(offered, Is.EquivalentTo(pool));
+            Assert.That(LevelUpService.CountCandidates(m_Loadout, pool, new List<PassiveDefinition>()), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void NoNewSkillWhenSkillSlotsAreFull()
+        {
+            for (int i = 0; i < 3; i++)
+                m_Loadout.AddSkill(NewSkill());
+            var pool = new List<SkillDefinition> { NewSkill() };
+
+            for (int seed = 0; seed < 50; seed++)
+            {
+                LevelUpService.Generate(m_Loadout, pool, m_Pool, new System.Random(seed), m_Choices);
+                Assert.That(m_Choices.Any(c => c.Kind == LevelUpChoiceKind.NewSkill), Is.False);
+            }
+
+            Assert.That(LevelUpService.CountCandidates(m_Loadout, pool, new List<PassiveDefinition>()), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void ApplyingANewSkillAddsItAtLevelOne()
+        {
+            SkillDefinition skill = NewSkill();
+            LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.NewSkill, skill, 0, 1));
+
+            Assert.That(m_Loadout.Skills, Does.Contain(skill));
+            Assert.That(m_Loadout.SkillLevel(skill), Is.EqualTo(1));
         }
 
         private void MaxOut(PassiveDefinition passive)
@@ -54,7 +112,7 @@ namespace Game.Tests
         [Test]
         public void OffersThreeDistinctChoices()
         {
-            LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(1), m_Choices);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(1), m_Choices);
 
             Assert.That(m_Choices.Count, Is.EqualTo(3));
             Assert.That(m_Choices.Select(c => c.Definition).Distinct().Count(), Is.EqualTo(3));
@@ -66,7 +124,7 @@ namespace Game.Tests
             MaxBasicAttack();
             for (int seed = 0; seed < 50; seed++)
             {
-                LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(seed), m_Choices);
+                LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(seed), m_Choices);
                 Assert.That(m_Choices.Any(c => c.Definition == m_BasicAttack), Is.False);
             }
         }
@@ -79,7 +137,7 @@ namespace Game.Tests
 
             for (int seed = 0; seed < 50; seed++)
             {
-                LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(seed), m_Choices);
+                LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(seed), m_Choices);
                 Assert.That(m_Choices.Any(c => c.Definition == m_Pool[4]), Is.False, "the fifth passive cannot be taken");
                 Assert.That(m_Choices.All(c => c.Kind != LevelUpChoiceKind.NewPassive), Is.True);
             }
@@ -90,7 +148,7 @@ namespace Game.Tests
         {
             var onePassivePool = new List<PassiveDefinition> { m_Pool[0] };
 
-            LevelUpService.Generate(m_Loadout, onePassivePool, new System.Random(1), m_Choices);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, onePassivePool, new System.Random(1), m_Choices);
 
             Assert.That(m_Choices.Count, Is.EqualTo(2)); // basic attack upgrade and the one new passive
         }
@@ -102,7 +160,7 @@ namespace Game.Tests
             for (int i = 0; i < 4; i++)
                 MaxOut(m_Pool[i]);
 
-            LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(1), m_Choices);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(1), m_Choices);
 
             Assert.That(m_Choices.Select(c => c.Kind), Is.EqualTo(new[] { LevelUpChoiceKind.Heal, LevelUpChoiceKind.Gold }));
         }
@@ -122,8 +180,8 @@ namespace Game.Tests
         public void SameSeedSameChoices()
         {
             var other = new List<LevelUpChoice>();
-            LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(9), m_Choices);
-            LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(9), other);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(9), m_Choices);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(9), other);
 
             Assert.That(other, Is.EqualTo(m_Choices));
         }
@@ -131,8 +189,8 @@ namespace Game.Tests
         [Test]
         public void RerollAvailableOnceWithMoreThanThreeCandidates()
         {
-            LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(1), m_Choices);
-            int candidates = LevelUpService.CountCandidates(m_Loadout, m_Pool);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(1), m_Choices);
+            int candidates = LevelUpService.CountCandidates(m_Loadout, m_NoSkills, m_Pool);
 
             Assert.That(candidates, Is.EqualTo(6)); // basic attack + five new passives
             Assert.That(LevelUpService.CanReroll(true, m_Choices, candidates), Is.True);
@@ -145,17 +203,17 @@ namespace Game.Tests
             MaxBasicAttack();
             for (int i = 0; i < 4; i++)
                 MaxOut(m_Pool[i]);
-            LevelUpService.Generate(m_Loadout, m_Pool, new System.Random(1), m_Choices);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, m_Pool, new System.Random(1), m_Choices);
 
-            Assert.That(LevelUpService.CanReroll(true, m_Choices, LevelUpService.CountCandidates(m_Loadout, m_Pool)), Is.False);
+            Assert.That(LevelUpService.CanReroll(true, m_Choices, LevelUpService.CountCandidates(m_Loadout, m_NoSkills, m_Pool)), Is.False);
         }
 
         [Test]
         public void RerollUnavailableWithThreeOrFewerCandidates()
         {
             var smallPool = new List<PassiveDefinition> { m_Pool[0], m_Pool[1] };
-            LevelUpService.Generate(m_Loadout, smallPool, new System.Random(1), m_Choices);
-            int candidates = LevelUpService.CountCandidates(m_Loadout, smallPool);
+            LevelUpService.Generate(m_Loadout, m_NoSkills, smallPool, new System.Random(1), m_Choices);
+            int candidates = LevelUpService.CountCandidates(m_Loadout, m_NoSkills, smallPool);
 
             Assert.That(candidates, Is.EqualTo(3));
             Assert.That(LevelUpService.CanReroll(true, m_Choices, candidates), Is.False);

@@ -12,17 +12,18 @@ namespace Game.Core
 
         private static readonly List<LevelUpChoice> s_Candidates = new List<LevelUpChoice>(16);
 
-        public static int CountCandidates(Loadout loadout, IReadOnlyList<PassiveDefinition> pool)
+        public static int CountCandidates(Loadout loadout, IReadOnlyList<SkillDefinition> skillPool, IReadOnlyList<PassiveDefinition> passivePool)
         {
-            CollectCandidates(loadout, pool);
+            CollectCandidates(loadout, skillPool, passivePool);
             return s_Candidates.Count;
         }
 
         /// <summary>Fills <paramref name="results"/> with up to three random distinct candidates, or Heal and Gold.</summary>
-        public static void Generate(Loadout loadout, IReadOnlyList<PassiveDefinition> pool, System.Random random, List<LevelUpChoice> results)
+        public static void Generate(Loadout loadout, IReadOnlyList<SkillDefinition> skillPool, IReadOnlyList<PassiveDefinition> passivePool,
+            System.Random random, List<LevelUpChoice> results)
         {
             results.Clear();
-            CollectCandidates(loadout, pool);
+            CollectCandidates(loadout, skillPool, passivePool);
             if (s_Candidates.Count == 0)
             {
                 results.Add(new LevelUpChoice(LevelUpChoiceKind.Heal, null, 0, 0));
@@ -45,6 +46,7 @@ namespace Game.Core
         {
             switch (choice.Kind)
             {
+                case LevelUpChoiceKind.NewSkill:
                 case LevelUpChoiceKind.UpgradeSkill:
                     loadout.SetSkillLevel(choice.Skill, choice.ToLevel);
                     break;
@@ -67,7 +69,7 @@ namespace Game.Core
             return current.Count == 0 || !current[0].IsFallback;
         }
 
-        private static void CollectCandidates(Loadout loadout, IReadOnlyList<PassiveDefinition> pool)
+        private static void CollectCandidates(Loadout loadout, IReadOnlyList<SkillDefinition> skillPool, IReadOnlyList<PassiveDefinition> pool)
         {
             s_Candidates.Clear();
             IReadOnlyList<SkillDefinition> skills = loadout.Skills;
@@ -76,6 +78,15 @@ namespace Game.Core
                 int level = loadout.SkillLevel(skills[i]);
                 if (level < Loadout.MaxLevel)
                     s_Candidates.Add(new LevelUpChoice(LevelUpChoiceKind.UpgradeSkill, skills[i], level, level + 1));
+            }
+
+            if (skills.Count < Loadout.SkillSlots)
+            {
+                for (int i = 0; i < skillPool.Count; i++)
+                {
+                    if (loadout.SkillLevel(skillPool[i]) == 0)
+                        s_Candidates.Add(new LevelUpChoice(LevelUpChoiceKind.NewSkill, skillPool[i], 0, 1));
+                }
             }
 
             bool passiveSlotFree = loadout.Passives.Count < Loadout.PassiveSlots;

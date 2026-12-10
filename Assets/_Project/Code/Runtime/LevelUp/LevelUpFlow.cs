@@ -16,18 +16,20 @@ namespace Game.Runtime
         private readonly PauseController m_Pause;
         private readonly PlayerStats m_Stats;
         private readonly IReadOnlyList<PassiveDefinition> m_Pool;
+        private readonly IReadOnlyList<SkillDefinition> m_SkillPool;
         private readonly EconomyConfig m_Economy;
         private readonly Random m_Random;
         private readonly List<LevelUpChoice> m_Choices = new List<LevelUpChoice>(LevelUpService.ChoiceCount);
         private bool m_RerollUnused = true;
 
         public LevelUpFlow(RunSession run, PauseController pause, Loadout loadout, PlayerStats stats,
-            IReadOnlyList<PassiveDefinition> pool, EconomyConfig economy, int seed)
+            IReadOnlyList<SkillDefinition> skillPool, IReadOnlyList<PassiveDefinition> pool, EconomyConfig economy, int seed)
         {
             m_Run = run ?? throw new ArgumentNullException(nameof(run));
             m_Pause = pause ?? throw new ArgumentNullException(nameof(pause));
             Loadout = loadout ?? throw new ArgumentNullException(nameof(loadout));
             m_Stats = stats ?? throw new ArgumentNullException(nameof(stats));
+            m_SkillPool = skillPool ?? throw new ArgumentNullException(nameof(skillPool));
             m_Pool = pool ?? throw new ArgumentNullException(nameof(pool));
             m_Economy = economy != null ? economy : throw new ArgumentNullException(nameof(economy));
             m_Random = new Random(seed);
@@ -42,8 +44,11 @@ namespace Game.Runtime
         public bool IsOpen { get; private set; }
         public IReadOnlyList<LevelUpChoice> Choices => m_Choices;
 
+        /// <summary>The acquirable skills offered on level-up.</summary>
+        public IReadOnlyList<SkillDefinition> SkillPool => m_SkillPool;
+
         /// <summary>The one free reroll, while it can still change the choices.</summary>
-        public bool CanReroll => IsOpen && LevelUpService.CanReroll(m_RerollUnused, m_Choices, LevelUpService.CountCandidates(Loadout, m_Pool));
+        public bool CanReroll => IsOpen && LevelUpService.CanReroll(m_RerollUnused, m_Choices, LevelUpService.CountCandidates(Loadout, m_SkillPool, m_Pool));
 
         /// <summary>Raised when a new set of choices is shown (opening, the next pending level-up, or a reroll).</summary>
         public event Action ChoicesChanged;
@@ -81,6 +86,20 @@ namespace Game.Runtime
                 Close();
         }
 
+        /// <summary>
+        /// Adds a skill or raises its level through the normal apply path, outside a level-up (developer tools).
+        /// Returns false when it is maxed or would need a free skill slot that does not exist.
+        /// </summary>
+        public bool GrantSkill(SkillDefinition skill)
+        {
+            int level = Loadout.SkillLevel(skill);
+            if (level >= Loadout.MaxLevel || (level == 0 && Loadout.Skills.Count >= Loadout.SkillSlots))
+                return false;
+
+            Apply(new LevelUpChoice(level == 0 ? LevelUpChoiceKind.NewSkill : LevelUpChoiceKind.UpgradeSkill, skill, level, level + 1));
+            return true;
+        }
+
         public void Reroll()
         {
             if (!CanReroll)
@@ -92,7 +111,7 @@ namespace Game.Runtime
 
         private void ShowNextChoices()
         {
-            LevelUpService.Generate(Loadout, m_Pool, m_Random, m_Choices);
+            LevelUpService.Generate(Loadout, m_SkillPool, m_Pool, m_Random, m_Choices);
             ChoicesChanged?.Invoke();
         }
 
@@ -100,6 +119,10 @@ namespace Game.Runtime
         {
             switch (choice.Kind)
             {
+                case LevelUpChoiceKind.NewSkill:
+                    LevelUpService.Apply(Loadout, choice);
+                    m_Run.Skills.Add(choice.Skill);
+                    break;
                 case LevelUpChoiceKind.UpgradeSkill:
                     LevelUpService.Apply(Loadout, choice);
                     IReadOnlyList<SkillInstance> skills = m_Run.Skills.Instances;

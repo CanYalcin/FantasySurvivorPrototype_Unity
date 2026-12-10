@@ -17,10 +17,15 @@ namespace Game.Core
         private EnemyDefinition[] m_Enemies = new EnemyDefinition[0];
 
         [SerializeField]
+        [Tooltip("The acquirable skills offered on level-up.")]
+        private SkillDefinition[] m_Skills = new SkillDefinition[0];
+
+        [SerializeField]
         [Tooltip("The passives offered on level-up.")]
         private PassiveDefinition[] m_Passives = new PassiveDefinition[0];
 
         public IReadOnlyList<EnemyDefinition> Enemies => m_Enemies;
+        public IReadOnlyList<SkillDefinition> Skills => m_Skills;
         public IReadOnlyList<PassiveDefinition> Passives => m_Passives;
     }
 }

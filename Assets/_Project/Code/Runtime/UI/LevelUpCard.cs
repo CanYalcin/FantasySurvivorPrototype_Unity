@@ -9,7 +9,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// One level-up choice card: icon, name, "New" or "Lv a → b", up to five stat lines and five level pips
-    /// (TECHNICAL_DESIGN.md, Section 7.7). Placeholder icons until slice 3b.
+    /// (TECHNICAL_DESIGN.md, Section 7.7). Placeholder icons until slice 3b-2.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LevelUpCard : MonoBehaviour
@@ -44,6 +44,13 @@ namespace Game.Runtime
             m_Shown.Clear();
             switch (choice.Kind)
             {
+                case LevelUpChoiceKind.NewSkill:
+                    SetHeader(s_SkillColor, localization.Get(SkillNameKey(choice.Skill)), localization.Get("levelup.new"));
+                    m_From.Clear();
+                    choice.Skill.Behaviour.DescribeLevel(1, m_To);
+                    StatLines.Diff(m_From, m_To, m_Shown);
+                    pips = 1;
+                    break;
                 case LevelUpChoiceKind.UpgradeSkill:
                     SetHeader(s_SkillColor, localization.Get(SkillNameKey(choice.Skill)), localization.Format("levelup.level_change", choice.FromLevel, choice.ToLevel));
                     choice.Skill.Behaviour.DescribeLevel(choice.FromLevel, m_From);
