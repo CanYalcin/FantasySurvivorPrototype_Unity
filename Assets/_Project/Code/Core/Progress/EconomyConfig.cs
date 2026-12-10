@@ -17,6 +17,17 @@ namespace Game.Core
         [Tooltip("Extra XP needed per level after that. Temporary value; [Open].")]
         private int m_XpGrowth = 3;
 
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("Fraction of max health restored by the Heal fallback choice. Value [Open].")]
+        private float m_HealFraction = 0.2f;
+
+        [SerializeField, Min(0)]
+        [Tooltip("Run Gold given by the Gold fallback choice. Value [Open].")]
+        private int m_FallbackGold = 25;
+
+        public float HealFraction => m_HealFraction;
+        public int FallbackGold => m_FallbackGold;
+
         public int XpToNextLevel(int level)
         {
             return XpCurve.ToNextLevel(level, m_XpBase, m_XpGrowth);
