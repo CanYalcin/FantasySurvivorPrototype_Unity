@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.5  
+**Version:** 0.6  
 **Last updated:** 2026-12-09  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.10 and `PROTOTYPE_SCOPE.md` v0.10 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.11 and `PROTOTYPE_SCOPE.md` v0.11 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -465,9 +465,15 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - The player and every enemy push out of an overlapping obstacle along the contact normal. Only the part of the movement that points into the obstacle is removed, so movement slides around it.
   - There is no pathfinding. **[Deferred]** Boss pathfinding (for example grid A* for the few bosses) only if a stage's obstacles trap a boss in practice.
 - Projectiles ignore obstacles.
-- Spawn positions inside an obstacle are rejected and replaced.
-- **[Working Proposal]** Obstacles are circles. A static uniform grid of obstacles, built once at run start, keeps each entity's checks to the obstacles near it rather than every obstacle. Other shapes are added only when a stage design needs them.
-- The collision push-out and slide are pure functions in `Game.Core` and covered by EditMode tests.
+- Spawn positions inside an obstacle are rejected and replaced. `StageWorld.FindSpawnPoint` tries several directions just outside the camera's view and returns the first point inside the area and clear of obstacles. If none qualifies, it resolves the candidates into the area and prefers one that is still off-screen.
+- Obstacles are circles (agreed 2026-12-10). A static uniform grid of 4-unit cells, built once at run start (`ObstacleField`), keeps each entity's checks to the obstacles near it. Up to four push-out passes settle a circle that touches several obstacles. Other shapes are added only when a stage design needs them.
+- The collision push-out and slide are pure functions in `Game.Core` (`CollisionRules`, `ObstacleField`, `StageWorld`) and covered by EditMode tests. The player (radius 0.5) resolves right after moving. Each enemy (radius from `EnemyDefinition`, Chaser 0.4) resolves after its behaviour and before its contact check.
+- **Layout (agreed 2026-12-10):** each stage has one fixed obstacle layout, the same every run.
+  - The layout is generated in the Editor: the stage asset's Inspector has Generate and Clear buttons, a "placed N of M" status and a preview map. The result is saved in `StageDefinition` as plain `ObstacleData` (position, radius), editable by hand and unaffected by later generator changes.
+  - The generator uses rejection sampling with a seeded `System.Random`.
+  - Prototype stage: a 300 × 300 play area centred on the origin, about 60 s to cross.
+  - Generation settings, all **[Open]** starting values: seed 1, 400 obstacles, radius 0.6–1.6, minimum edge gap 3, start clear radius 10, edge margin 2.
+- **Edge placeholder:** the camera keeps the player centred; outside the area the ground is dark and a light line marks the border. **[Open]** The final edge visuals and camera behaviour, decided with the art style.
 
 ## 8. Data and content
 
@@ -741,6 +747,9 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | `PauseController` hard-codes three reasons | Pause slice (deferred minor) | When a fourth pause reason is added | `IsPaused` ORs three flags; switch to a bitmask so new reasons count |
 | HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
 | HUD visual polish | User feedback after the pause device test | When real UI art arrives (phase 7) | The pause button (top-left corner), the XP bar below it (5% narrower) and the timer below that are placed and approved; their styling waits for art |
+| Obstacle density | Play-area slice (design) | User's Editor and device test | 400 obstacles on 300 × 300 is about one per screen, and some screens show none. Raise the count in the stage asset and regenerate if the stage feels empty |
+| Tightly hand-placed obstacles | Play-area slice (ruling) | When layouts are hand-edited | Two obstacles closer than an entity's diameter can hold it for a few frames while the push-out passes settle; the generator's 3-unit gap prevents this |
+| `Chaser.asset` lacks the serialized collision radius | Play-area slice (ruling) | Next edit of the Chaser asset | It uses the field default (0.4); the YAML gains the field on the next save |
 | A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
 | Enemy health not shown in the Inspector | Basic attack (deferred minor) | When debugging enemy health | `Health` is not serialized; add a debug mirror if needed |

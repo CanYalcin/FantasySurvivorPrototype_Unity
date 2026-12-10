@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.10  
+**Version:** 0.11  
 **Last updated:** 2026-12-09  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -816,6 +816,7 @@ Completion of these criteria triggers a review and a separate decision about the
 49. **Prototype character:** a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; no knockback in the prototype (knockback and knockback-increasing skills are possible later).
 50. **HUD placement:** the player's health bar above the character's head; the XP bar along the top of the screen with the level at its right end; the run timer centred below it; the pause button at the top left.
 51. **Run timer and focus loss:** the timer counts down to the stage boss and stays red at 00:00 when the boss spawns; boss time is per stage (prototype 15:00); XP keeps flowing after 00:00. Losing focus pauses the game like entering the background.
+52. **Play area and layout:** the prototype stage's play area is 300 × 300 world units (about 60 s to cross); each stage has one fixed obstacle layout, the same every run, generated in the Editor and editable by hand.
 
 ### Working Proposals to validate through playtesting or review
 
