@@ -32,7 +32,10 @@ namespace Game.Runtime
         [SerializeField, Min(0.1f)] private float m_ShotRange = 12f;
 
         [SerializeField, Min(0f), Tooltip("Ranged enemies closer than this push apart, so each shooter stays readable (world units).")]
-        private float m_Spacing = 1.5f;
+        private float m_Spacing = 0.9f;
+
+        [SerializeField, Range(0f, 1f), Tooltip("The push is capped at this fraction of the move speed, so the approach always dominates.")]
+        private float m_MaxPushSpeedFraction = 0.3f;
 
         /// <summary>Per-enemy state for the ranged behaviour.</summary>
         [Serializable]
@@ -81,7 +84,8 @@ namespace Game.Runtime
             if (remaining > 0f)
                 position += toPlayer * (Mathf.Min(speed, remaining) / distance);
 
-            enemy.Position = position + Vector2.ClampMagnitude(GetSpacingPush(enemy, position, context.ActiveEnemies) * speed, speed);
+            float maxPush = speed * m_MaxPushSpeedFraction;
+            enemy.Position = position + Vector2.ClampMagnitude(GetSpacingPush(enemy, position, context.ActiveEnemies) * maxPush, maxPush);
         }
 
         /// <summary>Sum of pushes away from other ranged enemies within the spacing, each 1 when stacked, 0 at the spacing.</summary>

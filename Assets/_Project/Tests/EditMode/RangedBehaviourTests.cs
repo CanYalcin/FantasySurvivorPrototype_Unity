@@ -83,10 +83,11 @@ namespace Game.Tests
         {
             Enemy first = m_Enemies.Spawn(m_Definition, new Vector2(5f, 0f));
             Enemy second = m_Enemies.Spawn(m_Definition, new Vector2(5f, 0f));
-            for (int i = 1; i <= 30; i++)
+            for (int i = 1; i <= 50; i++)
                 Tick(i * 0.1f);
 
-            Assert.That((first.Position - second.Position).magnitude, Is.GreaterThan(1.3f));
+            // A gentle push: they end side by side (spacing 0.9), not far apart.
+            Assert.That((first.Position - second.Position).magnitude, Is.InRange(0.7f, 0.9f));
         }
 
         [Test]
