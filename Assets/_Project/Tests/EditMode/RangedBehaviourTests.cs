@@ -79,6 +79,17 @@ namespace Game.Tests
         }
 
         [Test]
+        public void StackedRangedEnemiesSpreadApart()
+        {
+            Enemy first = m_Enemies.Spawn(m_Definition, new Vector2(5f, 0f));
+            Enemy second = m_Enemies.Spawn(m_Definition, new Vector2(5f, 0f));
+            for (int i = 1; i <= 30; i++)
+                Tick(i * 0.1f);
+
+            Assert.That((first.Position - second.Position).magnitude, Is.GreaterThan(1.3f));
+        }
+
+        [Test]
         public void WaitsABeatAfterComingIntoView()
         {
             Enemy enemy = m_Enemies.Spawn(m_Definition, new Vector2(0f, 5.8f));

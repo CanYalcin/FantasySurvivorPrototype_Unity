@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 using UnityEngine;
 
@@ -17,6 +18,8 @@ namespace Game.Runtime
     public sealed class RangedBehaviour : EnemyTickBehaviour
     {
         private const float k_GoldenRatioFraction = 0.618034f;
+        private const float k_GoldenAngleRadians = 2.3999632f;
+        private const float k_CoincidentDistance = 1e-4f;
 
         [SerializeField, Min(0f), Tooltip("Holds at this distance from the player once on screen, in world units.")]
         private float m_HoldDistance = 6f;
@@ -27,6 +30,9 @@ namespace Game.Runtime
         [SerializeField, Min(0.1f)] private float m_ShotSpeed = 6f;
         [SerializeField, Min(0f), Tooltip("Before the enemy's damage multiplier.")] private float m_ShotDamage = 3f;
         [SerializeField, Min(0.1f)] private float m_ShotRange = 12f;
+
+        [SerializeField, Min(0f), Tooltip("Ranged enemies closer than this push apart, so each shooter stays readable (world units).")]
+        private float m_Spacing = 1.5f;
 
         /// <summary>Per-enemy state for the ranged behaviour.</summary>
         [Serializable]
@@ -70,12 +76,40 @@ namespace Game.Runtime
             }
 
             // Off screen it keeps closing in, even inside the hold distance, until it can be seen.
+            float speed = enemy.Definition.MoveSpeed * enemy.MoveSpeedMultiplier * deltaTime;
             float remaining = onScreen ? distance - m_HoldDistance : distance - 1f;
-            if (remaining <= 0f)
-                return;
+            if (remaining > 0f)
+                position += toPlayer * (Mathf.Min(speed, remaining) / distance);
 
-            float step = Mathf.Min(enemy.Definition.MoveSpeed * enemy.MoveSpeedMultiplier * deltaTime, remaining);
-            enemy.Position = position + toPlayer * (step / distance);
+            enemy.Position = position + Vector2.ClampMagnitude(GetSpacingPush(enemy, position, context.ActiveEnemies) * speed, speed);
+        }
+
+        /// <summary>Sum of pushes away from other ranged enemies within the spacing, each 1 when stacked, 0 at the spacing.</summary>
+        private Vector2 GetSpacingPush(Enemy enemy, Vector2 position, IReadOnlyList<Enemy> enemies)
+        {
+            Vector2 push = Vector2.zero;
+            float maxSqrDistance = m_Spacing * m_Spacing;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy other = enemies[i];
+                Vector2 away = position - other.Position;
+                float sqrDistance = away.sqrMagnitude;
+                if (sqrDistance >= maxSqrDistance || ReferenceEquals(other, enemy) || !ReferenceEquals(other.Definition.Behaviour, this))
+                    continue;
+
+                float distance = Mathf.Sqrt(sqrDistance);
+                if (distance < k_CoincidentDistance)
+                {
+                    // Exactly stacked enemies have no direction to separate in, so each takes its own.
+                    float angle = enemy.RegistryIndex * k_GoldenAngleRadians;
+                    push += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    continue;
+                }
+
+                push += away * ((1f - distance / m_Spacing) / distance);
+            }
+
+            return push;
         }
     }
 }
