@@ -318,5 +318,34 @@ namespace Game.Tests
             Tick(0.7f);
             Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(2));
         }
+    
+        [Test]
+        public void TempestFiresFourWays()
+        {
+            SkillInstance tempest = Add<GaleBladeBehaviour>();
+            var serialized = new SerializedObject(tempest.Definition.Behaviour);
+            SerializedProperty levels = serialized.FindProperty("m_Levels");
+            levels.arraySize = 1;
+            SerializedProperty level = levels.GetArrayElementAtIndex(0);
+            level.FindPropertyRelative("Damage").floatValue = 22f;
+            level.FindPropertyRelative("Cooldown").floatValue = 1.5f;
+            level.FindPropertyRelative("Pierce").intValue = 10;
+            level.FindPropertyRelative("Directions").intValue = 4;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            tempest.Level = 6;
+            m_Facing = Vector2.up;
+
+            Tick(0f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(4));
+            var directions = new List<Vector2>();
+            for (int i = 0; i < 4; i++)
+            {
+                directions.Add(new Vector2(Mathf.Round(Direction(Shot(i)).x), Mathf.Round(Direction(Shot(i)).y)));
+                Assert.That(Shot(i).MaxHits, Is.EqualTo(10));
+                Assert.That(Shot(i).Damage, Is.EqualTo(22f));
+            }
+
+            Assert.That(directions, Is.EquivalentTo(new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right }));
+        }
     }
 }

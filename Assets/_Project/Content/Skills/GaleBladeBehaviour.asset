@@ -22,20 +22,20 @@ MonoBehaviour:
   - Damage: 10
     Cooldown: 1.5
     Pierce: 3
-    Backward: 0
+    Directions: 1
   - Damage: 10
     Cooldown: 1.5
     Pierce: 5
-    Backward: 0
+    Directions: 1
   - Damage: 14
     Cooldown: 1.5
     Pierce: 5
-    Backward: 0
+    Directions: 1
   - Damage: 14
     Cooldown: 1.5
     Pierce: 5
-    Backward: 1
+    Directions: 2
   - Damage: 18
     Cooldown: 1.5
     Pierce: 8
-    Backward: 1
+    Directions: 2
