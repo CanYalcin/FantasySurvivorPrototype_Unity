@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5206435533615439569}
   - component: {fileID: 5059871709298285234}
   m_Layer: 0
-  m_Name: BladeWaveView
+  m_Name: TwinSlashView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

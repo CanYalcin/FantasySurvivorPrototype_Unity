@@ -36,7 +36,6 @@ stat.stun	Stun
 stat.blades	Blades	
 stat.active	Active	
 stat.always_active	Always active	
-stat.wave	Wave	
 stat.outer_ring	Outer ring	
 # Skills and passives
 skill.basic_attack	Sword Swing	
@@ -45,7 +44,7 @@ skill.icicle_shard	Icicle Shard
 skill.gale_blade	Gale Blade	
 skill.tremor	Tremor	
 skill.orbiting_blades	Orbiting Blades	
-skill.blade_wave	Blade Wave	
+skill.twin_slash	Twin Slash	
 skill.tempest	Tempest	
 skill.blade_halo	Blade Halo	
 passive.vitality	Vitality	
