@@ -15,6 +15,6 @@ MonoBehaviour:
   m_Id: blade_wave
   m_Behaviour: {fileID: 11400000, guid: a447ec59e2da6354e9cdbe595d2c1024, type: 2}
   m_ViewPrefab: {fileID: 4132429386949775464, guid: a3a188de4ee66b945ba3d4b745e9709b, type: 3}
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 21300000, guid: ff2f2179a1b1c5b48a0a76735a2d3292, type: 3}
   m_EvolutionPassive: {fileID: 0}
   m_EvolvedForm: {fileID: 0}

@@ -1,3 +1,4 @@
+using System.Linq;
 using Game.Core;
 using NUnit.Framework;
 using UnityEditor;
@@ -19,6 +20,17 @@ namespace Game.Tests
             foreach (PassiveDefinition passive in catalog.Passives)
                 Assert.That(passive.Icon, Is.Not.Null, passive.Id);
             Assert.That(catalog.Skills.Count + catalog.Passives.Count, Is.EqualTo(11));
+
+            int evolved = 0;
+            foreach (SkillDefinition skill in new[] { basicAttack }.Concat(catalog.Skills))
+            {
+                if (skill.EvolvedForm == null)
+                    continue;
+                evolved++;
+                Assert.That(skill.EvolvedForm.Icon, Is.Not.Null, skill.EvolvedForm.Id);
+            }
+
+            Assert.That(evolved, Is.EqualTo(3));
         }
     }
 }

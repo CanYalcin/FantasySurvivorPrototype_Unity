@@ -15,6 +15,6 @@ MonoBehaviour:
   m_Id: tempest
   m_Behaviour: {fileID: 11400000, guid: 3037fb4dcc5938d448aaa225e4992443, type: 2}
   m_ViewPrefab: {fileID: 0}
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 21300000, guid: f0064c4755517c646b80ac3633d6ec8e, type: 3}
   m_EvolutionPassive: {fileID: 0}
   m_EvolvedForm: {fileID: 0}

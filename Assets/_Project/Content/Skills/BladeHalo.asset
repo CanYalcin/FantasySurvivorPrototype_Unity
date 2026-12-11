@@ -15,6 +15,6 @@ MonoBehaviour:
   m_Id: blade_halo
   m_Behaviour: {fileID: 11400000, guid: a36dfdb2b3f195347a703c95c2b038fc, type: 2}
   m_ViewPrefab: {fileID: 3216871560504077699, guid: 069ccae372b9fa0498766e996f09369f, type: 3}
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 21300000, guid: 46c408c780af1a649ae5b55ffce1d17a, type: 3}
   m_EvolutionPassive: {fileID: 0}
   m_EvolvedForm: {fileID: 0}

@@ -27,6 +27,8 @@ namespace Game.Runtime
 
         [SerializeField] private Color m_SkillColor = new Color(0.95f, 0.75f, 0.3f);
         [SerializeField] private Color m_PassiveColor = new Color(0.55f, 0.75f, 1f);
+        [SerializeField] private Color m_PipColor = Color.white;
+        [SerializeField, Tooltip("An evolved skill's pips turn this colour.")] private Color m_EvolvedPipColor = new Color(1f, 0.8f, 0.25f);
 
         private Loadout m_Loadout;
 
@@ -60,8 +62,9 @@ namespace Game.Runtime
             }
         }
 
-        private static void ShowSlot(Image icon, Image[] pips, int slot, int level, Color color, Sprite sprite)
+        private void ShowSlot(Image icon, Image[] pips, int slot, int level, Color color, Sprite sprite)
         {
+            Color pipColor = level == Loadout.EvolvedLevel ? m_EvolvedPipColor : m_PipColor;
             icon.enabled = level > 0;
             icon.sprite = sprite;
             icon.color = sprite != null ? Color.white : color;
@@ -69,7 +72,10 @@ namespace Game.Runtime
             {
                 int index = slot * k_PipsPerSlot + i;
                 if (index < pips.Length)
+                {
                     pips[index].enabled = i < level;
+                    pips[index].color = pipColor;
+                }
             }
         }
     }
