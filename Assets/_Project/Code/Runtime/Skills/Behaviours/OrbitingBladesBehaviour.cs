@@ -77,7 +77,7 @@ namespace Game.Runtime
         private int m_OuterBlades;
 
         [SerializeField, Min(0f)] private float m_OuterDamage;
-        [SerializeField, Min(0.1f), Tooltip("Orbit radius in world units.")] private float m_OuterRadius = 3f;
+        [SerializeField, Min(0.1f), Tooltip("Orbit radius in world units.")] private float m_OuterRadius = 2.8f;
         [SerializeField, Min(0.01f), Tooltip("Each outer blade's hit radius in world units.")] private float m_OuterBladeRadius = 0.6f;
         [SerializeField, Tooltip("Negative turns the outer ring the opposite way.")] private float m_OuterDegreesPerSecond = -200f;
 
@@ -85,11 +85,11 @@ namespace Game.Runtime
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
         {
-            new Level { Damage = 6f, Blades = 2, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
-            new Level { Damage = 6f, Blades = 3, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
-            new Level { Damage = 8f, Blades = 3, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
-            new Level { Damage = 8f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 240f },
-            new Level { Damage = 10f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 0f, Radius = 1.8f, BladeRadius = 0.85f, DegreesPerSecond = 240f },
+            new Level { Damage = 6f, Blades = 2, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.2f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
+            new Level { Damage = 6f, Blades = 3, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.2f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
+            new Level { Damage = 8f, Blades = 3, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.2f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
+            new Level { Damage = 8f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.2f, BladeRadius = 0.5f, DegreesPerSecond = 240f },
+            new Level { Damage = 10f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 0f, Radius = 1.6f, BladeRadius = 0.8f, DegreesPerSecond = 240f },
         };
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];

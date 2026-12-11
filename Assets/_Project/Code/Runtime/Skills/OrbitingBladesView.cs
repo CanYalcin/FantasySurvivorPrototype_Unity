@@ -15,12 +15,14 @@ namespace Game.Runtime
         [SerializeField] private Sprite m_Sprite;
         [SerializeField] private Color m_Color = new Color(0.85f, 0.88f, 0.95f);
         [SerializeField, Tooltip("Above enemies and projectiles, below the health bar.")] private int m_SortingOrder = 1;
-        [SerializeField, Tooltip("Sprite length and width as multiples of the blade's hit radius.")] private Vector2 m_SizeInRadii = new Vector2(3f, 1.2f);
+        [SerializeField, Tooltip("World size of every blade sprite; it does not grow with the hit radius.")] private float m_Diameter = 0.6f;
+        [SerializeField, Tooltip("How fast each blade spins on itself.")] private float m_SpinDegreesPerSecond = 720f;
 
         private readonly Transform[] m_Blades = new Transform[k_Renderers];
         private readonly SpriteRenderer[] m_Renderers = new SpriteRenderer[k_Renderers];
         private SkillInstance m_Skill;
         private OrbitingBladesBehaviour m_Behaviour;
+        private float m_Spin;
 
         public void Initialize(SkillInstance skill)
         {
@@ -46,13 +48,18 @@ namespace Game.Runtime
                 return;
 
             OrbitingBladesBehaviour.BladeSnapshot blades = m_Behaviour.Snapshot(m_Skill);
-            Draw(0, blades.Active ? blades.Count : 0, blades.AngleRadians, blades.Radius, blades.BladeRadius);
-            Draw(k_MaxBlades, blades.Active ? blades.OuterCount : 0, blades.OuterAngleRadians, blades.OuterRadius, blades.OuterBladeRadius);
+            m_Spin = Mathf.Repeat(m_Spin + m_SpinDegreesPerSecond * Time.deltaTime, 360f);
+            Draw(0, blades.Active ? blades.Count : 0, blades.AngleRadians, blades.Radius);
+            Draw(k_MaxBlades, blades.Active ? blades.OuterCount : 0, blades.OuterAngleRadians, blades.OuterRadius);
         }
 
-        private void Draw(int first, int count, float angle0, float radius, float bladeRadius)
+        // Round shuriken sprites of one size; at level 5 the hit radius reaches a little past them (accepted).
+        private void Draw(int first, int count, float angle0, float radius)
         {
-            var scale = new Vector3(bladeRadius * m_SizeInRadii.x, bladeRadius * m_SizeInRadii.y, 1f);
+            // Scale the sprite's own width to the wanted diameter, whatever its import size.
+            float width = m_Sprite != null ? m_Sprite.bounds.size.x : 1f;
+            var scale = new Vector3(m_Diameter / width, m_Diameter / width, 1f);
+            Quaternion spin = Quaternion.Euler(0f, 0f, m_Spin);
             for (int i = 0; i < k_MaxBlades; i++)
             {
                 bool shown = i < count;
@@ -63,8 +70,7 @@ namespace Game.Runtime
                 float angle = angle0 + i * 2f * Mathf.PI / count;
                 Transform blade = m_Blades[first + i];
                 blade.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius;
-                // Long side along the orbit, like a blade sweeping round.
-                blade.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
+                blade.localRotation = spin;
                 blade.localScale = scale;
             }
         }

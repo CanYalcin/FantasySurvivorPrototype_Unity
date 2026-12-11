@@ -182,7 +182,7 @@ namespace Game.Tests
             Tick(0f);
 
             Assert.That(Snapshot.Count, Is.EqualTo(4));
-            Assert.That(Snapshot.Radius, Is.EqualTo(2.1f).Within(1e-5f));
+            Assert.That(Snapshot.Radius, Is.EqualTo(1.8f).Within(1e-5f));
             Assert.That(Snapshot.BladeRadius, Is.EqualTo(0.75f).Within(1e-5f));
         }
 
@@ -204,11 +204,11 @@ namespace Game.Tests
         {
             m_Instance.Level = 5;
             Tick(0f);
-            Assert.That(Snapshot.Radius, Is.EqualTo(1.8f).Within(1e-5f));
-            Assert.That(Snapshot.BladeRadius, Is.EqualTo(0.85f).Within(1e-5f));
+            Assert.That(Snapshot.Radius, Is.EqualTo(1.6f).Within(1e-5f));
+            Assert.That(Snapshot.BladeRadius, Is.EqualTo(0.8f).Within(1e-5f));
 
-            // The outer edge now reaches 1.8 + 0.85 + 0.4; level 4 stops at 1.4 + 0.5 + 0.4.
-            Enemy far = Spawn(2.8f);
+            // The outer edge now reaches 1.6 + 0.8 + 0.4; level 4 stops at 1.2 + 0.5 + 0.4.
+            Enemy far = Spawn(2.6f);
             TickRange(0f, 1f);
             Assert.That(far.CurrentHealth, Is.LessThan(100f));
         }
@@ -217,7 +217,7 @@ namespace Game.Tests
         public void LevelFourDoesNotReachThatFar()
         {
             m_Instance.Level = 4;
-            Enemy far = Spawn(2.8f);
+            Enemy far = Spawn(2.6f);
             Tick(0f);
             TickRange(0f, 1f);
 
@@ -256,13 +256,13 @@ namespace Game.Tests
             m_Blades.DescribeLevel(1, lines);
             Assert.That(lines, Is.EqualTo(new[]
             {
-                new StatLine("stat.damage", "6"), new StatLine("stat.blades", "2"), new StatLine("stat.radius", "1.4"),
+                new StatLine("stat.damage", "6"), new StatLine("stat.blades", "2"), new StatLine("stat.radius", "1.2"),
                 new StatLine("stat.active", "3 s / 2 s"),
             }));
 
             m_Blades.DescribeLevel(5, lines);
             Assert.That(lines[3], Is.EqualTo(new StatLine("stat.always_active", string.Empty)));
-            Assert.That(lines[2], Is.EqualTo(new StatLine("stat.radius", "1.8")));
+            Assert.That(lines[2], Is.EqualTo(new StatLine("stat.radius", "1.6")));
         }
 
         [Test]

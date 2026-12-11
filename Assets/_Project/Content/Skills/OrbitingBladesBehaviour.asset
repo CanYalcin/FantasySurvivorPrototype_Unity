@@ -13,39 +13,44 @@ MonoBehaviour:
   m_Name: OrbitingBladesBehaviour
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.OrbitingBladesBehaviour
   m_HitInterval: 0.5
+  m_OuterBlades: 0
+  m_OuterDamage: 0
+  m_OuterRadius: 2.8
+  m_OuterBladeRadius: 0.6
+  m_OuterDegreesPerSecond: -200
   m_Levels:
   - Damage: 6
     Blades: 2
     ActiveSeconds: 3
     InactiveSeconds: 2
-    Radius: 1.4
+    Radius: 1.2
     BladeRadius: 0.5
     DegreesPerSecond: 180
   - Damage: 6
     Blades: 3
     ActiveSeconds: 3
     InactiveSeconds: 2
-    Radius: 1.4
+    Radius: 1.2
     BladeRadius: 0.5
     DegreesPerSecond: 180
   - Damage: 8
     Blades: 3
     ActiveSeconds: 4
     InactiveSeconds: 1
-    Radius: 1.4
+    Radius: 1.2
     BladeRadius: 0.5
     DegreesPerSecond: 180
   - Damage: 8
     Blades: 4
     ActiveSeconds: 4
     InactiveSeconds: 1
-    Radius: 1.4
+    Radius: 1.2
     BladeRadius: 0.5
     DegreesPerSecond: 240
   - Damage: 10
     Blades: 4
     ActiveSeconds: 4
     InactiveSeconds: 0
-    Radius: 1.8
-    BladeRadius: 0.85
+    Radius: 1.6
+    BladeRadius: 0.8
     DegreesPerSecond: 240
