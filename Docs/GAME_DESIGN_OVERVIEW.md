@@ -334,9 +334,9 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 
   | Skill | Designated passive | Evolved form ([Open] values) |
   |---|---|---|
-  | Sword Swing | Might | **Blade Wave**: the level-5 swing plus a wave each swing (12 damage) that hits every enemy it touches up to 8 units |
+  | Sword Swing | Might | **Twin Slash**: 180° swings, alternating forward and backward, every 0.6 s (20 damage, reach 2.4) |
   | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
-  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit about 3) |
+  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit 2.8) |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
   - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
@@ -416,7 +416,7 @@ The initial elemental families are:
   | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.5, 0.5 s stun, 3 s |
-  | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the blades grow together (orbit 1.8, blades 0.85) so enemies against the player stay in reach (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.4 |
+  | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the hit radius grow together (orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
 
   Passives (per level): Might +10% damage; Haste −6% cooldowns of every skill, the basic attack included (it also shortens Orbiting Blades' off time); Expanse +8% hit areas only (basic-attack reach, Tremor radius, the blades' orbit and size, the Fireball explosion, projectile width) but never targeting or shot ranges; Swiftness +8% move speed; Vitality +15% maximum health; Magnet +10% pickup radius (decided 2026-12-10).
 - **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
