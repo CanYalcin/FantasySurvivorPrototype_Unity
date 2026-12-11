@@ -17,11 +17,11 @@ namespace Game.Runtime
         public SkillDefinition Definition { get; }
         private int m_Level = 1;
 
-        /// <summary>The skill's level, 1 to 5; set by the level-up flow.</summary>
+        /// <summary>The skill's level, 1 to 5, or 6 for an evolved form; set by the level-up flow.</summary>
         public int Level
         {
             get => m_Level;
-            set => m_Level = Mathf.Clamp(value, 1, Loadout.MaxLevel);
+            set => m_Level = Mathf.Clamp(value, 1, Loadout.EvolvedLevel);
         }
         public SkillBehaviourState State { get; }
         internal SkillTickBehaviour Behaviour { get; }

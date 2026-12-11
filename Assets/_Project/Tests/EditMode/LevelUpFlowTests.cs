@@ -79,6 +79,106 @@ namespace Game.Tests
             return new LevelUpFlow(m_Run, m_Pause, m_Loadout, m_Stats, skills ?? new List<SkillDefinition>(), pool ?? m_Pool, m_Economy, 1);
         }
 
+        // Gives the basic attack an evolved form that needs Might (m_Pool[Damage]).
+        private SkillDefinition MakeBasicAttackEvolvable()
+        {
+            var behaviour = MeleeArcBehaviourTests.CreateLevelOneArc();
+            SkillDefinition evolved = MeleeArcBehaviourTests.CreateSkill(behaviour);
+            m_Created.Add(behaviour);
+            m_Created.Add(evolved);
+            var serialized = new UnityEditor.SerializedObject(m_Skill);
+            serialized.FindProperty("m_EvolutionPassive").objectReferenceValue = m_Pool[(int)PassiveStat.Damage];
+            serialized.FindProperty("m_EvolvedForm").objectReferenceValue = evolved;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return evolved;
+        }
+
+        [Test]
+        public void EvolvingReplacesTheSkillInPlace()
+        {
+            SkillDefinition evolved = MakeBasicAttackEvolvable();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>());
+            int added = 0, replaced = 0;
+            m_Run.Skills.Added += _ => added++;
+            m_Run.Skills.Replaced += (from, to) => replaced++;
+
+            Assert.That(flow.PrepareEvolution(m_Skill), Is.True);
+            m_Run.AddXp(5);
+            flow.Tick();
+            flow.Choose(IndexOf(flow, LevelUpChoiceKind.Evolve));
+
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(1));
+            Assert.That(m_Run.Skills.Instances[0].Definition, Is.SameAs(evolved));
+            Assert.That(m_Run.Skills.Instances[0].Level, Is.EqualTo(Loadout.EvolvedLevel));
+            Assert.That(m_Loadout.Skills[0], Is.SameAs(evolved));
+            Assert.That(replaced, Is.EqualTo(1));
+            Assert.That(added, Is.Zero);
+        }
+
+        [Test]
+        public void NextPendingLevelAfterAnEvolutionOffersNoEvolution()
+        {
+            SkillDefinition evolved = MakeBasicAttackEvolvable();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>());
+            flow.PrepareEvolution(m_Skill);
+            m_Run.AddXp(13); // two levels
+            flow.Tick();
+
+            flow.Choose(IndexOf(flow, LevelUpChoiceKind.Evolve));
+
+            Assert.That(flow.IsOpen, Is.True);
+            Assert.That(IndexOf(flow, LevelUpChoiceKind.Evolve), Is.EqualTo(-1));
+            foreach (LevelUpChoice choice in flow.Choices)
+                Assert.That(choice.Definition, Is.Not.SameAs(evolved));
+        }
+
+        [Test]
+        public void GrantRefusesAnEvolvedSkillAndItsBase()
+        {
+            SkillDefinition evolved = MakeBasicAttackEvolvable();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>());
+            flow.PrepareEvolution(m_Skill);
+            m_Run.AddXp(5);
+            flow.Tick();
+            flow.Choose(IndexOf(flow, LevelUpChoiceKind.Evolve));
+
+            Assert.That(flow.GrantSkill(evolved), Is.False);
+            Assert.That(flow.GrantSkill(m_Skill), Is.False);
+            Assert.That(flow.PrepareEvolution(m_Skill), Is.False);
+            Assert.That(m_Run.Skills.Instances.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void PrepareEvolutionMakesItEligible()
+        {
+            MakeBasicAttackEvolvable();
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>());
+
+            Assert.That(flow.PrepareEvolution(m_Skill), Is.True);
+            Assert.That(m_Loadout.SkillLevel(m_Skill), Is.EqualTo(Loadout.MaxLevel));
+            Assert.That(m_Loadout.PassiveLevel(m_Pool[(int)PassiveStat.Damage]), Is.EqualTo(1));
+            Assert.That(m_Stats.DamageMultiplier, Is.GreaterThan(1f));
+            Assert.That(flow.EvolvableSkills, Does.Contain(m_Skill));
+
+            m_Run.AddXp(5);
+            flow.Tick();
+            Assert.That(IndexOf(flow, LevelUpChoiceKind.Evolve), Is.Not.EqualTo(-1));
+        }
+
+        [Test]
+        public void PrepareEvolutionRefusesWhenItsPassiveCannotBeAdded()
+        {
+            MakeBasicAttackEvolvable();
+            PassiveDefinition extra = PlayerStatsTests.CreatePassive(PassiveStat.MoveSpeed, 0.1f);
+            m_Created.Add(extra);
+            LevelUpFlow flow = CreateFlow(new List<PassiveDefinition>());
+            foreach (PassiveDefinition passive in new[] { m_Pool[0], m_Pool[1], m_Pool[3], extra })
+                LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.NewPassive, passive, 0, 1));
+
+            Assert.That(flow.PrepareEvolution(m_Skill), Is.False);
+            Assert.That(m_Loadout.SkillLevel(m_Skill), Is.EqualTo(1));
+        }
+
         [Test]
         public void ChoosingANewSkillAddsItToTheRun()
         {

@@ -112,6 +112,12 @@ namespace Game.Runtime
         [SerializeField]
         private SlotRowsView m_SlotRows;
 
+        // Views this root created per skill instance, so an evolution can swap them.
+        private readonly System.Collections.Generic.Dictionary<SkillInstance, GameObject> m_SkillViews =
+            new System.Collections.Generic.Dictionary<SkillInstance, GameObject>();
+
+        private SkillInstance m_BasicAttackInstance;
+
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
 
@@ -143,7 +149,9 @@ namespace Game.Runtime
 
             var skills = new SkillSystem();
             skills.Added += CreateSkillView;
+            skills.Replaced += OnSkillReplaced;
             SkillInstance basicAttack = skills.Add(m_BasicAttack);
+            m_BasicAttackInstance = basicAttack;
             if (basicAttack == null)
             {
                 enabled = false;
@@ -229,10 +237,27 @@ namespace Game.Runtime
                 return;
 
             GameObject view = Instantiate(prefab, m_Player.transform);
+            m_SkillViews[skill] = view;
             if (view.TryGetComponent(out ISkillView skillView))
                 skillView.Initialize(skill);
             else
                 Debug.LogError($"[StageRoot] The view prefab of skill '{skill.Definition.Id}' has no ISkillView.", prefab);
+        }
+
+        // An evolution retires the old skill's view (the basic attack's lives in the scene) and creates the new one's.
+        private void OnSkillReplaced(SkillInstance old, SkillInstance evolved)
+        {
+            if (m_SkillViews.TryGetValue(old, out GameObject view))
+            {
+                Destroy(view);
+                m_SkillViews.Remove(old);
+            }
+            else if (old == m_BasicAttackInstance)
+            {
+                m_MeleeArcView.gameObject.SetActive(false);
+            }
+
+            CreateSkillView(evolved);
         }
 
         private void ApplyStats()
