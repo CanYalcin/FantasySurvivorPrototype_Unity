@@ -4,7 +4,8 @@ namespace Game.Core
 {
     /// <summary>
     /// Generates and applies level-up choices (TECHNICAL_DESIGN.md, Section 7.7): up to three distinct valid choices,
-    /// no unowned items once their slots are full, no maxed items, and exactly Heal and Gold when nothing else remains.
+    /// no unowned items once their slots are full, no maxed items, an evolution for each eligible level 5 skill, and exactly
+    /// Heal and Gold when nothing else remains.
     /// </summary>
     public static class LevelUpService
     {
@@ -54,6 +55,9 @@ namespace Game.Core
                 case LevelUpChoiceKind.UpgradePassive:
                     loadout.SetPassiveLevel(choice.Passive, choice.ToLevel);
                     break;
+                case LevelUpChoiceKind.Evolve:
+                    loadout.ReplaceSkill(choice.Skill, choice.Skill.EvolvedForm);
+                    break;
             }
         }
 
@@ -75,16 +79,20 @@ namespace Game.Core
             IReadOnlyList<SkillDefinition> skills = loadout.Skills;
             for (int i = 0; i < skills.Count; i++)
             {
-                int level = loadout.SkillLevel(skills[i]);
+                SkillDefinition skill = skills[i];
+                int level = loadout.SkillLevel(skill);
                 if (level < Loadout.MaxLevel)
-                    s_Candidates.Add(new LevelUpChoice(LevelUpChoiceKind.UpgradeSkill, skills[i], level, level + 1));
+                    s_Candidates.Add(new LevelUpChoice(LevelUpChoiceKind.UpgradeSkill, skill, level, level + 1));
+                else if (level == Loadout.MaxLevel && skill.EvolvedForm != null && skill.EvolutionPassive != null &&
+                         loadout.PassiveLevel(skill.EvolutionPassive) > 0)
+                    s_Candidates.Add(new LevelUpChoice(LevelUpChoiceKind.Evolve, skill, Loadout.MaxLevel, Loadout.EvolvedLevel));
             }
 
             if (skills.Count < Loadout.SkillSlots)
             {
                 for (int i = 0; i < skillPool.Count; i++)
                 {
-                    if (loadout.SkillLevel(skillPool[i]) == 0)
+                    if (loadout.SkillLevel(skillPool[i]) == 0 && !loadout.WasEvolved(skillPool[i]))
                         s_Candidates.Add(new LevelUpChoice(LevelUpChoiceKind.NewSkill, skillPool[i], 0, 1));
                 }
             }

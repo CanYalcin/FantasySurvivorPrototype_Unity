@@ -218,5 +218,112 @@ namespace Game.Tests
             Assert.That(candidates, Is.EqualTo(3));
             Assert.That(LevelUpService.CanReroll(true, m_Choices, candidates), Is.False);
         }
+    
+        // A base skill at level 5 whose evolution needs m_Pool[0].
+        private SkillDefinition Evolvable(out SkillDefinition evolved, bool withPassive = true, bool withForm = true)
+        {
+            SkillDefinition skill = NewSkill();
+            evolved = NewSkill();
+            var serialized = new UnityEditor.SerializedObject(skill);
+            serialized.FindProperty("m_EvolutionPassive").objectReferenceValue = m_Pool[0];
+            serialized.FindProperty("m_EvolvedForm").objectReferenceValue = withForm ? evolved : null;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            m_Loadout.AddSkill(skill, Loadout.MaxLevel);
+            if (withPassive)
+                LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.NewPassive, m_Pool[0], 0, 1));
+            return skill;
+        }
+
+        private bool OffersEvolution(IReadOnlyList<SkillDefinition> skillPool, IReadOnlyList<PassiveDefinition> passivePool)
+        {
+            for (int seed = 0; seed < 50; seed++)
+            {
+                LevelUpService.Generate(m_Loadout, skillPool, passivePool, new System.Random(seed), m_Choices);
+                if (m_Choices.Any(c => c.Kind == LevelUpChoiceKind.Evolve))
+                    return true;
+            }
+
+            return false;
+        }
+
+        [Test]
+        public void EvolutionIsOfferedAtLevelFiveWithItsPassive()
+        {
+            SkillDefinition skill = Evolvable(out _, withPassive: false);
+            Assert.That(OffersEvolution(m_NoSkills, new List<PassiveDefinition>()), Is.False);
+
+            LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.NewPassive, m_Pool[0], 0, 1)); // the passive arrives last
+            LevelUpService.Generate(m_Loadout, m_NoSkills, new List<PassiveDefinition>(), new System.Random(1), m_Choices);
+
+            LevelUpChoice evolve = m_Choices.Single(c => c.Kind == LevelUpChoiceKind.Evolve);
+            Assert.That(evolve.Skill, Is.SameAs(skill));
+            Assert.That(evolve.FromLevel, Is.EqualTo(5));
+            Assert.That(evolve.ToLevel, Is.EqualTo(6));
+        }
+
+        [Test]
+        public void NoEvolutionBelowLevelFive()
+        {
+            SkillDefinition skill = Evolvable(out _);
+            LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.UpgradeSkill, skill, 4, 4)); // back to 4
+
+            Assert.That(OffersEvolution(m_NoSkills, new List<PassiveDefinition>()), Is.False);
+        }
+
+        [Test]
+        public void NoEvolutionWithoutAnEvolvedForm()
+        {
+            Evolvable(out _, withForm: false);
+
+            Assert.That(OffersEvolution(m_NoSkills, new List<PassiveDefinition>()), Is.False);
+        }
+
+        [Test]
+        public void EvolvedSkillIsNeverOfferedAgain()
+        {
+            SkillDefinition skill = Evolvable(out SkillDefinition evolved);
+            LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.Evolve, skill, 5, 6));
+            var skillPool = new List<SkillDefinition> { skill, evolved };
+
+            for (int seed = 0; seed < 50; seed++)
+            {
+                LevelUpService.Generate(m_Loadout, skillPool, m_Pool, new System.Random(seed), m_Choices);
+                Assert.That(m_Choices.Any(c => c.Definition == skill || c.Definition == evolved), Is.False);
+            }
+        }
+
+        [Test]
+        public void ReplaceKeepsTheSlot()
+        {
+            SkillDefinition skill = Evolvable(out SkillDefinition evolved);
+            LevelUpService.Apply(m_Loadout, new LevelUpChoice(LevelUpChoiceKind.Evolve, skill, 5, 6));
+
+            Assert.That(m_Loadout.Skills.Count, Is.EqualTo(2));
+            Assert.That(m_Loadout.Skills[1], Is.SameAs(evolved));
+            Assert.That(m_Loadout.SkillLevel(evolved), Is.EqualTo(Loadout.EvolvedLevel));
+            Assert.That(m_Loadout.IsEvolved(evolved), Is.True);
+            Assert.That(m_Loadout.WasEvolved(skill), Is.True);
+            Assert.That(m_Loadout.SkillLevel(skill), Is.Zero);
+        }
+
+        [Test]
+        public void EvolutionHasEqualWeight()
+        {
+            Evolvable(out _);
+            MaxBasicAttack();
+            // Candidates: Evolve plus three new passives; three of four are drawn, so each appears 75% of the time.
+            var passives = new List<PassiveDefinition> { m_Pool[1], m_Pool[2], m_Pool[3] };
+
+            int evolutions = 0;
+            var random = new System.Random(7);
+            for (int i = 0; i < 2000; i++)
+            {
+                LevelUpService.Generate(m_Loadout, m_NoSkills, passives, random, m_Choices);
+                if (m_Choices.Any(c => c.Kind == LevelUpChoiceKind.Evolve))
+                    evolutions++;
+            }
+
+            Assert.That(evolutions / 2000f, Is.InRange(0.7f, 0.8f));
+        }
     }
 }

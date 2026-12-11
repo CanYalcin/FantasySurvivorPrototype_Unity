@@ -13,10 +13,16 @@ namespace Game.Core
         public const int PassiveSlots = 4;
         public const int MaxLevel = 5;
 
+        /// <summary>The level of an evolved skill; reached only through evolution, never through upgrades.</summary>
+        public const int EvolvedLevel = 6;
+
         private readonly List<SkillDefinition> m_Skills = new List<SkillDefinition>(SkillSlots);
         private readonly List<PassiveDefinition> m_Passives = new List<PassiveDefinition>(PassiveSlots);
         private readonly Dictionary<SkillDefinition, int> m_SkillLevels = new Dictionary<SkillDefinition, int>();
         private readonly Dictionary<PassiveDefinition, int> m_PassiveLevels = new Dictionary<PassiveDefinition, int>();
+
+        // Base skills that were evolved; they have left their slot and are never offered or granted again.
+        private readonly HashSet<SkillDefinition> m_Evolved = new HashSet<SkillDefinition>();
 
         public IReadOnlyList<SkillDefinition> Skills => m_Skills;
         public IReadOnlyList<PassiveDefinition> Passives => m_Passives;
@@ -36,6 +42,24 @@ namespace Game.Core
         }
 
         public int SkillLevel(SkillDefinition skill) => m_SkillLevels.TryGetValue(skill, out int level) ? level : 0;
+
+        public bool IsEvolved(SkillDefinition skill) => SkillLevel(skill) == EvolvedLevel;
+
+        public bool WasEvolved(SkillDefinition baseSkill) => m_Evolved.Contains(baseSkill);
+
+        /// <summary>Puts <paramref name="to"/> in <paramref name="from"/>'s slot at the evolved level.</summary>
+        internal void ReplaceSkill(SkillDefinition from, SkillDefinition to)
+        {
+            int slot = m_Skills.IndexOf(from);
+            if (slot < 0 || to == null)
+                return;
+
+            m_Skills[slot] = to;
+            m_SkillLevels.Remove(from);
+            m_SkillLevels[to] = EvolvedLevel;
+            m_Evolved.Add(from);
+            Changed?.Invoke();
+        }
 
         public int PassiveLevel(PassiveDefinition passive) => m_PassiveLevels.TryGetValue(passive, out int level) ? level : 0;
 
