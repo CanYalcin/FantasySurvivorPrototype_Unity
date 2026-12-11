@@ -14,6 +14,7 @@ namespace Game.Runtime
     /// <remarks>
     /// The blades start active when acquired. A level change applies count, damage, radius and speed at once, and the
     /// phase durations from the next phase change. Haste shortens the inactive time; Expanse scales the orbit and blades.
+    /// At level 5 the orbit and the blades grow together, so the blades still reach enemies stopped against the player.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Skills/Orbiting Blades", fileName = "OrbitingBladesBehaviour")]
     public sealed class OrbitingBladesBehaviour : SkillTickBehaviour
@@ -29,6 +30,7 @@ namespace Game.Runtime
             [Min(0.1f), Tooltip("Seconds the blades spin.")] public float ActiveSeconds;
             [Min(0f), Tooltip("Seconds the blades are gone; 0 keeps them always active.")] public float InactiveSeconds;
             [Min(0.1f), Tooltip("Orbit radius in world units.")] public float Radius;
+            [Min(0.01f), Tooltip("Each blade's hit radius in world units; orbit minus blade must stay near 1 so enemies stopped against the player stay in reach.")] public float BladeRadius;
             [Min(0f)] public float DegreesPerSecond;
         }
 
@@ -54,10 +56,6 @@ namespace Game.Runtime
             public float BladeRadius { get; }
         }
 
-        // Orbit 1.4 and blade 0.5 keep Chasers stopped 1 unit from the player in reach, even at Expanse level 5.
-        [SerializeField, Min(0.01f), Tooltip("Each blade's hit radius in world units.")]
-        private float m_BladeRadius = 0.5f;
-
         [SerializeField, Min(0.05f), Tooltip("Seconds before the blades can hit the same enemy again.")]
         private float m_HitInterval = 0.5f;
 
@@ -65,11 +63,11 @@ namespace Game.Runtime
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
         {
-            new Level { Damage = 6f, Blades = 2, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.4f, DegreesPerSecond = 180f },
-            new Level { Damage = 6f, Blades = 3, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.4f, DegreesPerSecond = 180f },
-            new Level { Damage = 8f, Blades = 3, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.4f, DegreesPerSecond = 180f },
-            new Level { Damage = 8f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.4f, DegreesPerSecond = 240f },
-            new Level { Damage = 10f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 0f, Radius = 1.4f, DegreesPerSecond = 240f },
+            new Level { Damage = 6f, Blades = 2, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
+            new Level { Damage = 6f, Blades = 3, ActiveSeconds = 3f, InactiveSeconds = 2f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
+            new Level { Damage = 8f, Blades = 3, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 180f },
+            new Level { Damage = 8f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 1f, Radius = 1.4f, BladeRadius = 0.5f, DegreesPerSecond = 240f },
+            new Level { Damage = 10f, Blades = 4, ActiveSeconds = 4f, InactiveSeconds = 0f, Radius = 1.8f, BladeRadius = 0.85f, DegreesPerSecond = 240f },
         };
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
@@ -108,7 +106,7 @@ namespace Game.Runtime
             s.Angle = Mathf.Repeat(s.Angle + values.DegreesPerSecond * Mathf.Deg2Rad * deltaTime, 2f * Mathf.PI);
             s.Count = Mathf.Clamp(values.Blades, 1, k_MaxBlades);
             s.Radius = values.Radius * context.AreaMultiplier;
-            s.BladeRadius = m_BladeRadius * context.AreaMultiplier;
+            s.BladeRadius = values.BladeRadius * context.AreaMultiplier;
             if (!s.Active)
                 return;
 

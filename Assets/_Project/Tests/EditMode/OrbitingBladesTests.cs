@@ -200,6 +200,31 @@ namespace Game.Tests
         }
 
         [Test]
+        public void LevelFiveGrowsOrbitAndBladesTogether()
+        {
+            m_Instance.Level = 5;
+            Tick(0f);
+            Assert.That(Snapshot.Radius, Is.EqualTo(1.8f).Within(1e-5f));
+            Assert.That(Snapshot.BladeRadius, Is.EqualTo(0.85f).Within(1e-5f));
+
+            // The outer edge now reaches 1.8 + 0.85 + 0.4; level 4 stops at 1.4 + 0.5 + 0.4.
+            Enemy far = Spawn(2.8f);
+            TickRange(0f, 1f);
+            Assert.That(far.CurrentHealth, Is.LessThan(100f));
+        }
+
+        [Test]
+        public void LevelFourDoesNotReachThatFar()
+        {
+            m_Instance.Level = 4;
+            Enemy far = Spawn(2.8f);
+            Tick(0f);
+            TickRange(0f, 1f);
+
+            Assert.That(far.CurrentHealth, Is.EqualTo(100f));
+        }
+
+        [Test]
         public void BladesIgnoreDeadEnemies()
         {
             Enemy dead = Spawn(10f);
@@ -237,7 +262,7 @@ namespace Game.Tests
 
             m_Blades.DescribeLevel(5, lines);
             Assert.That(lines[3], Is.EqualTo(new StatLine("stat.always_active", string.Empty)));
-            Assert.That(lines[2], Is.EqualTo(new StatLine("stat.radius", "1.4")));
+            Assert.That(lines[2], Is.EqualTo(new StatLine("stat.radius", "1.8")));
         }
 
         [Test]
