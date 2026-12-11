@@ -9,6 +9,15 @@ namespace Game.Tests
     public sealed class StageContentTests
     {
         [Test]
+        public void StageStrengthTablesMatchTheDefaults()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+
+            Assert.That(stage.Spawning.HealthPerMinute, Is.EqualTo(SpawnSettings.Default.HealthPerMinute));
+            Assert.That(stage.Spawning.DamagePerMinute, Is.EqualTo(SpawnSettings.Default.DamagePerMinute));
+        }
+
+        [Test]
         public void StageScheduleUsesTheEnemyMix()
         {
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
