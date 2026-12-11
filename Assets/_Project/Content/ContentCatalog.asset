@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.ContentCatalog
   m_Enemies:
   - {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+  - {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
+  - {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
+  - {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
+  - {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
   m_Skills:
   - {fileID: 11400000, guid: cfb83a147f2681e428063a8570052833, type: 2}
   - {fileID: 11400000, guid: 88d5e827f32f5d943a24297be2756f41, type: 2}

@@ -828,6 +828,18 @@ MonoBehaviour:
     - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
       FromSeconds: 0
       ToSeconds: Infinity
+      Weight: 6
+    - Enemy: {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
+      FromSeconds: 90
+      ToSeconds: Infinity
+      Weight: 2
+    - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
+      FromSeconds: 180
+      ToSeconds: Infinity
+      Weight: 1.5
+    - Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
+      FromSeconds: 300
+      ToSeconds: Infinity
       Weight: 1
     TargetAlivePerMinute: 0f000000160000001d000000240000002b00000032000000380000003e000000440000004a00000050000000550000005a0000005f00000064000000
     RefillPerSecond: 10
@@ -840,23 +852,23 @@ MonoBehaviour:
     - TimeSeconds: 240
       Kind: 1
       Count: 30
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     - TimeSeconds: 360
       Kind: 0
-      Count: 24
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Count: 14
+      Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
     - TimeSeconds: 510
       Kind: 1
       Count: 30
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     - TimeSeconds: 660
       Kind: 0
-      Count: 24
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Count: 16
+      Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
     - TimeSeconds: 780
       Kind: 1
       Count: 30
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     BreatherSeconds: 12
     BreatherFactor: 0.5
     Breathers:

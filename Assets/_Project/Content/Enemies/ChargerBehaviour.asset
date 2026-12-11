@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e870482c0d727ee44a3da62489d6e3e9, type: 3}
+  m_Name: ChargerBehaviour
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.ChargerBehaviour
+  m_TriggerDistance: 6
+  m_WindUpSeconds: 0.6
+  m_DashSpeed: 12
+  m_DashSeconds: 0.45
+  m_RecoverSeconds: 0.8
+  m_CooldownSeconds: 3
+  m_StopDistance: 1
