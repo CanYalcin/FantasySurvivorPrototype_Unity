@@ -7,6 +7,15 @@ namespace Game.Runtime
     /// One XP pickup. <see cref="PickupSystem"/> spawns, ticks and despawns it (TECHNICAL_DESIGN.md, Section 7.8).
     /// </summary>
     /// <remarks>Has no <c>Update()</c>. Its colour and size follow its value's tier.</remarks>
+    /// <summary>What collecting a pickup gives.</summary>
+    public enum PickupKind
+    {
+        Xp,
+
+        /// <summary>Heals the player; never merges and gives no XP.</summary>
+        Health,
+    }
+
     [DisallowMultipleComponent]
     public sealed class Pickup : MonoBehaviour
     {
@@ -26,6 +35,9 @@ namespace Game.Runtime
         [Tooltip("World size per tier. Placeholders.")]
         private float[] m_TierScales = { 0.25f, 0.35f, 0.45f };
 
+        [SerializeField] private Color m_HealthColor = new Color(1f, 0.35f, 0.35f);
+        [SerializeField, Tooltip("World size of a health pickup.")] private float m_HealthScale = 0.45f;
+
         private Transform m_Transform;
         private Vector2 m_Position;
 
@@ -36,6 +48,7 @@ namespace Game.Runtime
         internal float Speed { get; set; }
 
         public int Value { get; private set; }
+        public PickupKind Kind { get; private set; }
         public bool IsPulled { get; internal set; }
 
         public Vector2 Position
@@ -58,8 +71,18 @@ namespace Game.Runtime
 
             IsPulled = false;
             Speed = 0f;
+            Kind = PickupKind.Xp;
             SetValue(value);
             Position = position;
+        }
+
+        internal void InitializeHealth(Vector2 position)
+        {
+            Initialize(0, position);
+            Kind = PickupKind.Health;
+            if (m_Renderer != null)
+                m_Renderer.color = m_HealthColor;
+            m_Transform.localScale = new Vector3(m_HealthScale, m_HealthScale, 1f);
         }
 
         internal void AddValue(int value)
@@ -70,6 +93,7 @@ namespace Game.Runtime
         internal void ResetForPool()
         {
             Value = 0;
+            Kind = PickupKind.Xp;
             IsPulled = false;
             Speed = 0f;
             RegistryIndex = -1;

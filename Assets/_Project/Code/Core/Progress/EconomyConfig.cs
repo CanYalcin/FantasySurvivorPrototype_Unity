@@ -25,7 +25,12 @@ namespace Game.Core
         [Tooltip("Run Gold given by the Gold fallback choice. Value [Open].")]
         private int m_FallbackGold = 25;
 
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("Fraction of max health restored by a health pickup. Value [Open].")]
+        private float m_HealthPickupFraction = 0.15f;
+
         public float HealFraction => m_HealFraction;
+        public float HealthPickupFraction => m_HealthPickupFraction;
         public int FallbackGold => m_FallbackGold;
 
         public int XpToNextLevel(int level)

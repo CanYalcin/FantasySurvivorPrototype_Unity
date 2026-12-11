@@ -61,6 +61,7 @@ namespace Game.Runtime
         private Transform m_Transform;
         private Vector2 m_Position;
         private Vector2 m_PreviousPosition;
+        private float m_DamageMultiplier = 1f;
 
         /// <summary>Index in the EnemySystem registry; -1 while pooled.</summary>
         internal int RegistryIndex { get; set; } = -1;
@@ -118,7 +119,7 @@ namespace Game.Runtime
         }
 
         /// <summary>Prepares a pooled instance for a new life. Returns false if the definition is unusable.</summary>
-        internal bool Initialize(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f)
+        internal bool Initialize(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f, float damageMultiplier = 1f)
         {
             var behaviour = definition.Behaviour as EnemyTickBehaviour;
             if (behaviour == null)
@@ -137,6 +138,7 @@ namespace Game.Runtime
             m_Behaviour = behaviour;
             m_BehaviourState = behaviour.CreateState();
             float maxHealth = definition.MaxHealth * healthMultiplier;
+            m_DamageMultiplier = damageMultiplier;
             if (m_Health == null)
                 m_Health = new Health(maxHealth);
             else
@@ -227,7 +229,7 @@ namespace Game.Runtime
         // After movement, so contact uses this frame's position (TECHNICAL_DESIGN.md, Section 9.1).
         private void TryContactDamage(in EnemyTickContext context)
         {
-            float damage = m_Definition.ContactDamage;
+            float damage = m_Definition.ContactDamage * m_DamageMultiplier;
             if (damage <= 0f || context.RunTime < m_NextContactTime)
                 return;
 

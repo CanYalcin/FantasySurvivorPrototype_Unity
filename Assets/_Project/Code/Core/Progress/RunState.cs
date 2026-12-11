@@ -11,6 +11,8 @@ namespace Game.Core
     {
         private readonly EconomyConfig m_Economy;
 
+        public EconomyConfig Economy => m_Economy;
+
         public RunState(EconomyConfig economy)
         {
             m_Economy = economy ?? throw new ArgumentNullException(nameof(economy));

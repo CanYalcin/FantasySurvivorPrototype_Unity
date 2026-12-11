@@ -99,7 +99,10 @@ namespace Game.Runtime
             Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier,
                 Projectiles, m_Random, CooldownMultiplier, AreaMultiplier), deltaTime);
             Projectiles?.Tick(Enemies, RunTime, deltaTime);
-            AddXp(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime));
+            AddXp(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime, out int healthCollected));
+            // Collected even at full health; the excess is wasted.
+            if (healthCollected > 0)
+                PlayerHealth.Heal(PlayerHealth.Maximum * Progress.Economy.HealthPickupFraction * healthCollected);
             Enemies.RemoveDead(m_OnEnemyKilled);
 
             if (PlayerHealth.IsDead)
@@ -121,8 +124,13 @@ namespace Game.Runtime
 
         private void OnEnemyKilled(Enemy enemy)
         {
-            Events.RaiseEnemyKilled(enemy.Definition, enemy.Position);
-            Pickups.Spawn(enemy.Definition.XpReward, enemy.Position);
+            EnemyDefinition definition = enemy.Definition;
+            Events.RaiseEnemyKilled(definition, enemy.Position);
+            Pickups.Spawn(definition.XpReward, enemy.Position);
+            if (definition.GoldAmount > 0 && m_Random.NextDouble() < definition.GoldChance)
+                Progress.AddRunGold(definition.GoldAmount);
+            if (m_Random.NextDouble() < definition.HealthDropChance)
+                Pickups.SpawnHealth(enemy.Position);
         }
     }
 }

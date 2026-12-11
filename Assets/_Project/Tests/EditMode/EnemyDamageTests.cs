@@ -171,5 +171,14 @@ namespace Game.Tests
             Assert.That(normal, Is.SameAs(tank));
             Assert.That(normal.CurrentHealth, Is.EqualTo(10f));
         }
+    
+        [Test]
+        public void DamageMultiplierScalesContactDamage()
+        {
+            m_System.Spawn(m_Definition, new Vector2(1.05f, 0f), 1f, 1.5f);
+            Tick(0f);
+
+            Assert.That(m_Player.Current, Is.EqualTo(98.5f).Within(1e-4f));
+        }
     }
 }

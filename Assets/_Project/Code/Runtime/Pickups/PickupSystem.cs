@@ -71,6 +71,16 @@ namespace Game.Runtime
             return pickup;
         }
 
+        /// <summary>Spawns a health pickup (TECHNICAL_DESIGN.md, Section 7.8).</summary>
+        public Pickup SpawnHealth(Vector2 position)
+        {
+            Pickup pickup = m_Pool.Get();
+            pickup.InitializeHealth(position);
+            pickup.RegistryIndex = m_Active.Count;
+            m_Active.Add(pickup);
+            return pickup;
+        }
+
         public void DespawnAll()
         {
             for (int i = m_Active.Count - 1; i >= 0; i--)
@@ -78,8 +88,12 @@ namespace Game.Runtime
         }
 
         /// <summary>Moves pulled pickups, collects those that reach the player, then merges. Returns the XP collected.</summary>
-        public int Tick(in PickupTickContext context, float deltaTime)
+        public int Tick(in PickupTickContext context, float deltaTime) => Tick(context, deltaTime, out _);
+
+        /// <summary>As <see cref="Tick(in PickupTickContext, float)"/>, also counting the health pickups collected.</summary>
+        public int Tick(in PickupTickContext context, float deltaTime, out int healthCollected)
         {
+            healthCollected = 0;
             Vector2 player = context.PlayerPosition;
             float pickupRadiusSqr = m_PickupRadius * m_PickupRadius;
             float collectRadiusSqr = m_Settings.CollectRadius * m_Settings.CollectRadius;
@@ -109,7 +123,10 @@ namespace Game.Runtime
 
                 if (sqrDistance <= collectRadiusSqr)
                 {
-                    collected += pickup.Value;
+                    if (pickup.Kind == PickupKind.Health)
+                        healthCollected++;
+                    else
+                        collected += pickup.Value;
                     RemoveAndRelease(pickup);
                 }
             }
@@ -150,7 +167,8 @@ namespace Game.Runtime
             Vector2 position = pickup.Position;
             bool onScreen = position.x >= visible.xMin - k_OnScreenMargin && position.x <= visible.xMax + k_OnScreenMargin
                 && position.y >= visible.yMin - k_OnScreenMargin && position.y <= visible.yMax + k_OnScreenMargin;
-            return !pickup.IsPulled
+            return pickup.Kind == PickupKind.Xp
+                && !pickup.IsPulled
                 && !onScreen
                 && (pickup.Position - context.PlayerPosition).sqrMagnitude > m_Settings.MergeDistance * m_Settings.MergeDistance;
         }

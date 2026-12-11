@@ -257,5 +257,22 @@ namespace Game.Tests
 
             Assert.That(system.TotalXpDropped, Is.EqualTo(5));
         }
+    
+        [Test]
+        public void HealthPickupsNeverMergeAndGiveNoXp()
+        {
+            PickupSystem system = CreateSystem(softCap: 0);
+            system.SpawnHealth(new Vector2(40f, 0f));
+            system.SpawnHealth(new Vector2(40.2f, 0f));
+            for (int i = 0; i < 10; i++)
+                Tick(system, Vector2.zero);
+            Assert.That(system.ActiveCount, Is.EqualTo(2));
+
+            system.SpawnHealth(Vector2.zero);
+            int xp = system.Tick(new PickupTickContext(Vector2.zero, s_View), k_Frame, out int healthCollected);
+            Assert.That(xp, Is.Zero);
+            Assert.That(healthCollected, Is.EqualTo(1));
+            Assert.That(system.TotalXpDropped, Is.Zero);
+        }
     }
 }
