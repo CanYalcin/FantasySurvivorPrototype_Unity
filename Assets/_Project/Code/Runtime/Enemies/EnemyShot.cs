@@ -12,8 +12,8 @@ namespace Game.Runtime
         private Transform m_Transform;
         private Vector2 m_Position;
 
-        internal Vector2 Velocity;
-        internal float Damage;
+        public Vector2 Velocity { get; internal set; }
+        public float Damage { get; internal set; }
         internal float Range;
         internal float Travelled;
 

@@ -90,6 +90,9 @@ namespace Game.Runtime
         /// <summary>True while the enemy is registered with the EnemySystem (spawned and not yet despawned).</summary>
         public bool IsActive => RegistryIndex >= 0;
 
+        /// <summary>The strength multiplier for this enemy's damage (contact and shots), set at spawn.</summary>
+        public float DamageMultiplier => m_DamageMultiplier;
+
         public bool IsBurning => m_BurnEndTime > 0f;
         public bool IsSlowed => m_SlowEndTime > 0f;
         public bool IsStunned => m_StunEndTime > 0f;

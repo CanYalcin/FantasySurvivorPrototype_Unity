@@ -24,14 +24,37 @@ namespace Game.Runtime
         /// <summary>The play area and obstacles each enemy resolves against after moving; null means unbounded.</summary>
         public readonly StageWorld World;
 
+        /// <summary>The camera's visible area; zero-size (tests) counts as everywhere on screen.</summary>
+        public readonly Rect VisibleArea;
+
+        /// <summary>Where ranged enemies fire their shots; null when no enemy fires (tests).</summary>
+        public readonly EnemyProjectileSystem Shots;
+
+        private const float k_OnScreenInset = 0.5f;
+
         public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies, PlayerHealth player, float runTime,
-            StageWorld world = null)
+            StageWorld world = null, Rect visibleArea = default, EnemyProjectileSystem shots = null)
         {
+            VisibleArea = visibleArea;
+            Shots = shots;
             World = world;
             PlayerPosition = playerPosition;
             ActiveEnemies = activeEnemies;
             Player = player;
             RunTime = runTime;
+        }
+
+        /// <summary>
+        /// Whether a position is visibly on screen (inside the view shrunk by half a unit). Ranged attacks start only on
+        /// screen (TECHNICAL_DESIGN.md, Section 7.3).
+        /// </summary>
+        public bool IsOnScreen(Vector2 position)
+        {
+            if (VisibleArea.width <= 0f || VisibleArea.height <= 0f)
+                return true;
+
+            return position.x >= VisibleArea.xMin + k_OnScreenInset && position.x <= VisibleArea.xMax - k_OnScreenInset
+                && position.y >= VisibleArea.yMin + k_OnScreenInset && position.y <= VisibleArea.yMax - k_OnScreenInset;
         }
     }
 }
