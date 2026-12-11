@@ -424,7 +424,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - **Phase 3b-2 (implemented):**
   - **Tremor** pulses on its cooldown even with no enemies, damaging and stunning every living enemy within its radius. Its visual is a `MeleeArcView` at 360° with the optional fade.
   - **Orbiting Blades** keep per-instance state: angle, phase, and a dictionary of per-enemy next-hit times bounded by the enemy pool. The active and inactive phases follow the level table; a level change applies at once except the phase durations, which change at the next switch. `Snapshot` exposes the blade positions to the view.
-  - **Skill views:** `SkillSystem.Added` fires once when a skill joins the run. `StageRoot` instantiates the definition's optional `ViewPrefab` under the player and initializes its `ISkillView`. The basic attack keeps its scene view.
+  - **Skill views:** `SkillSystem.Added` fires once when a skill joins the run. `StageRoot` instantiates the definition's optional `ViewPrefab` under the player and initializes its `ISkillView`. The basic attack keeps its scene view until it evolves, when `StageRoot` deactivates it on `Replaced`.
   - **Icons:** `SkillDefinition.Icon` and `PassiveDefinition.Icon`, shown by `LevelUpCard` and `SlotRowsView`; a missing icon falls back to a coloured square.
   - **Tank spawns:** `EnemySystem.Spawn` takes a health multiplier; the developer overlay's "Spawn Tank" uses 10.
 - **Phase 3c (implemented):**
@@ -821,6 +821,11 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
 | Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11) | Balancing | The approved table had radius 1.8 (2.1 at level 5) and a 0.35 blade, but Chasers stop 1 unit from the player, outside that reach. Now orbit 1.4 and blade 0.5 at levels 1–4, and at level 5 both grow together (1.8 and 0.85). Keep orbit minus blade radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested) |
 | Evolved-skill visuals are large | Evolutions slice 3c (observed) | Visual design pass (phase 7) | Blade Halo's inner blades (0.85 hit radius) draw about 2.5 units long, and the wave and outer ring use placeholder ellipses. Revisit sizes with real art |
+| Evolution swap order | Evolutions slice 3c (review, deferred minor) | Next edit of `LevelUpFlow` | The loadout is updated before `SkillSystem.Replace`, which can refuse a misconfigured evolved behaviour; call `Replace` first and update the loadout only on success. `Replaced` also fires before the new instance is set to level 6 |
+| Evolution edge cases in tools and data | Evolutions slice 3c (review, deferred minor) | Next edit of `GaleBladeBehaviour` or the developer overlay | `Directions` accepts 3 (fires as 2, shows "3"); the Skills tab shows an evolved base skill as "Lv 0" and refusing buttons give no feedback; `PrepareEvolution`'s `IsEvolved` check is unreachable |
+| Evolution test gaps | Evolutions slice 3c (review, deferred minor) | Next edit of the level-up tests | No test for `PrepareEvolution` refusing when the skill slots are full and the skill is not owned, and no content test pinning the shipped pairs |
+| Unlimited-hit wave grows its hit set once | Evolutions slice 3c (review, deferred minor) | Device performance check with dense crowds | Each pooled wave's hit set and the shared hit list grow the first time a wave crosses a larger crowd; a one-time cost per projectile |
+| Evolution rulings | Evolutions slice 3c (rulings) | Next evolution change | `PrepareEvolution` refuses while the level-up screen is open; evolved icons carry a gold rim; the Blade Halo tests use test-only ring placements so each pins one rule |
 | Evolution card shows the evolved form's full stat lines | Evolutions slice 3c (ruling) | If players need the difference spelled out | Like a new skill, the card lists every line of the evolved form instead of "a → b" against level 5 |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
@@ -839,7 +844,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Item | Notes |
 |---|---|
 | StatBlock model | After stats, passives, and shop upgrades are listed (Section 7.2) |
-| Designated passive pairs, evolving skill, skill and status values | Design documents mark these [Open] |
+| Skill, status and evolved-form values | Design documents mark these [Open] |
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
 | Frame-rate and enemy-count targets | Test device: Redmi Note 8 Pro; targets set before performance acceptance testing |
