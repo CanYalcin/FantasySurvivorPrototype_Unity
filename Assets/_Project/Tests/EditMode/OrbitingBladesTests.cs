@@ -1,0 +1,260 @@
+using System.Collections.Generic;
+using Game.Core;
+using Game.Runtime;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Game.Tests
+{
+    /// <summary>Orbiting Blades: hits, the on/off cycle and scaling (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-2 design, Section 7.3).</summary>
+    public sealed class OrbitingBladesTests
+    {
+        private const float k_Step = 0.05f;
+
+        private GameObject m_Root;
+        private EnemySystem m_Enemies;
+        private TestStillBehaviour m_EnemyBehaviour;
+        private EnemyDefinition m_EnemyDefinition;
+        private OrbitingBladesBehaviour m_Blades;
+        private SkillDefinition m_Skill;
+        private SkillInstance m_Instance;
+        private SkillSystem m_Skills;
+        private float m_Might, m_Cooldown, m_Area;
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_Root = new GameObject("Test Root");
+            var enemyPrefab = new GameObject("Enemy Prefab").AddComponent<Enemy>();
+            enemyPrefab.transform.SetParent(m_Root.transform, false);
+            m_Enemies = new EnemySystem(enemyPrefab, m_Root.transform);
+
+            m_EnemyBehaviour = ScriptableObject.CreateInstance<TestStillBehaviour>();
+            m_EnemyDefinition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_MaxHealth").floatValue = 100f;
+            serialized.FindProperty("m_CollisionRadius").floatValue = 0.4f;
+            serialized.FindProperty("m_Behaviour").objectReferenceValue = m_EnemyBehaviour;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            m_Blades = ScriptableObject.CreateInstance<OrbitingBladesBehaviour>();
+            m_Skill = MeleeArcBehaviourTests.CreateSkill(m_Blades);
+            m_Skills = new SkillSystem();
+            m_Instance = m_Skills.Add(m_Skill);
+            m_Might = m_Cooldown = m_Area = 1f;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(m_Root);
+            Object.DestroyImmediate(m_EnemyDefinition);
+            Object.DestroyImmediate(m_EnemyBehaviour);
+            Object.DestroyImmediate(m_Skill);
+            Object.DestroyImmediate(m_Blades);
+        }
+
+        private Enemy Spawn(float x, float y = 0f) => m_Enemies.Spawn(m_EnemyDefinition, new Vector2(x, y));
+
+        private void Tick(float runTime, float deltaTime = k_Step)
+        {
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, runTime, m_Might,
+                cooldownMultiplier: m_Cooldown, areaMultiplier: m_Area), deltaTime);
+        }
+
+        // Ticks every step from (from, to], optionally keeping an enemy on blade 0 before each tick.
+        private void TickRange(float from, float to, Enemy rider = null)
+        {
+            for (int i = Mathf.RoundToInt(from / k_Step) + 1; i <= Mathf.RoundToInt(to / k_Step); i++)
+            {
+                if (rider != null)
+                    rider.Position = Blade(0);
+                Tick(i * k_Step);
+            }
+        }
+
+        private OrbitingBladesBehaviour.BladeSnapshot Snapshot => m_Blades.Snapshot(m_Instance);
+
+        private Vector2 Blade(int index)
+        {
+            OrbitingBladesBehaviour.BladeSnapshot s = Snapshot;
+            float angle = s.AngleRadians + index * 2f * Mathf.PI / s.Count;
+            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * s.Radius;
+        }
+
+        [Test]
+        public void BladeHitsAnEnemyOncePerHalfSecond()
+        {
+            Enemy rider = Spawn(10f);
+            Tick(0f);
+
+            TickRange(0f, 0.6f, rider);
+            Assert.That(rider.CurrentHealth, Is.EqualTo(88f).Within(1e-4f)); // two hits of 6
+        }
+
+        [Test]
+        public void NoHitsWhileInactive()
+        {
+            Enemy rider = Spawn(10f);
+            Tick(0f);
+            TickRange(0f, 3f);
+
+            TickRange(3f, 4.9f, rider);
+            Assert.That(Snapshot.Active, Is.False);
+            Assert.That(rider.CurrentHealth, Is.EqualTo(100f));
+        }
+
+        private bool ActiveAt(float time)
+        {
+            TickRange(m_LastTime, time);
+            m_LastTime = time;
+            return Snapshot.Active;
+        }
+
+        private float m_LastTime;
+
+        [Test]
+        public void PhasesFollowTheTable()
+        {
+            Tick(0f);
+            Assert.That(ActiveAt(2.9f), Is.True);
+            Assert.That(ActiveAt(3.1f), Is.False);
+            Assert.That(ActiveAt(4.9f), Is.False);
+            Assert.That(ActiveAt(5.1f), Is.True);
+        }
+
+        [Test]
+        public void LevelThreePhasesFollowTheTable()
+        {
+            m_Instance.Level = 3;
+            Tick(0f);
+            Assert.That(ActiveAt(3.9f), Is.True);
+            Assert.That(ActiveAt(4.1f), Is.False);
+            Assert.That(ActiveAt(4.9f), Is.False);
+            Assert.That(ActiveAt(5.1f), Is.True);
+        }
+
+        [Test]
+        public void HasteShortensTheInactiveTime()
+        {
+            m_Cooldown = 0.5f;
+            Tick(0f);
+            Assert.That(ActiveAt(3.9f), Is.False);
+            Assert.That(ActiveAt(4.1f), Is.True);
+        }
+
+        [Test]
+        public void LevelFiveIsAlwaysActive()
+        {
+            m_Instance.Level = 5;
+            Tick(0f);
+            Assert.That(ActiveAt(3.5f), Is.True);
+            Assert.That(ActiveAt(10f), Is.True);
+            Assert.That(ActiveAt(30f), Is.True);
+        }
+
+        [Test]
+        public void LevelChangeKeepsTheCurrentPhase()
+        {
+            Tick(0f);
+            TickRange(0f, 1f);
+            m_LastTime = 1f;
+            m_Instance.Level = 3;
+            Tick(1.01f);
+            Assert.That(Snapshot.Count, Is.EqualTo(3));
+
+            Assert.That(ActiveAt(2.9f), Is.True);
+            Assert.That(ActiveAt(3.1f), Is.False);
+            Assert.That(ActiveAt(3.9f), Is.False);
+            Assert.That(ActiveAt(4.1f), Is.True);
+            Assert.That(ActiveAt(7.9f), Is.True);
+            Assert.That(ActiveAt(8.1f), Is.False);
+        }
+
+        [Test]
+        public void BladeCountAndRadiusFollowLevelAndExpanse()
+        {
+            m_Instance.Level = 4;
+            m_Area = 1.5f;
+            Tick(0f);
+
+            Assert.That(Snapshot.Count, Is.EqualTo(4));
+            Assert.That(Snapshot.Radius, Is.EqualTo(2.1f).Within(1e-5f));
+            Assert.That(Snapshot.BladeRadius, Is.EqualTo(0.75f).Within(1e-5f));
+        }
+
+        [Test]
+        public void BladesReachEnemiesStoppedAgainstThePlayer()
+        {
+            // Chasers stop 1 unit from the player's centre; the blades must reach them, with Expanse at level 5 too.
+            Enemy hugging = Spawn(1f);
+            m_Instance.Level = 5;
+            m_Area = 1.4f;
+            Tick(0f);
+            TickRange(0f, 1f);
+
+            Assert.That(hugging.CurrentHealth, Is.LessThan(100f));
+        }
+
+        [Test]
+        public void BladesIgnoreDeadEnemies()
+        {
+            Enemy dead = Spawn(10f);
+            m_Enemies.ApplyDamage(dead, 100f, 0f);
+            Enemy rider = Spawn(10f, 5f);
+            Tick(0f);
+
+            dead.Position = Blade(0);
+            rider.Position = Blade(0);
+            Tick(k_Step);
+            Assert.That(rider.CurrentHealth, Is.EqualTo(94f).Within(1e-4f));
+        }
+
+        [Test]
+        public void BladesScaleDamageWithMight()
+        {
+            m_Might = 1.5f;
+            Enemy rider = Spawn(10f);
+            Tick(0f);
+
+            TickRange(0f, k_Step, rider);
+            Assert.That(rider.CurrentHealth, Is.EqualTo(91f).Within(1e-4f));
+        }
+
+        [Test]
+        public void BladesDescribeLevels()
+        {
+            var lines = new List<StatLine>();
+            m_Blades.DescribeLevel(1, lines);
+            Assert.That(lines, Is.EqualTo(new[]
+            {
+                new StatLine("stat.damage", "6"), new StatLine("stat.blades", "2"), new StatLine("stat.radius", "1.4"),
+                new StatLine("stat.active", "3 s / 2 s"),
+            }));
+
+            m_Blades.DescribeLevel(5, lines);
+            Assert.That(lines[3], Is.EqualTo(new StatLine("stat.always_active", string.Empty)));
+            Assert.That(lines[2], Is.EqualTo(new StatLine("stat.radius", "1.4")));
+        }
+
+        [Test]
+        public void BladeTickAllocatesNothingOnceWarm()
+        {
+            m_Instance.Level = 5;
+            for (int i = 0; i < 20; i++)
+                Spawn(Mathf.Cos(i) * 1.8f, Mathf.Sin(i) * 1.8f);
+            Tick(0f);
+            TickRange(0f, 1f);
+
+            float time = 1f;
+            Assert.That(() =>
+            {
+                time += k_Step;
+                Tick(time);
+            }, Is.Not.AllocatingGCMemory());
+        }
+    }
+}
