@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.9  
+**Version:** 1.0  
 **Last updated:** 2026-12-11  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.14 and `PROTOTYPE_SCOPE.md` v0.14 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.15 and `PROTOTYPE_SCOPE.md` v0.15 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -424,10 +424,15 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - **Phase 3b-2 (implemented):**
   - **Tremor** pulses on its cooldown even with no enemies, damaging and stunning every living enemy within its radius. Its visual is a `MeleeArcView` at 360° with the optional fade.
   - **Orbiting Blades** keep per-instance state: angle, phase, and a dictionary of per-enemy next-hit times bounded by the enemy pool. The active and inactive phases follow the level table; a level change applies at once except the phase durations, which change at the next switch. `Snapshot` exposes the blade positions to the view.
-  - **Skill views:** `SkillSystem.Added` fires once when a skill joins the run. `StageRoot` instantiates the definition's optional `ViewPrefab` under the player and initializes its `ISkillView`. The basic attack keeps its scene view.
+  - **Skill views:** `SkillSystem.Added` fires once when a skill joins the run. `StageRoot` instantiates the definition's optional `ViewPrefab` under the player and initializes its `ISkillView`. The basic attack keeps its scene view until it evolves, when `StageRoot` deactivates it on `Replaced`.
   - **Icons:** `SkillDefinition.Icon` and `PassiveDefinition.Icon`, shown by `LevelUpCard` and `SlotRowsView`; a missing icon falls back to a coloured square.
   - **Tank spawns:** `EnemySystem.Spawn` takes a health multiplier; the developer overlay's "Spawn Tank" uses 10.
-- **[Open]** Designated passive pairs, which additional skill evolves, whether evolved skills keep leveling, evolved-form offer weighting, and every skill and status value.
+- **Phase 3c (implemented):**
+  - `SkillDefinition` holds the evolution passive and the evolved form, itself an ordinary `SkillDefinition` whose behaviour asset has a one-level table.
+  - The evolved forms reuse their base behaviours through optional configuration: `MeleeArcBehaviour`'s alternating direction (Twin Slash), `GaleBladeBehaviour`'s `Directions` (1, 2 or 4), and `OrbitingBladesBehaviour`'s outer ring (sharing the per-enemy hit interval; the inner ring is checked first).
+  - `SkillSystem.Replace` swaps an instance in place and raises `Replaced`. `StageRoot` destroys the old view (or deactivates the scene's basic-attack arc) and creates the new one.
+  - `LevelUpFlow.PrepareEvolution` (developer tools) raises a skill to level 5 and adds its passive through the normal apply path.
+- **[Open]** Every skill, status and evolved-form value.
 
 ### 7.7 Level-up
 
@@ -451,7 +456,9 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - Heal (20%) and Gold (25) live in `EconomyConfig`.
 - **Card stat lines:** they come from `SkillBehaviour.DescribeLevel` and `StatLines`.
 
-**[Open]** Evolved-form offer weighting; the Heal and Gold amounts (starting values above).
+**Phase 3c (implemented):** `Evolve` is a candidate for a level-5 skill with an evolved form whose evolution passive is owned, at the same chance as any other card. `Loadout.ReplaceSkill` keeps the slot, marks the evolved skill level 6 (`EvolvedLevel`) and remembers the base skill, which is never offered or granted again.
+
+**[Open]** The Heal and Gold amounts (starting values above).
 
 ### 7.8 XP, pickups, and projectiles
 
@@ -477,6 +484,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - The HUD shows a compact Run Gold counter at the top, updated immediately when Run Gold changes. No floating text, coin objects, or reward animations.
 - HUD contents (from the design documents): the health bar, level and XP bar, Run Gold counter, run timer, the icons of owned skills and passives with level pips (1–5) and an evolved-form marker, the pause button, a boss health bar while a boss is alive, and off-screen boss direction indicators.
 - **Placement:** the player's health bar is a world-space bar above the character, drawn above enemies; the XP bar spans the top of the safe area with the level text at its right end. The development overlay sits below the XP bar.
+- **Evolved-form marker:** an evolved skill's five slot pips turn gold (phase 3c placeholder; refined with the visual design).
 - **Layout:** the top row holds the pause button (left), the run timer (centred) and Run Gold (right). The XP bar sits below it, and under the bar's left end are the active and passive slot rows (`SlotRowsView`, updated on loadout changes).
 - **Run timer:** it counts down from `StageDefinition.BossTime` to 00:00, rounded up to the whole second; at the boss time it turns red and stays at 00:00.
 - **Pause screen:** the pause screen is a full-screen dim overlay with a Resume button (Settings and Abandon Run arrive in phases 6 and 4).
@@ -731,7 +739,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 1 | **Movement, camera, orientation:** On-Screen Stick test, player movement, camera sizing, orientation switch, safe-area HUD root | 0 | Joystick decision | Touch feel on the device in both orientations |
 | 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, basic attack (warrior melee arc) with the minimal skill structure, health, defence, contact range and cooldown, damage feedback, XP pickups, magnet and pickup cap merging, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
 | 2b | **Play area and obstacles:** play-area bounds in `StageDefinition`, player clamping, static circle obstacles with push-out and slide, spawn-position validation | 2 | A bounded stage with obstacles | EditMode geometry tests; enemies slide around obstacles in a crowded scene without visible sticking |
-| 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, two evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
+| 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, three evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, `SaveService` and `ProgressionService` with settlement, Results, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests; Gold persists across restarts |
 | 5 | **Front end and shop:** Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
@@ -811,8 +819,13 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
 | Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
 | Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
-| Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11) | Balancing | The approved table had radius 1.8 (2.1 at level 5) and a 0.35 blade, but Chasers stop 1 unit from the player, outside that reach. Now orbit 1.4 and blade 0.5 at levels 1–4, and at level 5 both grow together (1.8 and 0.85). Keep orbit minus blade radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested) |
-| Orbiting Blades evolution: a second ring | User decision after the 3b-2 test | Evolution slice (3c) | The evolved form adds an outer ring of blades while the inner ring stays, covering both the crowd against the player and the approach |
+| Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11), revised after the 3c test | Balancing | Orbit 1.2 and hit radius 0.5 at levels 1–4, 1.6 and 0.8 at level 5 and Blade Halo's inner ring; outer ring 2.8 and 0.6. Keep orbit minus hit radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested). The sprites are fixed-size spinning shurikens (0.6 across); at level 5 the hit radius reaches a little past them, which the user accepted |
+| Evolution visuals revised after the user's test | Evolutions slice 3c (user feedback) | Visual design pass (phase 7) | The large elliptic blades were replaced by small spinning shurikens and the Blade Wave by Twin Slash; the gold card and pips are placeholders for the art pass |
+| Evolution swap order | Evolutions slice 3c (review, deferred minor) | Next edit of `LevelUpFlow` | The loadout is updated before `SkillSystem.Replace`, which can refuse a misconfigured evolved behaviour; call `Replace` first and update the loadout only on success. `Replaced` also fires before the new instance is set to level 6 |
+| Evolution edge cases in tools and data | Evolutions slice 3c (review, deferred minor) | Next edit of `GaleBladeBehaviour` or the developer overlay | `Directions` accepts 3 (fires as 2, shows "3"); the Skills tab shows an evolved base skill as "Lv 0" and refusing buttons give no feedback; `PrepareEvolution`'s `IsEvolved` check is unreachable |
+| Evolution test gaps | Evolutions slice 3c (review, deferred minor) | Next edit of the level-up tests | No test for `PrepareEvolution` refusing when the skill slots are full and the skill is not owned, and no content test pinning the shipped pairs |
+| Evolution rulings | Evolutions slice 3c (rulings) | Next evolution change | `PrepareEvolution` refuses while the level-up screen is open; evolved icons carry a gold rim; the Blade Halo tests use test-only ring placements so each pins one rule |
+| Evolution card shows the evolved form's full stat lines | Evolutions slice 3c (ruling) | If players need the difference spelled out | Like a new skill, the card lists every line of the evolved form instead of "a → b" against level 5 |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |
@@ -821,7 +834,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Small cleanups | Skills slice 3b-2 (review, deferred minor) | Next edit of each file | `PlayerStats` summary still says "four explicit stats"; whitespace-only lines before new tests in five test files; icons are documented in Section 7.6 rather than 7.9 |
 | Placeholder icons drawn by code | Skills slice 3b-2 (design) | Phase 7 (art) | Skills on a disc, passives on a rounded square; the generator was a one-off Editor script, so redraws mean editing the PNGs or writing a new script |
 | Skill views live under the player | Skills slice 3b-2 (ruling) | If a skill view must not follow the player | `StageRoot` parents every view prefab to the player transform, like the basic attack's arc |
-| Gale Blade evolution fires in four directions | User's Editor test of 3b-1 | Evolution slice (3c) | The user wants the evolved Gale Blade to fire forward, backward, up and down |
 | Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
 | Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
@@ -831,8 +843,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Item | Notes |
 |---|---|
 | StatBlock model | After stats, passives, and shop upgrades are listed (Section 7.2) |
-| Designated passive pairs, evolving skill, skill and status values | Design documents mark these [Open] |
-| Post-evolution upgrades and evolution offer weighting | Design documents mark these [Open] |
+| Skill, status and evolved-form values | Design documents mark these [Open] |
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
 | Frame-rate and enemy-count targets | Test device: Redmi Note 8 Pro; targets set before performance acceptance testing |

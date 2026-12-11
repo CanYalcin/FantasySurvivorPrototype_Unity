@@ -83,7 +83,7 @@ namespace Game.DevTools
             new GUIContent("Pickups"),
             new GUIContent("Skills"),
         };
-        private static readonly GUIContent s_WidestSkill = new GUIContent("orbiting_blades Lv 5");
+        private static readonly GUIContent s_WidestSkill = new GUIContent("evolve orbiting_blades");
         private static readonly GUIContent s_WidestProgress = new GUIContent("Lv 000  XP 0000/0000  pending 000");
         private static readonly GUIContent s_WidestPickups = new GUIContent("Pickups 0000  dropped 000000 XP");
         private static readonly Vector3[] s_Corners = new Vector3[4];
@@ -100,6 +100,8 @@ namespace Game.DevTools
         private readonly System.Text.StringBuilder m_LoadoutBuilder = new System.Text.StringBuilder(64);
         private GUIContent[] m_SkillLabels = new GUIContent[0];
         private Action[] m_GrantSkill = new Action[0];
+        private GUIContent[] m_EvolveLabels = new GUIContent[0];
+        private Action[] m_PrepareEvolution = new Action[0];
         private Rect m_CollapsedRect;
         private int m_FramesInWindow;
         private float m_UnscaledTimeInWindow;
@@ -434,6 +436,20 @@ namespace Game.DevTools
 
             for (int i = 0; i < pool.Count; i++)
                 m_SkillLabels[i].text = pool[i].Id + " Lv " + loadout.SkillLevel(pool[i]);
+
+            // Evolve-ready buttons: the skill to level 5 plus its paired passive, so the next level-up can offer it.
+            IReadOnlyList<SkillDefinition> evolvable = m_StageRoot.LevelUp.EvolvableSkills;
+            if (m_PrepareEvolution.Length != evolvable.Count)
+            {
+                m_PrepareEvolution = new Action[evolvable.Count];
+                m_EvolveLabels = new GUIContent[evolvable.Count];
+                for (int i = 0; i < evolvable.Count; i++)
+                {
+                    int index = i;
+                    m_PrepareEvolution[i] = () => m_StageRoot.LevelUp.PrepareEvolution(m_StageRoot.LevelUp.EvolvableSkills[index]);
+                    m_EvolveLabels[i] = new GUIContent("evolve " + evolvable[i].Id);
+                }
+            }
         }
 
         private void AppendLoadoutItem(string id, int level)
@@ -568,6 +584,17 @@ namespace Game.DevTools
                         }
 
                         Button(Place(ref cursor, y, s_WidestSkill), m_SkillLabels[i], m_GrantSkill[i], m_Style);
+                    }
+
+                    for (int i = 0; i < m_EvolveLabels.Length; i++)
+                    {
+                        if (i % 3 == 0)
+                        {
+                            y += m_RowHeight + k_Margin;
+                            cursor = x;
+                        }
+
+                        Button(Place(ref cursor, y, s_WidestSkill), m_EvolveLabels[i], m_PrepareEvolution[i], m_Style);
                     }
                     break;
             }

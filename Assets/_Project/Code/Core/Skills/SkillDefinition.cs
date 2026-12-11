@@ -24,9 +24,20 @@ namespace Game.Core
         [Tooltip("Shown on level-up cards and in the HUD slot rows.")]
         private Sprite m_Icon;
 
+        [Header("Evolution")]
+        [SerializeField]
+        [Tooltip("The passive that, owned at any level, lets this skill evolve at level 5. Empty for skills that do not evolve.")]
+        private PassiveDefinition m_EvolutionPassive;
+
+        [SerializeField]
+        [Tooltip("The skill this one becomes when evolved; it replaces this one in the same slot.")]
+        private SkillDefinition m_EvolvedForm;
+
         public string Id => m_Id;
         public SkillBehaviour Behaviour => m_Behaviour;
         public GameObject ViewPrefab => m_ViewPrefab;
         public Sprite Icon => m_Icon;
+        public PassiveDefinition EvolutionPassive => m_EvolutionPassive;
+        public SkillDefinition EvolvedForm => m_EvolvedForm;
     }
 }

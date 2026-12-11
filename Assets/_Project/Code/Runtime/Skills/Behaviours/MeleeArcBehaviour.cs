@@ -15,7 +15,8 @@ namespace Game.Runtime
     /// The direction is locked when the swing starts; the arc follows the player's position while active. The active
     /// window matches the swing visual, so an enemy that walks into the visible arc is hit. It swings even when no
     /// enemy is inside, so the rhythm stays readable. At most one swing per tick: after a long frame the next swing is
-    /// scheduled from now, without catch-up swings. Only Level 1 is used in this slice.
+    /// scheduled from now, without catch-up swings. With the alternate option (the Twin Slash evolution),
+    /// every other swing goes backward.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Skills/Melee Arc", fileName = "MeleeArcBehaviour")]
     public sealed class MeleeArcBehaviour : SkillTickBehaviour
@@ -43,6 +44,10 @@ namespace Game.Runtime
         [SerializeField, Min(0f)]
         [Tooltip("Seconds the arc stays active after a swing starts; the swing visual lasts as long.")]
         private float m_ActiveSeconds = 0.25f;
+
+        [SerializeField]
+        [Tooltip("Swing forward, then backward, in turn (the Twin Slash evolution).")]
+        private bool m_AlternateDirection;
 
         [SerializeField]
         [Tooltip("Levels 1 to 5.")]
@@ -85,7 +90,9 @@ namespace Game.Runtime
             {
                 arc.NextSwingTime = context.RunTime + level.Cooldown * context.CooldownMultiplier;
                 arc.ActiveUntil = context.RunTime + m_ActiveSeconds;
-                arc.Direction = context.Facing;
+                // Twin Slash turns every other swing backward.
+                arc.Direction = m_AlternateDirection && arc.Swings % 2 == 1 ? -context.Facing : context.Facing;
+                arc.Swings++;
                 arc.Hit.Clear();
                 skill.RaiseActivated(arc.Direction, level.Reach * context.AreaMultiplier, level.AngleDegrees, m_ActiveSeconds);
             }
@@ -117,6 +124,7 @@ namespace Game.Runtime
             public float NextSwingTime;
             public float ActiveUntil = -1f;
             public Vector2 Direction;
+            public int Swings;
 
             // Enemies hit by the current swing; reused across swings, so swinging allocates nothing once warmed up.
             // shortcut: a pooled enemy that dies and respawns within one active window is not hit again by that swing; harmless at 0.25 s.

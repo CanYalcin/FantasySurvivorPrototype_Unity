@@ -10,6 +10,7 @@ levelup.level_change	Lv {0} → {1}
 levelup.reroll	Reroll ({0})	
 levelup.heal	Heal	
 levelup.gold	Gold	
+levelup.evolution	Evolution	
 # HUD
 hud.gold	Gold	
 # Stats
@@ -35,6 +36,7 @@ stat.stun	Stun
 stat.blades	Blades	
 stat.active	Active	
 stat.always_active	Always active	
+stat.outer_ring	Outer ring	
 # Skills and passives
 skill.basic_attack	Sword Swing	
 skill.fireball	Fireball	
@@ -42,6 +44,9 @@ skill.icicle_shard	Icicle Shard
 skill.gale_blade	Gale Blade	
 skill.tremor	Tremor	
 skill.orbiting_blades	Orbiting Blades	
+skill.twin_slash	Twin Slash	
+skill.tempest	Tempest	
+skill.blade_halo	Blade Halo	
 passive.vitality	Vitality	
 passive.swiftness	Swiftness	
 passive.might	Might	

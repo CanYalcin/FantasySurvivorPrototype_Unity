@@ -8,7 +8,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Gale Blade: on its cooldown, always fires a wind blade along the facing direction that pierces several enemies;
-    /// from level 4 a second blade flies backwards (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
+    /// from level 4 a second blade flies backwards, and the Tempest evolution fires all four ways (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Skills/Gale Blade", fileName = "GaleBladeBehaviour")]
     public sealed class GaleBladeBehaviour : ProjectileSkillBehaviour
@@ -20,7 +20,7 @@ namespace Game.Runtime
             [Min(0f)] public float Damage;
             [Min(0.05f), Tooltip("Seconds between blades.")] public float Cooldown;
             [Min(1), Tooltip("Enemies each blade hits in total.")] public int Pierce;
-            [Tooltip("Also fire a blade backwards.")] public bool Backward;
+            [Range(1, 4), Tooltip("1 forward, 2 forward and backward, 4 all four ways (Tempest).")] public int Directions;
         }
 
         [SerializeField, Min(0.1f)] private float m_Speed = 10f;
@@ -34,11 +34,11 @@ namespace Game.Runtime
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
         {
-            new Level { Damage = 10f, Cooldown = 1.5f, Pierce = 3 },
-            new Level { Damage = 10f, Cooldown = 1.5f, Pierce = 5 },
-            new Level { Damage = 14f, Cooldown = 1.5f, Pierce = 5 },
-            new Level { Damage = 14f, Cooldown = 1.5f, Pierce = 5, Backward = true },
-            new Level { Damage = 18f, Cooldown = 1.5f, Pierce = 8, Backward = true },
+            new Level { Damage = 10f, Cooldown = 1.5f, Pierce = 3, Directions = 1 },
+            new Level { Damage = 10f, Cooldown = 1.5f, Pierce = 5, Directions = 1 },
+            new Level { Damage = 14f, Cooldown = 1.5f, Pierce = 5, Directions = 1 },
+            new Level { Damage = 14f, Cooldown = 1.5f, Pierce = 5, Directions = 2 },
+            new Level { Damage = 18f, Cooldown = 1.5f, Pierce = 8, Directions = 2 },
         };
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
@@ -51,7 +51,7 @@ namespace Game.Runtime
             lines.Add(new StatLine("stat.damage", values.Damage.ToString("0.#", c)));
             lines.Add(new StatLine("stat.cooldown", values.Cooldown.ToString("0.0#", c) + " s"));
             lines.Add(new StatLine("stat.pierce", values.Pierce.ToString(c)));
-            lines.Add(new StatLine("stat.projectiles", values.Backward ? "2" : "1"));
+            lines.Add(new StatLine("stat.projectiles", values.Directions.ToString(c)));
             lines.Add(new StatLine("stat.range", m_Range.ToString("0.#", c)));
         }
 
@@ -62,8 +62,14 @@ namespace Game.Runtime
             Level values = GetLevel(level);
             Vector2 facing = context.Facing.sqrMagnitude > 1e-8f ? context.Facing.normalized : Vector2.right;
             Launch(values, facing, context);
-            if (values.Backward)
+            if (values.Directions >= 2)
                 Launch(values, -facing, context);
+            if (values.Directions >= 4)
+            {
+                var side = new Vector2(-facing.y, facing.x);
+                Launch(values, side, context);
+                Launch(values, -side, context);
+            }
             return true;
         }
 

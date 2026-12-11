@@ -309,5 +309,33 @@ namespace Game.Tests
             Assert.That(lines[1], Is.EqualTo(new StatLine("stat.cooldown", "1.2 s")));
             Assert.That(lines[2], Is.EqualTo(new StatLine("stat.reach", "2")));
         }
+    
+        [Test]
+        public void AlternatingArcSwingsForwardThenBack()
+        {
+            MeleeArcBehaviour twin = CreateLevelOneArc();
+            var serialized = new SerializedObject(twin);
+            serialized.FindProperty("m_AlternateDirection").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            SkillDefinition skill = CreateSkill(twin);
+            try
+            {
+                var skills = new SkillSystem();
+                var directions = new List<Vector2>();
+                skills.Add(skill).Activated += (direction, reach, angle, seconds) => directions.Add(direction);
+                Enemy behind = Spawn(-1f, 0f);
+
+                for (int i = 0; i < 3; i++)
+                    skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, i * 1.2f), k_Frame);
+
+                Assert.That(directions, Is.EqualTo(new[] { Vector2.right, Vector2.left, Vector2.right }));
+                Assert.That(behind.CurrentHealth, Is.LessThan(10f)); // the backward swing hit it
+            }
+            finally
+            {
+                Object.DestroyImmediate(skill);
+                Object.DestroyImmediate(twin);
+            }
+        }
     }
 }

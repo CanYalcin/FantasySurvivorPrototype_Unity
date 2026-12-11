@@ -1561,6 +1561,8 @@ MonoBehaviour:
   - {fileID: 1563661401}
   m_SkillColor: {r: 0.95, g: 0.75, b: 0.3, a: 1}
   m_PassiveColor: {r: 0.55, g: 0.75, b: 1, a: 1}
+  m_PipColor: {r: 1, g: 1, b: 1, a: 1}
+  m_EvolvedPipColor: {r: 1, g: 0.8, b: 0.25, a: 1}
 --- !u!1 &213920442
 GameObject:
   m_ObjectHideFlags: 0
@@ -3487,6 +3489,7 @@ GameObject:
   - component: {fileID: 539684328}
   - component: {fileID: 539684327}
   - component: {fileID: 539684326}
+  - component: {fileID: 539684330}
   m_Layer: 0
   m_Name: Card 1
   m_TagString: Untagged
@@ -3545,6 +3548,8 @@ MonoBehaviour:
   - {fileID: 870998529}
   - {fileID: 389966296}
   - {fileID: 1711813252}
+  m_Background: {fileID: 539684328}
+  m_Border: {fileID: 539684330}
 --- !u!114 &539684327
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3627,6 +3632,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 539684324}
   m_CullTransparentMesh: 1
+--- !u!114 &539684330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539684324}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.8, b: 0.25, a: 1}
+  m_EffectDistance: {x: 6, y: -6}
+  m_UseGraphicAlpha: 1
 --- !u!1 &549034829
 GameObject:
   m_ObjectHideFlags: 0
@@ -5544,6 +5564,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MeleeArcView
   m_Color: {r: 1, g: 1, b: 1, a: 0.25}
+  m_FadeOut: 0
 --- !u!23 &867880462
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10750,6 +10771,7 @@ GameObject:
   - component: {fileID: 1859804815}
   - component: {fileID: 1859804814}
   - component: {fileID: 1859804813}
+  - component: {fileID: 1859804817}
   m_Layer: 0
   m_Name: Card 2
   m_TagString: Untagged
@@ -10808,6 +10830,8 @@ MonoBehaviour:
   - {fileID: 1566492460}
   - {fileID: 97881515}
   - {fileID: 1016168537}
+  m_Background: {fileID: 1859804815}
+  m_Border: {fileID: 1859804817}
 --- !u!114 &1859804814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10890,6 +10914,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1859804811}
   m_CullTransparentMesh: 1
+--- !u!114 &1859804817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859804811}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.8, b: 0.25, a: 1}
+  m_EffectDistance: {x: 6, y: -6}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1869984966
 GameObject:
   m_ObjectHideFlags: 0
@@ -11134,6 +11173,7 @@ GameObject:
   - component: {fileID: 1952513207}
   - component: {fileID: 1952513206}
   - component: {fileID: 1952513205}
+  - component: {fileID: 1952513209}
   m_Layer: 0
   m_Name: Card 0
   m_TagString: Untagged
@@ -11192,6 +11232,8 @@ MonoBehaviour:
   - {fileID: 454343592}
   - {fileID: 5378258}
   - {fileID: 487098157}
+  m_Background: {fileID: 1952513207}
+  m_Border: {fileID: 1952513209}
 --- !u!114 &1952513206
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11274,6 +11316,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1952513203}
   m_CullTransparentMesh: 1
+--- !u!114 &1952513209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952513203}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.8, b: 0.25, a: 1}
+  m_EffectDistance: {x: 6, y: -6}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1955824448
 GameObject:
   m_ObjectHideFlags: 0

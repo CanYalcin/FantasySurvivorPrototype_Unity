@@ -17,6 +17,7 @@ namespace Game.Runtime
         private readonly PlayerStats m_Stats;
         private readonly IReadOnlyList<PassiveDefinition> m_Pool;
         private readonly IReadOnlyList<SkillDefinition> m_SkillPool;
+        private readonly List<SkillDefinition> m_Evolvable = new List<SkillDefinition>();
         private readonly EconomyConfig m_Economy;
         private readonly Random m_Random;
         private readonly List<LevelUpChoice> m_Choices = new List<LevelUpChoice>(LevelUpService.ChoiceCount);
@@ -38,6 +39,11 @@ namespace Game.Runtime
             IReadOnlyList<SkillInstance> skills = m_Run.Skills.Instances;
             for (int i = 0; i < skills.Count; i++)
                 Loadout.AddSkill(skills[i].Definition, skills[i].Level);
+
+            for (int i = 0; i < skills.Count; i++)
+                AddEvolvable(skills[i].Definition);
+            for (int i = 0; i < m_SkillPool.Count; i++)
+                AddEvolvable(m_SkillPool[i]);
         }
 
         public Loadout Loadout { get; }
@@ -46,6 +52,9 @@ namespace Game.Runtime
 
         /// <summary>The acquirable skills offered on level-up.</summary>
         public IReadOnlyList<SkillDefinition> SkillPool => m_SkillPool;
+
+        /// <summary>The run's skills that can evolve: the starting skills and the pool's (developer tools).</summary>
+        public IReadOnlyList<SkillDefinition> EvolvableSkills => m_Evolvable;
 
         /// <summary>The one free reroll, while it can still change the choices.</summary>
         public bool CanReroll => IsOpen && LevelUpService.CanReroll(m_RerollUnused, m_Choices, LevelUpService.CountCandidates(Loadout, m_SkillPool, m_Pool));
@@ -94,10 +103,35 @@ namespace Game.Runtime
         public bool GrantSkill(SkillDefinition skill)
         {
             int level = Loadout.SkillLevel(skill);
-            if (IsOpen || level >= Loadout.MaxLevel || (level == 0 && Loadout.Skills.Count >= Loadout.SkillSlots))
+            if (IsOpen || Loadout.WasEvolved(skill) || level >= Loadout.MaxLevel || (level == 0 && Loadout.Skills.Count >= Loadout.SkillSlots))
                 return false;
 
             Apply(new LevelUpChoice(level == 0 ? LevelUpChoiceKind.NewSkill : LevelUpChoiceKind.UpgradeSkill, skill, level, level + 1));
+            return true;
+        }
+
+        /// <summary>
+        /// Makes a skill's evolution available (developer tools): raises the skill to level 5 and adds its evolution
+        /// passive, both through the normal apply path. Refuses, changing nothing, while the screen is open, for a skill
+        /// that cannot evolve or already did, or when the skill or its passive would need a free slot that does not exist.
+        /// </summary>
+        public bool PrepareEvolution(SkillDefinition skill)
+        {
+            PassiveDefinition passive = skill.EvolutionPassive;
+            if (IsOpen || skill.EvolvedForm == null || passive == null || Loadout.WasEvolved(skill) || Loadout.IsEvolved(skill))
+                return false;
+
+            bool skillNeedsSlot = Loadout.SkillLevel(skill) == 0 && Loadout.Skills.Count >= Loadout.SkillSlots;
+            bool passiveNeedsSlot = Loadout.PassiveLevel(passive) == 0 && Loadout.Passives.Count >= Loadout.PassiveSlots;
+            if (skillNeedsSlot || passiveNeedsSlot)
+                return false;
+
+            while (Loadout.SkillLevel(skill) < Loadout.MaxLevel && GrantSkill(skill))
+            {
+            }
+
+            if (Loadout.PassiveLevel(passive) == 0)
+                Apply(new LevelUpChoice(LevelUpChoiceKind.NewPassive, passive, 0, 1));
             return true;
         }
 
@@ -124,6 +158,20 @@ namespace Game.Runtime
                     LevelUpService.Apply(Loadout, choice);
                     m_Run.Skills.Add(choice.Skill);
                     break;
+                case LevelUpChoiceKind.Evolve:
+                    LevelUpService.Apply(Loadout, choice);
+                    IReadOnlyList<SkillInstance> owned = m_Run.Skills.Instances;
+                    for (int i = 0; i < owned.Count; i++)
+                    {
+                        if (owned[i].Definition != choice.Skill)
+                            continue;
+
+                        SkillInstance evolved = m_Run.Skills.Replace(owned[i], choice.Skill.EvolvedForm);
+                        if (evolved != null)
+                            evolved.Level = Loadout.EvolvedLevel;
+                        break;
+                    }
+                    break;
                 case LevelUpChoiceKind.UpgradeSkill:
                     LevelUpService.Apply(Loadout, choice);
                     IReadOnlyList<SkillInstance> skills = m_Run.Skills.Instances;
@@ -145,6 +193,12 @@ namespace Game.Runtime
                     m_Run.Progress.AddRunGold(m_Economy.FallbackGold);
                     break;
             }
+        }
+
+        private void AddEvolvable(SkillDefinition skill)
+        {
+            if (skill != null && skill.EvolvedForm != null && !m_Evolvable.Contains(skill))
+                m_Evolvable.Add(skill);
         }
 
         private void Close()

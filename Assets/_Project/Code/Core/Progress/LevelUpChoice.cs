@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Game.Core
 {
-    /// <summary>What a level-up choice does (TECHNICAL_DESIGN.md, Section 7.7). 3c adds evolutions.</summary>
+    /// <summary>What a level-up choice does (TECHNICAL_DESIGN.md, Section 7.7). Evolve replaces a skill with its evolved form.</summary>
     public enum LevelUpChoiceKind
     {
         NewSkill,
@@ -11,6 +11,9 @@ namespace Game.Core
         UpgradeSkill,
         Heal,
         Gold,
+
+        /// <summary>Replaces a level 5 skill whose evolution passive is owned with its evolved form (level 6).</summary>
+        Evolve,
     }
 
     /// <summary>One card on the level-up screen.</summary>

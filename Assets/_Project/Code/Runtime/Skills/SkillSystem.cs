@@ -18,6 +18,9 @@ namespace Game.Runtime
         /// <summary>Raised once when a skill joins the run (never on a level change), so its view can be created.</summary>
         public event Action<SkillInstance> Added;
 
+        /// <summary>Raised when an evolution swaps a skill for its evolved form in the same slot: (old, new).</summary>
+        public event Action<SkillInstance, SkillInstance> Replaced;
+
         /// <summary>Adds a skill at Level 1. Returns null if its behaviour cannot be ticked.</summary>
         public SkillInstance Add(SkillDefinition definition)
         {
@@ -33,6 +36,28 @@ namespace Game.Runtime
             var instance = new SkillInstance(definition, behaviour);
             m_Instances.Add(instance);
             Added?.Invoke(instance);
+            return instance;
+        }
+
+        /// <summary>
+        /// Swaps <paramref name="old"/> for a new instance of <paramref name="definition"/> at the same index (evolution).
+        /// Returns null, changing nothing, if <paramref name="old"/> is not owned or the definition cannot be ticked.
+        /// </summary>
+        public SkillInstance Replace(SkillInstance old, SkillDefinition definition)
+        {
+            int index = m_Instances.IndexOf(old);
+            if (index < 0 || definition == null)
+                return null;
+
+            if (!(definition.Behaviour is SkillTickBehaviour behaviour))
+            {
+                Debug.LogError($"[SkillSystem] Skill '{definition.name}' has no behaviour that SkillSystem can tick.", definition);
+                return null;
+            }
+
+            var instance = new SkillInstance(definition, behaviour);
+            m_Instances[index] = instance;
+            Replaced?.Invoke(old, instance);
             return instance;
         }
 
