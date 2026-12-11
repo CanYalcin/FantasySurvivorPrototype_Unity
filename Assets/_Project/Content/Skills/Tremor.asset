@@ -15,3 +15,4 @@ MonoBehaviour:
   m_Id: tremor
   m_Behaviour: {fileID: 11400000, guid: 678cc7f8e5845c54a84b00dc4581dc9a, type: 2}
   m_ViewPrefab: {fileID: 6891998513082893608, guid: 3dab4a563bc01c74faa497fa58fbbe6b, type: 3}
+  m_Icon: {fileID: 21300000, guid: 88388682a83e99044b396840c1cefae7, type: 3}

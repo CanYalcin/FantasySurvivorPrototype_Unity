@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.SkillDefinition
   m_Id: icicle_shard
   m_Behaviour: {fileID: 11400000, guid: 827a0c7790dde7e46b13c78f6005c62d, type: 2}
+  m_ViewPrefab: {fileID: 0}
+  m_Icon: {fileID: 21300000, guid: 75899b3be1e1ed54a8c8cd9a4dca18ba, type: 3}

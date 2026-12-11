@@ -8,7 +8,7 @@ namespace Game.Runtime
     /// The HUD's two slot rows under the XP bar: four active skill slots and four passive slots (TECHNICAL_DESIGN.md,
     /// Section 7.9). A filled slot shows its icon and one pip per level; an empty slot shows only its frame.
     /// </summary>
-    /// <remarks>Placeholder icons are coloured squares until slice 3b. Updates on loadout changes only.</remarks>
+    /// <remarks>Items without an icon show a coloured square. Updates on loadout changes only.</remarks>
     [DisallowMultipleComponent]
     public sealed class SlotRowsView : MonoBehaviour
     {
@@ -49,21 +49,22 @@ namespace Game.Runtime
             for (int slot = 0; slot < m_ActiveIcons.Length; slot++)
             {
                 int level = slot < skills.Count ? m_Loadout.SkillLevel(skills[slot]) : 0;
-                ShowSlot(m_ActiveIcons[slot], m_ActivePips, slot, level, m_SkillColor);
+                ShowSlot(m_ActiveIcons[slot], m_ActivePips, slot, level, m_SkillColor, slot < skills.Count ? skills[slot].Icon : null);
             }
 
             var passives = m_Loadout.Passives;
             for (int slot = 0; slot < m_PassiveIcons.Length; slot++)
             {
                 int level = slot < passives.Count ? m_Loadout.PassiveLevel(passives[slot]) : 0;
-                ShowSlot(m_PassiveIcons[slot], m_PassivePips, slot, level, m_PassiveColor);
+                ShowSlot(m_PassiveIcons[slot], m_PassivePips, slot, level, m_PassiveColor, slot < passives.Count ? passives[slot].Icon : null);
             }
         }
 
-        private static void ShowSlot(Image icon, Image[] pips, int slot, int level, Color color)
+        private static void ShowSlot(Image icon, Image[] pips, int slot, int level, Color color, Sprite sprite)
         {
             icon.enabled = level > 0;
-            icon.color = color;
+            icon.sprite = sprite;
+            icon.color = sprite != null ? Color.white : color;
             for (int i = 0; i < k_PipsPerSlot; i++)
             {
                 int index = slot * k_PipsPerSlot + i;

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650ef7479b0a47045ba1579c5488d81f, type: 3}
   m_Name: Haste
   m_EditorClassIdentifier: Game.Core::Game.Core.PassiveDefinition
+  m_Icon: {fileID: 21300000, guid: eaa4d2f9c0e2a31499676cffcb44feae, type: 3}
   m_Id: haste
   m_NameKey: passive.haste
   m_Stat: 4

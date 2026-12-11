@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650ef7479b0a47045ba1579c5488d81f, type: 3}
   m_Name: Expanse
   m_EditorClassIdentifier: Game.Core::Game.Core.PassiveDefinition
+  m_Icon: {fileID: 21300000, guid: 9018ecbc396e8f048be33ce45074a252, type: 3}
   m_Id: expanse
   m_NameKey: passive.expanse
   m_Stat: 5

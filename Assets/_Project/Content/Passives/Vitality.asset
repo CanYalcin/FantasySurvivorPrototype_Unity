@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650ef7479b0a47045ba1579c5488d81f, type: 3}
   m_Name: Vitality
   m_EditorClassIdentifier: Game.Core::Game.Core.PassiveDefinition
+  m_Icon: {fileID: 21300000, guid: b051393088b3d2847b066988e32df0cf, type: 3}
   m_Id: vitality
   m_NameKey: passive.vitality
   m_Stat: 0

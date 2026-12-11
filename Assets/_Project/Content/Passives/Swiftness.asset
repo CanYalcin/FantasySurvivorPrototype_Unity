@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650ef7479b0a47045ba1579c5488d81f, type: 3}
   m_Name: Swiftness
   m_EditorClassIdentifier: Game.Core::Game.Core.PassiveDefinition
+  m_Icon: {fileID: 21300000, guid: bff9f075c8a8db843bef2c92a58cf6fb, type: 3}
   m_Id: swiftness
   m_NameKey: passive.swiftness
   m_Stat: 1
