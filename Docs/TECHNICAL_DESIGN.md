@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.0  
+**Version:** 1.1  
 **Last updated:** 2026-12-11  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.15 and `PROTOTYPE_SCOPE.md` v0.15 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.16 and `PROTOTYPE_SCOPE.md` v0.16 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -396,6 +396,13 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - An ordinary enemy that is off-screen and beyond the despawn distance is despawned through the normal deferred removal. No XP, Gold, drop, death effect, or `EnemyKilled` event is produced. `SpawnDirector` refills the freed population from the spawn entries active at the current time.
   - A mini-boss or stage boss that is off-screen and beyond the relocation distance is moved to an off-screen spawn position near the player, inside the play area. Its Enemy state (health, behaviour state) is kept.
   - The HUD's off-screen boss indicators read the list of living bosses that `RunController` already tracks.
+- **Phase 4a (implemented):**
+  - `StageDefinition.Spawning` (`SpawnSettings`) holds the spawn entries (enemy, time window, weight), the minute table of target living counts, the refill rate, the cap, swarm events, breathers, strength thresholds and the despawn distance.
+  - `SpawnSchedule` (Core) gives the target (with breathers), the threshold multipliers, the due swarms (one per call, each once, also after a time skip) and the weighted pick.
+  - `SpawnDirector` (Runtime) is owned by `RunSession` and ticked after the kills are resolved. It culls distant off-screen enemies without rewards, fires a due swarm in full (ignoring the cap), then refills at up to `RefillPerSecond`, banking at most one second's worth. Refill waits while the living total is at or above the target or the cap.
+  - Swarm points sit just outside the view. A point outside the area or in an obstacle is mirrored across the view centre, else dropped.
+  - Spawns pass the threshold's health and damage multipliers to `EnemySystem.Spawn`.
+  - Kill rewards: each `EnemyDefinition` has a Gold chance and amount and a health-drop chance, rolled in `RunSession`'s kill handler.
 - **[Open]** Spawn rates, the enemy population cap, boss stats, and the despawn and relocation distances (set during balancing).
 
 ### 7.6 Skills, passives, and evolution
@@ -474,6 +481,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - **Implemented behaviour (phase 2):** each enemy killed in step 7 drops one pickup worth its definition's XP reward (Chaser 1; 0 drops nothing) and raises `RunEvents.EnemyKilled`. A pickup inside the pickup radius flies to the player, accelerating from the player's speed to a maximum above it, and keeps flying once pulled. All XP goes through `RunSession.AddXp`, which raises `RunEvents.LevelGained` once per level gained. Starting values, **[Open]**: pickup radius 1.5, collect radius 0.3, pull speed 5 → 12 units/s at 20 units/s². The pickup radius is a `StageRoot` setting until StatBlock exists. The pull's maximum speed (12) stays above the player's speed: player speed bonuses are planned at no more than +20–40% (about 6–7 units/s; user, 2026-12-09).
 - `RunState` (Core) holds the level, XP within the level, and pending level-ups; until the phase 3 level-up interface exists, gained levels only accumulate there. The run lifecycle enum is `RunPhase` (Playing, Ended) on `RunController`.
 - The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; temporary curve: `5 + 3 × (level − 1)` XP per level. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
+- **Health pickups (phase 4a):** `PickupSystem` has a pickup kind. Health pickups are pulled like XP but never merge and give no XP; each one collected heals `EconomyConfig.HealthPickupFraction` (15%) of maximum health, wasted at full health.
 - `ProjectileSystem` owns pooled projectiles, their movement, range, piercing state, hit detection (Section 9.2) and the burn rolls (its own `System.Random`; each hit and each explosion victim rolls independently). It is ticked in step 5. Projectiles ignore obstacles.
 
 ### 7.9 Run Gold and HUD
@@ -728,6 +736,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 - Verification (phase 0, and after any change to scripting symbols or profiles): with Android – Tester active, the project compiles without the `Game.DevTools` assembly, and the resulting build contains no developer tools.
 - Release step for tester builds: activate Android – Tester, build, and confirm that no developer tool is reachable.
 - The development-only Gold override is not a player-facing Gold source and is not part of the eventual commercial build.
+- **Developer Spawn tab (phase 4a):** a readout (time, target and cap, active count, next swarm, threshold), "+1 min" (`RunSession.SkipTime`; due swarms then fire one per tick) and a spawning on/off toggle. While spawning is off there is no refill, no swarm and no cull, so hand-spawned test enemies survive.
 
 ## 16. Implementation phases
 
@@ -826,6 +835,10 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Evolution test gaps | Evolutions slice 3c (review, deferred minor) | Next edit of the level-up tests | No test for `PrepareEvolution` refusing when the skill slots are full and the skill is not owned, and no content test pinning the shipped pairs |
 | Evolution rulings | Evolutions slice 3c (rulings) | Next evolution change | `PrepareEvolution` refuses while the level-up screen is open; evolved icons carry a gold rim; the Blade Halo tests use test-only ring placements so each pins one rule |
 | Evolution card shows the evolved form's full stat lines | Evolutions slice 3c (ruling) | If players need the difference spelled out | Like a new skill, the card lists every line of the evolved form instead of "a → b" against level 5 |
+| Breathers may start when a boss dies | Spawning slice 4a (user note) | Bosses and elites slice (4c) | Breathers follow the clock now; the user may switch them to start on a boss's death, since breathers are when mini-bosses and elites are fought and should not feel easy |
+| About 180 enemies at worst | Spawning slice 4a (user decision) | Device performance test | Swarms ignore the 150 cap, so a stampede at the cap briefly gives about 180 living enemies; lower the cap if the device struggles |
+| Breather after a swarm is weak | Spawning slice 4a (builder check) | Playtest | A swarm already lifts the count above the target, so the halved target matters only when the player clears the swarm fast; the threshold breathers act as a 12 s refill pause |
+| Refill banks one second | Spawning slice 4a (ruling) | If pop-in is noticed | After a pause the director may spawn up to 10 enemies in one frame (still within 10 per second), all off-screen |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |

@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.15  
+**Version:** 0.16  
 **Last updated:** 2026-12-11  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -480,6 +480,15 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 | Around 10 min | Second, numerically strengthened appearance of the same mini-boss archetype |
 | 10–15 min | Final escalation |
 | Around 15 min | Stage boss appears |
+
+- **Pressure model** (decided 2026-12-11; every value [Open]):
+  - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
+  - **Swarms:** a ring of 24 around the player at 2:00, 6:00 and 11:00, and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
+  - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 thresholds.
+  - **Strength thresholds:** enemies spawned from 5:00 have ×1.6 health and ×1.25 contact damage, from 10:00 ×2.5 and ×1.5, and from 15:00 ×4 and ×1.75.
+  - Once more enemy types exist, stampedes are meant for fast, fragile enemies and rings for slow, tough ones (user note).
+  - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c).
+  - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 
 **[Agreed]** Spawn, victory, and defeat rules:
 

@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.15  
+**Version:** 0.16  
 **Last updated:** 2026-12-11  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -205,7 +205,7 @@ Everything in this section is required for prototype completion unless an item i
 **Status:** [Agreed] unless marked
 
 - The prototype character has a baseline passive health-regeneration property.
-- Ordinary enemies may drop health pickups/orbs at a low probability.
+- Ordinary enemies may drop health pickups/orbs at a low probability: set per enemy type (Chaser 1%). A health pickup restores 15% of maximum health and never merges with XP pickups (values [Open], 2026-12-11).
 - Mini-bosses provide a more reliable health pickup.
 - Damage cooldown is tracked per enemy instance; there is no global post-hit invulnerability window.
 - Generic armour/defence is required and must functionally reduce incoming damage, using DamageTaken = BaseDamage × 100 / (100 + Defence). Defence never goes below zero. Health is tracked with fractional precision and displayed rounded.
@@ -351,6 +351,14 @@ Do not permanently bind behaviour to lore factions or creature identities. A bir
 
 - **[Working Proposal]** The 15-minute stage is the initial balancing reference, and the 5/10/15-minute boss schedule is the pacing pattern being tested.
 - Increase enemy pressure over time.
+- **Pressure model** (decided 2026-12-11; every value [Open]):
+  - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
+  - **Swarms:** a ring of 24 around the player at 2:00, 6:00 and 11:00, and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
+  - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 thresholds.
+  - **Strength thresholds:** enemies spawned from 5:00 have ×1.6 health and ×1.25 contact damage, from 10:00 ×2.5 and ×1.5, and from 15:00 ×4 and ×1.75.
+  - Once more enemy types exist, stampedes are meant for fast, fragile enemies and rings for slow, tough ones (user note).
+  - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c).
+  - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 - Around minute 5, spawn the mini-boss archetype.
 - Around minute 10, spawn its numerically strengthened second appearance.
 - Around minute 15, spawn the stage boss.
@@ -855,6 +863,7 @@ Completion of these criteria triggers a review and a separate decision about the
     - Haste shortens every skill's cooldown, the basic attack included; Expanse grows hit areas only, never targeting or shot ranges.
     - Every skill and passive has a placeholder icon on the level-up cards and in the HUD slots.
     - A developer "Spawn Tank" button (10× health) makes burn, explosions and stun visible.
+57. **Spawning and kill rewards (phase 4a):** the pressure model in Section 5.8 (minute table, swarms that ignore the cap, breathers, strength thresholds); each enemy type has a Gold chance and amount (Chaser 10% × 1) and a health-drop chance (Chaser 1%); off-screen ordinary enemies beyond 18 units are removed without rewards. All values [Open].
 56. **Evolutions (phase 3c):** three paths: Sword Swing + Might → Twin Slash, Gale Blade + Swiftness → Tempest, Orbiting Blades + Expanse → Blade Halo. An eligible evolution is an ordinary candidate with equal chance; an evolved skill is Level 6 and takes no further upgrades; one passive per skill. The whole evolution card turns gold, and an evolved skill's HUD pips turn gold.
 
 ### Working Proposals to validate through playtesting or review
