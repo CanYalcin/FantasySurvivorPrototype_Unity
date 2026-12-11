@@ -260,7 +260,8 @@ Tick order within a frame:
 5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
 6. `PickupSystem`: magnet, collection, and over-cap merging.
 7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue. Enemies killed during steps 3–5 stay registered, marked dead, until this step removes them, so no system changes the registry while another iterates it; dead enemies are skipped by targeting and deal no contact damage.
-8. Run checks: boss schedule, distant-enemy removal and boss relocation, victory and defeat conditions.
+   Then the spawn director runs (phase 4a): it culls distant off-screen enemies without rewards, fires a due swarm and refills toward the target, so the refill sees this frame's deaths.
+8. Run checks: boss schedule, boss relocation, victory and defeat conditions.
 
 The level-up interface is opened only after step 8. If the run ended during the frame, the queued level-ups are discarded and `EndRun` proceeds: a run end takes precedence over a level-up earned in the same frame.
 
@@ -387,7 +388,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 
 **Status:** [Agreed]
 
-- `SpawnDirector` reads the selected `StageDefinition`: time-based spawn entries (enemy type, time window, rate), a maximum number of enemies alive, and the boss schedule.
+- `SpawnDirector` reads the selected `StageDefinition`: time-based spawn entries (enemy type, time window, weight), a maximum number of enemies alive, and the boss schedule.
 - The mini-boss appears around minute 5, its strengthened second appearance around minute 10, and the stage boss around minute 15. A scheduled boss spawn is never postponed because an earlier boss is still alive.
 - The timer and ordinary spawning continue while bosses are alive.
 - `RunController` tracks spawned bosses. Victory requires defeating every spawned mini-boss and the stage boss. There is no automatic victory or failure at 15:00.
@@ -838,7 +839,13 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Breathers may start when a boss dies | Spawning slice 4a (user note) | Bosses and elites slice (4c) | Breathers follow the clock now; the user may switch them to start on a boss's death, since breathers are when mini-bosses and elites are fought and should not feel easy |
 | About 180 enemies at worst | Spawning slice 4a (user decision) | Device performance test | Swarms ignore the 150 cap, so a stampede at the cap briefly gives about 180 living enemies; lower the cap if the device struggles |
 | Breather after a swarm is weak | Spawning slice 4a (builder check) | Playtest | A swarm already lifts the count above the target, so the halved target matters only when the player clears the swarm fast; the threshold breathers act as a 12 s refill pause |
-| Refill banks one second | Spawning slice 4a (ruling) | If pop-in is noticed | After a pause the director may spawn up to 10 enemies in one frame (still within 10 per second), all off-screen |
+| Refill banks one second | Spawning slice 4a (ruling; review corrected the wording) | If pop-in or frame spikes are noticed | The bank fills whenever the count sits at the target, so any burst of kills (Tremor, an explosion) is answered by up to 10 off-screen spawns in the next frame; cap the bank at one frame's worth if it shows |
+| Refill point fallback can land on screen | Spawning slice 4a (review, deferred minor) | Denser stages | When all of `FindSpawnPoint`'s candidates fail, its last fallback ignores the view; swarms drop such points but refill uses it. Unreachable on Stage01's sparse layout |
+| Spawning allocates per spawn | Spawning slice 4a (review, deferred minor) | Device profiling | Each spawn creates a behaviour state object, and a cold pool instantiates; the no-allocation test covers only the idle tick. About ten small objects per second |
+| No enemy pool prewarm | Spawning slice 4a (review, deferred minor) | Device test: the frames of the 2:00 ring and the 4:00 stampede | The first swarms mostly instantiate in one frame; prewarm to `MaxAlive` plus the largest swarm at stage start if it hitches |
+| Developer spawn readout formats often | Spawning slice 4a (review, deferred minor) | If it shows in Dev-build profiling | It rebuilds its text on every kill or spawn, also while the tab is hidden; update only while the Spawn tab is open |
+| Re-enabling spawning fires missed swarms | Spawning slice 4a (review, deferred minor) | Next edit of `SpawnDirector` | Swarms that came due while spawning was off fire back to back when it is turned on again (developer toggle only); skip them while off |
+| Schedule arrays must be sorted | Spawning slice 4a (review, deferred minor) | When stages are authored by hand | `Swarms` and `Tiers` are assumed sorted by time and a new `SpawnEntry` defaults to `ToSeconds` 0; add an `OnValidate` check |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |

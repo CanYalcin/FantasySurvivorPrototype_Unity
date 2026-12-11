@@ -213,5 +213,41 @@ namespace Game.Tests
                 director.Tick(time, 0.1f, Vector2.zero, View(Vector2.zero));
             }, Is.Not.AllocatingGCMemory());
         }
+    
+        [Test]
+        public void StampedeNearTheEdgeStaysOnOneSide()
+        {
+            var player = new Vector2(145f, 0f);
+            Rect view = View(player);
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                m_Enemies.DespawnAll();
+                var director = new SpawnDirector(OnlySwarm(SwarmKind.Stampede, 30), m_Enemies, m_World, new System.Random(seed));
+                director.Tick(0f, 0.1f, player, view);
+
+                int left = 0, right = 0, below = 0, above = 0;
+                foreach (Enemy enemy in m_Enemies.ActiveEnemies)
+                {
+                    if (enemy.Position.x < view.xMin) left++;
+                    if (enemy.Position.x > view.xMax) right++;
+                    if (enemy.Position.y < view.yMin) below++;
+                    if (enemy.Position.y > view.yMax) above++;
+                }
+
+                Assert.That(Mathf.Max(Mathf.Max(left, right), Mathf.Max(below, above)), Is.EqualTo(m_Enemies.ActiveCount), $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void RingNearTheEdgeDoesNotStackEnemies()
+        {
+            var player = new Vector2(145f, 0f);
+            Director(OnlySwarm(SwarmKind.Ring, 24)).Tick(0f, 0.1f, player, View(player));
+
+            IReadOnlyList<Enemy> enemies = m_Enemies.ActiveEnemies;
+            for (int i = 0; i < enemies.Count; i++)
+                for (int j = i + 1; j < enemies.Count; j++)
+                    Assert.That((enemies[i].Position - enemies[j].Position).sqrMagnitude, Is.GreaterThan(0.01f));
+        }
     }
 }

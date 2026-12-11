@@ -205,7 +205,7 @@ Everything in this section is required for prototype completion unless an item i
 **Status:** [Agreed] unless marked
 
 - The prototype character has a baseline passive health-regeneration property.
-- Ordinary enemies may drop health pickups/orbs at a low probability: set per enemy type (Chaser 1%). A health pickup restores 15% of maximum health and never merges with XP pickups (values [Open], 2026-12-11).
+- Ordinary enemies may drop health pickups/orbs at a low probability: set per enemy type (Chaser 1%). A health pickup restores 15% of maximum health, looks clearly different from XP pickups (pink, larger) and never merges with them (values [Open], 2026-12-11).
 - Mini-bosses provide a more reliable health pickup.
 - Damage cooldown is tracked per enemy instance; there is no global post-hit invulnerability window.
 - Generic armour/defence is required and must functionally reduce incoming damage, using DamageTaken = BaseDamage × 100 / (100 + Defence). Defence never goes below zero. Health is tracked with fractional precision and displayed rounded.

@@ -113,3 +113,5 @@ MonoBehaviour:
   - 0.25
   - 0.35
   - 0.45
+  m_HealthColor: {r: 1, g: 0.3, b: 0.75, a: 1}
+  m_HealthScale: 0.6

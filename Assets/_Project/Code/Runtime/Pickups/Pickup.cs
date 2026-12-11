@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Game.Runtime
 {
-    /// <summary>
-    /// One XP pickup. <see cref="PickupSystem"/> spawns, ticks and despawns it (TECHNICAL_DESIGN.md, Section 7.8).
-    /// </summary>
-    /// <remarks>Has no <c>Update()</c>. Its colour and size follow its value's tier.</remarks>
     /// <summary>What collecting a pickup gives.</summary>
     public enum PickupKind
     {
@@ -16,6 +12,10 @@ namespace Game.Runtime
         Health,
     }
 
+    /// <summary>
+    /// One XP or health pickup. <see cref="PickupSystem"/> spawns, ticks and despawns it (TECHNICAL_DESIGN.md, Section 7.8).
+    /// </summary>
+    /// <remarks>Has no <c>Update()</c>. An XP pickup's colour and size follow its value's tier; a health pickup has its own look.</remarks>
     [DisallowMultipleComponent]
     public sealed class Pickup : MonoBehaviour
     {
@@ -35,8 +35,9 @@ namespace Game.Runtime
         [Tooltip("World size per tier. Placeholders.")]
         private float[] m_TierScales = { 0.25f, 0.35f, 0.45f };
 
-        [SerializeField] private Color m_HealthColor = new Color(1f, 0.35f, 0.35f);
-        [SerializeField, Tooltip("World size of a health pickup.")] private float m_HealthScale = 0.45f;
+        // Pink-magenta and larger than every XP tier, because the largest XP tier is already red-orange.
+        [SerializeField] private Color m_HealthColor = new Color(1f, 0.3f, 0.75f);
+        [SerializeField, Tooltip("World size of a health pickup; larger than every XP tier.")] private float m_HealthScale = 0.6f;
 
         private Transform m_Transform;
         private Vector2 m_Position;

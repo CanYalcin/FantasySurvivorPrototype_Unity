@@ -140,12 +140,20 @@ namespace Game.Runtime
             }
         }
 
-        // Off-screen and valid, else its mirror across the view centre (as FindSpawnPoint does at the area edge), else dropped.
+        // Like FindSpawnPoint at the area edge: only the axis that leaves the area is mirrored across the view centre,
+        // so a stampede keeps its side and a ring keeps its spread. A point blocked by an obstacle is pushed out instead,
+        // and anything still unusable is dropped.
         private void TrySpawnAt(EnemyDefinition enemy, Vector2 point, float radius, Rect view)
         {
+            Vector2 half = m_World.AreaSize * 0.5f - new Vector2(radius, radius);
+            if (Mathf.Abs(point.x) > half.x)
+                point.x = 2f * view.center.x - point.x;
+            if (Mathf.Abs(point.y) > half.y)
+                point.y = 2f * view.center.y - point.y;
+
             if (!IsUsable(point, radius, view))
             {
-                point = 2f * view.center - point;
+                point = m_World.Resolve(point, radius);
                 if (!IsUsable(point, radius, view))
                     return;
             }

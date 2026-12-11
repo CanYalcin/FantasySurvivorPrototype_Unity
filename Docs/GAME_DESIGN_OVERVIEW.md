@@ -198,7 +198,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed] unless marked
 
 - The character has a baseline passive health-regeneration property.
-- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup.
+- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup. Prototype values (2026-12-11, [Open]): drop chance per enemy type (Chaser 1%); a health pickup restores 15% of maximum health; it looks clearly different from XP pickups (pink, larger) and never merges with them.
 - Generic armour/defence is a **required prototype system**. It must functionally reduce incoming damage.
 - Damage reduction formula: **DamageTaken = BaseDamage × 100 / (100 + Defence)**.
   - Each 100 points of Defence adds the equivalent of 100% more effective health (100 Defence halves incoming damage; 200 Defence reduces it to a third). Damage never reaches zero.
@@ -530,7 +530,7 @@ Gold sources in the prototype:
 
 1. **Initial wallet balance:** the player starts with a small amount of persistent Gold so the shop is usable from the beginning. It is granted when a fresh local player save is initialized. Resetting the local save creates a fresh save, so the normal initial balance is granted again.
 2. **Level-up fallback:** the Gold option in the Heal/Gold fallback.
-3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object.
+3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object. Prototype model (2026-12-11, [Open]): each enemy type has a Gold chance and amount (Chaser 10% × 1).
    - Once the stage boss has spawned, ordinary enemies no longer award Gold; mini-bosses and the stage boss still do. Because the encounter has no time limit, this prevents unlimited Gold farming while the stage boss is kept alive.
    - Level-ups continue after the stage boss spawns, so the Gold fallback can still grant Gold. This is accepted: rising XP requirements make each further level slower, so the remaining gain shrinks over time. A long farming session is checked during balancing.
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.
