@@ -334,5 +334,23 @@ namespace Game.Tests
 
             Assert.That(m_Session.RunTime, Is.EqualTo(60.016f).Within(1e-4f));
         }
+    
+        [Test]
+        public void ShotDeathStopsTheFrame()
+        {
+            var shotPrefab = new GameObject("Shot Prefab").AddComponent<EnemyShot>();
+            shotPrefab.transform.SetParent(m_Root.transform, false);
+            var shots = new EnemyProjectileSystem(shotPrefab, m_Root.transform);
+            var session = new RunSession(m_Root.GetComponentInChildren<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups,
+                new RunState(m_Economy), m_Events, null, null, null, shots);
+            m_Health.TakeDamage(99f);
+            shots.Fire(Vector2.zero, Vector2.zero, 5f, 12f);
+            Enemy dying = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(4f, 2f));
+            m_Enemies.ApplyDamage(dying, 100f, 0f);
+
+            session.Tick(0.016f, s_View);
+            Assert.That(session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+            Assert.That(m_Pickups.ActiveCount, Is.Zero); // the kill was not resolved in the death frame
+        }
     }
 }

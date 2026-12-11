@@ -9,8 +9,8 @@ namespace Game.Runtime
     /// (TECHNICAL_DESIGN.md, Section 6).
     /// </summary>
     /// <remarks>
-    /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses; a
-    /// death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
+    /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses)
+    /// and then the enemies' shots (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
     /// pickups and are removed; then the spawn director culls distant enemies, fires swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
     /// </remarks>
@@ -25,10 +25,12 @@ namespace Game.Runtime
         /// <param name="world">The play area and obstacles the player and enemies resolve against; null means unbounded.</param>
         /// <param name="projectiles">The run's projectiles; null when no skill fires any (tests).</param>
         /// <param name="spawner">Runs the stage's spawn schedule; null when enemies are spawned by hand (tests).</param>
+        /// <param name="shots">The enemies' shots; null when no enemy fires (tests).</param>
         public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
             PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null, ProjectileSystem projectiles = null,
-            SpawnDirector spawner = null)
+            SpawnDirector spawner = null, EnemyProjectileSystem shots = null)
         {
+            Shots = shots;
             Spawner = spawner;
             World = world;
             Projectiles = projectiles;
@@ -46,6 +48,9 @@ namespace Game.Runtime
         public EnemySystem Enemies { get; }
         public SkillSystem Skills { get; }
         public PickupSystem Pickups { get; }
+
+        /// <summary>The enemies' shots; null when no enemy fires (tests).</summary>
+        public EnemyProjectileSystem Shots { get; }
 
         /// <summary>The stage's spawn schedule; null when enemies are spawned by hand (tests).</summary>
         public SpawnDirector Spawner { get; }
@@ -88,12 +93,15 @@ namespace Game.Runtime
             }
 
             RunTime += deltaTime;
+            Vector2 playerPrevious = m_Movement.Position;
             m_Movement.Tick(deltaTime);
             if (World != null)
                 m_Movement.Position = World.Resolve(m_Movement.Position, m_Movement.CollisionRadius);
             PlayerHealth.Tick(deltaTime);
             Vector2 playerPosition = m_Movement.Position;
             Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime, World), deltaTime);
+            // Right after the enemies, so a shot that kills ends the frame like contact damage does.
+            Shots?.Tick(playerPrevious, playerPosition, m_Movement.CollisionRadius, PlayerHealth, deltaTime);
 
             // A run end takes precedence over anything the rest of the frame would grant.
             if (PlayerHealth.IsDead)
