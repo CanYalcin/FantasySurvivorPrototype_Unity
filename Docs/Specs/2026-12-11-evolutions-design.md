@@ -48,6 +48,22 @@ Haste, Vitality and Magnet stay unpaired.
 - **Icons:** each evolved form gets its own placeholder icon, drawn like the others.
 - **Developer tools:** the Skills tab gets an "evolution ready" shortcut that brings the skill to level 5 and grants its paired passive.
 
+## 2a. Revised after the user's test (2026-12-11, approved)
+
+- **Blade Wave is replaced by Twin Slash.** The wave read like Tempest's blades.
+  - Twin Slash has no wave. It swings a 180° arc, with 20 damage, reach 2.4 and a 0.6 s cooldown.
+  - Its swings alternate: forward, then backward, then forward again.
+  - Id `twin_slash`, key `skill.twin_slash`.
+- **Orbiting Blades and Blade Halo look:**
+  - The blades are round, shuriken-like sprites that spin on themselves.
+  - The sprite keeps one size (about 0.6 units across) at every level; only the hit radius grows.
+  - The orbits move closer to the player:
+    - levels 1–4: orbit 1.2, blade 0.5;
+    - level 5 and Blade Halo's inner ring: orbit 1.6, blade 0.8;
+    - Blade Halo's outer ring: orbit 2.8, blade 0.6.
+  - At level 5 the hit area reaching slightly past the drawn blade is accepted.
+- **Evolution card:** the whole card turns gold, with a dark-gold background, a bright-gold border and the "Evolution" label. Before, only the icon changed colour.
+
 ## 3. Goals
 
 1. With a skill at level 5 and its paired passive owned, its evolution appears among the level-up candidates, and choosing it replaces the skill **in the same slot** with the evolved form.
