@@ -398,11 +398,11 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - A mini-boss or stage boss that is off-screen and beyond the relocation distance is moved to an off-screen spawn position near the player, inside the play area. Its Enemy state (health, behaviour state) is kept.
   - The HUD's off-screen boss indicators read the list of living bosses that `RunController` already tracks.
 - **Phase 4a (implemented):**
-  - `StageDefinition.Spawning` (`SpawnSettings`) holds the spawn entries (enemy, time window, weight), the minute table of target living counts, the refill rate, the cap, swarm events, breathers, strength thresholds and the despawn distance.
-  - `SpawnSchedule` (Core) gives the target (with breathers), the threshold multipliers, the due swarms (one per call, each once, also after a time skip) and the weighted pick.
+  - `StageDefinition.Spawning` (`SpawnSettings`) holds the spawn entries (enemy, time window, weight), the minute table of target living counts, the refill rate, the cap, swarm events, breather times, per-minute health and damage multiplier tables and the despawn distance.
+  - `SpawnSchedule` (Core) gives the target (with breathers), the minute's strength multipliers, the due swarms (one per call, each once, also after a time skip) and the weighted pick.
   - `SpawnDirector` (Runtime) is owned by `RunSession` and ticked after the kills are resolved. It culls distant off-screen enemies without rewards, fires a due swarm in full (ignoring the cap), then refills at up to `RefillPerSecond`, banking at most one second's worth. Refill waits while the living total is at or above the target or the cap.
   - Swarm points sit just outside the view. A point outside the area or in an obstacle is mirrored across the view centre, else dropped.
-  - Spawns pass the threshold's health and damage multipliers to `EnemySystem.Spawn`.
+  - Spawns pass the minute's health and damage multipliers to `EnemySystem.Spawn`. Enemies already alive keep their stats.
   - Kill rewards: each `EnemyDefinition` has a Gold chance and amount and a health-drop chance, rolled in `RunSession`'s kill handler.
 - **[Open]** Spawn rates, the enemy population cap, boss stats, and the despawn and relocation distances (set during balancing).
 
@@ -838,7 +838,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Evolution card shows the evolved form's full stat lines | Evolutions slice 3c (ruling) | If players need the difference spelled out | Like a new skill, the card lists every line of the evolved form instead of "a → b" against level 5 |
 | Breathers may start when a boss dies | Spawning slice 4a (user note) | Bosses and elites slice (4c) | Breathers follow the clock now; the user may switch them to start on a boss's death, since breathers are when mini-bosses and elites are fought and should not feel easy |
 | About 180 enemies at worst | Spawning slice 4a (user decision) | Device performance test | Swarms ignore the 150 cap, so a stampede at the cap briefly gives about 180 living enemies; lower the cap if the device struggles |
-| Breather after a swarm is weak | Spawning slice 4a (builder check) | Playtest | A swarm already lifts the count above the target, so the halved target matters only when the player clears the swarm fast; the threshold breathers act as a 12 s refill pause |
+| Breather after a swarm is weak | Spawning slice 4a (builder check) | Playtest | A swarm already lifts the count above the target, so the halved target matters only when the player clears the swarm fast; the 5:00 and 10:00 breathers act as a 12 s refill pause |
 | Refill banks one second | Spawning slice 4a (ruling; review corrected the wording) | If pop-in or frame spikes are noticed | The bank fills whenever the count sits at the target, so any burst of kills (Tremor, an explosion) is answered by up to 10 off-screen spawns in the next frame; cap the bank at one frame's worth if it shows |
 | Refill point fallback can land on screen | Spawning slice 4a (review, deferred minor) | Denser stages | When all of `FindSpawnPoint`'s candidates fail, its last fallback ignores the view; swarms drop such points but refill uses it. Unreachable on Stage01's sparse layout |
 | Spawning allocates per spawn | Spawning slice 4a (review, deferred minor) | Device profiling | Each spawn creates a behaviour state object, and a cold pool instantiates; the no-allocation test covers only the idle tick. About ten small objects per second |

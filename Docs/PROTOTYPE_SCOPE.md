@@ -864,7 +864,7 @@ Completion of these criteria triggers a review and a separate decision about the
     - Every skill and passive has a placeholder icon on the level-up cards and in the HUD slots.
     - A developer "Spawn Tank" button (10× health) makes burn, explosions and stun visible.
 56. **Evolutions (phase 3c):** three paths: Sword Swing + Might → Twin Slash, Gale Blade + Swiftness → Tempest, Orbiting Blades + Expanse → Blade Halo. An eligible evolution is an ordinary candidate with equal chance; an evolved skill is Level 6 and takes no further upgrades; one passive per skill. The whole evolution card turns gold, and an evolved skill's HUD pips turn gold.
-57. **Spawning and kill rewards (phase 4a):** the pressure model in Section 5.8 (minute table, swarms that ignore the cap, breathers, strength thresholds); each enemy type has a Gold chance and amount (Chaser 10% × 1) and a health-drop chance (Chaser 0.5%); off-screen ordinary enemies beyond 18 units are removed without rewards. All values [Open].
+57. **Spawning and kill rewards (phase 4a):** the pressure model in Section 5.8 (minute table, swarms that ignore the cap, breathers, per-minute strength tables); each enemy type has a Gold chance and amount (Chaser 10% × 1) and a health-drop chance (Chaser 0.5%); off-screen ordinary enemies beyond 18 units are removed without rewards. All values [Open].
 
 ### Working Proposals to validate through playtesting or review
 

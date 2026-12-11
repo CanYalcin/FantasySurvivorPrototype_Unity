@@ -71,6 +71,16 @@ It is the foundation of phase 4's gate question: is the core loop enjoyable over
 - a **"+1 min"** button that jumps the run time, so swarms and thresholds can be tested without waiting;
 - *(my call)* a **spawning on/off** toggle, so skills can still be tested on hand-spawned enemies.
 
+## 2a. Revised after the user's test (2026-12-11, approved)
+
+- **Strength per minute:** strengthening only at 5:00 and 10:00 left minutes 2–5 and 7–15 too easy.
+  - Each minute now has its own health and contact-damage multiplier, with bigger steps at the 5:00 and 10:00 boss moments.
+  - Health: 1.0, 1.1, 1.25, 1.4, 1.55, **2.0**, 2.2, 2.4, 2.6, 2.8, **3.4**, 3.7, 4.0, 4.3, 4.6, **5.0** from 15:00.
+  - Damage: 1.0, 1.0, 1.05, 1.1, 1.15, **1.3**, 1.35, 1.4, 1.45, 1.5, **1.65**, 1.7, 1.75, 1.8, 1.85, **2.0**.
+  - The 5:00 and 10:00 breathers stay.
+- **Health-drop chance:** halved, from 1% to **0.5%** for the Chaser.
+- **Developer overlay:** the Progress tab's buttons get their own row, so the tab fits a portrait screen.
+
 ## 3. Goals
 
 1. A run plays itself, with a rising crowd, the swarm beats and breathers, and the thresholds.
