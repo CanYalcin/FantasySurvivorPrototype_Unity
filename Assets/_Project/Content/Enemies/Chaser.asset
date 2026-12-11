@@ -19,6 +19,10 @@ MonoBehaviour:
   m_ContactDamage: 1
   m_ContactRange: 1.1
   m_ContactCooldown: 1
+  m_CollisionRadius: 0.4
   m_XpReward: 1
+  m_GoldChance: 0.1
+  m_GoldAmount: 1
+  m_HealthDropChance: 0.01
   m_Tint: {r: 0.85882354, g: 0.32941177, b: 0.32941177, a: 1}
   m_Scale: 0.8
