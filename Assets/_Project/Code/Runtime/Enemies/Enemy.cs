@@ -23,7 +23,7 @@ namespace Game.Runtime
         private SpriteRenderer m_Telegraph;
 
         [SerializeField, Min(0.01f)]
-        private float m_TelegraphWidth = 0.15f;
+        private float m_TelegraphWidth = 0.5f;
 
         [Header("Runtime state (debug view)")]
         [SerializeField]
