@@ -15,7 +15,8 @@ namespace Game.Runtime
     /// The direction is locked when the swing starts; the arc follows the player's position while active. The active
     /// window matches the swing visual, so an enemy that walks into the visible arc is hit. It swings even when no
     /// enemy is inside, so the rhythm stays readable. At most one swing per tick: after a long frame the next swing is
-    /// scheduled from now, without catch-up swings. Only Level 1 is used in this slice.
+    /// scheduled from now, without catch-up swings. With a wave damage above 0 (the Blade Wave evolution),
+    /// each swing also launches a wave that hits every enemy it touches within its range.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Skills/Melee Arc", fileName = "MeleeArcBehaviour")]
     public sealed class MeleeArcBehaviour : SkillTickBehaviour
@@ -44,6 +45,23 @@ namespace Game.Runtime
         [Tooltip("Seconds the arc stays active after a swing starts; the swing visual lasts as long.")]
         private float m_ActiveSeconds = 0.25f;
 
+        [Header("Wave (Blade Wave evolution)")]
+        [SerializeField, Min(0f), Tooltip("Damage of the wave each swing launches; 0 launches none.")]
+        private float m_WaveDamage;
+
+        [SerializeField, Min(0.1f), Tooltip("World units per second.")]
+        private float m_WaveSpeed = 12f;
+
+        [SerializeField, Min(0.01f), Tooltip("Hit radius in world units; grows with Expanse.")]
+        private float m_WaveRadius = 0.6f;
+
+        [SerializeField, Min(0.1f), Tooltip("World units the wave travels; Expanse does not change it.")]
+        private float m_WaveRange = 8f;
+
+        [SerializeField] private Sprite m_WaveSprite;
+        [SerializeField] private Color m_WaveColor = new Color(0.85f, 0.9f, 1f, 0.8f);
+        [SerializeField, Tooltip("x along the direction of travel.")] private Vector2 m_WaveSize = new Vector2(0.5f, 1.4f);
+
         [SerializeField]
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
@@ -69,6 +87,8 @@ namespace Game.Runtime
             lines.Add(new StatLine("stat.cooldown", values.Cooldown.ToString("0.0#", CultureInfo.InvariantCulture) + " s"));
             lines.Add(new StatLine("stat.reach", values.Reach.ToString("0.#", CultureInfo.InvariantCulture)));
             lines.Add(new StatLine("stat.angle", values.AngleDegrees.ToString("0", CultureInfo.InvariantCulture) + "°"));
+            if (m_WaveDamage > 0f)
+                lines.Add(new StatLine("stat.wave", m_WaveDamage.ToString("0.#", CultureInfo.InvariantCulture)));
         }
 
         public override SkillBehaviourState CreateState()
@@ -88,6 +108,7 @@ namespace Game.Runtime
                 arc.Direction = context.Facing;
                 arc.Hit.Clear();
                 skill.RaiseActivated(arc.Direction, level.Reach * context.AreaMultiplier, level.AngleDegrees, m_ActiveSeconds);
+                LaunchWave(arc.Direction, context);
             }
             else if (context.RunTime >= arc.ActiveUntil)
             {
@@ -109,6 +130,26 @@ namespace Game.Runtime
                     arc.Hit.Add(enemy);
                 }
             }
+        }
+
+        // The wave hits every enemy it touches within its range, each once.
+        private void LaunchWave(Vector2 direction, in SkillTickContext context)
+        {
+            if (m_WaveDamage <= 0f || context.Projectiles == null)
+                return;
+
+            context.Projectiles.Spawn(new ProjectileSpec
+            {
+                Position = context.PlayerPosition,
+                Velocity = direction * m_WaveSpeed,
+                Radius = m_WaveRadius * context.AreaMultiplier,
+                Damage = m_WaveDamage * context.DamageMultiplier,
+                Range = m_WaveRange,
+                MaxHits = int.MaxValue,
+                Sprite = m_WaveSprite,
+                Color = m_WaveColor,
+                Size = m_WaveSize * context.AreaMultiplier,
+            });
         }
 
         [Serializable]

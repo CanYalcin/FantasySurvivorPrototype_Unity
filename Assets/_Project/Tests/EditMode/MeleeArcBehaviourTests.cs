@@ -309,5 +309,112 @@ namespace Game.Tests
             Assert.That(lines[1], Is.EqualTo(new StatLine("stat.cooldown", "1.2 s")));
             Assert.That(lines[2], Is.EqualTo(new StatLine("stat.reach", "2")));
         }
+    
+        private static MeleeArcBehaviour CreateWaveArc()
+        {
+            MeleeArcBehaviour arc = CreateLevelOneArc();
+            var serialized = new SerializedObject(arc);
+            serialized.FindProperty("m_WaveDamage").floatValue = 12f;
+            serialized.FindProperty("m_WaveSpeed").floatValue = 12f;
+            serialized.FindProperty("m_WaveRadius").floatValue = 0.6f;
+            serialized.FindProperty("m_WaveRange").floatValue = 8f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return arc;
+        }
+
+        private ProjectileSystem CreateProjectiles()
+        {
+            var prefab = new GameObject("Projectile Prefab").AddComponent<Projectile>();
+            prefab.transform.SetParent(m_Root.transform, false);
+            return new ProjectileSystem(prefab, m_Root.transform, new System.Random(1));
+        }
+
+        private SkillSystem WaveSkill(out MeleeArcBehaviour arc, out SkillDefinition skill)
+        {
+            arc = CreateWaveArc();
+            skill = CreateSkill(arc);
+            var skills = new SkillSystem();
+            skills.Add(skill);
+            return skills;
+        }
+
+        [Test]
+        public void SwingLaunchesAWave()
+        {
+            ProjectileSystem projectiles = CreateProjectiles();
+            SkillSystem skills = WaveSkill(out MeleeArcBehaviour arc, out SkillDefinition skill);
+            try
+            {
+                skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0f, 1.5f, projectiles, null, 1f, 1.5f), k_Frame);
+
+                Assert.That(projectiles.ActiveCount, Is.EqualTo(1));
+                ProjectileSpec wave = projectiles.ActiveProjectiles[0].Spec;
+                Assert.That(wave.Damage, Is.EqualTo(18f).Within(1e-4f));
+                Assert.That(wave.Radius, Is.EqualTo(0.9f).Within(1e-5f));
+                Assert.That(wave.Range, Is.EqualTo(8f));
+                Assert.That(wave.MaxHits, Is.EqualTo(int.MaxValue));
+                Assert.That(wave.Velocity, Is.EqualTo(new Vector2(12f, 0f)));
+            }
+            finally
+            {
+                Object.DestroyImmediate(skill);
+                Object.DestroyImmediate(arc);
+            }
+        }
+
+        [Test]
+        public void WaveHitsEveryEnemyOnItsPathOnce()
+        {
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_MaxHealth").floatValue = 30f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var line = new List<Enemy>();
+            for (int x = 3; x <= 7; x++)
+                line.Add(Spawn(x, 0f));
+            Enemy far = Spawn(9.5f, 0f);
+
+            ProjectileSystem projectiles = CreateProjectiles();
+            SkillSystem skills = WaveSkill(out MeleeArcBehaviour arc, out SkillDefinition skill);
+            try
+            {
+                skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0f, 1f, projectiles), k_Frame);
+                for (int i = 1; i <= 120; i++)
+                    projectiles.Tick(m_Enemies, i * k_Frame, k_Frame);
+
+                foreach (Enemy enemy in line)
+                    Assert.That(enemy.CurrentHealth, Is.EqualTo(18f).Within(1e-4f));
+                Assert.That(far.CurrentHealth, Is.EqualTo(30f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(skill);
+                Object.DestroyImmediate(arc);
+            }
+        }
+
+        [Test]
+        public void NoWaveWithoutWaveDamage()
+        {
+            ProjectileSystem projectiles = CreateProjectiles();
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0f, 1f, projectiles), k_Frame);
+
+            Assert.That(projectiles.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void BladeWaveDescribesItsWave()
+        {
+            MeleeArcBehaviour arc = CreateWaveArc();
+            try
+            {
+                var lines = new List<StatLine>();
+                arc.DescribeLevel(1, lines);
+                Assert.That(lines, Does.Contain(new StatLine("stat.wave", "12")));
+            }
+            finally
+            {
+                Object.DestroyImmediate(arc);
+            }
+        }
     }
 }
