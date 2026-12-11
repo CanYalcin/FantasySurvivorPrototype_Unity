@@ -83,11 +83,11 @@ namespace Game.Runtime
 
             if (context.RunTime >= arc.NextSwingTime)
             {
-                arc.NextSwingTime = context.RunTime + level.Cooldown;
+                arc.NextSwingTime = context.RunTime + level.Cooldown * context.CooldownMultiplier;
                 arc.ActiveUntil = context.RunTime + m_ActiveSeconds;
                 arc.Direction = context.Facing;
                 arc.Hit.Clear();
-                skill.RaiseActivated(arc.Direction, level.Reach, level.AngleDegrees, m_ActiveSeconds);
+                skill.RaiseActivated(arc.Direction, level.Reach * context.AreaMultiplier, level.AngleDegrees, m_ActiveSeconds);
             }
             else if (context.RunTime >= arc.ActiveUntil)
             {
@@ -103,7 +103,7 @@ namespace Game.Runtime
                 if (enemy.IsDead || arc.Hit.Contains(enemy))
                     continue;
 
-                if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach, cosHalfAngle, enemy.Position))
+                if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach * context.AreaMultiplier, cosHalfAngle, enemy.Position))
                 {
                     enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime);
                     arc.Hit.Add(enemy);

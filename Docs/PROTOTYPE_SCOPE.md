@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.13  
-**Last updated:** 2026-12-10  
+**Version:** 0.14  
+**Last updated:** 2026-12-11  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
 > This document describes the prototype, not the eventual full commercial game. The prototype is a deliberately small, reviewable slice of the intended game. Its completion does not mean the commercial game is finished or ready for store publication.
@@ -309,9 +309,9 @@ Everything in this section is required for prototype completion unless an item i
   | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.5, 0.5 s stun, 3 s |
-  | Orbiting Blades | None | Blades circling the player that hit what they touch at intervals. | 2 blades, 5 damage, radius 1.8 |
+  | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the blades grow together (orbit 1.8, blades 0.85) so enemies against the player stay in reach (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.4 |
 
-  Passives (per level): Might +10% damage, Haste −6% skill cooldowns, Expanse +8% area and reach, Swiftness +8% move speed, Vitality +15% maximum health, Magnet +10% pickup radius.
+  Passives (per level): Might +10% damage; Haste −6% cooldowns of every skill, the basic attack included (it also shortens Orbiting Blades' off time); Expanse +8% hit areas only (basic-attack reach, Tremor radius, the blades' orbit and size, the Fireball explosion, projectile width) but never targeting or shot ranges; Swiftness +8% move speed; Vitality +15% maximum health; Magnet +10% pickup radius (decided 2026-12-10).
 - **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
 - **[Open]** Balance of every skill, passive and status value.
 
@@ -844,6 +844,11 @@ Completion of these criteria triggers a review and a separate decision about the
     - Burns refresh and never stack; the strongest slow applies; a stunned enemy neither moves nor deals contact damage.
     - Fireball's level 5 explosion hits other enemies near the impact for half damage, and each rolls the burn chance on its own.
     - Passives: Might, Haste, Expanse, Swiftness, Vitality (now +15% per level) and Magnet. All values [Open].
+55. **Acquired skills, part 2 (phase 3b-2):**
+    - Orbiting Blades run an on/off cycle (3 s / 2 s, then 4 s / 1 s from level 3) and are always active at level 5.
+    - Haste shortens every skill's cooldown, the basic attack included; Expanse grows hit areas only, never targeting or shot ranges.
+    - Every skill and passive has a placeholder icon on the level-up cards and in the HUD slots.
+    - A developer "Spawn Tank" button (10× health) makes burn, explosions and stun visible.
 
 ### Working Proposals to validate through playtesting or review
 

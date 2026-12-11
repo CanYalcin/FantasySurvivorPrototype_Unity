@@ -11,7 +11,7 @@ namespace Game.DevTools
 {
     /// <summary>
     /// Development-only overlay (TECHNICAL_DESIGN.md, Section 15): a frame-rate readout and, when expanded, tabs for
-    /// General (orientation, restart), Player (health controls), Enemies (spawning), Progress (XP, levels, loadout,
+    /// General (orientation, restart), Player (health controls), Enemies (spawning, tanks), Progress (XP, levels, loadout,
     /// basic attack), Pickups (spawning, counts) and Skills (granting or levelling each acquirable skill).
     /// </summary>
     /// <remarks>
@@ -28,6 +28,7 @@ namespace Game.DevTools
     public sealed class DevToolsOverlay : MonoBehaviour
     {
         private const float k_SampleWindowSeconds = 0.5f;
+        private const float k_TankHealthMultiplier = 10f;
         private const float k_Margin = 8f; // between elements
         private const float k_EdgeMarginDp = 16f; // from the safe-area edge, like the HUD (SafeAreaFitter)
         private const float k_MinTouchDp = 48f; // minimum size of the open and close targets
@@ -61,6 +62,7 @@ namespace Game.DevTools
         private static readonly GUIContent s_CloseLabel = new GUIContent("X");
         private static readonly GUIContent s_SpawnLabel = new GUIContent("Spawn Chaser");
         private static readonly GUIContent s_ClearLabel = new GUIContent("Clear Enemies");
+        private static readonly GUIContent s_SpawnTankLabel = new GUIContent("Spawn Tank");
         private static readonly GUIContent s_WidestCount = new GUIContent("Enemies 0000");
         private static readonly GUIContent s_WidestHealth = new GUIContent("HP 0000/0000");
         private static readonly GUIContent s_HurtLabel = new GUIContent("Hurt 10");
@@ -81,7 +83,7 @@ namespace Game.DevTools
             new GUIContent("Pickups"),
             new GUIContent("Skills"),
         };
-        private static readonly GUIContent s_WidestSkill = new GUIContent("icicle_shard Lv 5");
+        private static readonly GUIContent s_WidestSkill = new GUIContent("orbiting_blades Lv 5");
         private static readonly GUIContent s_WidestProgress = new GUIContent("Lv 000  XP 0000/0000  pending 000");
         private static readonly GUIContent s_WidestPickups = new GUIContent("Pickups 0000  dropped 000000 XP");
         private static readonly Vector3[] s_Corners = new Vector3[4];
@@ -157,7 +159,13 @@ namespace Game.DevTools
         }
 
         /// <summary>Spawns one test Chaser just outside the camera's visible area. Called by the overlay's button.</summary>
-        public bool SpawnTestEnemy()
+        public bool SpawnTestEnemy() => SpawnTestEnemy(1f);
+
+        /// <summary>
+        /// Spawns one test Chaser with its health scaled, just outside the camera's visible area; tanks make burn,
+        /// explosions and stun visible.
+        /// </summary>
+        public bool SpawnTestEnemy(float healthMultiplier)
         {
             RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
             Camera view = Camera.main;
@@ -165,7 +173,7 @@ namespace Game.DevTools
             if (run == null || view == null || definition == null)
                 return false;
 
-            return run.Enemies.Spawn(definition, SpawnPoint(run, view, definition.CollisionRadius)) != null;
+            return run.Enemies.Spawn(definition, SpawnPoint(run, view, definition.CollisionRadius), healthMultiplier) != null;
         }
 
         /// <summary>Despawns every active enemy. Called by the overlay's button.</summary>
@@ -194,6 +202,7 @@ namespace Game.DevTools
             public Action Action { get; }
         }
 
+        private Action m_SpawnTank;
         private Action m_Close, m_Restart, m_Spawn, m_Clear, m_Hurt, m_Heal, m_ToggleInvulnerable, m_AddXp, m_AddLevel, m_SpawnPickups;
         private Action[] m_SelectTab;
         private Action[] m_SelectOrientation;
@@ -203,6 +212,7 @@ namespace Game.DevTools
             m_Close = () => m_IsExpanded = false;
             m_Restart = RestartRun;
             m_Spawn = () => SpawnTestEnemy();
+            m_SpawnTank = () => SpawnTestEnemy(k_TankHealthMultiplier);
             m_Clear = ClearEnemies;
             m_Hurt = () => m_StageRoot.Run.PlayerHealth.TakeDamage(k_HurtAmount);
             m_Heal = () => m_StageRoot.Run.PlayerHealth.Heal(k_HealAmount);
@@ -528,6 +538,7 @@ namespace Game.DevTools
                     break;
                 case 2:
                     Button(Place(ref cursor, y, s_SpawnLabel), s_SpawnLabel, m_Spawn, m_Style);
+                    Button(Place(ref cursor, y, s_SpawnTankLabel), s_SpawnTankLabel, m_SpawnTank, m_Style);
                     Button(Place(ref cursor, y, s_ClearLabel), s_ClearLabel, m_Clear, m_Style);
                     Label(Place(ref cursor, y, s_WidestCount), m_EnemyCount);
                     break;
@@ -548,7 +559,16 @@ namespace Game.DevTools
                     break;
                 case 5:
                     for (int i = 0; i < m_SkillLabels.Length; i++)
+                    {
+                        // Three per row, matching the panel width computed below.
+                        if (i > 0 && i % 3 == 0)
+                        {
+                            y += m_RowHeight + k_Margin;
+                            cursor = x;
+                        }
+
                         Button(Place(ref cursor, y, s_WidestSkill), m_SkillLabels[i], m_GrantSkill[i], m_Style);
+                    }
                     break;
             }
         }
@@ -666,7 +686,7 @@ namespace Game.DevTools
                 Mathf.Max(m_BoxSize.x + k_Margin + m_CloseSize, s_TabLabels.Length * (m_TabWidth + k_Margin) - k_Margin),
                 Mathf.Max(RowWidth(s_OrientationLabels),
                     Mathf.Max(RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel),
-                        Mathf.Max(RowWidth(s_SpawnLabel, s_ClearLabel, s_WidestCount),
+                        Mathf.Max(RowWidth(s_SpawnLabel, s_SpawnTankLabel, s_ClearLabel, s_WidestCount),
                             Mathf.Max(RowWidth(s_WidestProgress, s_AddXpLabel, s_AddLevelLabel),
                                 Mathf.Max(RowWidth(s_WidestLoadout), Mathf.Max(RowWidth(s_WidestAttack), Mathf.Max(RowWidth(s_WidestPickups, s_SpawnPickupsLabel),
                                     RowWidth(s_WidestSkill, s_WidestSkill, s_WidestSkill)))))))));

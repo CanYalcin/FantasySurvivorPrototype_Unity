@@ -13,13 +13,19 @@ namespace Game.Runtime
     /// </remarks>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    public sealed class MeleeArcView : MonoBehaviour
+    public sealed class MeleeArcView : MonoBehaviour, ISkillView
     {
         private const int k_Segments = 24;
 
         [SerializeField]
         [Tooltip("Fan colour; keep it faint (linear colour space).")]
         private Color m_Color = new Color(1f, 1f, 1f, 0.25f);
+
+        [SerializeField]
+        [Tooltip("Fade the fan out over its duration (Tremor's pulse); off keeps the basic attack's steady fan.")]
+        private bool m_FadeOut;
+
+        private Color[] m_Colors = new Color[0];
 
         private SkillInstance m_Skill;
         private MeshRenderer m_Renderer;
@@ -90,10 +96,12 @@ namespace Game.Runtime
                 m_Reach = reach;
                 m_Angle = angleDegrees;
                 BuildFan(m_Mesh, reach, angleDegrees, k_Segments);
-                var colors = new Color[m_Mesh.vertexCount];
-                for (int i = 0; i < colors.Length; i++)
-                    colors[i] = m_Color;
-                m_Mesh.colors = colors;
+                m_Colors = new Color[m_Mesh.vertexCount];
+                SetAlpha(m_Color.a);
+            }
+            else if (m_FadeOut)
+            {
+                SetAlpha(m_Color.a);
             }
 
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
@@ -103,10 +111,25 @@ namespace Game.Runtime
             enabled = true;
         }
 
+        // Rewrites the cached vertex colours in place, so fading allocates nothing.
+        private void SetAlpha(float alpha)
+        {
+            var color = new Color(m_Color.r, m_Color.g, m_Color.b, alpha);
+            for (int i = 0; i < m_Colors.Length; i++)
+                m_Colors[i] = color;
+            m_Mesh.colors = m_Colors;
+        }
+
         private void LateUpdate()
         {
-            if (Time.time - m_ShowTime < m_Duration)
+            float shown = Time.time - m_ShowTime;
+            if (shown < m_Duration)
+            {
+                if (m_FadeOut)
+                    SetAlpha(m_Color.a * (1f - shown / m_Duration));
+
                 return;
+            }
 
             m_Renderer.enabled = false;
             enabled = false;

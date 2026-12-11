@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.13  
-**Last updated:** 2026-12-10  
+**Version:** 0.14  
+**Last updated:** 2026-12-11  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -409,9 +409,9 @@ The initial elemental families are:
   | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.5, 0.5 s stun, 3 s |
-  | Orbiting Blades | None | Blades circling the player that hit what they touch at intervals. | 2 blades, 5 damage, radius 1.8 |
+  | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the blades grow together (orbit 1.8, blades 0.85) so enemies against the player stay in reach (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.4 |
 
-  Passives (per level): Might +10% damage, Haste −6% skill cooldowns, Expanse +8% area and reach, Swiftness +8% move speed, Vitality +15% maximum health, Magnet +10% pickup radius.
+  Passives (per level): Might +10% damage; Haste −6% cooldowns of every skill, the basic attack included (it also shortens Orbiting Blades' off time); Expanse +8% hit areas only (basic-attack reach, Tremor radius, the blades' orbit and size, the Fireball explosion, projectile width) but never targeting or shot ranges; Swiftness +8% move speed; Vitality +15% maximum health; Magnet +10% pickup radius (decided 2026-12-10).
 - **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
 - **[Open]** Balancing of every skill, passive and status value.
 - **[Deferred]** Element combinations/reactions (for example, fire plus wind creating lightning) and elemental resistance.

@@ -283,5 +283,31 @@ namespace Game.Tests
             Assert.That(m_Arc.GetLevel(0).Damage, Is.EqualTo(10f));
             Assert.That(m_Arc.GetLevel(9).Damage, Is.EqualTo(14f));
         }
+    
+        [Test]
+        public void MeleeArcFollowsCooldownAndArea()
+        {
+            Enemy far = Spawn(2.8f, 0f); // beyond reach 2, inside reach 2 × 1.5
+
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0f, cooldownMultiplier: 0.5f, areaMultiplier: 1.5f), k_Frame);
+            Assert.That(far.CurrentHealth, Is.LessThan(10f));
+            Assert.That(m_Swings[0].reach, Is.EqualTo(3f).Within(1e-5f));
+
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0.59f, cooldownMultiplier: 0.5f, areaMultiplier: 1.5f), k_Frame);
+            Assert.That(m_Swings.Count, Is.EqualTo(1));
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0.6f, cooldownMultiplier: 0.5f, areaMultiplier: 1.5f), k_Frame);
+            Assert.That(m_Swings.Count, Is.EqualTo(2)); // cooldown 1.2 × 0.5
+        }
+
+        [Test]
+        public void DescribeLevelIgnoresTheMultipliers()
+        {
+            var lines = new List<StatLine>();
+            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, 0f, cooldownMultiplier: 0.5f, areaMultiplier: 1.5f), k_Frame);
+            m_Arc.DescribeLevel(1, lines);
+
+            Assert.That(lines[1], Is.EqualTo(new StatLine("stat.cooldown", "1.2 s")));
+            Assert.That(lines[2], Is.EqualTo(new StatLine("stat.reach", "2")));
+        }
     }
 }

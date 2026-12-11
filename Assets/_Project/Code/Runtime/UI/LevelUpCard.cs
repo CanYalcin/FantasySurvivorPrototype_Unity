@@ -9,7 +9,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// One level-up choice card: icon, name, "New" or "Lv a → b", up to five stat lines and five level pips
-    /// (TECHNICAL_DESIGN.md, Section 7.7). Placeholder icons until slice 3b-2.
+    /// (TECHNICAL_DESIGN.md, Section 7.7). Items without an icon show a coloured square.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LevelUpCard : MonoBehaviour
@@ -45,14 +45,14 @@ namespace Game.Runtime
             switch (choice.Kind)
             {
                 case LevelUpChoiceKind.NewSkill:
-                    SetHeader(s_SkillColor, localization.Get(SkillNameKey(choice.Skill)), localization.Get("levelup.new"));
+                    SetHeader(s_SkillColor, choice.Skill.Icon, localization.Get(SkillNameKey(choice.Skill)), localization.Get("levelup.new"));
                     m_From.Clear();
                     choice.Skill.Behaviour.DescribeLevel(1, m_To);
                     StatLines.Diff(m_From, m_To, m_Shown);
                     pips = 1;
                     break;
                 case LevelUpChoiceKind.UpgradeSkill:
-                    SetHeader(s_SkillColor, localization.Get(SkillNameKey(choice.Skill)), localization.Format("levelup.level_change", choice.FromLevel, choice.ToLevel));
+                    SetHeader(s_SkillColor, choice.Skill.Icon, localization.Get(SkillNameKey(choice.Skill)), localization.Format("levelup.level_change", choice.FromLevel, choice.ToLevel));
                     choice.Skill.Behaviour.DescribeLevel(choice.FromLevel, m_From);
                     choice.Skill.Behaviour.DescribeLevel(choice.ToLevel, m_To);
                     StatLines.Diff(m_From, m_To, m_Shown);
@@ -61,7 +61,7 @@ namespace Game.Runtime
                 case LevelUpChoiceKind.NewPassive:
                 case LevelUpChoiceKind.UpgradePassive:
                     bool isNew = choice.Kind == LevelUpChoiceKind.NewPassive;
-                    SetHeader(s_PassiveColor, localization.Get(choice.Passive.NameKey),
+                    SetHeader(s_PassiveColor, choice.Passive.Icon, localization.Get(choice.Passive.NameKey),
                         isNew ? localization.Get("levelup.new") : localization.Format("levelup.level_change", choice.FromLevel, choice.ToLevel));
                     StatLines.ForPassive(choice.Passive, choice.FromLevel, m_From);
                     StatLines.ForPassive(choice.Passive, choice.ToLevel, m_To);
@@ -69,11 +69,11 @@ namespace Game.Runtime
                     pips = choice.ToLevel;
                     break;
                 case LevelUpChoiceKind.Heal:
-                    SetHeader(s_HealColor, localization.Get("levelup.heal"), string.Empty);
+                    SetHeader(s_HealColor, null, localization.Get("levelup.heal"), string.Empty);
                     m_Shown.Add(new StatLine("stat.heal", "+" + Mathf.RoundToInt(economy.HealFraction * 100f) + "%"));
                     break;
                 case LevelUpChoiceKind.Gold:
-                    SetHeader(s_GoldColor, localization.Get("levelup.gold"), string.Empty);
+                    SetHeader(s_GoldColor, null, localization.Get("levelup.gold"), string.Empty);
                     m_Shown.Add(new StatLine("stat.gold", "+" + economy.FallbackGold));
                     break;
             }
@@ -96,10 +96,14 @@ namespace Game.Runtime
             }
         }
 
-        private void SetHeader(Color color, string name, string level)
+        // An icon shows in white; without one, the coloured square stays as the placeholder.
+        private void SetHeader(Color color, Sprite icon, string name, string level)
         {
             if (m_Icon != null)
-                m_Icon.color = color;
+            {
+                m_Icon.sprite = icon;
+                m_Icon.color = icon != null ? Color.white : color;
+            }
             if (m_NameText != null)
                 m_NameText.text = name;
             if (m_Level != null)

@@ -152,5 +152,24 @@ namespace Game.Tests
             Assert.That(reused.CurrentHealth, Is.EqualTo(10f));
             Assert.That(RendererColor(reused), Is.EqualTo(s_Tint));
         }
+    
+        [Test]
+        public void HealthMultiplierScalesSpawnedHealth()
+        {
+            Enemy tank = m_System.Spawn(m_Definition, new Vector2(5f, 0f), 10f);
+
+            Assert.That(tank.CurrentHealth, Is.EqualTo(100f));
+        }
+
+        [Test]
+        public void PooledEnemyAfterATankHasNormalHealth()
+        {
+            Enemy tank = m_System.Spawn(m_Definition, new Vector2(5f, 0f), 10f);
+            m_System.Despawn(tank);
+
+            Enemy normal = Spawn();
+            Assert.That(normal, Is.SameAs(tank));
+            Assert.That(normal.CurrentHealth, Is.EqualTo(10f));
+        }
     }
 }

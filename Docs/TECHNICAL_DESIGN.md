@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 0.8  
-**Last updated:** 2026-12-10  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.13 and `PROTOTYPE_SCOPE.md` v0.13 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Version:** 0.9  
+**Last updated:** 2026-12-11  
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.14 and `PROTOTYPE_SCOPE.md` v0.14 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -313,6 +313,8 @@ Every system reads positions written earlier in the same tick, so no system quer
 
 **Phase 3a (implemented):** `PlayerStats` (Core) is deliberately minimal. Four explicit stats (max health, move speed, damage multiplier, pickup radius), each `base × (1 + Σ bonus × level)`, are recomputed when a passive level changes. The base values come from `PlayerHealth`, `PlayerMovement` and `PickupSettings`. It is not a modifier framework; shop upgrades join as a source in phase 5.
 
+**Phase 3b-2 (implemented):** two more multipliers: `CooldownMultiplier = 1 − Σ bonus` (Haste) and `AreaMultiplier = 1 + Σ bonus` (Expanse). Like the damage multiplier, they reach skills through `RunSession` and `SkillTickContext`, set by `StageRoot.ApplyStats`. Cards keep showing base values.
+
 The general stat model stays **intentionally undecided** until the actual player stats, passive effects, and shop upgrades are listed. Do not build a generalized formula or modifier framework before then.
 
 Constraints that already apply:
@@ -419,6 +421,12 @@ These are configurable prototype tuning values, not fixed global balance rules. 
     - `Enemy.MoveSpeedMultiplier` feeds the movement behaviours.
     - Tint priority: hit flash > stun > slow > burn > the definition's tint.
   - **Skill pool:** `ContentCatalog.Skills` holds the acquirable skills offered as `NewSkill` choices.
+- **Phase 3b-2 (implemented):**
+  - **Tremor** pulses on its cooldown even with no enemies, damaging and stunning every living enemy within its radius. Its visual is a `MeleeArcView` at 360° with the optional fade.
+  - **Orbiting Blades** keep per-instance state: angle, phase, and a dictionary of per-enemy next-hit times bounded by the enemy pool. The active and inactive phases follow the level table; a level change applies at once except the phase durations, which change at the next switch. `Snapshot` exposes the blade positions to the view.
+  - **Skill views:** `SkillSystem.Added` fires once when a skill joins the run. `StageRoot` instantiates the definition's optional `ViewPrefab` under the player and initializes its `ISkillView`. The basic attack keeps its scene view.
+  - **Icons:** `SkillDefinition.Icon` and `PassiveDefinition.Icon`, shown by `LevelUpCard` and `SlotRowsView`; a missing icon falls back to a coloured square.
+  - **Tank spawns:** `EnemySystem.Spawn` takes a health multiplier; the developer overlay's "Spawn Tank" uses 10.
 - **[Open]** Designated passive pairs, which additional skill evolves, whether evolved skills keep leveling, evolved-form offer weighting, and every skill and status value.
 
 ### 7.7 Level-up
@@ -803,7 +811,16 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
 | Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
 | Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
-| Burn and the explosion cannot be seen yet | User's Editor test of 3b-1 | Slice 3b-2, or when tougher enemies arrive (phase 4) | Chasers (10 health) die to one fireball (12 damage), so neither burn ticks nor the explosion show in play; EditMode tests cover both. A developer tool to spawn tougher enemies would make them visible |
+| Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11) | Balancing | The approved table had radius 1.8 (2.1 at level 5) and a 0.35 blade, but Chasers stop 1 unit from the player, outside that reach. Now orbit 1.4 and blade 0.5 at levels 1–4, and at level 5 both grow together (1.8 and 0.85). Keep orbit minus blade radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested) |
+| Orbiting Blades evolution: a second ring | User decision after the 3b-2 test | Evolution slice (3c) | The evolved form adds an outer ring of blades while the inner ring stays, covering both the crowd against the player and the approach |
+| Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
+| Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
+| Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |
+| Six-passive full-slot test not added | Skills slice 3b-2 (ruling) | Next edit of `LevelUpServiceTests` | `NoNewPassiveWhenPassiveSlotsAreFull` already covers the rule with a five-passive pool |
+| Blade hit loop checks the dictionary first | Skills slice 3b-2 (review, deferred minor) | Performance profiling with large crowds | Same pattern as the projectile hit-set row: add a cheap annulus test before the dictionary lookup |
+| Small cleanups | Skills slice 3b-2 (review, deferred minor) | Next edit of each file | `PlayerStats` summary still says "four explicit stats"; whitespace-only lines before new tests in five test files; icons are documented in Section 7.6 rather than 7.9 |
+| Placeholder icons drawn by code | Skills slice 3b-2 (design) | Phase 7 (art) | Skills on a disc, passives on a rounded square; the generator was a one-off Editor script, so redraws mean editing the PNGs or writing a new script |
+| Skill views live under the player | Skills slice 3b-2 (ruling) | If a skill view must not follow the player | `StageRoot` parents every view prefab to the player transform, like the basic attack's arc |
 | Gale Blade evolution fires in four directions | User's Editor test of 3b-1 | Evolution slice (3c) | The user wants the evolved Gale Blade to fire forward, backward, up and down |
 | Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
 | Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts |

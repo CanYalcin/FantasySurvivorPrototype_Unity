@@ -102,5 +102,25 @@ namespace Game.Tests
 
             Assert.That(lines, Is.EqualTo(Lines(("stat.damage", "15"), ("stat.cooldown", "1.2 s"), ("stat.reach", "2"), ("stat.angle", "150°"))));
         }
+    
+        [Test]
+        public void HasteAndExpanseLines()
+        {
+            PassiveDefinition haste = PlayerStatsTests.CreatePassive(PassiveStat.Cooldown, 0.06f);
+            PassiveDefinition expanse = PlayerStatsTests.CreatePassive(PassiveStat.Area, 0.08f);
+            try
+            {
+                var result = new List<StatLine>();
+                StatLines.ForPassive(haste, 2, result);
+                Assert.That(result, Is.EqualTo(Lines(("stat.cooldown", "-12%"))));
+                StatLines.ForPassive(expanse, 2, result);
+                Assert.That(result, Is.EqualTo(Lines(("stat.area", "+16%"))));
+            }
+            finally
+            {
+                Object.DestroyImmediate(haste);
+                Object.DestroyImmediate(expanse);
+            }
+        }
     }
 }

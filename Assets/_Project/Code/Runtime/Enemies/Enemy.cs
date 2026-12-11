@@ -118,7 +118,7 @@ namespace Game.Runtime
         }
 
         /// <summary>Prepares a pooled instance for a new life. Returns false if the definition is unusable.</summary>
-        internal bool Initialize(EnemyDefinition definition, Vector2 position)
+        internal bool Initialize(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f)
         {
             var behaviour = definition.Behaviour as EnemyTickBehaviour;
             if (behaviour == null)
@@ -136,10 +136,11 @@ namespace Game.Runtime
             m_Definition = definition;
             m_Behaviour = behaviour;
             m_BehaviourState = behaviour.CreateState();
+            float maxHealth = definition.MaxHealth * healthMultiplier;
             if (m_Health == null)
-                m_Health = new Health(definition.MaxHealth);
+                m_Health = new Health(maxHealth);
             else
-                m_Health.Reset(definition.MaxHealth);
+                m_Health.Reset(maxHealth);
 
             m_NextContactTime = 0f;
             m_FlashEndTime = 0f;

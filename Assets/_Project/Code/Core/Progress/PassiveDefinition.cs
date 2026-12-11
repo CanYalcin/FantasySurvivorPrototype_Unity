@@ -10,6 +10,12 @@ namespace Game.Core
     public sealed class PassiveDefinition : ScriptableObject
     {
         [SerializeField]
+        [Tooltip("Shown on level-up cards and in the HUD slot rows.")]
+        private Sprite m_Icon;
+
+        public Sprite Icon => m_Icon;
+
+        [SerializeField]
         [Tooltip("Stable identifier; never change it once content references it.")]
         private string m_Id;
 

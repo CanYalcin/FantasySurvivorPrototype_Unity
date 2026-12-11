@@ -79,17 +79,17 @@ namespace Game.Runtime
                 {
                     Position = context.PlayerPosition,
                     Velocity = direction * m_Speed,
-                    Radius = m_Radius,
+                    Radius = m_Radius * context.AreaMultiplier,
                     Damage = values.Damage * context.DamageMultiplier,
                     Range = m_ShotRange,
                     MaxHits = 1,
                     BurnChance = values.BurnChance,
                     BurnDps = values.BurnDps * context.DamageMultiplier,
                     BurnDuration = values.BurnDuration,
-                    ExplosionRadius = values.ExplosionRadius,
+                    ExplosionRadius = values.ExplosionRadius * context.AreaMultiplier,
                     Sprite = m_Sprite,
                     Color = m_Color,
-                    Size = m_Size,
+                    Size = m_Size * context.AreaMultiplier,
                 });
             }
 
