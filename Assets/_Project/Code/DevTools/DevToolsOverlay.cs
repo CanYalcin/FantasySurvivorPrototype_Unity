@@ -83,7 +83,7 @@ namespace Game.DevTools
             new GUIContent("Pickups"),
             new GUIContent("Skills"),
         };
-        private static readonly GUIContent s_WidestSkill = new GUIContent("icicle_shard Lv 5");
+        private static readonly GUIContent s_WidestSkill = new GUIContent("orbiting_blades Lv 5");
         private static readonly GUIContent s_WidestProgress = new GUIContent("Lv 000  XP 0000/0000  pending 000");
         private static readonly GUIContent s_WidestPickups = new GUIContent("Pickups 0000  dropped 000000 XP");
         private static readonly Vector3[] s_Corners = new Vector3[4];
@@ -559,7 +559,16 @@ namespace Game.DevTools
                     break;
                 case 5:
                     for (int i = 0; i < m_SkillLabels.Length; i++)
+                    {
+                        // Three per row, matching the panel width computed below.
+                        if (i > 0 && i % 3 == 0)
+                        {
+                            y += m_RowHeight + k_Margin;
+                            cursor = x;
+                        }
+
                         Button(Place(ref cursor, y, s_WidestSkill), m_SkillLabels[i], m_GrantSkill[i], m_Style);
+                    }
                     break;
             }
         }

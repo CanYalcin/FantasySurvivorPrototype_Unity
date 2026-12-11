@@ -52,6 +52,7 @@ After this slice the pools are complete: five acquirable skills and six passives
   | 4 | 4 | 8 | 4 s / 1 s | 1.8 | 240°/s |
   | 5 | 4 | 10 | always active | 2.1 | 240°/s |
 
+  - **Superseded during implementation (ruling, pending the user's confirmation):** orbit radius 1.4 at every level (no growth at level 5) and blade hit radius 0.5. With 1.8/2.1 and 0.35 the blades could not reach Chasers stopped 1 unit from the player. See `TECHNICAL_DESIGN.md` Section 17.
   - Haste shortens the inactive time; Expanse scales the orbit and blade size.
   - While inactive the blades are hidden and hit nothing.
 
