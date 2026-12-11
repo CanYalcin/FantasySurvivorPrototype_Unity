@@ -47,16 +47,21 @@ namespace Game.Runtime
         public override void Tick(Enemy enemy, EnemyBehaviourState state, in EnemyTickContext context, float deltaTime)
         {
             var ranged = (State)state;
+            float spread = Mathf.Repeat(enemy.RegistryIndex * k_GoldenRatioFraction, 1f);
             if (!ranged.Started)
             {
                 ranged.Started = true;
-                ranged.NextFireTime = context.RunTime + Mathf.Repeat(enemy.RegistryIndex * k_GoldenRatioFraction, 1f) * m_FireInterval;
+                ranged.NextFireTime = context.RunTime + spread * m_FireInterval;
             }
 
             Vector2 position = enemy.Position;
             Vector2 toPlayer = context.PlayerPosition - position;
             float distance = toPlayer.magnitude;
             bool onScreen = context.IsOnScreen(position);
+
+            // Off screen the first shot keeps waiting, so the player sees the enemy for 1–2 s before it fires.
+            if (!onScreen)
+                ranged.NextFireTime = Mathf.Max(ranged.NextFireTime, context.RunTime + (0.5f + 0.5f * spread) * m_FireInterval);
 
             if (onScreen && context.Shots != null && context.RunTime >= ranged.NextFireTime && distance > 0f)
             {

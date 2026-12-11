@@ -79,6 +79,25 @@ namespace Game.Tests
         }
 
         [Test]
+        public void WaitsABeatAfterComingIntoView()
+        {
+            Enemy enemy = m_Enemies.Spawn(m_Definition, new Vector2(0f, 5.8f));
+            float enteredView = -1f, firstShot = -1f;
+            for (int i = 1; i <= 50 && firstShot < 0f; i++)
+            {
+                float t = i * 0.1f;
+                if (enteredView < 0f && enemy.Position.y <= 4.5f)
+                    enteredView = t;
+                Tick(t);
+                if (m_Shots.ActiveCount > 0)
+                    firstShot = t;
+            }
+
+            Assert.That(enteredView, Is.GreaterThan(0f));
+            Assert.That(firstShot - enteredView, Is.InRange(0.9f, 2.1f));
+        }
+
+        [Test]
         public void FiresEveryTwoSecondsWhileOnScreen()
         {
             m_Enemies.Spawn(m_Definition, new Vector2(5f, 0f), 1f, 1.5f);
