@@ -63,6 +63,11 @@ namespace Game.DevTools
         private static readonly GUIContent s_SpawnLabel = new GUIContent("Spawn Chaser");
         private static readonly GUIContent s_ClearLabel = new GUIContent("Clear Enemies");
         private static readonly GUIContent s_SpawnTankLabel = new GUIContent("Spawn Tank");
+        private static readonly string[] s_TypeIds = { "runner", "heavy", "ranged", "charger" };
+        private static readonly GUIContent[] s_TypeLabels =
+        {
+            new GUIContent("Spawn Runner"), new GUIContent("Spawn Heavy"), new GUIContent("Spawn Ranged"), new GUIContent("Spawn Charger"),
+        };
         private static readonly GUIContent s_WidestCount = new GUIContent("Enemies 0000");
         private static readonly GUIContent s_WidestHealth = new GUIContent("HP 0000/0000");
         private static readonly GUIContent s_HurtLabel = new GUIContent("Hurt 10");
@@ -189,11 +194,31 @@ namespace Game.DevTools
             return run.Enemies.Spawn(definition, SpawnPoint(run, view, definition.CollisionRadius), healthMultiplier) != null;
         }
 
-        /// <summary>Despawns every active enemy. Called by the overlay's button.</summary>
+        /// <summary>Spawns one enemy of the catalog type <paramref name="id"/> just outside the view. Called by the overlay's buttons.</summary>
+        public bool SpawnTestEnemy(string id, float healthMultiplier)
+        {
+            RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
+            Camera view = Camera.main;
+            if (run == null || view == null || !App.IsInitialized)
+                return false;
+
+            var enemies = App.Services.ContentCatalog.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] != null && enemies[i].Id == id)
+                    return run.Enemies.Spawn(enemies[i], SpawnPoint(run, view, enemies[i].CollisionRadius), healthMultiplier) != null;
+            }
+
+            Debug.LogWarning($"[DevTools] No enemy definition with ID '{id}' in the ContentCatalog.");
+            return false;
+        }
+
+        /// <summary>Despawns every active enemy and enemy shot. Called by the overlay's button.</summary>
         public void ClearEnemies()
         {
             RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
             run?.Enemies.DespawnAll();
+            run?.Shots?.DespawnAll();
         }
 
         /// <summary>Starts a fresh run by reloading the Stage scene (one run per Stage-scene load).</summary>
@@ -216,6 +241,7 @@ namespace Game.DevTools
         }
 
         private Action m_SpawnTank;
+        private Action[] m_SpawnType;
         private Action m_Close, m_Restart, m_Spawn, m_Clear, m_Hurt, m_Heal, m_ToggleInvulnerable, m_AddXp, m_AddLevel, m_SpawnPickups;
         private Action[] m_SelectTab;
         private Action[] m_SelectOrientation;
@@ -226,6 +252,12 @@ namespace Game.DevTools
             m_Restart = RestartRun;
             m_Spawn = () => SpawnTestEnemy();
             m_SpawnTank = () => SpawnTestEnemy(k_TankHealthMultiplier);
+            m_SpawnType = new Action[s_TypeIds.Length];
+            for (int i = 0; i < s_TypeIds.Length; i++)
+            {
+                string id = s_TypeIds[i];
+                m_SpawnType[i] = () => SpawnTestEnemy(id, 1f);
+            }
             m_SkipMinute = () => m_StageRoot.Run.SkipTime(60f);
             m_ToggleSpawning = () =>
             {
@@ -603,6 +635,21 @@ namespace Game.DevTools
                 case 2:
                     Button(Place(ref cursor, y, s_SpawnLabel), s_SpawnLabel, m_Spawn, m_Style);
                     Button(Place(ref cursor, y, s_SpawnTankLabel), s_SpawnTankLabel, m_SpawnTank, m_Style);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    for (int i = 0; i < s_TypeLabels.Length; i++)
+                    {
+                        if (i == 2)
+                        {
+                            y += m_RowHeight + k_Margin;
+                            cursor = x;
+                        }
+
+                        Button(Place(ref cursor, y, s_TypeLabels[3]), s_TypeLabels[i], m_SpawnType[i], m_Style);
+                    }
+
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
                     Button(Place(ref cursor, y, s_ClearLabel), s_ClearLabel, m_Clear, m_Style);
                     Label(Place(ref cursor, y, s_WidestCount), m_EnemyCount);
                     break;
@@ -775,7 +822,9 @@ namespace Game.DevTools
             float widest = Mathf.Max(m_BoxSize.x + k_Margin + m_CloseSize, s_TabLabels.Length * (m_TabWidth + k_Margin) - k_Margin);
             widest = Mathf.Max(widest, RowWidth(s_OrientationLabels));
             widest = Mathf.Max(widest, RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel));
-            widest = Mathf.Max(widest, RowWidth(s_SpawnLabel, s_SpawnTankLabel, s_ClearLabel, s_WidestCount));
+            widest = Mathf.Max(widest, RowWidth(s_SpawnLabel, s_SpawnTankLabel));
+            widest = Mathf.Max(widest, RowWidth(s_TypeLabels[3], s_TypeLabels[3]));
+            widest = Mathf.Max(widest, RowWidth(s_ClearLabel, s_WidestCount));
             widest = Mathf.Max(widest, RowWidth(s_WidestProgress));
             widest = Mathf.Max(widest, RowWidth(s_AddXpLabel, s_AddLevelLabel));
             widest = Mathf.Max(widest, RowWidth(s_WidestLoadout));

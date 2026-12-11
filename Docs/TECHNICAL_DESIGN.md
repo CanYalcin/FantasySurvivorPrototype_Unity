@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.1  
+**Version:** 1.2  
 **Last updated:** 2026-12-11  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.16 and `PROTOTYPE_SCOPE.md` v0.16 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.17 and `PROTOTYPE_SCOPE.md` v0.17 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -255,7 +255,7 @@ Tick order within a frame:
 
 1. Read the movement input.
 2. Player: move, regenerate health.
-3. `EnemySystem`: behaviours, movement (including obstacle sliding), and player-contact checks using this frame's positions. If the player is dead after this step, the run ends and the frame stops there: no skills, pickups or resolution run, so the death frame grants nothing.
+3. `EnemySystem`: behaviours, movement (including obstacle sliding), and player-contact checks using this frame's positions. Then `EnemyProjectileSystem` (phase 4b) moves the enemy shots and tests them against the player. If the player is dead after this step, the run ends and the frame stops there: no skills, pickups or resolution run, so the death frame grants nothing.
 4. `SkillSystem`: cooldowns, targeting, area damage, projectile spawning.
 5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
 6. `PickupSystem`: magnet, collection, and over-cap merging.
@@ -383,6 +383,13 @@ Current accepted Chaser values, for reference:
 Crowd Stop Variation lets some Chasers in an overlapping group stop up to this much farther from the player, so the edge of the crowd is less uniform. A lone Chaser always stops at the stopping distance.
 
 These are configurable prototype tuning values, not fixed global balance rules. The speed is set on the Chaser's enemy definition and the other values on its behaviour asset. They may be adjusted when final sprites or gameplay balancing justify it.
+
+- **Phase 4b (implemented):**
+  - `EnemyTickContext` carries the camera's visible area and the `EnemyProjectileSystem`. `IsOnScreen(p)` is true inside the visible area shrunk by 0.5 units (and always true when no area is given, as in tests).
+  - **Runner and Heavy** are enemy definitions on the chase behaviour; no new code.
+  - **`RangedBehaviour`:** moves toward the player while farther than the hold distance (6) or off screen, stopping at most 1 unit from the player; fires every 2 s while on screen, with a first delay spread by the registry index so a group does not fire in sync. While it is off screen its next shot keeps being pushed back, so after coming into view it waits 1–2 s (still spread) before firing (final review fix). Ranged enemies closer than 0.9 units push gently apart, at most 30% of their move speed (a little more than the Chaser's 0.52 and 13%), so a group never stacks into what looks like one enemy firing a stream (user's device tests: no push stacked them, 1.5 units at full speed pushed too hard). Shot damage is 3 × the enemy's `DamageMultiplier` (the minute's strength).
+  - **`ChargerBehaviour`:** a per-enemy state machine (Approach → WindUp 0.6 s → Dash → Recover 0.8 s, then a 3 s cooldown). The wind-up starts only on screen, within 6 units and with the cooldown ready; it locks the direction and shows the warning line. The dash ends by distance (12 × 0.45 = 5.4 units, each step × `MoveSpeedMultiplier`), so its length does not depend on frame timing. A stun pauses the machine: the skipped time is added to the phase end and the cooldown when the behaviour runs again.
+  - **Warning line:** a disabled "Telegraph" child sprite on the shared enemy prefab. `Enemy.ShowTelegraph(direction, length)` places it from the enemy along the direction; it is hidden on `Initialize`, `ResetForPool`, death and stun.
 
 ### 7.5 Spawning and encounters
 
@@ -581,6 +588,8 @@ Requirements that any future change must keep:
 - **Pooled projectiles** reset their hit set, hit count and travelled distance when reused.
 - Hit detection allocates nothing per frame (Section 13).
 
+**Enemy shots (phase 4b):** `EnemyProjectileSystem` is a separate pooled system rather than a mode of `ProjectileSystem`, so the player's per-frame loop stays unbranched. Each shot's step, clipped at its 12-unit range, is tested against the player with the same relative sweep: from `start − playerPrevious` to `end − playerCurrent`, against the shot radius 0.25 plus the player's collision radius. A hit applies `PlayerHealth.TakeDamage` once and despawns the shot; the range despawns it. Shots ignore obstacles. The tick allocates nothing once warm (EditMode test). This settles the "revisit with the ranged enemy" item of Section 17.
+
 Alternatives, considered only if profiling or play shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
 
 ### 9.3 If Physics2D is selected later
@@ -764,7 +773,6 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 
 | Item | When | Notes |
 |---|---|---|
-| Projectile hit detection | Implemented in phase 3b-1; revisit with the ranged enemy (phase 4) or if problems appear | Relative swept test against the registry (Section 9.2) |
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
 | Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
@@ -846,6 +854,15 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Developer spawn readout formats often | Spawning slice 4a (review, deferred minor) | If it shows in Dev-build profiling | It rebuilds its text on every kill or spawn, also while the tab is hidden; update only while the Spawn tab is open |
 | Re-enabling spawning fires missed swarms | Spawning slice 4a (review, deferred minor) | Next edit of `SpawnDirector` | Swarms that came due while spawning was off fire back to back when it is turned on again (developer toggle only); skip them while off |
 | Schedule arrays must be sorted | Spawning slice 4a (review, deferred minor) | When stages are authored by hand | `Swarms` and `Tiers` are assumed sorted by time and a new `SpawnEntry` defaults to `ToSeconds` 0; add an `OnValidate` check |
+| Enemy sizes | Enemy variety 4b (ruling) | Balancing or the art pass | The spec left sizes open: Runner scale 0.65 (collision 0.35), Heavy 1.3 (collision 0.65, contact range 1.35), Ranged 0.8 (0.4), Charger 0.85 (0.45). A 1.6 Heavy read as a mini-boss next to the 0.8 Chaser |
+| Ranged enemy off screen | Enemy variety 4b (ruling) | Playtest | Off screen it keeps closing in, stopping at most 1 unit from the player, until it is on screen; it never fires from off screen |
+| Charger dash and stun timing | Enemy variety 4b (rulings) | Next edit of `ChargerBehaviour` | The dash ends by distance, so a slowed dash lasts longer over the same 5.4 units; a stun pauses every phase timer and the cooldown. The tests check phase boundaries at mid-step times so float accumulation cannot flip them |
+| Enemy shot look and order | Enemy variety 4b (ruling; revised after the user's device test) | Art pass | The first green orb looked like an XP gem, so players ran into shots; it is now a red ring with a white core (scale 0.5), a shape no pickup uses, at sorting order 1 above enemies. `EnemyShot` exposes its velocity and damage read-only for tests |
+| Shots and warnings left after the run ends | Enemy variety 4b (plan note; review, deferred minor) | Results screen (4d) | Shots stop with the run tick, like player projectiles, and stay visible behind the defeat overlay, as does a charger's warning line if the run ends mid-wind-up; clear or fade them when the results screen is built |
+| Warning line look | Enemy variety 4b (user feedback after the test) | Art pass | The line is 0.5 units wide (thinner than the charger, which reads like a laser sight) at alpha 0.35, at sorting order −2 under enemy bodies; the user found it fine that crowds can cover it |
+| Chargers do not separate | Enemy variety 4b (review, deferred minor; ranged part fixed after the user's device test) | Playtest | Ranged enemies now push gently apart (0.9 units, 30% of speed); chargers still have no separation and can overlap while chasing |
+| Hiding the warning every frame | Enemy variety 4b (review, deferred minor) | Performance profiling with large crowds | `HideTelegraph` sets `SpriteRenderer.enabled` every frame for each stunned or dead enemy; guard it with `IsTelegraphing` |
+| Enemy variety test and comment gaps | Enemy variety 4b (review, deferred minor) | Next edit of the enemy tests or `RunSession` | No test that the warning hides on death (the code does); ranged and charger asset values are not pinned like Runner and Heavy; `RunSession.Tick`'s `visibleWorldArea` comment still says "for pickup merging"; a whitespace-only line before the new `RunSessionTests` test |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |

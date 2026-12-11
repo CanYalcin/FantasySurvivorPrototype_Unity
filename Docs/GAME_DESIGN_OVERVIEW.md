@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.16  
+**Version:** 0.17  
 **Last updated:** 2026-12-11  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -445,13 +445,27 @@ The prototype contains:
   1. Swarm / low-durability melee enemy.
   2. Ranged enemy.
   3. Heavy / tank enemy.
-  4. Special-mechanic enemy, such as a charger or exploder.
+  4. Special-mechanic enemy: a charger (decided 2026-12-11).
 - **One mini-boss archetype**, reused at the two scheduled mini-boss encounters.
   - The second appearance uses the **same archetype and the same attack patterns** as the first.
   - It is strengthened only through numerical adjustments such as health, damage and, if needed for balance, attack frequency.
   - The second appearance introduces no additional attack patterns or new mechanics.
 - **One stage boss.**
 - **[Open]** Exact enemy and boss stats, and the specific numerical adjustments for the second mini-boss appearance.
+- **Prototype roster** (decided 2026-12-11 in phase 4b; every value [Open]):
+
+  | Enemy | Behaviour | Health | Speed | Contact damage | XP | Gold | Health drop |
+  |---|---|---|---|---|---|---|---|
+  | Chaser | Swarm: chases the player | 10 | 2.7 | 1 | 1 | 10% × 1 | 0.5% |
+  | Runner | Chases; fast and fragile, used for stampedes | 5 | 4.0 | 1 | 1 | 5% × 1 | 0.25% |
+  | Heavy | Chases; slow, large and tough | 60 | 1.6 | 4 | 4 | 30% × 2 | 1% |
+  | Ranged | Closes to about 6 units and onto the screen, then holds; every 2 s fires a dodgeable shot (3 damage, 6 units/s, 12 units range) at the player's position | 15 | 2.2 | 0 | 2 | 15% × 1 | 0.5% |
+  | Charger | Chases; within 6 units and on screen it stops, shows a red warning line for 0.6 s, then dashes about 5 units along it, recovers and waits 3 s | 25 | 2.0 (12 dashing) | 5 | 2 | 15% × 1 | 0.5% |
+
+  - **Contact damage is relative to the Chaser's 1:** the Chaser's danger is in numbers, so tougher enemies hit harder per touch. The per-minute damage multiplier applies to every enemy and to the ranged shot.
+  - **Visible area:** the ranged enemy fires only while on screen. The charger starts its warning only while on screen; once the warning has started, the wind-up and the dash continue even if the charger leaves the screen, because the player has already seen the warning and walking away makes the dash miss.
+  - Enemy shots ignore obstacles and can always be sidestepped.
+  - The **exploder** is kept as an idea for the bosses' bodyguards (phase 4c).
 
 These are prototype content counts, not permanent limits on the full game's enemy taxonomy. Creature identity, behaviour, and stats remain independently configurable design dimensions.
 
@@ -483,10 +497,11 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 
 - **Pressure model** (decided 2026-12-11; every value [Open]):
   - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
-  - **Swarms:** a ring of 24 around the player at 2:00, 6:00 and 11:00, and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
+  - **Swarms:** a ring around the player at 2:00, 6:00 and 11:00 (sizes in the swarm assignment below), and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
   - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 boss moments.
-  - **Strength per minute** (revised after the user's test): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×2.0 at 5:00, ×3.4 at 10:00 and ×5.0 from 15:00; damage from ×1.0 to ×1.3, ×1.65 and ×2.0.
-  - Once more enemy types exist, stampedes are meant for fast, fragile enemies and rings for slow, tough ones (user note).
+  - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%.
+  - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 2), chargers from 3:00 (weight 1.5) and heavies from 5:00 (weight 1). Runners appear only in stampedes.
+  - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
   - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 

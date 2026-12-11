@@ -171,7 +171,7 @@ namespace Game.Tests
             SpawnDirector director = Director(Settings(swarms: false));
             director.Tick(650f, 0.1f, Vector2.zero, View(Vector2.zero));
 
-            Assert.That(m_Enemies.ActiveEnemies[0].CurrentHealth, Is.EqualTo(34f).Within(1e-4f)); // minute 10: ×3.4
+            Assert.That(m_Enemies.ActiveEnemies[0].CurrentHealth, Is.EqualTo(24.4f).Within(1e-4f)); // minute 10: ×2.44
         }
 
         [Test]

@@ -18,6 +18,13 @@ namespace Game.Runtime
         [Tooltip("Cached renderer, used for the placeholder tint.")]
         private SpriteRenderer m_Renderer;
 
+        [SerializeField]
+        [Tooltip("Optional warning line (a child sprite, disabled by default) that chargers show before dashing.")]
+        private SpriteRenderer m_Telegraph;
+
+        [SerializeField, Min(0.01f)]
+        private float m_TelegraphWidth = 0.5f;
+
         [Header("Runtime state (debug view)")]
         [SerializeField]
         private EnemyDefinition m_Definition;
@@ -90,6 +97,12 @@ namespace Game.Runtime
         /// <summary>True while the enemy is registered with the EnemySystem (spawned and not yet despawned).</summary>
         public bool IsActive => RegistryIndex >= 0;
 
+        /// <summary>The strength multiplier for this enemy's damage (contact and shots), set at spawn.</summary>
+        public float DamageMultiplier => m_DamageMultiplier;
+
+        /// <summary>True while a warning line is shown (a charger's wind-up).</summary>
+        public bool IsTelegraphing { get; private set; }
+
         public bool IsBurning => m_BurnEndTime > 0f;
         public bool IsSlowed => m_SlowEndTime > 0f;
         public bool IsStunned => m_StunEndTime > 0f;
@@ -155,6 +168,7 @@ namespace Game.Runtime
 
             Position = position;
             m_PreviousPosition = position;
+            HideTelegraph();
             return true;
         }
 
@@ -209,11 +223,17 @@ namespace Game.Runtime
 
             // A dead enemy waits for removal in tick step 7: it neither moves nor deals contact damage.
             if (m_Health.IsDead)
+            {
+                HideTelegraph();
                 return;
+            }
 
-            // A stunned enemy neither moves nor deals contact damage.
+            // A stunned enemy neither moves nor deals contact damage; a charger's warning hides until it resumes.
             if (IsStunned)
+            {
+                HideTelegraph();
                 return;
+            }
 
             m_Behaviour.Tick(this, m_BehaviourState, context, deltaTime);
 
@@ -239,6 +259,29 @@ namespace Game.Runtime
 
             context.Player.TakeDamage(damage);
             m_NextContactTime = context.RunTime + m_Definition.ContactCooldown;
+        }
+
+        /// <summary>Shows the warning line from the enemy along <paramref name="direction"/>, <paramref name="length"/> long.</summary>
+        internal void ShowTelegraph(Vector2 direction, float length)
+        {
+            IsTelegraphing = true;
+            if (m_Telegraph == null)
+                return;
+
+            Transform line = m_Telegraph.transform;
+            float scale = m_Definition != null ? m_Definition.Scale : 1f;
+            line.position = (Vector3)(m_Position + direction * (length * 0.5f));
+            line.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            // The line is a child, so undo the enemy's own scale.
+            line.localScale = new Vector3(length / scale, m_TelegraphWidth / scale, 1f);
+            m_Telegraph.enabled = true;
+        }
+
+        internal void HideTelegraph()
+        {
+            IsTelegraphing = false;
+            if (m_Telegraph != null)
+                m_Telegraph.enabled = false;
         }
 
         // Ends the flash and expired statuses and deals due burn ticks, then shows the tint of what remains.
@@ -315,6 +358,7 @@ namespace Game.Runtime
             m_NextContactTime = 0f;
             m_FlashEndTime = 0f;
             ClearStatuses();
+            HideTelegraph();
             RegistryIndex = -1;
             IsDespawnPending = false;
         }

@@ -83,9 +83,10 @@ namespace Game.Core
                 new SwarmEvent { TimeSeconds = 780f, Kind = SwarmKind.Stampede, Count = 30 },
             },
             Breathers = new[] { 300f, 600f },
-            // Enemies grow every minute, with bigger steps at the 5:00 and 10:00 boss moments (user decision, 2026-12-11).
-            HealthPerMinute = new[] { 1f, 1.1f, 1.25f, 1.4f, 1.55f, 2f, 2.2f, 2.4f, 2.6f, 2.8f, 3.4f, 3.7f, 4f, 4.3f, 4.6f, 5f },
-            DamagePerMinute = new[] { 1f, 1f, 1.05f, 1.1f, 1.15f, 1.3f, 1.35f, 1.4f, 1.45f, 1.5f, 1.65f, 1.7f, 1.75f, 1.8f, 1.85f, 2f },
+            // Enemies grow every minute, with bigger steps at the 5:00 and 10:00 boss moments (user decision, 2026-12-11;
+            // growth cut by 40% after the 4b test, when the new enemy types made the run too hard).
+            HealthPerMinute = new[] { 1f, 1.06f, 1.15f, 1.24f, 1.33f, 1.6f, 1.72f, 1.84f, 1.96f, 2.08f, 2.44f, 2.62f, 2.8f, 2.98f, 3.16f, 3.4f },
+            DamagePerMinute = new[] { 1f, 1f, 1.03f, 1.06f, 1.09f, 1.18f, 1.21f, 1.24f, 1.27f, 1.3f, 1.39f, 1.42f, 1.45f, 1.48f, 1.51f, 1.6f },
         };
     }
 }

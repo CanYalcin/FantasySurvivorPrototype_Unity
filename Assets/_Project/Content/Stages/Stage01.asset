@@ -828,6 +828,18 @@ MonoBehaviour:
     - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
       FromSeconds: 0
       ToSeconds: Infinity
+      Weight: 6
+    - Enemy: {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
+      FromSeconds: 90
+      ToSeconds: Infinity
+      Weight: 2
+    - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
+      FromSeconds: 180
+      ToSeconds: Infinity
+      Weight: 1.5
+    - Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
+      FromSeconds: 300
+      ToSeconds: Infinity
       Weight: 1
     TargetAlivePerMinute: 0f000000160000001d000000240000002b00000032000000380000003e000000440000004a00000050000000550000005a0000005f00000064000000
     RefillPerSecond: 10
@@ -840,23 +852,23 @@ MonoBehaviour:
     - TimeSeconds: 240
       Kind: 1
       Count: 30
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     - TimeSeconds: 360
       Kind: 0
-      Count: 24
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Count: 14
+      Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
     - TimeSeconds: 510
       Kind: 1
       Count: 30
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     - TimeSeconds: 660
       Kind: 0
-      Count: 24
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Count: 16
+      Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
     - TimeSeconds: 780
       Kind: 1
       Count: 30
-      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     BreatherSeconds: 12
     BreatherFactor: 0.5
     Breathers:
@@ -864,36 +876,36 @@ MonoBehaviour:
     - 600
     HealthPerMinute:
     - 1
-    - 1.1
-    - 1.25
-    - 1.4
-    - 1.55
-    - 2
-    - 2.2
-    - 2.4
-    - 2.6
+    - 1.06
+    - 1.15
+    - 1.24
+    - 1.33
+    - 1.6
+    - 1.72
+    - 1.84
+    - 1.96
+    - 2.08
+    - 2.44
+    - 2.62
     - 2.8
+    - 2.98
+    - 3.16
     - 3.4
-    - 3.7
-    - 4
-    - 4.3
-    - 4.6
-    - 5
     DamagePerMinute:
     - 1
     - 1
-    - 1.05
-    - 1.1
-    - 1.15
+    - 1.03
+    - 1.06
+    - 1.09
+    - 1.18
+    - 1.21
+    - 1.24
+    - 1.27
     - 1.3
-    - 1.35
-    - 1.4
+    - 1.39
+    - 1.42
     - 1.45
-    - 1.5
-    - 1.65
-    - 1.7
-    - 1.75
-    - 1.8
-    - 1.85
-    - 2
+    - 1.48
+    - 1.51
+    - 1.6
     DespawnDistance: 18
