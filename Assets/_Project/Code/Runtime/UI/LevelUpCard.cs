@@ -28,6 +28,12 @@ namespace Game.Runtime
         [SerializeField] private TMP_Text m_Level;
         [SerializeField] private TMP_Text m_Lines;
         [SerializeField] private Image[] m_Pips = new Image[0];
+        [SerializeField, Tooltip("The card's background; it turns dark gold for an evolution.")] private Image m_Background;
+        [SerializeField, Tooltip("A bright-gold border shown only on evolution cards.")] private Outline m_Border;
+
+        private static readonly Color s_EvolutionBackground = new Color(0.36f, 0.26f, 0.06f, 0.97f);
+        private Color m_DefaultBackground;
+        private bool m_HasDefaultBackground;
 
         private readonly List<StatLine> m_From = new List<StatLine>(5);
         private readonly List<StatLine> m_To = new List<StatLine>(5);
@@ -43,6 +49,7 @@ namespace Game.Runtime
         {
             int pips = 0;
             Color pipOn = s_PipOn;
+            ShowEvolutionFrame(choice.Kind == LevelUpChoiceKind.Evolve);
             m_Shown.Clear();
             switch (choice.Kind)
             {
@@ -108,6 +115,24 @@ namespace Game.Runtime
         }
 
         // An icon shows in white; without one, the coloured square stays as the placeholder.
+        // The whole card turns gold for an evolution, so it reads as special at a glance.
+        private void ShowEvolutionFrame(bool evolution)
+        {
+            if (m_Background != null)
+            {
+                if (!m_HasDefaultBackground)
+                {
+                    m_DefaultBackground = m_Background.color;
+                    m_HasDefaultBackground = true;
+                }
+
+                m_Background.color = evolution ? s_EvolutionBackground : m_DefaultBackground;
+            }
+
+            if (m_Border != null)
+                m_Border.enabled = evolution;
+        }
+
         private void SetHeader(Color color, Sprite icon, string name, string level)
         {
             if (m_Icon != null)
