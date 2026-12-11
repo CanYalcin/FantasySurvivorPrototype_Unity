@@ -4,7 +4,7 @@ namespace Game.Core
 {
     /// <summary>
     /// Pure rules over a stage's <see cref="SpawnSettings"/> (TECHNICAL_DESIGN.md, Section 7.5): the target living count
-    /// for a run time (breathers included), the strength threshold in force, the swarms that are due, and the weighted
+    /// for a run time (breathers included), the strength multipliers for that minute, the swarms that are due, and the weighted
     /// enemy pick.
     /// </summary>
     public sealed class SpawnSchedule
@@ -29,7 +29,7 @@ namespace Game.Core
             return InBreather(runTime) ? Mathf.CeilToInt(target * m_Settings.BreatherFactor) : target;
         }
 
-        /// <summary>True for <c>BreatherSeconds</c> after each swarm and after each threshold that starts one.</summary>
+        /// <summary>True for <c>BreatherSeconds</c> after each swarm and after each breather time.</summary>
         public bool InBreather(float runTime)
         {
             float length = m_Settings.BreatherSeconds;
@@ -39,29 +39,24 @@ namespace Game.Core
                     return true;
             }
 
-            foreach (EnemyTier tier in m_Settings.Tiers)
+            foreach (float start in m_Settings.Breathers)
             {
-                if (tier.StartsBreather && runTime >= tier.TimeSeconds && runTime < tier.TimeSeconds + length)
+                if (runTime >= start && runTime < start + length)
                     return true;
             }
 
             return false;
         }
 
-        /// <summary>The multipliers of the latest threshold reached; 1 and 1 before the first.</summary>
+        /// <summary>The health and contact-damage multipliers for new enemies in this minute; 1 when a table is empty.</summary>
         public void Multipliers(float runTime, out float health, out float damage)
         {
-            health = 1f;
-            damage = 1f;
-            foreach (EnemyTier tier in m_Settings.Tiers)
-            {
-                if (runTime < tier.TimeSeconds)
-                    break;
-
-                health = tier.HealthMultiplier;
-                damage = tier.DamageMultiplier;
-            }
+            health = ForMinute(m_Settings.HealthPerMinute, runTime);
+            damage = ForMinute(m_Settings.DamagePerMinute, runTime);
         }
+
+        private static float ForMinute(float[] table, float runTime) =>
+            table.Length == 0 ? 1f : table[Mathf.Clamp(Mathf.FloorToInt(runTime / 60f), 0, table.Length - 1)];
 
         /// <summary>
         /// Gives the next swarm whose time has come, at most one per call, and advances <paramref name="nextIndex"/> so

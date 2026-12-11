@@ -608,6 +608,9 @@ namespace Game.DevTools
                     break;
                 case 3:
                     Label(Place(ref cursor, y, s_WidestProgress), m_ProgressReading);
+                    // Buttons on their own row, so the tab fits a portrait screen.
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
                     Button(Place(ref cursor, y, s_AddXpLabel), s_AddXpLabel, m_AddXp, m_Style);
                     Button(Place(ref cursor, y, s_AddLevelLabel), s_AddLevelLabel, m_AddLevel, m_Style);
                     y += m_RowHeight + k_Margin;
@@ -773,7 +776,8 @@ namespace Game.DevTools
             widest = Mathf.Max(widest, RowWidth(s_OrientationLabels));
             widest = Mathf.Max(widest, RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel));
             widest = Mathf.Max(widest, RowWidth(s_SpawnLabel, s_SpawnTankLabel, s_ClearLabel, s_WidestCount));
-            widest = Mathf.Max(widest, RowWidth(s_WidestProgress, s_AddXpLabel, s_AddLevelLabel));
+            widest = Mathf.Max(widest, RowWidth(s_WidestProgress));
+            widest = Mathf.Max(widest, RowWidth(s_AddXpLabel, s_AddLevelLabel));
             widest = Mathf.Max(widest, RowWidth(s_WidestLoadout));
             widest = Mathf.Max(widest, RowWidth(s_WidestAttack));
             widest = Mathf.Max(widest, RowWidth(s_WidestPickups, s_SpawnPickupsLabel));

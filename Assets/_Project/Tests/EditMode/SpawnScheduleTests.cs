@@ -34,14 +34,17 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ThresholdsApplyFromTheirTimes()
+        public void MultipliersFollowTheMinuteTables()
         {
             SpawnSchedule schedule = Default();
 
-            AssertMultipliers(schedule, 299f, 1f, 1f);
-            AssertMultipliers(schedule, 300f, 1.6f, 1.25f);
-            AssertMultipliers(schedule, 600f, 2.5f, 1.5f);
-            AssertMultipliers(schedule, 950f, 4f, 1.75f);
+            AssertMultipliers(schedule, 0f, 1f, 1f);
+            AssertMultipliers(schedule, 119f, 1.1f, 1f);
+            AssertMultipliers(schedule, 299f, 1.55f, 1.15f);
+            AssertMultipliers(schedule, 300f, 2f, 1.3f);
+            AssertMultipliers(schedule, 600f, 3.4f, 1.65f);
+            AssertMultipliers(schedule, 900f, 5f, 2f);
+            AssertMultipliers(schedule, 2000f, 5f, 2f);
         }
 
         private static void AssertMultipliers(SpawnSchedule schedule, float time, float health, float damage)

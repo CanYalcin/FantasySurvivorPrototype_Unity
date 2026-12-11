@@ -72,7 +72,7 @@ namespace Game.Tests
         {
             SpawnSettings settings = Settings(table: new[] { 0 });
             settings.Swarms = new[] { new SwarmEvent { TimeSeconds = 0f, Kind = kind, Count = count, Enemy = m_Chaser } };
-            settings.Tiers = new EnemyTier[0];
+            settings.Breathers = new float[0];
             return settings;
         }
 
@@ -171,7 +171,7 @@ namespace Game.Tests
             SpawnDirector director = Director(Settings(swarms: false));
             director.Tick(650f, 0.1f, Vector2.zero, View(Vector2.zero));
 
-            Assert.That(m_Enemies.ActiveEnemies[0].CurrentHealth, Is.EqualTo(25f).Within(1e-4f));
+            Assert.That(m_Enemies.ActiveEnemies[0].CurrentHealth, Is.EqualTo(34f).Within(1e-4f)); // minute 10: ×3.4
         }
 
         [Test]

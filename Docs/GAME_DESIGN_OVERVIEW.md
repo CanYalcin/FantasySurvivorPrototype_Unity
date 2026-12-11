@@ -198,7 +198,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed] unless marked
 
 - The character has a baseline passive health-regeneration property.
-- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup. Prototype values (2026-12-11, [Open]): drop chance per enemy type (Chaser 1%); a health pickup restores 15% of maximum health; it looks clearly different from XP pickups (pink, larger) and never merges with them.
+- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup. Prototype values (2026-12-11, [Open]): drop chance per enemy type (Chaser 0.5%); a health pickup restores 15% of maximum health; it looks clearly different from XP pickups (pink, larger) and never merges with them.
 - Generic armour/defence is a **required prototype system**. It must functionally reduce incoming damage.
 - Damage reduction formula: **DamageTaken = BaseDamage × 100 / (100 + Defence)**.
   - Each 100 points of Defence adds the equivalent of 100% more effective health (100 Defence halves incoming damage; 200 Defence reduces it to a third). Damage never reaches zero.
@@ -484,8 +484,8 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - **Pressure model** (decided 2026-12-11; every value [Open]):
   - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
   - **Swarms:** a ring of 24 around the player at 2:00, 6:00 and 11:00, and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
-  - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 thresholds.
-  - **Strength thresholds:** enemies spawned from 5:00 have ×1.6 health and ×1.25 contact damage, from 10:00 ×2.5 and ×1.5, and from 15:00 ×4 and ×1.75.
+  - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 boss moments.
+  - **Strength per minute** (revised after the user's test): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×2.0 at 5:00, ×3.4 at 10:00 and ×5.0 from 15:00; damage from ×1.0 to ×1.3, ×1.65 and ×2.0.
   - Once more enemy types exist, stampedes are meant for fast, fragile enemies and rings for slow, tough ones (user note).
   - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.

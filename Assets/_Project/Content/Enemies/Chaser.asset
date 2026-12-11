@@ -23,6 +23,6 @@ MonoBehaviour:
   m_XpReward: 1
   m_GoldChance: 0.1
   m_GoldAmount: 1
-  m_HealthDropChance: 0.01
+  m_HealthDropChance: 0.005
   m_Tint: {r: 0.85882354, g: 0.32941177, b: 0.32941177, a: 1}
   m_Scale: 0.8

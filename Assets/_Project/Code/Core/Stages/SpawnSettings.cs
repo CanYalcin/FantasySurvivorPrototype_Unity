@@ -33,16 +33,6 @@ namespace Game.Core
         public EnemyDefinition Enemy;
     }
 
-    /// <summary>From its time on, newly spawned enemies are stronger.</summary>
-    [Serializable]
-    public struct EnemyTier
-    {
-        [Min(0f)] public float TimeSeconds;
-        [Min(0.01f)] public float HealthMultiplier;
-        [Min(0.01f)] public float DamageMultiplier;
-        [Tooltip("Start a breather at this time.")] public bool StartsBreather;
-    }
-
     /// <summary>
     /// A stage's spawn schedule data (TECHNICAL_DESIGN.md, Section 7.5). Every value is an [Open] starting value, tuned in
     /// playtesting.
@@ -66,8 +56,14 @@ namespace Game.Core
         [Min(0f)] public float BreatherSeconds = 12f;
         [Range(0f, 1f)] public float BreatherFactor = 0.5f;
 
-        [Tooltip("Sorted by time.")]
-        public EnemyTier[] Tiers = new EnemyTier[0];
+        [Tooltip("Run times (sorted) that start a breather besides the swarms, such as the 5:00 and 10:00 boss moments.")]
+        public float[] Breathers = new float[0];
+
+        [Tooltip("Health multiplier for enemies spawned during each minute from 0:00; the last value holds after the table ends.")]
+        public float[] HealthPerMinute = new float[0];
+
+        [Tooltip("Contact-damage multiplier for enemies spawned during each minute; the last value holds after the table ends.")]
+        public float[] DamagePerMinute = new float[0];
 
         [Tooltip("Off-screen ordinary enemies farther than this from the player are removed without rewards.")]
         [Min(1f)] public float DespawnDistance = 18f;
@@ -86,12 +82,10 @@ namespace Game.Core
                 new SwarmEvent { TimeSeconds = 660f, Kind = SwarmKind.Ring, Count = 24 },
                 new SwarmEvent { TimeSeconds = 780f, Kind = SwarmKind.Stampede, Count = 30 },
             },
-            Tiers = new[]
-            {
-                new EnemyTier { TimeSeconds = 300f, HealthMultiplier = 1.6f, DamageMultiplier = 1.25f, StartsBreather = true },
-                new EnemyTier { TimeSeconds = 600f, HealthMultiplier = 2.5f, DamageMultiplier = 1.5f, StartsBreather = true },
-                new EnemyTier { TimeSeconds = 900f, HealthMultiplier = 4f, DamageMultiplier = 1.75f },
-            },
+            Breathers = new[] { 300f, 600f },
+            // Enemies grow every minute, with bigger steps at the 5:00 and 10:00 boss moments (user decision, 2026-12-11).
+            HealthPerMinute = new[] { 1f, 1.1f, 1.25f, 1.4f, 1.55f, 2f, 2.2f, 2.4f, 2.6f, 2.8f, 3.4f, 3.7f, 4f, 4.3f, 4.6f, 5f },
+            DamagePerMinute = new[] { 1f, 1f, 1.05f, 1.1f, 1.15f, 1.3f, 1.35f, 1.4f, 1.45f, 1.5f, 1.65f, 1.7f, 1.75f, 1.8f, 1.85f, 2f },
         };
     }
 }
