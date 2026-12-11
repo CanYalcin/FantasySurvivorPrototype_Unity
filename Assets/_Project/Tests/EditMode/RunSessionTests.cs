@@ -306,5 +306,33 @@ namespace Game.Tests
             Assert.That(m_Pickups.ActiveCount, Is.Zero);
             Assert.That(m_Health.Current, Is.EqualTo(100f));
         }
+    
+        [Test]
+        public void CulledEnemyGivesNoReward()
+        {
+            SetRewards(1f, 3, 1f);
+            SpawnSettings settings = SpawnSettings.Default;
+            settings.TargetAlivePerMinute = new[] { 0 };
+            settings.Swarms = new SwarmEvent[0];
+            var world = new StageWorld(new Vector2(300f, 300f), new System.Collections.Generic.List<ObstacleData>());
+            var session = new RunSession(m_Root.GetComponentInChildren<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups,
+                new RunState(m_Economy), m_Events, world, null, new SpawnDirector(settings, m_Enemies, world, new System.Random(1)));
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(40f, 0f));
+
+            session.Tick(0.016f, s_View);
+            Assert.That(m_Enemies.ActiveCount, Is.Zero);
+            Assert.That(m_Pickups.ActiveCount, Is.Zero);
+            Assert.That(session.Progress.RunGold, Is.Zero);
+            Assert.That(m_KilledCount, Is.Zero);
+        }
+
+        [Test]
+        public void SkipTimeAdvancesRunTime()
+        {
+            m_Session.Tick(0.016f, s_View);
+            m_Session.SkipTime(60f);
+
+            Assert.That(m_Session.RunTime, Is.EqualTo(60.016f).Within(1e-4f));
+        }
     }
 }

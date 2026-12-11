@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses; a
     /// death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
-    /// pickups and are removed), 8. run checks (defeat). Nothing simulates once the run has ended.
+    /// pickups and are removed; then the spawn director culls distant enemies, fires swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {
@@ -24,9 +24,12 @@ namespace Game.Runtime
 
         /// <param name="world">The play area and obstacles the player and enemies resolve against; null means unbounded.</param>
         /// <param name="projectiles">The run's projectiles; null when no skill fires any (tests).</param>
+        /// <param name="spawner">Runs the stage's spawn schedule; null when enemies are spawned by hand (tests).</param>
         public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
-            PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null, ProjectileSystem projectiles = null)
+            PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null, ProjectileSystem projectiles = null,
+            SpawnDirector spawner = null)
         {
+            Spawner = spawner;
             World = world;
             Projectiles = projectiles;
             m_Movement = movement != null ? movement : throw new ArgumentNullException(nameof(movement));
@@ -43,6 +46,9 @@ namespace Game.Runtime
         public EnemySystem Enemies { get; }
         public SkillSystem Skills { get; }
         public PickupSystem Pickups { get; }
+
+        /// <summary>The stage's spawn schedule; null when enemies are spawned by hand (tests).</summary>
+        public SpawnDirector Spawner { get; }
 
         /// <summary>The run's projectiles; null when the run has none (tests).</summary>
         public ProjectileSystem Projectiles { get; }
@@ -104,9 +110,18 @@ namespace Game.Runtime
             if (healthCollected > 0)
                 PlayerHealth.Heal(PlayerHealth.Maximum * Progress.Economy.HealthPickupFraction * healthCollected);
             Enemies.RemoveDead(m_OnEnemyKilled);
+            // After the kills, so the refill sees this frame's deaths; the cull is the step 8 distance check.
+            Spawner?.Tick(RunTime, deltaTime, playerPosition, visibleWorldArea);
 
             if (PlayerHealth.IsDead)
                 Controller.EndRun(RunOutcome.Defeat);
+        }
+
+        /// <summary>Jumps the run time forward (developer tools' "+1 min"); due swarms then fire one per tick.</summary>
+        public void SkipTime(float seconds)
+        {
+            if (seconds > 0f)
+                RunTime += seconds;
         }
 
         /// <summary>
