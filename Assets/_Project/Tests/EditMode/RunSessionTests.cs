@@ -239,5 +239,100 @@ namespace Game.Tests
 
             Assert.That(m_Session.RunTime, Is.EqualTo(0f));
         }
+    
+        private void SetRewards(float goldChance, int goldAmount, float healthDropChance)
+        {
+            var enemy = new SerializedObject(m_EnemyDefinition);
+            enemy.FindProperty("m_GoldChance").floatValue = goldChance;
+            enemy.FindProperty("m_GoldAmount").intValue = goldAmount;
+            enemy.FindProperty("m_HealthDropChance").floatValue = healthDropChance;
+            enemy.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private void KillOneFarAway()
+        {
+            Enemy enemy = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(4f, 2f));
+            m_Enemies.ApplyDamage(enemy, 100f, 0f);
+            m_Session.Tick(0.016f, s_View);
+        }
+
+        [Test]
+        public void GoldChanceOneAddsTheAmount()
+        {
+            SetRewards(1f, 3, 0f);
+            KillOneFarAway();
+
+            Assert.That(m_Session.Progress.RunGold, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void GoldChanceZeroAddsNothing()
+        {
+            SetRewards(0f, 3, 0f);
+            KillOneFarAway();
+
+            Assert.That(m_Session.Progress.RunGold, Is.Zero);
+        }
+
+        [Test]
+        public void HealthDropChanceOneDropsAHealthPickup()
+        {
+            SetRewards(0f, 0, 1f);
+            KillOneFarAway();
+
+            int health = 0;
+            foreach (Pickup pickup in m_Pickups.ActivePickups)
+                if (pickup.Kind == PickupKind.Health)
+                    health++;
+            Assert.That(health, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void HealthPickupHealsFifteenPercent()
+        {
+            m_Health.TakeDamage(50f);
+            m_Pickups.SpawnHealth(Vector2.zero);
+
+            m_Session.Tick(0.016f, s_View);
+            Assert.That(m_Health.Current, Is.EqualTo(65f).Within(0.1f));
+        }
+
+        [Test]
+        public void HealthPickupAtFullHealthIsCollected()
+        {
+            m_Pickups.SpawnHealth(Vector2.zero);
+
+            m_Session.Tick(0.016f, s_View);
+            Assert.That(m_Pickups.ActiveCount, Is.Zero);
+            Assert.That(m_Health.Current, Is.EqualTo(100f));
+        }
+    
+        [Test]
+        public void CulledEnemyGivesNoReward()
+        {
+            SetRewards(1f, 3, 1f);
+            SpawnSettings settings = SpawnSettings.Default;
+            settings.TargetAlivePerMinute = new[] { 0 };
+            settings.Swarms = new SwarmEvent[0];
+            var world = new StageWorld(new Vector2(300f, 300f), new System.Collections.Generic.List<ObstacleData>());
+            var session = new RunSession(m_Root.GetComponentInChildren<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups,
+                new RunState(m_Economy), m_Events, world, null, new SpawnDirector(settings, m_Enemies, world, new System.Random(1)));
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(40f, 0f));
+
+            session.Tick(0.016f, s_View);
+            Assert.That(m_Enemies.ActiveCount, Is.Zero);
+            Assert.That(m_Pickups.ActiveCount, Is.Zero);
+            Assert.That(session.Progress.RunGold, Is.Zero);
+            Assert.That(m_KilledCount, Is.Zero);
+        }
+
+        [Test]
+        public void SkipTimeAdvancesRunTime()
+        {
+            m_Session.Tick(0.016f, s_View);
+            m_Session.SkipTime(60f);
+
+            Assert.That(m_Session.RunTime, Is.EqualTo(60.016f).Within(1e-4f));
+        }
     }
 }

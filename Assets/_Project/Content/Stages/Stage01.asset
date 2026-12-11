@@ -823,3 +823,77 @@ MonoBehaviour:
     Radius: 1.496141
   - Position: {x: -115.58137, y: 77.9352}
     Radius: 0.9739913
+  m_Spawning:
+    Entries:
+    - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      FromSeconds: 0
+      ToSeconds: Infinity
+      Weight: 1
+    TargetAlivePerMinute: 0f000000160000001d000000240000002b00000032000000380000003e000000440000004a00000050000000550000005a0000005f00000064000000
+    RefillPerSecond: 10
+    MaxAlive: 150
+    Swarms:
+    - TimeSeconds: 120
+      Kind: 0
+      Count: 24
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    - TimeSeconds: 240
+      Kind: 1
+      Count: 30
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    - TimeSeconds: 360
+      Kind: 0
+      Count: 24
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    - TimeSeconds: 510
+      Kind: 1
+      Count: 30
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    - TimeSeconds: 660
+      Kind: 0
+      Count: 24
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    - TimeSeconds: 780
+      Kind: 1
+      Count: 30
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    BreatherSeconds: 12
+    BreatherFactor: 0.5
+    Breathers:
+    - 300
+    - 600
+    HealthPerMinute:
+    - 1
+    - 1.1
+    - 1.25
+    - 1.4
+    - 1.55
+    - 2
+    - 2.2
+    - 2.4
+    - 2.6
+    - 2.8
+    - 3.4
+    - 3.7
+    - 4
+    - 4.3
+    - 4.6
+    - 5
+    DamagePerMinute:
+    - 1
+    - 1
+    - 1.05
+    - 1.1
+    - 1.15
+    - 1.3
+    - 1.35
+    - 1.4
+    - 1.45
+    - 1.5
+    - 1.65
+    - 1.7
+    - 1.75
+    - 1.8
+    - 1.85
+    - 2
+    DespawnDistance: 18

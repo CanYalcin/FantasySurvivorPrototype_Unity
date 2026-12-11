@@ -45,15 +45,16 @@ namespace Game.Runtime
 
         /// <summary>
         /// Spawns an enemy of the given definition at a world position, its maximum health scaled by
-        /// <paramref name="healthMultiplier"/>. Returns null if it cannot be spawned.
+        /// <paramref name="healthMultiplier"/> and its contact damage by <paramref name="damageMultiplier"/> (strength
+        /// thresholds, tanks). Returns null if it cannot be spawned.
         /// </summary>
-        public Enemy Spawn(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f)
+        public Enemy Spawn(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f, float damageMultiplier = 1f)
         {
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
 
             Enemy enemy = m_Pool.Get();
-            if (!enemy.Initialize(definition, position, healthMultiplier))
+            if (!enemy.Initialize(definition, position, healthMultiplier, damageMultiplier))
             {
                 m_Pool.Release(enemy);
                 return null;

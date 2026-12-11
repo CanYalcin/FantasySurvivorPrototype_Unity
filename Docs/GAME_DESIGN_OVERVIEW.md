@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.15  
+**Version:** 0.16  
 **Last updated:** 2026-12-11  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -198,7 +198,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed] unless marked
 
 - The character has a baseline passive health-regeneration property.
-- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup.
+- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup. Prototype values (2026-12-11, [Open]): drop chance per enemy type (Chaser 0.5%); a health pickup restores 15% of maximum health; it looks clearly different from XP pickups (pink, larger) and never merges with them.
 - Generic armour/defence is a **required prototype system**. It must functionally reduce incoming damage.
 - Damage reduction formula: **DamageTaken = BaseDamage × 100 / (100 + Defence)**.
   - Each 100 points of Defence adds the equivalent of 100% more effective health (100 Defence halves incoming damage; 200 Defence reduces it to a third). Damage never reaches zero.
@@ -481,6 +481,15 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 | 10–15 min | Final escalation |
 | Around 15 min | Stage boss appears |
 
+- **Pressure model** (decided 2026-12-11; every value [Open]):
+  - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
+  - **Swarms:** a ring of 24 around the player at 2:00, 6:00 and 11:00, and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
+  - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 boss moments.
+  - **Strength per minute** (revised after the user's test): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×2.0 at 5:00, ×3.4 at 10:00 and ×5.0 from 15:00; damage from ×1.0 to ×1.3, ×1.65 and ×2.0.
+  - Once more enemy types exist, stampedes are meant for fast, fragile enemies and rings for slow, tough ones (user note).
+  - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c).
+  - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
+
 **[Agreed]** Spawn, victory, and defeat rules:
 
 - The timer and ordinary enemy spawning continue while any mini-boss or boss remains alive.
@@ -521,7 +530,7 @@ Gold sources in the prototype:
 
 1. **Initial wallet balance:** the player starts with a small amount of persistent Gold so the shop is usable from the beginning. It is granted when a fresh local player save is initialized. Resetting the local save creates a fresh save, so the normal initial balance is granted again.
 2. **Level-up fallback:** the Gold option in the Heal/Gold fallback.
-3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object.
+3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object. Prototype model (2026-12-11, [Open]): each enemy type has a Gold chance and amount (Chaser 10% × 1).
    - Once the stage boss has spawned, ordinary enemies no longer award Gold; mini-bosses and the stage boss still do. Because the encounter has no time limit, this prevents unlimited Gold farming while the stage boss is kept alive.
    - Level-ups continue after the stage boss spawns, so the Gold fallback can still grant Gold. This is accepted: rising XP requirements make each further level slower, so the remaining gain shrinks over time. A long farming session is checked during balancing.
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.

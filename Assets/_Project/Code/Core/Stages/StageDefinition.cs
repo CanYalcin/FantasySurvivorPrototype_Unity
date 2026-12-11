@@ -5,7 +5,7 @@ namespace Game.Core
 {
     /// <summary>
     /// Static data of one stage (TECHNICAL_DESIGN.md, Sections 7.5, 7.10 and 8): the stage boss time, the play area and
-    /// the obstacle layout generated in the Editor. Phase 4 adds the spawn schedule and boss data.
+    /// the obstacle layout generated in the Editor. It also holds the spawn schedule; phase 4c adds the boss data.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Stage Definition", fileName = "StageDefinition")]
     public sealed class StageDefinition : ScriptableObject
@@ -27,7 +27,12 @@ namespace Game.Core
         [Tooltip("The generated obstacle layout; editable by hand.")]
         private ObstacleData[] m_Obstacles = new ObstacleData[0];
 
+        [SerializeField]
+        [Tooltip("The spawn schedule: minute targets, swarms, breathers, strength thresholds and culling.")]
+        private SpawnSettings m_Spawning = SpawnSettings.Default;
+
         public float BossTime => m_BossTime;
+        public SpawnSettings Spawning => m_Spawning;
         public Vector2 PlayAreaSize => m_PlayAreaSize;
         public ObstacleLayoutSettings LayoutSettings => m_LayoutSettings;
         public IReadOnlyList<ObstacleData> Obstacles => m_Obstacles;

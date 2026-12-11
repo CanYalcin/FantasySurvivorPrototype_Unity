@@ -49,6 +49,18 @@ namespace Game.Core
         [Tooltip("XP of the pickup this enemy drops when killed; 0 drops nothing.")]
         private int m_XpReward = 1;
 
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("Chance that a kill adds Run Gold. Value [Open].")]
+        private float m_GoldChance;
+
+        [SerializeField, Min(0)]
+        [Tooltip("Run Gold added when the Gold chance succeeds. Value [Open].")]
+        private int m_GoldAmount;
+
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("Chance that a kill drops a health pickup. Value [Open].")]
+        private float m_HealthDropChance;
+
         [Header("Placeholder visuals")]
         [SerializeField]
         private Color m_Tint = Color.white;
@@ -65,6 +77,9 @@ namespace Game.Core
         public float ContactCooldown => m_ContactCooldown;
         public float CollisionRadius => m_CollisionRadius;
         public int XpReward => m_XpReward;
+        public float GoldChance => m_GoldChance;
+        public int GoldAmount => m_GoldAmount;
+        public float HealthDropChance => m_HealthDropChance;
         public Color Tint => m_Tint;
         public float Scale => m_Scale;
     }

@@ -12,7 +12,7 @@ namespace Game.DevTools
     /// <summary>
     /// Development-only overlay (TECHNICAL_DESIGN.md, Section 15): a frame-rate readout and, when expanded, tabs for
     /// General (orientation, restart), Player (health controls), Enemies (spawning, tanks), Progress (XP, levels, loadout,
-    /// basic attack), Pickups (spawning, counts) and Skills (granting or levelling each acquirable skill).
+    /// basic attack), Pickups (spawning, counts), Skills (granting, levelling and evolving skills) and Spawn (the schedule readout, "+1 min" and spawning on/off).
     /// </summary>
     /// <remarks>
     /// Compiled only when GAME_DEVTOOLS is defined (the Android – Dev build profile). It creates itself at startup,
@@ -82,7 +82,13 @@ namespace Game.DevTools
             new GUIContent("Progress"),
             new GUIContent("Pickups"),
             new GUIContent("Skills"),
+            new GUIContent("Spawn"),
         };
+        private static readonly GUIContent s_WidestSpawnTime = new GUIContent("t 00:00  target 000/000  active 000");
+        private static readonly GUIContent s_WidestSpawnNext = new GUIContent("next swarm 00:00  tier ×0.0/×0.00");
+        private static readonly GUIContent s_SkipMinuteLabel = new GUIContent("+1 min");
+        private static readonly GUIContent s_SpawningOnLabel = new GUIContent("Spawning: on");
+        private static readonly GUIContent s_SpawningOffLabel = new GUIContent("Spawning: off");
         private static readonly GUIContent s_WidestSkill = new GUIContent("evolve orbiting_blades");
         private static readonly GUIContent s_WidestProgress = new GUIContent("Lv 000  XP 0000/0000  pending 000");
         private static readonly GUIContent s_WidestPickups = new GUIContent("Pickups 0000  dropped 000000 XP");
@@ -101,6 +107,11 @@ namespace Game.DevTools
         private GUIContent[] m_SkillLabels = new GUIContent[0];
         private Action[] m_GrantSkill = new Action[0];
         private GUIContent[] m_EvolveLabels = new GUIContent[0];
+        private readonly GUIContent m_SpawnTimeReading = new GUIContent("t --");
+        private readonly GUIContent m_SpawnNextReading = new GUIContent("next --");
+        private int m_ShownSpawnSecond = -1, m_ShownTarget = -1, m_ShownActive = -1, m_ShownNextSwarm = -1;
+        private float m_ShownTierHealth = -1f;
+        private Action m_SkipMinute, m_ToggleSpawning;
         private Action[] m_PrepareEvolution = new Action[0];
         private Rect m_CollapsedRect;
         private int m_FramesInWindow;
@@ -215,6 +226,13 @@ namespace Game.DevTools
             m_Restart = RestartRun;
             m_Spawn = () => SpawnTestEnemy();
             m_SpawnTank = () => SpawnTestEnemy(k_TankHealthMultiplier);
+            m_SkipMinute = () => m_StageRoot.Run.SkipTime(60f);
+            m_ToggleSpawning = () =>
+            {
+                SpawnDirector spawner = m_StageRoot.Run.Spawner;
+                if (spawner != null)
+                    spawner.Enabled = !spawner.Enabled;
+            };
             m_Clear = ClearEnemies;
             m_Hurt = () => m_StageRoot.Run.PlayerHealth.TakeDamage(k_HurtAmount);
             m_Heal = () => m_StageRoot.Run.PlayerHealth.Heal(k_HealAmount);
@@ -264,6 +282,7 @@ namespace Game.DevTools
             UpdateHealthReading();
             UpdateAttackReading();
             UpdateProgressReadings();
+            UpdateSpawnReadings();
         }
 
         private void HandleButtonPress()
@@ -390,6 +409,35 @@ namespace Game.DevTools
             }
 
             UpdateLoadoutReading();
+        }
+
+        // The spawn readout changes at most a few times a second, so its text is rebuilt only then.
+        private void UpdateSpawnReadings()
+        {
+            SpawnDirector spawner = HasRun() ? m_StageRoot.Run.Spawner : null;
+            if (spawner == null)
+                return;
+
+            int second = Mathf.FloorToInt(m_StageRoot.Run.RunTime);
+            int active = m_StageRoot.Run.Enemies.ActiveCount;
+            if (second != m_ShownSpawnSecond || spawner.Target != m_ShownTarget || active != m_ShownActive)
+            {
+                m_ShownSpawnSecond = second;
+                m_ShownTarget = spawner.Target;
+                m_ShownActive = active;
+                m_SpawnTimeReading.text = string.Format(CultureInfo.InvariantCulture, "t {0}:{1:00}  target {2}/{3}  active {4}",
+                    second / 60, second % 60, spawner.Target, spawner.MaxAlive, active);
+            }
+
+            int next = float.IsInfinity(spawner.NextSwarmTime) ? -1 : Mathf.FloorToInt(spawner.NextSwarmTime);
+            if (next != m_ShownNextSwarm || spawner.HealthMultiplier != m_ShownTierHealth)
+            {
+                m_ShownNextSwarm = next;
+                m_ShownTierHealth = spawner.HealthMultiplier;
+                string swarm = next < 0 ? "none" : string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}", next / 60, next % 60);
+                m_SpawnNextReading.text = string.Format(CultureInfo.InvariantCulture, "next swarm {0}  tier ×{1:0.#}/×{2:0.##}",
+                    swarm, spawner.HealthMultiplier, spawner.DamageMultiplier);
+            }
         }
 
         private void UpdateLoadoutReading()
@@ -560,6 +608,9 @@ namespace Game.DevTools
                     break;
                 case 3:
                     Label(Place(ref cursor, y, s_WidestProgress), m_ProgressReading);
+                    // Buttons on their own row, so the tab fits a portrait screen.
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
                     Button(Place(ref cursor, y, s_AddXpLabel), s_AddXpLabel, m_AddXp, m_Style);
                     Button(Place(ref cursor, y, s_AddLevelLabel), s_AddLevelLabel, m_AddLevel, m_Style);
                     y += m_RowHeight + k_Margin;
@@ -596,6 +647,18 @@ namespace Game.DevTools
 
                         Button(Place(ref cursor, y, s_WidestSkill), m_EvolveLabels[i], m_PrepareEvolution[i], m_Style);
                     }
+                    break;
+                case 6:
+                    Label(Place(ref cursor, y, s_WidestSpawnTime), m_SpawnTimeReading);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    Label(Place(ref cursor, y, s_WidestSpawnNext), m_SpawnNextReading);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    Button(Place(ref cursor, y, s_SkipMinuteLabel), s_SkipMinuteLabel, m_SkipMinute, m_Style);
+                    bool spawning = m_StageRoot.Run.Spawner == null || m_StageRoot.Run.Spawner.Enabled;
+                    GUIContent toggle = spawning ? s_SpawningOnLabel : s_SpawningOffLabel;
+                    Button(Place(ref cursor, y, s_SpawningOffLabel), toggle, m_ToggleSpawning, spawning ? m_Style : m_SelectedStyle);
                     break;
             }
         }
@@ -709,14 +772,20 @@ namespace Game.DevTools
             m_TabWidth = Mathf.Max(m_CloseSize, Widest(s_TabLabels));
 
             // The panel is as wide as its widest row across all tabs; it is right-aligned to the safe area.
-            m_PanelWidth = Mathf.Max(
-                Mathf.Max(m_BoxSize.x + k_Margin + m_CloseSize, s_TabLabels.Length * (m_TabWidth + k_Margin) - k_Margin),
-                Mathf.Max(RowWidth(s_OrientationLabels),
-                    Mathf.Max(RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel),
-                        Mathf.Max(RowWidth(s_SpawnLabel, s_SpawnTankLabel, s_ClearLabel, s_WidestCount),
-                            Mathf.Max(RowWidth(s_WidestProgress, s_AddXpLabel, s_AddLevelLabel),
-                                Mathf.Max(RowWidth(s_WidestLoadout), Mathf.Max(RowWidth(s_WidestAttack), Mathf.Max(RowWidth(s_WidestPickups, s_SpawnPickupsLabel),
-                                    RowWidth(s_WidestSkill, s_WidestSkill, s_WidestSkill)))))))));
+            float widest = Mathf.Max(m_BoxSize.x + k_Margin + m_CloseSize, s_TabLabels.Length * (m_TabWidth + k_Margin) - k_Margin);
+            widest = Mathf.Max(widest, RowWidth(s_OrientationLabels));
+            widest = Mathf.Max(widest, RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel));
+            widest = Mathf.Max(widest, RowWidth(s_SpawnLabel, s_SpawnTankLabel, s_ClearLabel, s_WidestCount));
+            widest = Mathf.Max(widest, RowWidth(s_WidestProgress));
+            widest = Mathf.Max(widest, RowWidth(s_AddXpLabel, s_AddLevelLabel));
+            widest = Mathf.Max(widest, RowWidth(s_WidestLoadout));
+            widest = Mathf.Max(widest, RowWidth(s_WidestAttack));
+            widest = Mathf.Max(widest, RowWidth(s_WidestPickups, s_SpawnPickupsLabel));
+            widest = Mathf.Max(widest, RowWidth(s_WidestSkill, s_WidestSkill, s_WidestSkill));
+            widest = Mathf.Max(widest, RowWidth(s_WidestSpawnTime));
+            widest = Mathf.Max(widest, RowWidth(s_WidestSpawnNext));
+            widest = Mathf.Max(widest, RowWidth(s_SkipMinuteLabel, s_SpawningOffLabel));
+            m_PanelWidth = widest;
 
             m_StyledForShortSide = shortSide;
         }
