@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.14  
+**Version:** 0.15  
 **Last updated:** 2026-12-11  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -258,7 +258,7 @@ Everything in this section is required for prototype completion unless an item i
 
 **Status:** [Agreed] unless marked
 
-- The prototype includes two evolution paths: the built-in basic attack and one additional skill.
+- The prototype includes three evolution paths: the built-in basic attack and two additional skills (changed from two on 2026-12-11).
 - An active skill can have only one specifically designated matching passive for its evolution.
 - A skill at Level 5 with its designated passive owned at any level becomes eligible to evolve.
 - The passive does not need to be Level 5.
@@ -267,9 +267,17 @@ Everything in this section is required for prototype completion unless an item i
 - The evolved skill is referred to as Level 6 and changes its name, icon, visual effect, and attack behaviour.
 - No separate evolution menu, chest, or mandatory evolution animation is required. The level-up selection itself triggers the transformation.
 - The prototype must at least validate the transformation and its gameplay/visual difference.
-- **[Open]** Which additional skill evolves, and the specific skill-to-passive pairs. They will be designed after the additional skill and passive pool is defined; no pairs are assigned yet.
-- **[Open]** Whether one passive may be the designated passive for more than one skill.
-- **[Open]** Whether the evolved form can receive further upgrades. Do not assume that it continues leveling.
+- **Prototype evolutions** (decided 2026-12-11):
+
+  | Skill | Designated passive | Evolved form ([Open] values) |
+  |---|---|---|
+  | Sword Swing | Might | **Blade Wave**: the level-5 swing plus a wave each swing (12 damage) that hits every enemy it touches up to 8 units |
+  | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
+  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit about 3) |
+
+  - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
+  - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
+  - An evolved skill (Level 6) takes no further upgrades.
 
 #### Level-up choices, reroll, and fallback
 
@@ -744,9 +752,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Final orientation.
 - **[Open]** Final stage/run length and exact boss timings.
 - **[Open]** The specific prototype skill and passive names, effects, and balance.
-- **[Open]** Exact skill-specific level-up curves, evolution offer weighting, and post-evolution upgrade rules.
-- **[Open]** Which additional skill evolves, and the specific skill-to-passive evolution pairs, to be designed after the skill and passive pools are defined.
-- **[Open]** Whether one passive may be the designated passive for more than one skill.
+- **[Open]** Exact skill-specific level-up curves and the evolved forms' balance.
 - **[Open]** Exact enemy stats, spawn rates, boss health/damage tuning, second mini-boss numerical adjustments, and health-drop rates.
 - **[Open]** Armour/defence values.
 - **[Open]** Stage play-area size, distance thresholds for distant enemies and bosses, XP pickup cap, and merge radius.
@@ -849,6 +855,7 @@ Completion of these criteria triggers a review and a separate decision about the
     - Haste shortens every skill's cooldown, the basic attack included; Expanse grows hit areas only, never targeting or shot ranges.
     - Every skill and passive has a placeholder icon on the level-up cards and in the HUD slots.
     - A developer "Spawn Tank" button (10× health) makes burn, explosions and stun visible.
+56. **Evolutions (phase 3c):** three paths: Sword Swing + Might → Blade Wave, Gale Blade + Swiftness → Tempest, Orbiting Blades + Expanse → Blade Halo. An eligible evolution is an ordinary candidate with equal chance; an evolved skill is Level 6 and takes no further upgrades; one passive per skill. The evolution card is gold and an evolved skill's HUD pips turn gold.
 
 ### Working Proposals to validate through playtesting or review
 

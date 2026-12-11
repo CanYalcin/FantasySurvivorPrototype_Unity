@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.14  
+**Version:** 0.15  
 **Last updated:** 2026-12-11  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -328,12 +328,19 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - Evolution is **not automatic**. Once the conditions are met, the evolved skill becomes an available level-up choice. The player must select that choice for the evolution to happen.
 - Selecting the evolution replaces the existing skill in its current slot. Its name, icon, visual effect, and attack behaviour change.
 - No separate evolution menu, chest, or mandatory evolution animation is required. Selecting the level-up choice itself triggers the transformation.
-- The prototype demonstrates **two evolution paths**: the built-in basic attack and one additional skill.
+- The prototype demonstrates **three evolution paths**: the built-in basic attack and two additional skills (changed from two on 2026-12-11).
 - The full game should support at least two or three evolvable skills as an initial design target; the final catalogue may contain more.
-- **[Open]** Which additional skill evolves, and the specific skill-to-passive pairs. They will be designed after the additional skill and passive pools are defined; no pairs are assigned yet.
-- **[Open]** Whether one passive may be the designated passive for more than one skill.
-- **[Open]** Whether an evolved skill can receive further upgrades after evolution. Do not assume that it continues leveling.
-- **[Open]** The level-up weighting/frequency of an eligible evolved-skill choice.
+- **Prototype evolutions** (decided 2026-12-11):
+
+  | Skill | Designated passive | Evolved form ([Open] values) |
+  |---|---|---|
+  | Sword Swing | Might | **Blade Wave**: the level-5 swing plus a wave each swing (12 damage) that hits every enemy it touches up to 8 units |
+  | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
+  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit about 3) |
+
+  - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
+  - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
+  - An evolved skill (Level 6) takes no further upgrades.
 
 Example: `Fireball` at Level 5, with its designated passive present at any level, makes `Fire Meteor` (or another evolved form) available in the level-up choices. The player selects it to evolve. Names and pairings are illustrative, not approved content.
 
@@ -644,9 +651,8 @@ These are core quality requirements, not optional polish tasks:
 - Target frame rate and target on-screen enemy count (the hands-on test device is the Redmi Note 8 Pro).
 - Exact attack targeting rules and numerical tuning for each skill.
 - Balance of the prototype skills, passives, and effects.
-- Exact skill-specific level-up curves, evolved-skill offer weighting, and post-evolution upgrade rules.
-- Which additional skill evolves, and the specific skill-to-passive evolution pairs, to be designed after the skill and passive pools are defined.
-- Whether one passive may be the designated passive for more than one skill.
+- Exact skill-specific level-up curves.
+- Balance of the evolved forms.
 - Heal and Gold fallback amounts.
 - Gold amounts: initial wallet balance, victory reward, and the enemy-kill reward model, probabilities, and enemy-specific values.
 - Prototype shop product list, upgrade values, prices, and maximum levels.
