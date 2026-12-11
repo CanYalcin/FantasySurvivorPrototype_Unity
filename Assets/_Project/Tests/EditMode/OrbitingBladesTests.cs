@@ -281,5 +281,81 @@ namespace Game.Tests
                 Tick(time);
             }, Is.Not.AllocatingGCMemory());
         }
+    
+        // Turns m_Blades into a one-level Blade Halo; the outer ring's orbit and speed are test parameters.
+        private void MakeHalo(float outerRadius = 3f, float outerSpeed = -200f)
+        {
+            var serialized = new SerializedObject(m_Blades);
+            SerializedProperty levels = serialized.FindProperty("m_Levels");
+            levels.arraySize = 1;
+            SerializedProperty level = levels.GetArrayElementAtIndex(0);
+            level.FindPropertyRelative("Damage").floatValue = 10f;
+            level.FindPropertyRelative("Blades").intValue = 4;
+            level.FindPropertyRelative("ActiveSeconds").floatValue = 4f;
+            level.FindPropertyRelative("InactiveSeconds").floatValue = 0f;
+            level.FindPropertyRelative("Radius").floatValue = 1.8f;
+            level.FindPropertyRelative("BladeRadius").floatValue = 0.85f;
+            level.FindPropertyRelative("DegreesPerSecond").floatValue = 240f;
+            serialized.FindProperty("m_OuterBlades").intValue = 4;
+            serialized.FindProperty("m_OuterDamage").floatValue = 12f;
+            serialized.FindProperty("m_OuterRadius").floatValue = outerRadius;
+            serialized.FindProperty("m_OuterBladeRadius").floatValue = 0.6f;
+            serialized.FindProperty("m_OuterDegreesPerSecond").floatValue = outerSpeed;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            m_Instance.Level = 6;
+        }
+
+        private Vector2 OuterBlade(int index)
+        {
+            OrbitingBladesBehaviour.BladeSnapshot s = Snapshot;
+            float angle = s.OuterAngleRadians + index * 2f * Mathf.PI / s.OuterCount;
+            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * s.OuterRadius;
+        }
+
+        [Test]
+        public void OuterRingSitsAtItsOrbitAndTurnsTheOtherWay()
+        {
+            MakeHalo();
+            Tick(0f);
+            float inner = Snapshot.AngleRadians * Mathf.Rad2Deg, outer = Snapshot.OuterAngleRadians * Mathf.Rad2Deg;
+            Tick(k_Step);
+
+            Assert.That(Snapshot.OuterCount, Is.EqualTo(4));
+            Assert.That(Snapshot.OuterRadius, Is.EqualTo(3f).Within(1e-5f));
+            Assert.That(Snapshot.OuterBladeRadius, Is.EqualTo(0.6f).Within(1e-5f));
+            Assert.That(Mathf.DeltaAngle(inner, Snapshot.AngleRadians * Mathf.Rad2Deg), Is.EqualTo(12f).Within(1e-3f));
+            Assert.That(Mathf.DeltaAngle(outer, Snapshot.OuterAngleRadians * Mathf.Rad2Deg), Is.EqualTo(-10f).Within(1e-3f));
+        }
+
+        [Test]
+        public void OuterRingHitsForItsDamage()
+        {
+            MakeHalo(outerRadius: 5f); // far outside the inner ring's reach, so only the outer ring can touch
+            Enemy rider = Spawn(20f);
+            Tick(0f);
+
+            rider.Position = OuterBlade(0);
+            Tick(k_Step);
+            Assert.That(rider.CurrentHealth, Is.EqualTo(88f).Within(1e-4f));
+        }
+
+        [Test]
+        public void EnemyOnBothRingsIsHitOncePerInterval()
+        {
+            MakeHalo(outerRadius: 1.8f, outerSpeed: 240f); // the rings coincide, so every blade overlaps one of the other ring
+            Enemy rider = Spawn(20f);
+            Tick(0f);
+
+            TickRange(0f, 0.4f, rider);
+            Assert.That(rider.CurrentHealth, Is.EqualTo(90f).Within(1e-4f)); // one hit, for the inner ring's 10
+        }
+
+        [Test]
+        public void BaseOrbitingBladesHaveNoOuterRing()
+        {
+            Tick(0f);
+
+            Assert.That(Snapshot.OuterCount, Is.Zero);
+        }
     }
 }

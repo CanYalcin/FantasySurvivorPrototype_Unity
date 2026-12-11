@@ -15,6 +15,7 @@ namespace Game.Runtime
     /// The blades start active when acquired. A level change applies count, damage, radius and speed at once, and the
     /// phase durations from the next phase change. Haste shortens the inactive time; Expanse scales the orbit and blades.
     /// At level 5 the orbit and the blades grow together, so the blades still reach enemies stopped against the player.
+    /// With outer blades configured (the Blade Halo evolution), a second ring turns at its own orbit and speed.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Skills/Orbiting Blades", fileName = "OrbitingBladesBehaviour")]
     public sealed class OrbitingBladesBehaviour : SkillTickBehaviour
@@ -37,13 +38,18 @@ namespace Game.Runtime
         /// <summary>Where the blades are, for the view and tests; radii include Expanse from the last tick.</summary>
         public readonly struct BladeSnapshot
         {
-            public BladeSnapshot(bool active, int count, float angleRadians, float radius, float bladeRadius)
+            public BladeSnapshot(bool active, int count, float angleRadians, float radius, float bladeRadius,
+                int outerCount = 0, float outerAngleRadians = 0f, float outerRadius = 0f, float outerBladeRadius = 0f)
             {
                 Active = active;
                 Count = count;
                 AngleRadians = angleRadians;
                 Radius = radius;
                 BladeRadius = bladeRadius;
+                OuterCount = outerCount;
+                OuterAngleRadians = outerAngleRadians;
+                OuterRadius = outerRadius;
+                OuterBladeRadius = outerBladeRadius;
             }
 
             public bool Active { get; }
@@ -54,10 +60,26 @@ namespace Game.Runtime
 
             public float Radius { get; }
             public float BladeRadius { get; }
+
+            /// <summary>The outer ring's blades (Blade Halo); 0 when there is none.</summary>
+            public int OuterCount { get; }
+
+            public float OuterAngleRadians { get; }
+            public float OuterRadius { get; }
+            public float OuterBladeRadius { get; }
         }
 
         [SerializeField, Min(0.05f), Tooltip("Seconds before the blades can hit the same enemy again.")]
         private float m_HitInterval = 0.5f;
+
+        [Header("Outer ring (Blade Halo evolution)")]
+        [SerializeField, Range(0, k_MaxBlades), Tooltip("Blades in a second, outer ring; 0 for none.")]
+        private int m_OuterBlades;
+
+        [SerializeField, Min(0f)] private float m_OuterDamage;
+        [SerializeField, Min(0.1f), Tooltip("Orbit radius in world units.")] private float m_OuterRadius = 3f;
+        [SerializeField, Min(0.01f), Tooltip("Each outer blade's hit radius in world units.")] private float m_OuterBladeRadius = 0.6f;
+        [SerializeField, Tooltip("Negative turns the outer ring the opposite way.")] private float m_OuterDegreesPerSecond = -200f;
 
         [SerializeField]
         [Tooltip("Levels 1 to 5.")]
@@ -75,7 +97,8 @@ namespace Game.Runtime
         public BladeSnapshot Snapshot(SkillInstance skill)
         {
             var s = (State)skill.State;
-            return new BladeSnapshot(s.Active, s.Count, s.Angle, s.Radius, s.BladeRadius);
+            return new BladeSnapshot(s.Active, s.Count, s.Angle, s.Radius, s.BladeRadius,
+                s.OuterCount, s.OuterAngle, s.OuterRadius, s.OuterBladeRadius);
         }
 
         public override void DescribeLevel(int level, List<StatLine> lines)
@@ -90,6 +113,8 @@ namespace Game.Runtime
                 lines.Add(new StatLine("stat.active", string.Format(c, "{0:0.#} s / {1:0.#} s", values.ActiveSeconds, values.InactiveSeconds)));
             else
                 lines.Add(new StatLine("stat.always_active", string.Empty));
+            if (m_OuterBlades > 0)
+                lines.Add(new StatLine("stat.outer_ring", string.Format(c, "{0} × {1:0.#}", m_OuterBlades, m_OuterDamage)));
         }
 
         public override SkillBehaviourState CreateState()
@@ -107,16 +132,18 @@ namespace Game.Runtime
             s.Count = Mathf.Clamp(values.Blades, 1, k_MaxBlades);
             s.Radius = values.Radius * context.AreaMultiplier;
             s.BladeRadius = values.BladeRadius * context.AreaMultiplier;
+            s.OuterAngle = Mathf.Repeat(s.OuterAngle + m_OuterDegreesPerSecond * Mathf.Deg2Rad * deltaTime, 2f * Mathf.PI);
+            s.OuterCount = m_OuterBlades;
+            s.OuterRadius = m_OuterRadius * context.AreaMultiplier;
+            s.OuterBladeRadius = m_OuterBladeRadius * context.AreaMultiplier;
             if (!s.Active)
                 return;
 
-            for (int i = 0; i < s.Count; i++)
-            {
-                float angle = s.Angle + i * 2f * Mathf.PI / s.Count;
-                s.Positions[i] = context.PlayerPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * s.Radius;
-            }
+            Place(s.Positions, s.Count, s.Angle, s.Radius, context.PlayerPosition);
+            Place(s.OuterPositions, s.OuterCount, s.OuterAngle, s.OuterRadius, context.PlayerPosition);
 
             float damage = values.Damage * context.DamageMultiplier;
+            float outerDamage = m_OuterDamage * context.DamageMultiplier;
             EnemySystem enemies = context.Enemies;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int e = 0; e < active.Count; e++)
@@ -125,17 +152,37 @@ namespace Game.Runtime
                 if (enemy.IsDead || (s.NextHit.TryGetValue(enemy, out float next) && context.RunTime < next))
                     continue;
 
-                float reach = s.BladeRadius + enemy.Definition.CollisionRadius;
-                for (int i = 0; i < s.Count; i++)
-                {
-                    if ((enemy.Position - s.Positions[i]).sqrMagnitude > reach * reach)
-                        continue;
+                // The inner ring first: an enemy touching both rings takes the inner ring's damage, once per interval.
+                float collision = enemy.Definition.CollisionRadius;
+                float hit = Touches(enemy.Position, s.Positions, s.Count, s.BladeRadius + collision) ? damage
+                    : Touches(enemy.Position, s.OuterPositions, s.OuterCount, s.OuterBladeRadius + collision) ? outerDamage
+                    : -1f;
+                if (hit < 0f)
+                    continue;
 
-                    enemies.ApplyDamage(enemy, damage, context.RunTime);
-                    s.NextHit[enemy] = context.RunTime + m_HitInterval;
-                    break;
-                }
+                enemies.ApplyDamage(enemy, hit, context.RunTime);
+                s.NextHit[enemy] = context.RunTime + m_HitInterval;
             }
+        }
+
+        private static void Place(Vector2[] positions, int count, float angle, float radius, Vector2 centre)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float a = angle + i * 2f * Mathf.PI / count;
+                positions[i] = centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+            }
+        }
+
+        private static bool Touches(Vector2 point, Vector2[] blades, int count, float reach)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if ((point - blades[i]).sqrMagnitude <= reach * reach)
+                    return true;
+            }
+
+            return false;
         }
 
         private static void UpdatePhase(State s, Level values, in SkillTickContext context)
@@ -167,8 +214,13 @@ namespace Game.Runtime
             public int Count;
             public float Radius;
             public float BladeRadius;
+            public float OuterAngle;
+            public int OuterCount;
+            public float OuterRadius;
+            public float OuterBladeRadius;
 
             [NonSerialized] public readonly Vector2[] Positions = new Vector2[k_MaxBlades];
+            [NonSerialized] public readonly Vector2[] OuterPositions = new Vector2[k_MaxBlades];
 
             // Keys are pooled enemy instances, so the dictionary is bounded by the pool and never needs pruning. A
             // recycled enemy may inherit a next-hit time under one interval old, which is harmless.
