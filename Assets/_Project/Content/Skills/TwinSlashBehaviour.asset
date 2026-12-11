@@ -17,5 +17,5 @@ MonoBehaviour:
   m_Levels:
   - Damage: 20
     Cooldown: 0.6
-    Reach: 2.4
-    AngleDegrees: 180
+    Reach: 2.2
+    AngleDegrees: 150

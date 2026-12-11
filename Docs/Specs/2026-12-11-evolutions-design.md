@@ -51,7 +51,7 @@ Haste, Vitality and Magnet stay unpaired.
 ## 2a. Revised after the user's test (2026-12-11, approved)
 
 - **Blade Wave is replaced by Twin Slash.** The wave read like Tempest's blades.
-  - Twin Slash has no wave. It swings a 180° arc, with 20 damage, reach 2.4 and a 0.6 s cooldown.
+  - Twin Slash has no wave. It swings a 150° arc, with 20 damage, reach 2.2 and a 0.6 s cooldown. This was tuned after the second test: first 180° and 2.4, which looked heavy and overlapped Tremor's area.
   - Its swings alternate: forward, then backward, then forward again.
   - Id `twin_slash`, key `skill.twin_slash`.
 - **Orbiting Blades and Blade Halo look:**

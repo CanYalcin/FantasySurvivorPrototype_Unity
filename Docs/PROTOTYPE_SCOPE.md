@@ -271,7 +271,7 @@ Everything in this section is required for prototype completion unless an item i
 
   | Skill | Designated passive | Evolved form ([Open] values) |
   |---|---|---|
-  | Sword Swing | Might | **Twin Slash**: 180° swings, alternating forward and backward, every 0.6 s (20 damage, reach 2.4) |
+  | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 2.2) |
   | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
   | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit 2.8) |
 
