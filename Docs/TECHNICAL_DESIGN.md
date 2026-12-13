@@ -395,7 +395,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - **Role and resistances:** `EnemyDefinition` has a `Role` (ordinary, mini-boss, stage boss), a stun resistance (multiplies a stun's duration; 0 = immune) and a slow resistance (multiplies a slow's strength). `EnemySystem.ApplyStun` and `ApplySlow` apply them. Bosses use 0 and 0.5.
   - **Prefab per definition:** a definition may name its own prefab, usually a **prefab variant** of `Enemy.prefab`; without one it uses the shared prefab. `EnemySystem` keeps one pool per prefab behind the single active registry, so targeting, skills and collision see no difference. `Enemy.SpawnSerial` is unique per spawn, so a holder can tell a reused pooled instance from the enemy it knew.
   - **Direction for the art phase:** each creature becomes a variant with its own sprite, animation and size. Crowd enemies use a light sprite-flipbook script, because an `Animator` per enemy is costly in large crowds; the few bosses can use an `Animator`.
-  - **`MiniBossBehaviour`:** a per-enemy state machine with a fixed cycle: slam, charge, wave, each with a wind-up and a recovery in which the boss stands still, 2.5 s apart. Attacks start only on screen. The slam and the wave are hazards owned by the boss (Section 9.4); the charge reuses the warning line with a wider lane from the prefab and ends by distance.
+  - **`MiniBossBehaviour`:** a per-enemy state machine with a fixed cycle: slam, charge, meteors, each with a warning and a recovery in which the boss stands still, 2.5 s apart. Attacks start only on screen. The slam and the meteors are hazards owned by the boss (Section 9.4); every third meteor aims at the player's current position and the others lie on a golden-angle spiral around it; the charge reuses the warning line with a wider lane from the prefab and ends by distance.
   - **Boss health bar:** `BossHealthBar` is a child of the mini-boss variant, so ordinary enemies carry nothing. It undoes the boss's scale and redraws only when the health changes.
 
 ### 7.5 Spawning and encounters
@@ -421,7 +421,8 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - **Phase 4c-1 (implemented):**
   - `SpawnSettings.Bosses` lists boss arrivals (time, enemy); Stage01 has the mini-boss at 5:00 and 10:00. Each fires exactly once, one per tick, also after a time skip.
   - `SpawnDirector.SpawnBoss` spawns a boss off screen with the minute's multipliers and registers it with `SpawnDirector.Bosses` (`BossTracker`: the living bosses, and spawned and defeated counts per role). The developer tools use the same path.
-  - Bosses ignore the cap, are never culled and do not count toward the refill target. One that is off screen and farther than `RelocationDistance` (22) is moved to a new off-screen point near the player.
+  - Bosses ignore the cap, are never culled and do not count toward the refill target. One that is off screen and farther than `RelocationDistance` (22) is moved to a new off-screen point near the player, within 40° of the direction the player is running in (any direction when they stand still).
+  - A spawn entry may have a `MaxShare`: the refill skips it while that share of the living target is already of its type. Stage01 limits ranged enemies to 0.2. Without it they outlived everything else and filled the screen (23–29 ranged against 1–8 Chasers in a play-mode measurement; 6–13 with it).
   - A boss kill starts a breather. Stage01 no longer has clock breathers at 5:00 and 10:00.
 - **[Open]** Spawn rates, the enemy population cap, boss stats, and the despawn and relocation distances (set during balancing).
 
@@ -628,9 +629,9 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 `EnemyHazardSystem` owns pooled hazards that lie on the ground, detached from whoever started them. It is ticked with the enemy shots, before the death check, and allocates nothing once warm.
 
 - **Strike:** a circle with a delay. At the end of the delay it hits the player once if their centre is within the radius plus their own radius.
-- **Wave:** shows its reach during a preview, then a ring expands from its centre. It hits once when its band (half the thickness plus the player's radius) passes the player. The test sweeps the band from its previous to its current radius, so a long frame cannot carry it past the player.
+- **Meteor:** a strike with a rock that falls onto the marker while it counts down; the hit rule is the same.
 - **Owner:** optional. A hazard whose owner died, despawned or was reused (spawn serial) disappears without hitting. A hazard without an owner lives on, for example an exploder's blast.
-- The outline is a world-space `LineRenderer`, so the wave's drawn band has exactly the thickness it hits with.
+- The outline is a world-space `LineRenderer`, so its width does not depend on the radius.
 
 ## 10. Local persistence
 
@@ -887,13 +888,14 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Hiding the warning every frame | Enemy variety 4b (review, deferred minor) | Performance profiling with large crowds | `HideTelegraph` sets `SpriteRenderer.enabled` every frame for each stunned or dead enemy; guard it with `IsTelegraphing` |
 | Enemy variety test and comment gaps | Enemy variety 4b (review, deferred minor) | Next edit of the enemy tests or `RunSession` | No test that the warning hides on death (the code does); ranged and charger asset values are not pinned like Runner and Heavy; `RunSession.Tick`'s `visibleWorldArea` comment still says "for pickup merging"; a whitespace-only line before the new `RunSessionTests` test |
 | Edge reach and Expanse | Mini-boss 4c-1 (ruling) | Balancing | The 0.4 shortening keeps today's reach against Chasers exactly, but only without Expanse: at Expanse level 5 (×1.4) the basic attack reaches 2.64 from a Chaser's centre instead of 2.8, because the multiplier scales the skill, not the enemy's body |
-| Mini-boss health | Mini-boss 4c-1 (ruling, measured) | Balancing, and again when escorts arrive (4c-2) | Base 1200 instead of the design's 2000. A play-mode bot that stands still facing the boss, in the full crowd with sensible upgrades, needed 74–116 s with 2000; with 1200 it needs 50–83 s at 5:00 and 49–74 s at 10:00 |
-| Boss attacks ignore the distance | Mini-boss 4c-1 (ruling) | User's device test | The cycle starts whenever the boss is on screen, so a slam far from the player hits nothing and reads as a free opening; add a trigger distance per attack if it looks silly |
+| Mini-boss health | Mini-boss 4c-1 (ruling, measured) | Balancing, and again when escorts arrive (4c-2) | Base 1200 instead of the design's 2000. A play-mode bot that stands still facing the boss, in the full crowd with sensible upgrades, needed 74–116 s with 2000; with 1200 it needs 50–83 s at 5:00 and 49–74 s at 10:00. The user's own fight took about 50 s and felt right |
+| Boss reward feels small | User's test of 4c-1 | Balancing (phase 7) | 30 XP, 10 Gold and a health pickup do not feel like enough; the user suggests a whole level |
+| Stage boss attacks | Mini-boss 4c-1 (user feedback) | Stage boss design (4c-2) | The falling meteors planned for the stage boss went to the mini-boss. The user's other idea, shots in every direction, is free for the stage boss |
+| Meteors while running | Mini-boss 4c-1 (ruling) | User's device test | The scattered markers follow the player's position of the moment, so a runner sees new ones appear ahead; each still gives 1 s of warning |
 | Charge lane length | Mini-boss 4c-1 (ruling) | Next edit of `MiniBossBehaviour` | The lane is drawn 8 units plus the boss's radius, so it covers the whole body at the end of the dash |
-| Boss bar and hazard looks | Mini-boss 4c-1 (rulings) | User's device test, or the art pass | The bar's fill is amber, because red looked like the player's own bar when they overlap; a strike's disc grows from its centre to show the countdown |
+| Boss bar and hazard looks | Mini-boss 4c-1 (rulings) | Art pass | The bar's fill is amber, because red looked like the player's own bar when they overlap; a strike's disc grows from its centre to show the countdown; meteors are a plain falling disc. The user found all of them readable on the device |
 | `BossTracker` owned by `SpawnDirector` | Mini-boss 4c-1 (ruling) | Victory condition (4c-2) | The director spawns, relocates and counts bosses, so it owns the tracker; the arrows and the victory check read `run.Spawner.Bosses` |
 | Charge can slide off its lane | Mini-boss 4c-1 (review, deferred minor) | User's device test | An off-centre hit on an obstacle pushes the boss sideways around it, up to about 2.5 units, so it can touch the player outside the drawn lane; end the dash when the obstacle moves it off its line if this feels unfair |
-| Wave preview drawn at the band's centre | Mini-boss 4c-1 (review, deferred minor) | Next edit of `EnemyHazard` | The preview line is at 7.0 but the band's outer edge ends at 7.25; draw the preview at the outer edge |
 | Moving arrows may re-batch the HUD | Mini-boss 4c-1 (review, deferred minor) | Device profiling | The arrows share the HUD canvas, so a moving one can rebuild its batches every frame while a boss is off screen; give them a nested `Canvas` if it costs |
 | Cleared bosses never count as defeated | Mini-boss 4c-1 (review) | Victory condition (4c-2) | The developer Clear leaves a boss counted as spawned but not defeated, so victory must not compare the two counts; use "every scheduled boss arrived and none is living" |
 | Mini-boss test and comment gaps | Mini-boss 4c-1 (review, deferred minor) | Next edit of `ArcRules` tests or `MeleeArcBehaviour` | The edge tests cover only a 60° half-angle (checked beyond that in review, no mismatch); the `MeleeArcBehaviour` summary still says the enemy's centre must be inside the arc |

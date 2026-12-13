@@ -13,23 +13,25 @@ namespace Game.Runtime
         ChargeWindUp,
         ChargeDash,
         ChargeRecover,
-        WaveWindUp,
-        WaveRecover,
+        MeteorCast,
+        MeteorRecover,
     }
 
     /// <summary>
     /// The mini-boss (TECHNICAL_DESIGN.md, Section 7.4): a slow brute that chases and repeats three telegraphed attacks in
-    /// a fixed, learnable order: a slam around itself, a charge along a locked lane, and an expanding wave.
+    /// a fixed, learnable order: a slam around itself, a charge along a locked lane, and a rain of meteors around the player.
     /// </summary>
     /// <remarks>
     /// An attack starts only on screen and is always followed by a recovery in which the boss stands still and can be hit.
-    /// Every attack can be escaped on foot: the player has no dash. The slam and the wave are ground hazards owned by the
+    /// Every attack can be escaped on foot: the player has no dash. The slam and the meteors are ground hazards owned by the
     /// boss, so they vanish with it. Bosses are immune to stuns, so nothing pauses the phases.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Enemy Behaviours/Mini-Boss", fileName = "MiniBossBehaviour")]
     public sealed class MiniBossBehaviour : EnemyTickBehaviour
     {
         private const int k_AttackCount = 3;
+        private const int k_AimedEvery = 3;
+        private const float k_GoldenAngleRadians = 2.3999632f;
 
         [SerializeField, Min(0f), Tooltip("Chasing stops this close to the player. Must be below the contact range.")]
         private float m_StoppingDistance = 1.2f;
@@ -38,7 +40,7 @@ namespace Game.Runtime
         private float m_AttackGapSeconds = 2.5f;
 
         [Header("Slam")]
-        [SerializeField, Min(0.1f)] private float m_SlamRadius = 3f;
+        [SerializeField, Min(0.1f)] private float m_SlamRadius = 4f;
         [SerializeField, Min(0f)] private float m_SlamDelaySeconds = 1f;
         [SerializeField, Min(0f), Tooltip("Before the enemy's damage multiplier.")] private float m_SlamDamage = 15f;
         [SerializeField, Min(0f)] private float m_SlamRecoverSeconds = 1.2f;
@@ -49,13 +51,14 @@ namespace Game.Runtime
         [SerializeField, Min(0.1f)] private float m_ChargeSpeed = 14f;
         [SerializeField, Min(0f)] private float m_ChargeRecoverSeconds = 1f;
 
-        [Header("Wave")]
-        [SerializeField, Min(0f), Tooltip("The wave's reach is shown for this long before it starts.")] private float m_WavePreviewSeconds = 0.8f;
-        [SerializeField, Min(0.1f)] private float m_WaveRadius = 7f;
-        [SerializeField, Min(0.1f), Tooltip("Keep below the player's speed, so the wave can be outrun.")] private float m_WaveSpeed = 3.5f;
-        [SerializeField, Min(0.05f)] private float m_WaveThickness = 0.5f;
-        [SerializeField, Min(0f), Tooltip("Before the enemy's damage multiplier.")] private float m_WaveDamage = 8f;
-        [SerializeField, Min(0f)] private float m_WaveRecoverSeconds = 0.6f;
+        [Header("Meteors")]
+        [SerializeField, Min(1)] private int m_MeteorCount = 12;
+        [SerializeField, Min(0f), Tooltip("Seconds between two markers.")] private float m_MeteorIntervalSeconds = 0.12f;
+        [SerializeField, Min(0f), Tooltip("Seconds from a marker to its impact.")] private float m_MeteorDelaySeconds = 1f;
+        [SerializeField, Min(0.1f)] private float m_MeteorRadius = 1.1f;
+        [SerializeField, Min(0f), Tooltip("How far around the player they spread.")] private float m_MeteorSpread = 6f;
+        [SerializeField, Min(0f), Tooltip("Before the enemy's damage multiplier.")] private float m_MeteorDamage = 10f;
+        [SerializeField, Min(0f)] private float m_MeteorRecoverSeconds = 0.8f;
 
         public float StoppingDistance => m_StoppingDistance;
 
@@ -70,6 +73,8 @@ namespace Game.Runtime
             [SerializeField] internal int AttackCount;
             [SerializeField] internal Vector2 Direction;
             [SerializeField] internal float DashRemaining;
+            [SerializeField] internal int MeteorsDropped;
+            [SerializeField] internal float NextMeteorTime;
         }
 
         public MiniBossPhase Phase(Enemy enemy) => enemy.BehaviourState is State state ? state.Phase : MiniBossPhase.Approach;
@@ -120,9 +125,11 @@ namespace Game.Runtime
                         Enter(boss, MiniBossPhase.ChargeRecover, now + m_ChargeRecoverSeconds);
                     return;
 
-                case MiniBossPhase.WaveWindUp:
-                    if (now >= boss.PhaseEnd)
-                        Enter(boss, MiniBossPhase.WaveRecover, now + m_WaveRecoverSeconds);
+                case MiniBossPhase.MeteorCast:
+                    while (boss.MeteorsDropped < m_MeteorCount && now >= boss.NextMeteorTime)
+                        DropMeteor(enemy, boss, context);
+                    if (boss.MeteorsDropped >= m_MeteorCount)
+                        Enter(boss, MiniBossPhase.MeteorRecover, now + m_MeteorRecoverSeconds);
                     return;
 
                 default: // the recoveries
@@ -156,11 +163,30 @@ namespace Game.Runtime
                     return;
 
                 default:
-                    context.Hazards?.Wave(position, m_WaveRadius, m_WaveSpeed, m_WaveThickness, m_WaveDamage * enemy.DamageMultiplier,
-                        m_WavePreviewSeconds, enemy);
-                    Enter(boss, MiniBossPhase.WaveWindUp, now + m_WavePreviewSeconds);
+                    boss.Phase = MiniBossPhase.MeteorCast;
+                    boss.MeteorsDropped = 0;
+                    boss.NextMeteorTime = now;
+                    DropMeteor(enemy, boss, context);
                     return;
             }
+        }
+
+        // Every third meteor falls on the player, so standing still is punished; the others spread evenly around them on a
+        // golden-angle spiral, which leaves room to walk between them. Each aims at the player's position of that moment.
+        private void DropMeteor(Enemy enemy, State boss, in EnemyTickContext context)
+        {
+            int index = boss.MeteorsDropped++;
+            boss.NextMeteorTime += m_MeteorIntervalSeconds;
+            Vector2 centre = context.PlayerPosition;
+            if (index % k_AimedEvery != 0)
+            {
+                int slot = index * 5 % m_MeteorCount; // near and far in turn instead of inside out
+                float distance = m_MeteorSpread * Mathf.Sqrt((slot + 0.5f) / m_MeteorCount);
+                float angle = slot * k_GoldenAngleRadians + boss.AttackCount; // another layout each time
+                centre += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+            }
+
+            context.Hazards?.Meteor(centre, m_MeteorRadius, m_MeteorDelaySeconds, m_MeteorDamage * enemy.DamageMultiplier, enemy);
         }
 
         private void Chase(Enemy enemy, Vector2 player, float deltaTime)

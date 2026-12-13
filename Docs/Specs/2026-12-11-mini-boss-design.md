@@ -1,6 +1,6 @@
 # Mini-Boss and Boss Framework — Design (Phase 4c-1)
 
-**Status:** Approved (2026-12-11); implemented
+**Status:** Approved (2026-12-11); implemented. After the user's test (2026-12-13), falling meteors replaced the shockwave, the slam grew to radius 4, and a far boss returns ahead of a running player; the design documents hold the current values
 **Date:** 2026-12-11
 **Branch:** `feature/mini-boss`
 **Phase:** Phase 4. Slices:

@@ -174,7 +174,7 @@ Everything in this section is required for prototype completion unless an item i
 - Calculate enemy spawn positions relative to camera-visible bounds so enemies enter from outside the visible screen.
 - Use one bounded play area for the stage. Crossing it from edge to edge takes roughly 40–120 seconds at base movement speed. The player cannot leave it, and enemies spawn only inside it and never inside an obstacle.
 - Include small static obstacles that block movement. The player and enemies slide along them; enemies do not use pathfinding and may be held up by an obstacle until the player moves. Projectiles pass over obstacles. Stage design avoids long walls and enclosing shapes.
-- An ordinary enemy left off-screen and far from the player is removed silently (no rewards or death effect), and ordinary spawning refills the population. A mini-boss or stage boss left off-screen and far away is moved to an off-screen position near the player, keeping its health and state.
+- An ordinary enemy left off-screen and far from the player is removed silently (no rewards or death effect), and ordinary spawning refills the population. A mini-boss or stage boss left off-screen and far away is moved to an off-screen position near the player (ahead of them when they are running), keeping its health and state.
 - Off-screen bosses are shown by direction indicators at the screen edge.
 - Evaluate camera framing, spawn behaviour, and usable play area in each orientation.
 - **[Deferred]** Boss pathfinding; added only if obstacles trap a boss in practice.
@@ -364,9 +364,9 @@ Include exactly the following content targets for the prototype:
   - Bosses are immune to stuns (a stun would freeze the whole fight) and slowed only half as much. Their damage is taken normally.
   - Fights are tuned to 45–90 s with an average build.
 - **Mini-boss** (decided 2026-12-11 in phase 4c-1; every value [Open]): a big, slow brute that repeats three attacks in a fixed, learnable order, 2.5 s apart:
-  1. **Slam:** a circle around itself fills up for 1 s, then hits the player if they are still inside (radius 3, 15 damage).
+  1. **Slam:** a circle around itself fills up for 1 s, then hits the player if they are still inside (radius 4, 15 damage).
   2. **Charge:** a lane as wide as the boss is shown for 0.9 s, then the boss dashes 8 units along it.
-  3. **Wave:** the reach is shown for 0.8 s, then a ring expands to 7 units, slower than the player walks (8 damage). Outrunning it or walking through it are both fair choices.
+  3. **Meteors:** 12 rocks fall one after another within about 1.5 s, each marked on the ground for 1 s (radius 1.1, 10 damage). Every third one is aimed at the player, the others spread around them with room to walk between. This replaced an expanding ring after the user's test (2026-12-13).
   - Health 1200, speed 1.8, contact damage 8, before the minute's multipliers. The second appearance is stronger only through those multipliers.
   - Rewards: a guaranteed health pickup, 30 XP and 10 Gold.
   - When a boss dies, its pending attacks vanish with it.
@@ -384,7 +384,7 @@ Do not permanently bind behaviour to lore factions or creature identities. A bir
   - **Swarms:** a ring around the player at 2:00, 6:00 and 11:00 (sizes in the swarm assignment below), and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
   - **Breathers:** the target is halved for 12 s after each swarm and after each boss kill. The boss is the peak of the tension, so the rest comes after it, not when it arrives (decided 2026-12-11).
   - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%.
-  - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 2), chargers from 3:00 (weight 1.5) and heavies from 5:00 (weight 1). Runners appear only in stampedes.
+  - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5) and heavies from 5:00 (weight 1). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
   - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c-2).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.

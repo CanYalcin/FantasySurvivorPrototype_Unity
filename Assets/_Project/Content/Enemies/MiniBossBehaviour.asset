@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MiniBossBehaviour
   m_StoppingDistance: 1.2
   m_AttackGapSeconds: 2.5
-  m_SlamRadius: 3
+  m_SlamRadius: 4
   m_SlamDelaySeconds: 1
   m_SlamDamage: 15
   m_SlamRecoverSeconds: 1.2
@@ -22,9 +22,10 @@ MonoBehaviour:
   m_ChargeDistance: 8
   m_ChargeSpeed: 14
   m_ChargeRecoverSeconds: 1
-  m_WavePreviewSeconds: 0.8
-  m_WaveRadius: 7
-  m_WaveSpeed: 3.5
-  m_WaveThickness: 0.5
-  m_WaveDamage: 8
-  m_WaveRecoverSeconds: 0.6
+  m_MeteorCount: 12
+  m_MeteorIntervalSeconds: 0.12
+  m_MeteorDelaySeconds: 1
+  m_MeteorRadius: 1.1
+  m_MeteorSpread: 6
+  m_MeteorDamage: 10
+  m_MeteorRecoverSeconds: 0.8

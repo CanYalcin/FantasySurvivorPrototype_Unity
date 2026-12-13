@@ -8,7 +8,7 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Game.Tests
 {
-    /// <summary>Ground hazards: telegraphed strikes and expanding waves (TECHNICAL_DESIGN.md, Section 9.4; phase 4c-1 design, Section 7.5).</summary>
+    /// <summary>Ground hazards: telegraphed strikes and falling meteors (TECHNICAL_DESIGN.md, Section 9.4; phase 4c-1 design, Section 7.5).</summary>
     public sealed class EnemyHazardSystemTests
     {
         private const float k_PlayerRadius = 0.5f;
@@ -82,52 +82,18 @@ namespace Game.Tests
         }
 
         [Test]
-        public void WaveHitsOnceWhenTheBandPasses()
+        public void MeteorLandsLikeAStrike()
         {
-            m_Hazards.Wave(Vector2.zero, 7f, 3.5f, 0.5f, 8f, 0.8f);
-            var still = new Vector2(4f, 0f);
+            m_Hazards.Meteor(Vector2.zero, 1.1f, 1f, 10f);
+            EnemyHazard meteor = m_Hazards.Meteor(new Vector2(5f, 0f), 1.1f, 1f, 10f);
+            Assert.That(meteor.Kind, Is.EqualTo(EnemyHazardKind.Meteor));
+            var underTheFirst = new Vector2(1.5f, 0f); // within 1.1 + 0.5
 
-            Tick(still, 1.6f); // band edge at 2.8 + 0.25 + 0.5
+            Tick(underTheFirst, 0.95f);
             Assert.That(m_Player.Current, Is.EqualTo(100f));
-            Tick(still, 0.4f);
-            Assert.That(m_Player.Current, Is.EqualTo(92f).Within(1e-4f));
-            Tick(still, 2f);
-            Assert.That(m_Player.Current, Is.EqualTo(92f).Within(1e-4f));
+            Tick(underTheFirst, 1f);
+            Assert.That(m_Player.Current, Is.EqualTo(90f).Within(1e-4f));
             Assert.That(m_Hazards.ActiveCount, Is.Zero);
-        }
-
-        [Test]
-        public void WaveDoesNotTunnel()
-        {
-            m_Hazards.Wave(Vector2.zero, 7f, 3.5f, 0.5f, 8f, 0f);
-
-            Tick(new Vector2(4f, 0f), 2f, deltaTime: 1f); // the band jumps from 0 to 3.5 to 7
-            Assert.That(m_Player.Current, Is.EqualTo(92f).Within(1e-4f));
-        }
-
-        [Test]
-        public void PlayerOutrunningTheWaveIsNotHit()
-        {
-            m_Hazards.Wave(Vector2.zero, 7f, 3.5f, 0.5f, 8f, 0f);
-
-            float distance = 1f;
-            for (int i = 0; i < 60; i++)
-            {
-                distance += 5f * 0.05f;
-                Tick(new Vector2(distance, 0f), 0.05f);
-            }
-
-            Assert.That(m_Player.Current, Is.EqualTo(100f));
-            Assert.That(m_Hazards.ActiveCount, Is.Zero);
-        }
-
-        [Test]
-        public void NothingHitsDuringThePreview()
-        {
-            m_Hazards.Wave(Vector2.zero, 7f, 3.5f, 0.5f, 8f, 0.8f);
-
-            Tick(Vector2.zero, 0.75f);
-            Assert.That(m_Player.Current, Is.EqualTo(100f));
         }
 
         [Test]
@@ -135,7 +101,7 @@ namespace Game.Tests
         {
             Enemy owner = m_Enemies.Spawn(m_Definition, Vector2.zero);
             m_Hazards.Strike(Vector2.zero, 3f, 1f, 15f, owner);
-            m_Hazards.Wave(Vector2.zero, 7f, 3.5f, 0.5f, 8f, 0.8f, owner);
+            m_Hazards.Meteor(Vector2.zero, 1.1f, 1f, 10f, owner);
 
             Tick(Vector2.zero, 0.5f);
             m_Enemies.ApplyDamage(owner, 1000f, 0f);
@@ -176,7 +142,7 @@ namespace Game.Tests
         {
             var far = new Vector2(50f, 0f);
             m_Hazards.Strike(Vector2.zero, 3f, 10f, 15f);
-            m_Hazards.Wave(Vector2.zero, 7f, 0.1f, 0.5f, 8f, 0.1f);
+            m_Hazards.Meteor(Vector2.zero, 1.1f, 10f, 10f);
             Tick(far, 0.5f);
 
             Assert.That(() => m_Hazards.Tick(far, k_PlayerRadius, m_Player, 0.05f), Is.Not.AllocatingGCMemory());

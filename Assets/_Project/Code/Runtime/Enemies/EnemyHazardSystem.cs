@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Owns the ground hazards that enemies start: telegraphed circle strikes and expanding waves (TECHNICAL_DESIGN.md,
+    /// Owns the ground hazards that enemies start: telegraphed circle strikes and falling meteors (TECHNICAL_DESIGN.md,
     /// Sections 6 and 9.4). Ticked by <see cref="RunSession"/> with the enemy shots, so a hazard that kills ends the frame
     /// like contact damage does.
     /// </summary>
@@ -43,16 +43,10 @@ namespace Game.Runtime
             return Launch(EnemyHazardKind.Strike, centre, radius, delay, damage, owner);
         }
 
-        /// <summary>
-        /// Shows the reach at <paramref name="maxRadius"/> for <paramref name="preview"/> seconds, then sends out a ring
-        /// that hits the player once when its band passes them.
-        /// </summary>
-        public EnemyHazard Wave(Vector2 centre, float maxRadius, float speed, float thickness, float damage, float preview, Enemy owner = null)
+        /// <summary>A strike whose marker is hit by a rock falling from the sky.</summary>
+        public EnemyHazard Meteor(Vector2 centre, float radius, float delay, float damage, Enemy owner = null)
         {
-            EnemyHazard hazard = Launch(EnemyHazardKind.Wave, centre, maxRadius, preview, damage, owner);
-            hazard.Speed = speed;
-            hazard.Thickness = thickness;
-            return hazard;
+            return Launch(EnemyHazardKind.Meteor, centre, radius, delay, damage, owner);
         }
 
         public void DespawnAll()
@@ -67,10 +61,7 @@ namespace Game.Runtime
             {
                 EnemyHazard hazard = m_Active[i];
                 hazard.Elapsed += deltaTime;
-                bool done = IsOwnerGone(hazard) || (hazard.Kind == EnemyHazardKind.Strike
-                    ? TickStrike(hazard, player, playerRadius, health)
-                    : TickWave(hazard, player, playerRadius, health));
-                if (done)
+                if (IsOwnerGone(hazard) || TickStrike(hazard, player, playerRadius, health))
                     Release(i);
             }
         }
@@ -99,30 +90,6 @@ namespace Game.Runtime
             }
 
             return hazard.Elapsed >= hazard.Delay + k_FlashSeconds;
-        }
-
-        private static bool TickWave(EnemyHazard hazard, Vector2 player, float playerRadius, PlayerHealth health)
-        {
-            if (hazard.Elapsed < hazard.Delay)
-                return false;
-
-            float previous = hazard.WaveRadius;
-            hazard.WaveRadius = Mathf.Min((hazard.Elapsed - hazard.Delay) * hazard.Speed, hazard.Radius);
-            hazard.ShowWave();
-
-            if (!hazard.HasLanded)
-            {
-                // The band swept since the last tick, so a long frame cannot carry it past the player.
-                float reach = hazard.Thickness * 0.5f + playerRadius;
-                float distance = (player - hazard.Centre).magnitude;
-                if (distance >= previous - reach && distance <= hazard.WaveRadius + reach)
-                {
-                    hazard.HasLanded = true;
-                    health.TakeDamage(hazard.Damage);
-                }
-            }
-
-            return hazard.WaveRadius >= hazard.Radius;
         }
 
         private EnemyHazard Launch(EnemyHazardKind kind, Vector2 centre, float radius, float delay, float damage, Enemy owner)

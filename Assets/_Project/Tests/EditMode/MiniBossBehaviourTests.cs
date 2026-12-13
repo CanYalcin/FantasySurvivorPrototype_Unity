@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Game.Tests
 {
-    /// <summary>The mini-boss: its slam, charge and wave cycle (TECHNICAL_DESIGN.md, Section 7.4; phase 4c-1 design, Section 7.7).</summary>
+    /// <summary>The mini-boss: its slam, charge and meteor cycle (TECHNICAL_DESIGN.md, Section 7.4; phase 4c-1 design, Section 7.7).</summary>
     public sealed class MiniBossBehaviourTests
     {
         private const float k_Step = 0.05f;
@@ -15,7 +15,7 @@ namespace Game.Tests
         private const float k_InSlamWindUp = 2.7f;
         private const float k_InChargeWindUp = 7.4f;
         private const float k_AfterDash = 8.9f;
-        private const float k_InWaveWindUp = 12.4f;
+        private const float k_InMeteorCast = 12.4f;
 
         private GameObject m_Root;
         private EnemySystem m_Enemies;
@@ -72,7 +72,7 @@ namespace Game.Tests
         }
 
         [Test]
-        public void CyclesSlamChargeWaveInOrder()
+        public void CyclesSlamChargeMeteorsInOrder()
         {
             Enemy boss = Spawn();
             var expected = new (float time, MiniBossPhase phase)[]
@@ -81,8 +81,9 @@ namespace Game.Tests
                 (3.7f, MiniBossPhase.SlamRecover), (4.6f, MiniBossPhase.SlamRecover), (4.9f, MiniBossPhase.Approach),
                 (7.1f, MiniBossPhase.Approach), (k_InChargeWindUp, MiniBossPhase.ChargeWindUp), (8f, MiniBossPhase.ChargeWindUp),
                 (8.3f, MiniBossPhase.ChargeDash), (k_AfterDash, MiniBossPhase.ChargeRecover), (9.5f, MiniBossPhase.ChargeRecover),
-                (9.9f, MiniBossPhase.Approach), (12f, MiniBossPhase.Approach), (k_InWaveWindUp, MiniBossPhase.WaveWindUp),
-                (13.2f, MiniBossPhase.WaveRecover), (13.9f, MiniBossPhase.Approach), (16.4f, MiniBossPhase.SlamWindUp),
+                (9.9f, MiniBossPhase.Approach), (12f, MiniBossPhase.Approach), (k_InMeteorCast, MiniBossPhase.MeteorCast),
+                (13.3f, MiniBossPhase.MeteorCast), (13.7f, MiniBossPhase.MeteorRecover), (14.1f, MiniBossPhase.MeteorRecover),
+                (14.6f, MiniBossPhase.Approach), (17.1f, MiniBossPhase.SlamWindUp),
             };
 
             foreach ((float time, MiniBossPhase phase) in expected)
@@ -118,7 +119,7 @@ namespace Game.Tests
             EnemyHazard slam = m_Hazards.ActiveHazards[0];
             Assert.That(slam.Kind, Is.EqualTo(EnemyHazardKind.Strike));
             Assert.That(slam.Centre, Is.EqualTo(boss.Position));
-            Assert.That(slam.Radius, Is.EqualTo(3f));
+            Assert.That(slam.Radius, Is.EqualTo(4f));
             Assert.That(slam.Damage, Is.EqualTo(18f).Within(1e-4f)); // 15 × the minute's 1.2
         }
 
@@ -138,25 +139,65 @@ namespace Game.Tests
         }
 
         [Test]
-        public void WaveStartsARingFromItsCentre()
+        public void MeteorsFallOneByOneAroundAndOnThePlayer()
         {
-            Enemy boss = Spawn();
+            Spawn();
             TickUntil(12f);
             m_Hazards.DespawnAll(); // the slam, which this test never ticks away
-            TickUntil(k_InWaveWindUp);
+            TickUntil(12.4f);
+            Assert.That(m_Hazards.ActiveCount, Is.InRange(1, 4)); // spread over the cast, not all at once
 
-            Assert.That(m_Hazards.ActiveCount, Is.EqualTo(1));
-            EnemyHazard wave = m_Hazards.ActiveHazards[0];
-            Assert.That(wave.Kind, Is.EqualTo(EnemyHazardKind.Wave));
-            Assert.That(wave.Centre, Is.EqualTo(boss.Position));
-            Assert.That(wave.Radius, Is.EqualTo(7f));
-            Assert.That(wave.Damage, Is.EqualTo(9.6f).Within(1e-4f)); // 8 × 1.2
+            TickUntil(13.7f);
+            Assert.That(m_Hazards.ActiveCount, Is.EqualTo(12));
+            int onThePlayer = 0;
+            foreach (EnemyHazard meteor in m_Hazards.ActiveHazards)
+            {
+                Assert.That(meteor.Kind, Is.EqualTo(EnemyHazardKind.Meteor));
+                Assert.That(meteor.Radius, Is.EqualTo(1.1f));
+                Assert.That(meteor.Damage, Is.EqualTo(12f).Within(1e-4f)); // 10 × 1.2
+                Assert.That((meteor.Centre - m_PlayerPosition).magnitude, Is.LessThanOrEqualTo(6f));
+                if (meteor.Centre == m_PlayerPosition)
+                    onThePlayer++;
+            }
+
+            Assert.That(onThePlayer, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void ScatteredMeteorsLeaveRoomBetweenThem()
+        {
+            Spawn();
+            TickUntil(12f);
+            m_Hazards.DespawnAll();
+            TickUntil(13.7f);
+
+            var hazards = m_Hazards.ActiveHazards;
+            for (int i = 0; i < hazards.Count; i++)
+                for (int j = i + 1; j < hazards.Count; j++)
+                    if (hazards[i].Centre != m_PlayerPosition && hazards[j].Centre != m_PlayerPosition)
+                        Assert.That(Vector2.Distance(hazards[i].Centre, hazards[j].Centre), Is.GreaterThan(2.2f));
+        }
+
+        [Test]
+        public void MeteorsFollowARunningPlayer()
+        {
+            Spawn();
+            TickUntil(12f);
+            m_Hazards.DespawnAll();
+            TickUntil(12.9f);
+            m_PlayerPosition = new Vector2(0f, 4f);
+            TickUntil(13.7f);
+
+            bool aimedAtTheNewPosition = false;
+            foreach (EnemyHazard meteor in m_Hazards.ActiveHazards)
+                aimedAtTheNewPosition |= meteor.Centre == m_PlayerPosition;
+            Assert.That(aimedAtTheNewPosition, Is.True);
         }
 
         [TestCase(k_InSlamWindUp, 4.6f)]
         [TestCase(k_InChargeWindUp, 8f)]
         [TestCase(k_AfterDash, 9.5f)]
-        [TestCase(k_InWaveWindUp, 13.4f)]
+        [TestCase(k_InMeteorCast, 14.1f)]
         public void StandsStillDuringWindUpsAndRecoveries(float from, float to)
         {
             Enemy boss = Spawn();
