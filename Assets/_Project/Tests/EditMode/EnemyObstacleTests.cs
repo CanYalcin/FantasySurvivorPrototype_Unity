@@ -72,5 +72,23 @@ namespace Game.Tests
 
             Assert.That(chaser.Position.x, Is.LessThanOrEqualTo(4.6f + 1e-4f));
         }
+
+        [Test]
+        public void BossStaysInTheArenaAndAChaserMayLeave()
+        {
+            var world = new StageWorld(new Vector2(300f, 300f), new ObstacleData[0]);
+            world.RaiseArena(Vector2.zero, 5f);
+            Enemy chaser = m_System.Spawn(m_Definition, Vector2.zero);
+            EnemyDefinition bossDefinition = Object.Instantiate(m_Definition);
+            TestAttack.Set(bossDefinition, ("m_Role", (int)EnemyRole.StageBoss));
+            Enemy boss = m_System.Spawn(bossDefinition, Vector2.zero);
+
+            for (int frame = 0; frame < 300; frame++)
+                m_System.Tick(new EnemyTickContext(new Vector2(20f, 0f), m_System.ActiveEnemies, m_Player, frame * k_Frame, world), k_Frame);
+
+            Object.DestroyImmediate(bossDefinition);
+            Assert.That(boss.Position.magnitude, Is.LessThanOrEqualTo(4.6f + 1e-3f));
+            Assert.That(chaser.Position.x, Is.GreaterThan(6f));
+        }
     }
 }

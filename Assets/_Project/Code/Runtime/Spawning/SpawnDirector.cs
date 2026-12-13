@@ -87,7 +87,8 @@ namespace Game.Runtime
         /// <summary>Spawns and tracks a boss just off-screen, at the current minute's strength. The schedule and the developer tools use it.</summary>
         public Enemy SpawnBoss(EnemyDefinition definition, Rect view)
         {
-            Enemy boss = m_Enemies.Spawn(definition, m_World.FindSpawnPoint(view, k_SpawnMargin, definition.CollisionRadius, m_Random),
+            Enemy boss = m_Enemies.Spawn(definition,
+                m_World.FindSpawnPoint(view, k_SpawnMargin, definition.CollisionRadius, m_Random, confined: true),
                 HealthMultiplier, DamageMultiplier);
             if (boss != null)
                 Bosses.Track(boss);
@@ -121,7 +122,7 @@ namespace Game.Runtime
                     // Keeps its health and behaviour state; attacks start on screen, so one this far is not mid-attack.
                     // Ahead of a running player: behind them it would be outrun again without ever coming into view.
                     if (sqrDistance > relocationSqr)
-                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.Definition.CollisionRadius, m_Random, playerMove);
+                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.Definition.CollisionRadius, m_Random, playerMove, confined: true);
                 }
                 else if (sqrDistance > distanceSqr)
                 {

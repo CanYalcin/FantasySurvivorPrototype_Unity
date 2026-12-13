@@ -102,10 +102,10 @@ namespace Game.Runtime
             Vector2 playerPrevious = m_Movement.Position;
             m_Movement.Tick(deltaTime);
             if (World != null)
-                m_Movement.Position = World.Resolve(m_Movement.Position, m_Movement.CollisionRadius);
+                m_Movement.Position = World.Resolve(m_Movement.Position, m_Movement.CollisionRadius, confined: true);
             PlayerHealth.Tick(deltaTime);
             Vector2 playerPosition = m_Movement.Position;
-            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime, World, visibleWorldArea, Shots, Hazards),
+            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime, World, visibleWorldArea, Shots, Hazards, World?.Arena),
                 deltaTime);
             // Right after the enemies, so a shot or hazard that kills ends the frame like contact damage does.
             Shots?.Tick(playerPrevious, playerPosition, m_Movement.CollisionRadius, PlayerHealth, deltaTime);

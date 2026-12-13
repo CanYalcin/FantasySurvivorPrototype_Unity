@@ -58,6 +58,15 @@ namespace Game.Core
             return (from + along * t - point).sqrMagnitude;
         }
 
+        /// <summary>Keeps a circle fully inside a larger one.</summary>
+        public static Vector2 ClampToCircle(Vector2 position, float radius, in Circle bounds)
+        {
+            Vector2 offset = position - bounds.Centre;
+            float reach = Mathf.Max(0f, bounds.Radius - radius);
+            float sqrDistance = offset.sqrMagnitude;
+            return sqrDistance <= reach * reach ? position : bounds.Centre + offset * (reach / Mathf.Sqrt(sqrDistance));
+        }
+
         /// <summary>Keeps a circle fully inside a play area of <paramref name="areaSize"/> centred on the origin.</summary>
         public static Vector2 ClampToArea(Vector2 position, float radius, Vector2 areaSize)
         {

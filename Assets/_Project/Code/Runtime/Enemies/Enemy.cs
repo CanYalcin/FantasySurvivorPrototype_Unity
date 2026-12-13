@@ -271,7 +271,7 @@ namespace Game.Runtime
 
             // After movement and before the contact check, so contact uses the resolved position (Section 7.10).
             if (context.World != null)
-                Position = context.World.Resolve(m_Position, m_Definition.CollisionRadius);
+                Position = context.World.Resolve(m_Position, m_Definition.CollisionRadius, confined: m_Definition.Role != EnemyRole.Ordinary);
 
             // An enemy its behaviour removed this tick (for example an exploder) deals no contact damage as well.
             if (!IsDespawnPending && !IsHidden)

@@ -156,5 +156,76 @@ namespace Game.Tests
                 Assert.That(view.Contains(point), Is.False, point.ToString());
             }
         }
+
+        [Test]
+        public void ArenaConfinesOnlyConfinedCircles()
+        {
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            Circle arena = world.RaiseArena(new Vector2(10f, 0f), 20f);
+            Assert.That(arena.Centre, Is.EqualTo(new Vector2(10f, 0f)));
+            var outside = new Vector2(50f, 0f);
+
+            Assert.That(world.Resolve(outside, 0.5f), Is.EqualTo(outside));
+            Assert.That(Vector2.Distance(world.Resolve(outside, 0.5f, confined: true), new Vector2(29.5f, 0f)), Is.LessThan(1e-3f));
+            Assert.That(world.Resolve(new Vector2(5f, 5f), 0.5f, confined: true), Is.EqualTo(new Vector2(5f, 5f)));
+        }
+
+        [TestCase(149f, 149f)]
+        [TestCase(-149f, 20f)]
+        [TestCase(0f, -149f)]
+        public void ArenaFitsInsideTheAreaCorner(float x, float y)
+        {
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            Circle arena = world.RaiseArena(new Vector2(x, y), 20f);
+
+            Assert.That(Mathf.Abs(arena.Centre.x), Is.LessThanOrEqualTo(130f));
+            Assert.That(Mathf.Abs(arena.Centre.y), Is.LessThanOrEqualTo(130f));
+            // A player in a very corner is outside the circle that fits and is moved onto its edge by the next step.
+            Vector2 player = world.Resolve(new Vector2(x, y), 0.5f, confined: true);
+            Assert.That(Vector2.Distance(player, arena.Centre), Is.LessThanOrEqualTo(19.5f + 1e-3f));
+        }
+
+        [Test]
+        public void ObstaclesInTheArenaAreGoneAndOthersRemain()
+        {
+            var world = new StageWorld(s_Area, new[] { Obstacle(0f, 0f, 1f), Obstacle(20.5f, 0f, 1f), Obstacle(40f, 0f, 1f) });
+            world.RaiseArena(Vector2.zero, 20f);
+
+            Assert.That(world.Resolve(new Vector2(0.5f, 0f), 0.5f), Is.EqualTo(new Vector2(0.5f, 0f)));
+            Assert.That(world.IsValidSpawn(new Vector2(20.5f, 0f), 0.5f), Is.True); // it touched the ring
+            Assert.That(world.IsValidSpawn(new Vector2(40f, 0f), 0.5f), Is.False);
+            world.LowerArena();
+            Assert.That(world.IsValidSpawn(Vector2.zero, 0.5f), Is.True); // burnt for good
+        }
+
+        [Test]
+        public void LoweringFreesTheMovementAndRaisesTheEvent()
+        {
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            int changes = 0;
+            world.ArenaChanged += () => changes++;
+            world.RaiseArena(Vector2.zero, 20f);
+            world.LowerArena();
+
+            Assert.That(world.Arena, Is.Null);
+            Assert.That(world.Resolve(new Vector2(50f, 0f), 0.5f, confined: true), Is.EqualTo(new Vector2(50f, 0f)));
+            Assert.That(changes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ConfinedSpawnPointIsInTheArenaAndOffScreen()
+        {
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            world.RaiseArena(Vector2.zero, 20f);
+            var random = new System.Random(3);
+            for (int i = 0; i < 100; i++)
+            {
+                // A player near the ring, running straight at it.
+                var view = new Rect(17f - 10f, -5f, 20f, 10f);
+                Vector2 point = world.FindSpawnPoint(view, 1f, 1.3f, random, Vector2.right, confined: true);
+                Assert.That(point.magnitude, Is.LessThanOrEqualTo(18.7f + 1e-3f));
+                Assert.That(view.Contains(point), Is.False);
+            }
+        }
     }
 }

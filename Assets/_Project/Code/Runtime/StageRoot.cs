@@ -109,6 +109,9 @@ namespace Game.Runtime
         [SerializeField]
         private PlayAreaBorderView m_PlayAreaBorderView;
 
+        [SerializeField]
+        private ArenaRingView m_ArenaRingView;
+
         [Header("Pause and timer")]
         [SerializeField]
         private RunTimer m_RunTimer;
@@ -160,7 +163,7 @@ namespace Game.Runtime
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
-                m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null ||
+                m_ObstacleView == null || m_PlayAreaBorderView == null || m_ArenaRingView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
                 m_EnemyShotPrefab == null || m_FlameWavePrefab == null || m_EnemyShotContainer == null ||
                 m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
@@ -193,6 +196,7 @@ namespace Game.Runtime
 
             m_ObstacleView.Initialize(m_Stage.Obstacles);
             m_PlayAreaBorderView.Initialize(m_Stage.PlayAreaSize);
+            m_ArenaRingView.Initialize(world, m_ObstacleView);
 
             m_PlayerHitFeedback.Initialize(m_PlayerHealth);
             m_HealthBar.Initialize(m_PlayerHealth);
