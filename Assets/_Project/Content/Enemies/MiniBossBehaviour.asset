@@ -9,23 +9,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: faf6fda396d23774582df4151b7ee9b4, type: 3}
+  m_Script: {fileID: 11500000, guid: cacee7c37607e4b41a732c37cd50ae01, type: 3}
   m_Name: MiniBossBehaviour
-  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MiniBossBehaviour
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.BossBehaviour
   m_StoppingDistance: 1.2
-  m_AttackGapSeconds: 2.5
-  m_SlamRadius: 4
-  m_SlamDelaySeconds: 1.4
-  m_SlamDamage: 15
-  m_SlamRecoverSeconds: 1.2
-  m_ChargeWindUpSeconds: 0.9
-  m_ChargeDistance: 8
-  m_ChargeSpeed: 14
-  m_ChargeRecoverSeconds: 1
-  m_MeteorCount: 12
-  m_MeteorIntervalSeconds: 0.12
-  m_MeteorDelaySeconds: 1
-  m_MeteorRadius: 1.1
-  m_MeteorSpread: 6
-  m_MeteorDamage: 10
-  m_MeteorRecoverSeconds: 0.8
+  m_GapSeconds: 2.5
+  m_Attacks:
+  - {fileID: 11400000, guid: 48771a1fc735f4f4794075f314af692f, type: 2}
+  - {fileID: 11400000, guid: ca7b25ce448aa304d9df635e6e85157a, type: 2}
+  - {fileID: 11400000, guid: d584e6f37a5c31b43bfe2550381801a8, type: 2}
+  m_Order: 0
+  m_AttacksPerRest: 0
+  m_RestSeconds: 2
+  m_LowHealthFraction: 0
+  m_LowHealthGapSeconds: 1

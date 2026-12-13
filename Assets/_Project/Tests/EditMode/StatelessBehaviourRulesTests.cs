@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Game.Core;
+using Game.Runtime;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -26,6 +27,7 @@ namespace Game.Tests
 
         [TestCase(typeof(EnemyBehaviour))]
         [TestCase(typeof(SkillBehaviour))]
+        [TestCase(typeof(BossAttack))]
         public void AtLeastOneConcreteBehaviourExists(Type baseType)
         {
             // Guards the rule tests below against passing vacuously.
@@ -34,6 +36,7 @@ namespace Game.Tests
 
         [TestCase(typeof(EnemyBehaviour))]
         [TestCase(typeof(SkillBehaviour))]
+        [TestCase(typeof(BossAttack))]
         public void BehavioursDeclareOnlyPrivateSerializedConfiguration(Type baseType)
         {
             var violations = new List<string>();

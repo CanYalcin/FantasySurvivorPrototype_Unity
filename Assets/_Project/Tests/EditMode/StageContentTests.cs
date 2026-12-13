@@ -73,7 +73,10 @@ namespace Game.Tests
             Assert.That(boss.GoldChance, Is.EqualTo(1f));
             Assert.That(boss.GoldAmount, Is.EqualTo(10));
             Assert.That(boss.HealthDropChance, Is.EqualTo(1f));
-            Assert.That(boss.Behaviour, Is.InstanceOf<MiniBossBehaviour>());
+            var behaviour = (BossBehaviour)boss.Behaviour;
+            Assert.That(behaviour.Attacks.Select(a => a.name), Is.EqualTo(new[] { "Slam", "Charge", "Meteors" }));
+            Assert.That(behaviour.Order, Is.EqualTo(BossAttackOrder.Fixed));
+            Assert.That(behaviour.AttacksPerRest, Is.Zero);
             Assert.That(boss.Prefab, Is.Not.Null);
             Assert.That(PrefabUtility.GetPrefabAssetType(boss.Prefab), Is.EqualTo(PrefabAssetType.Variant));
             Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
