@@ -10,6 +10,7 @@ namespace Game.Core
     public sealed class StageWorld
     {
         private const int k_SpawnAttempts = 8;
+        private const float k_TowardsSpread = 40f * Mathf.Deg2Rad;
 
         private readonly ObstacleField m_Field;
         private readonly Vector2[] m_Candidates = new Vector2[k_SpawnAttempts];
@@ -38,9 +39,10 @@ namespace Game.Core
 
         /// <summary>
         /// A valid spawn point just outside <paramref name="view"/>: tries several random directions; if none is valid,
-        /// resolves the candidates into the area and prefers one that is still off-screen.
+        /// resolves the candidates into the area and prefers one that is still off-screen. With <paramref name="towards"/>,
+        /// the directions stay within <see cref="k_TowardsSpread"/> of it, unless the area ends on that side.
         /// </summary>
-        public Vector2 FindSpawnPoint(Rect view, float margin, float radius, System.Random random)
+        public Vector2 FindSpawnPoint(Rect view, float margin, float radius, System.Random random, Vector2 towards = default)
         {
             float expand = margin + radius;
             float halfWidth = view.width * 0.5f + expand;
@@ -51,7 +53,9 @@ namespace Game.Core
 
             for (int i = 0; i < k_SpawnAttempts; i++)
             {
-                float angle = (float)(random.NextDouble() * Mathf.PI * 2.0);
+                float angle = towards.sqrMagnitude > 1e-8f
+                    ? Mathf.Atan2(towards.y, towards.x) + ((float)random.NextDouble() * 2f - 1f) * k_TowardsSpread
+                    : (float)(random.NextDouble() * Mathf.PI * 2.0);
                 var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 float scaleX = Mathf.Abs(direction.x) > 1e-4f ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
                 float scaleY = Mathf.Abs(direction.y) > 1e-4f ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;

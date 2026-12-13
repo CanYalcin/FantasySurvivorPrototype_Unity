@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faf6fda396d23774582df4151b7ee9b4, type: 3}
+  m_Name: MiniBossBehaviour
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MiniBossBehaviour
+  m_StoppingDistance: 1.2
+  m_AttackGapSeconds: 2.5
+  m_SlamRadius: 4
+  m_SlamDelaySeconds: 1.4
+  m_SlamDamage: 15
+  m_SlamRecoverSeconds: 1.2
+  m_ChargeWindUpSeconds: 0.9
+  m_ChargeDistance: 8
+  m_ChargeSpeed: 14
+  m_ChargeRecoverSeconds: 1
+  m_MeteorCount: 12
+  m_MeteorIntervalSeconds: 0.12
+  m_MeteorDelaySeconds: 1
+  m_MeteorRadius: 1.1
+  m_MeteorSpread: 6
+  m_MeteorDamage: 10
+  m_MeteorRecoverSeconds: 0.8

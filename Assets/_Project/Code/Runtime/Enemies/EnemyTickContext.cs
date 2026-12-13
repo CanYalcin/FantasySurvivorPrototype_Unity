@@ -30,11 +30,16 @@ namespace Game.Runtime
         /// <summary>Where ranged enemies fire their shots; null when no enemy fires (tests).</summary>
         public readonly EnemyProjectileSystem Shots;
 
+        /// <summary>Where bosses start their ground hazards; null when no enemy does (tests).</summary>
+        public readonly EnemyHazardSystem Hazards;
+
         private const float k_OnScreenInset = 0.5f;
 
         public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies, PlayerHealth player, float runTime,
-            StageWorld world = null, Rect visibleArea = default, EnemyProjectileSystem shots = null)
+            StageWorld world = null, Rect visibleArea = default, EnemyProjectileSystem shots = null,
+            EnemyHazardSystem hazards = null)
         {
+            Hazards = hazards;
             VisibleArea = visibleArea;
             Shots = shots;
             World = world;

@@ -178,7 +178,7 @@ namespace Game.Tests
             Spawn(3f);
 
             Tick(0f);
-            Assert.That(Shot(0).ExplosionRadius, Is.EqualTo(1.2f).Within(1e-5f));
+            Assert.That(Shot(0).ExplosionRadius, Is.EqualTo(0.8f).Within(1e-5f));
             Assert.That(Shot(0).BurnChance, Is.EqualTo(0.45f).Within(1e-5f));
         }
 
@@ -278,7 +278,7 @@ namespace Game.Tests
             fireball.DescribeLevel(5, lines);
             Assert.That(lines.Count, Is.EqualTo(5));
             Assert.That(lines[3], Is.EqualTo(new StatLine("stat.burn", "45% (3/s, 3 s)")));
-            Assert.That(lines[4], Is.EqualTo(new StatLine("stat.explosion", "1.2")));
+            Assert.That(lines[4], Is.EqualTo(new StatLine("stat.explosion", "0.8")));
 
             icicle.DescribeLevel(3, lines);
             Assert.That(lines[3], Is.EqualTo(new StatLine("stat.slow", "40% (2 s)")));
@@ -300,7 +300,7 @@ namespace Game.Tests
 
             Tick(0f);
             Assert.That(Shot(0).Radius, Is.EqualTo(0.45f).Within(1e-5f));
-            Assert.That(Shot(0).ExplosionRadius, Is.EqualTo(1.8f).Within(1e-5f));
+            Assert.That(Shot(0).ExplosionRadius, Is.EqualTo(1.2f).Within(1e-5f));
             Assert.That(Shot(0).Size.x, Is.EqualTo(0.9f).Within(1e-5f));
             Assert.That(Shot(0).Range, Is.EqualTo(10f));
         }

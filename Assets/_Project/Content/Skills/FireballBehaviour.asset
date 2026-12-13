@@ -54,4 +54,4 @@ MonoBehaviour:
     BurnChance: 0.45
     BurnDps: 3
     BurnDuration: 3
-    ExplosionRadius: 1.2
+    ExplosionRadius: 0.8

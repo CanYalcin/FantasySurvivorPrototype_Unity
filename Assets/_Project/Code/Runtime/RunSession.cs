@@ -10,9 +10,9 @@ namespace Game.Runtime
     /// </summary>
     /// <remarks>
     /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses)
-    /// and then the enemies' shots (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
+    /// and then the enemies' shots and ground hazards (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
-    /// pickups and are removed; then the spawn director culls distant enemies, fires swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
+    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {
@@ -26,10 +26,13 @@ namespace Game.Runtime
         /// <param name="projectiles">The run's projectiles; null when no skill fires any (tests).</param>
         /// <param name="spawner">Runs the stage's spawn schedule; null when enemies are spawned by hand (tests).</param>
         /// <param name="shots">The enemies' shots; null when no enemy fires (tests).</param>
+        /// <param name="hazards">The enemies' ground hazards; null when no enemy starts any (tests).</param>
         public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
             PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null, ProjectileSystem projectiles = null,
-            SpawnDirector spawner = null, EnemyProjectileSystem shots = null)
+            SpawnDirector spawner = null, EnemyProjectileSystem shots = null,
+            EnemyHazardSystem hazards = null)
         {
+            Hazards = hazards;
             Shots = shots;
             Spawner = spawner;
             World = world;
@@ -51,6 +54,9 @@ namespace Game.Runtime
 
         /// <summary>The enemies' shots; null when no enemy fires (tests).</summary>
         public EnemyProjectileSystem Shots { get; }
+
+        /// <summary>The enemies' ground hazards; null when no enemy starts any.</summary>
+        public EnemyHazardSystem Hazards { get; }
 
         /// <summary>The stage's spawn schedule; null when enemies are spawned by hand (tests).</summary>
         public SpawnDirector Spawner { get; }
@@ -99,10 +105,11 @@ namespace Game.Runtime
                 m_Movement.Position = World.Resolve(m_Movement.Position, m_Movement.CollisionRadius);
             PlayerHealth.Tick(deltaTime);
             Vector2 playerPosition = m_Movement.Position;
-            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime, World, visibleWorldArea, Shots),
+            Enemies.Tick(new EnemyTickContext(playerPosition, Enemies.ActiveEnemies, PlayerHealth, RunTime, World, visibleWorldArea, Shots, Hazards),
                 deltaTime);
-            // Right after the enemies, so a shot that kills ends the frame like contact damage does.
+            // Right after the enemies, so a shot or hazard that kills ends the frame like contact damage does.
             Shots?.Tick(playerPrevious, playerPosition, m_Movement.CollisionRadius, PlayerHealth, deltaTime);
+            Hazards?.Tick(playerPosition, m_Movement.CollisionRadius, PlayerHealth, deltaTime);
 
             // A run end takes precedence over anything the rest of the frame would grant.
             if (PlayerHealth.IsDead)
@@ -150,6 +157,8 @@ namespace Game.Runtime
         {
             EnemyDefinition definition = enemy.Definition;
             Events.RaiseEnemyKilled(definition, enemy.Position);
+            if (definition.Role != EnemyRole.Ordinary)
+                Spawner?.OnBossKilled(enemy, RunTime);
             Pickups.Spawn(definition.XpReward, enemy.Position);
             if (definition.GoldAmount > 0 && m_Random.NextDouble() < definition.GoldChance)
                 Progress.AddRunGold(definition.GoldAmount);

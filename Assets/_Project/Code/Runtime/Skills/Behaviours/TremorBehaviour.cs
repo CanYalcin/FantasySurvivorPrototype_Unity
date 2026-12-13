@@ -31,11 +31,11 @@ namespace Game.Runtime
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
         {
-            new Level { Damage = 8f, Cooldown = 3f, Radius = 2.5f, StunSeconds = 0.5f },
-            new Level { Damage = 11f, Cooldown = 3f, Radius = 2.5f, StunSeconds = 0.5f },
-            new Level { Damage = 11f, Cooldown = 3f, Radius = 3f, StunSeconds = 0.5f },
-            new Level { Damage = 11f, Cooldown = 2.6f, Radius = 3f, StunSeconds = 0.8f },
-            new Level { Damage = 15f, Cooldown = 2.6f, Radius = 3.5f, StunSeconds = 0.8f },
+            new Level { Damage = 8f, Cooldown = 3f, Radius = 2.1f, StunSeconds = 0.5f },
+            new Level { Damage = 11f, Cooldown = 3f, Radius = 2.1f, StunSeconds = 0.5f },
+            new Level { Damage = 11f, Cooldown = 3f, Radius = 2.6f, StunSeconds = 0.5f },
+            new Level { Damage = 11f, Cooldown = 2.6f, Radius = 2.6f, StunSeconds = 0.8f },
+            new Level { Damage = 15f, Cooldown = 2.6f, Radius = 3.1f, StunSeconds = 0.8f },
         };
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
@@ -65,7 +65,6 @@ namespace Game.Runtime
             Level values = GetLevel(skill.Level);
             tremor.NextPulseTime = context.RunTime + values.Cooldown * context.CooldownMultiplier;
             float radius = values.Radius * context.AreaMultiplier;
-            float radiusSqr = radius * radius;
             float damage = values.Damage * context.DamageMultiplier;
 
             EnemySystem enemies = context.Enemies;
@@ -73,7 +72,8 @@ namespace Game.Runtime
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                if (enemy.IsDead || (enemy.Position - context.PlayerPosition).sqrMagnitude > radiusSqr)
+                float reach = radius + enemy.Definition.CollisionRadius;
+                if (enemy.IsDead || (enemy.Position - context.PlayerPosition).sqrMagnitude > reach * reach)
                     continue;
 
                 enemies.ApplyDamage(enemy, damage, context.RunTime);

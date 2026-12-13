@@ -327,6 +327,33 @@ namespace Game.Tests
         }
 
         [Test]
+        public void BossKillStartsABreather()
+        {
+            SpawnSettings settings = SpawnSettings.Default;
+            settings.Entries = new SpawnEntry[0];
+            settings.TargetAlivePerMinute = new[] { 10 };
+            settings.Swarms = new SwarmEvent[0];
+            var world = new StageWorld(new Vector2(300f, 300f), new System.Collections.Generic.List<ObstacleData>());
+            var session = new RunSession(m_Root.GetComponentInChildren<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups,
+                new RunState(m_Economy), m_Events, world, null, new SpawnDirector(settings, m_Enemies, world, new System.Random(1)));
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_Role").enumValueIndex = (int)EnemyRole.MiniBoss;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            session.Tick(0.016f, s_View);
+            Enemy boss = session.Spawner.SpawnBoss(m_EnemyDefinition, s_View);
+            session.Tick(0.016f, s_View);
+            Assert.That(session.Spawner.Target, Is.EqualTo(10));
+
+            m_Enemies.ApplyDamage(boss, 10000f, session.RunTime);
+            session.Tick(0.016f, s_View);
+            Assert.That(session.Spawner.Target, Is.EqualTo(5));
+            Assert.That(session.Spawner.Bosses.Defeated(EnemyRole.MiniBoss), Is.EqualTo(1));
+            session.SkipTime(12f);
+            session.Tick(0.016f, s_View);
+            Assert.That(session.Spawner.Target, Is.EqualTo(10));
+        }
+
+        [Test]
         public void SkipTimeAdvancesRunTime()
         {
             m_Session.Tick(0.016f, s_View);
@@ -345,6 +372,24 @@ namespace Game.Tests
                 new RunState(m_Economy), m_Events, null, null, null, shots);
             m_Health.TakeDamage(99f);
             shots.Fire(Vector2.zero, Vector2.zero, 5f, 12f);
+            Enemy dying = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(4f, 2f));
+            m_Enemies.ApplyDamage(dying, 100f, 0f);
+
+            session.Tick(0.016f, s_View);
+            Assert.That(session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+            Assert.That(m_Pickups.ActiveCount, Is.Zero); // the kill was not resolved in the death frame
+        }
+
+        [Test]
+        public void HazardDeathStopsTheFrame()
+        {
+            var hazardPrefab = new GameObject("Hazard Prefab").AddComponent<EnemyHazard>();
+            hazardPrefab.transform.SetParent(m_Root.transform, false);
+            var hazards = new EnemyHazardSystem(hazardPrefab, m_Root.transform);
+            var session = new RunSession(m_Root.GetComponentInChildren<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups,
+                new RunState(m_Economy), m_Events, hazards: hazards);
+            m_Health.TakeDamage(99f);
+            hazards.Strike(Vector2.zero, 3f, 0.01f, 15f);
             Enemy dying = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(4f, 2f));
             m_Enemies.ApplyDamage(dying, 100f, 0f);
 

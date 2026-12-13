@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a06b6ebf2458de546899923e7ce00cef, type: 3}
+  m_Name: MiniBoss
+  m_EditorClassIdentifier: Game.Core::Game.Core.EnemyDefinition
+  m_Id: miniboss
+  m_MaxHealth: 1200
+  m_MoveSpeed: 1.8
+  m_Behaviour: {fileID: 11400000, guid: 262451ac793801e49b61b17227c2e74c, type: 2}
+  m_Role: 1
+  m_Prefab: {fileID: 2753555426112087069, guid: 30e322de096ac0a4bb765be1c018e92a, type: 3}
+  m_StunResistance: 0
+  m_SlowResistance: 0.5
+  m_ContactDamage: 8
+  m_ContactRange: 1.6
+  m_ContactCooldown: 1
+  m_CollisionRadius: 1.1
+  m_XpReward: 30
+  m_GoldChance: 1
+  m_GoldAmount: 10
+  m_HealthDropChance: 1
+  m_Tint: {r: 0.75, g: 0.3, b: 0.15, a: 1}
+  m_Scale: 2.2

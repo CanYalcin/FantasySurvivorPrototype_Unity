@@ -63,10 +63,11 @@ namespace Game.DevTools
         private static readonly GUIContent s_SpawnLabel = new GUIContent("Spawn Chaser");
         private static readonly GUIContent s_ClearLabel = new GUIContent("Clear Enemies");
         private static readonly GUIContent s_SpawnTankLabel = new GUIContent("Spawn Tank");
-        private static readonly string[] s_TypeIds = { "runner", "heavy", "ranged", "charger" };
+        private static readonly string[] s_TypeIds = { "runner", "heavy", "ranged", "charger", "miniboss" };
         private static readonly GUIContent[] s_TypeLabels =
         {
             new GUIContent("Spawn Runner"), new GUIContent("Spawn Heavy"), new GUIContent("Spawn Ranged"), new GUIContent("Spawn Charger"),
+            new GUIContent("Spawn Mini-boss"),
         };
         private static readonly GUIContent s_WidestCount = new GUIContent("Enemies 0000");
         private static readonly GUIContent s_WidestHealth = new GUIContent("HP 0000/0000");
@@ -205,20 +206,27 @@ namespace Game.DevTools
             var enemies = App.Services.ContentCatalog.Enemies;
             for (int i = 0; i < enemies.Count; i++)
             {
-                if (enemies[i] != null && enemies[i].Id == id)
-                    return run.Enemies.Spawn(enemies[i], SpawnPoint(run, view, enemies[i].CollisionRadius), healthMultiplier) != null;
+                if (enemies[i] == null || enemies[i].Id != id)
+                    continue;
+
+                // Through the director, so the boss is tracked and gets the minute's strength like a scheduled one.
+                if (enemies[i].Role != EnemyRole.Ordinary && run.Spawner != null)
+                    return run.Spawner.SpawnBoss(enemies[i], VisibleArea(view)) != null;
+
+                return run.Enemies.Spawn(enemies[i], SpawnPoint(run, view, enemies[i].CollisionRadius), healthMultiplier) != null;
             }
 
             Debug.LogWarning($"[DevTools] No enemy definition with ID '{id}' in the ContentCatalog.");
             return false;
         }
 
-        /// <summary>Despawns every active enemy and enemy shot. Called by the overlay's button.</summary>
+        /// <summary>Despawns every active enemy, enemy shot and ground hazard. Called by the overlay's button.</summary>
         public void ClearEnemies()
         {
             RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
             run?.Enemies.DespawnAll();
             run?.Shots?.DespawnAll();
+            run?.Hazards?.DespawnAll();
         }
 
         /// <summary>Starts a fresh run by reloading the Stage scene (one run per Stage-scene load).</summary>
@@ -639,13 +647,13 @@ namespace Game.DevTools
                     cursor = x;
                     for (int i = 0; i < s_TypeLabels.Length; i++)
                     {
-                        if (i == 2)
+                        if (i > 0 && i % 2 == 0)
                         {
                             y += m_RowHeight + k_Margin;
                             cursor = x;
                         }
 
-                        Button(Place(ref cursor, y, s_TypeLabels[3]), s_TypeLabels[i], m_SpawnType[i], m_Style);
+                        Button(Place(ref cursor, y, s_TypeLabels[4]), s_TypeLabels[i], m_SpawnType[i], m_Style);
                     }
 
                     y += m_RowHeight + k_Margin;
@@ -759,11 +767,15 @@ namespace Game.DevTools
         // Just outside the camera's view, inside the play area and clear of obstacles (the stage's spawn rule).
         private Vector2 SpawnPoint(RunSession run, Camera view, float radius)
         {
+            return run.World.FindSpawnPoint(VisibleArea(view), k_SpawnMarginWorldUnits, radius, m_SpawnRandom);
+        }
+
+        private static Rect VisibleArea(Camera view)
+        {
             float halfHeight = view.orthographicSize;
             float halfWidth = halfHeight * view.aspect;
             Vector2 centre = view.transform.position;
-            var rect = new Rect(centre.x - halfWidth, centre.y - halfHeight, halfWidth * 2f, halfHeight * 2f);
-            return run.World.FindSpawnPoint(rect, k_SpawnMarginWorldUnits, radius, m_SpawnRandom);
+            return new Rect(centre.x - halfWidth, centre.y - halfHeight, halfWidth * 2f, halfHeight * 2f);
         }
 
         private float Widest(GUIContent[] contents)
@@ -823,7 +835,7 @@ namespace Game.DevTools
             widest = Mathf.Max(widest, RowWidth(s_OrientationLabels));
             widest = Mathf.Max(widest, RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel));
             widest = Mathf.Max(widest, RowWidth(s_SpawnLabel, s_SpawnTankLabel));
-            widest = Mathf.Max(widest, RowWidth(s_TypeLabels[3], s_TypeLabels[3]));
+            widest = Mathf.Max(widest, RowWidth(s_TypeLabels[4], s_TypeLabels[4]));
             widest = Mathf.Max(widest, RowWidth(s_ClearLabel, s_WidestCount));
             widest = Mathf.Max(widest, RowWidth(s_WidestProgress));
             widest = Mathf.Max(widest, RowWidth(s_AddXpLabel, s_AddLevelLabel));

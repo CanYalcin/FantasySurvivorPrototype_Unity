@@ -17,6 +17,7 @@ namespace Game.Tests
         private StageWorld m_World;
         private TestStillBehaviour m_Behaviour;
         private EnemyDefinition m_Chaser;
+        private EnemyDefinition m_Boss;
 
         [SetUp]
         public void SetUp()
@@ -32,6 +33,13 @@ namespace Game.Tests
             serialized.FindProperty("m_MaxHealth").floatValue = 10f;
             serialized.FindProperty("m_Behaviour").objectReferenceValue = m_Behaviour;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            m_Boss = ScriptableObject.CreateInstance<EnemyDefinition>();
+            serialized = new SerializedObject(m_Boss);
+            serialized.FindProperty("m_MaxHealth").floatValue = 100f;
+            serialized.FindProperty("m_Behaviour").objectReferenceValue = m_Behaviour;
+            serialized.FindProperty("m_Role").enumValueIndex = (int)EnemyRole.MiniBoss;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         [TearDown]
@@ -39,6 +47,7 @@ namespace Game.Tests
         {
             Object.DestroyImmediate(m_Root);
             Object.DestroyImmediate(m_Chaser);
+            Object.DestroyImmediate(m_Boss);
             Object.DestroyImmediate(m_Behaviour);
         }
 
@@ -236,6 +245,140 @@ namespace Game.Tests
 
                 Assert.That(Mathf.Max(Mathf.Max(left, right), Mathf.Max(below, above)), Is.EqualTo(m_Enemies.ActiveCount), $"seed {seed}");
             }
+        }
+
+        private SpawnSettings BossesAt(int target, params float[] times)
+        {
+            SpawnSettings settings = Settings(swarms: false, table: new[] { target });
+            settings.Bosses = System.Array.ConvertAll(times, t => new BossEvent { TimeSeconds = t, Enemy = m_Boss });
+            return settings;
+        }
+
+        [Test]
+        public void EntryStopsSpawningAtItsShareOfTheTarget()
+        {
+            SpawnSettings settings = Settings(swarms: false, table: new[] { 20 });
+            settings.Entries = new[]
+            {
+                new SpawnEntry { Enemy = m_Chaser, ToSeconds = float.PositiveInfinity, Weight = 1f },
+                new SpawnEntry { Enemy = m_Boss, ToSeconds = float.PositiveInfinity, Weight = 50f, MaxShare = 0.2f },
+            };
+            SpawnDirector director = Director(settings);
+
+            TickFor(director, 0f, 4f, Vector2.zero);
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(20));
+            Assert.That(CountOf(m_Boss), Is.EqualTo(4));
+
+            // A killed one frees its place.
+            foreach (Enemy enemy in new List<Enemy>(m_Enemies.ActiveEnemies))
+                if (enemy.Definition == m_Boss)
+                    m_Enemies.Despawn(enemy);
+            TickFor(director, 4f, 4f, Vector2.zero);
+            Assert.That(CountOf(m_Boss), Is.EqualTo(4));
+        }
+
+        private int CountOf(EnemyDefinition definition)
+        {
+            int count = 0;
+            foreach (Enemy enemy in m_Enemies.ActiveEnemies)
+                if (enemy.Definition == definition)
+                    count++;
+            return count;
+        }
+
+        [Test]
+        public void FarBossIsRelocatedAheadOfTheRunningPlayer()
+        {
+            SpawnDirector director = Director(BossesAt(0));
+            foreach (Vector2 direction in new[] { Vector2.up, Vector2.right, Vector2.down, Vector2.left })
+            {
+                Enemy boss = director.SpawnBoss(m_Boss, View(Vector2.zero));
+                for (int seed = 0; seed < 5; seed++)
+                {
+                    director.Tick(1f, 0.1f, Vector2.zero, View(Vector2.zero));
+                    boss.Position = direction * -30f; // left behind
+                    Vector2 player = direction * 0.5f;
+                    director.Tick(1.1f, 0.1f, player, View(player));
+                    Vector2 toBoss = boss.Position - player;
+                    Assert.That(Vector2.Angle(direction, toBoss), Is.LessThan(60f), $"running {direction}, boss at {toBoss}");
+                    Assert.That(View(player).Contains(boss.Position), Is.False);
+                }
+
+                m_Enemies.DespawnAll();
+            }
+        }
+
+        [Test]
+        public void BossEventsFireOncePerTickAcrossASkip()
+        {
+            SpawnDirector director = Director(BossesAt(0, 300f, 600f));
+
+            director.Tick(299f, 0.1f, Vector2.zero, View(Vector2.zero));
+            Assert.That(director.Bosses.Living, Is.Empty);
+            director.Tick(650f, 0.1f, Vector2.zero, View(Vector2.zero));
+            Assert.That(director.Bosses.Living.Count, Is.EqualTo(1));
+            TickFor(director, 650f, 1f, Vector2.zero);
+            Assert.That(director.Bosses.Living.Count, Is.EqualTo(2));
+            Assert.That(director.Bosses.Spawned(EnemyRole.MiniBoss), Is.EqualTo(2));
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(2));
+            foreach (Enemy boss in director.Bosses.Living)
+            {
+                Assert.That(View(Vector2.zero).Contains(boss.Position), Is.False);
+                Assert.That(boss.CurrentHealth, Is.EqualTo(244f).Within(1e-3f)); // minute 10: ×2.44
+            }
+        }
+
+        [Test]
+        public void BossesAreNeverCulled()
+        {
+            SpawnDirector director = Director(BossesAt(0));
+            Enemy boss = director.SpawnBoss(m_Boss, View(Vector2.zero));
+            boss.Position = new Vector2(20f, 0f); // off screen, past the despawn distance of 18
+
+            TickFor(director, 0f, 1f, Vector2.zero);
+            Assert.That(boss.IsActive, Is.True);
+            Assert.That(boss.Position, Is.EqualTo(new Vector2(20f, 0f)));
+        }
+
+        [Test]
+        public void FarBossIsRelocatedAndKeepsItsState()
+        {
+            SpawnDirector director = Director(BossesAt(0));
+            Enemy boss = director.SpawnBoss(m_Boss, View(Vector2.zero));
+            m_Enemies.ApplyDamage(boss, 40f, 0f);
+            int serial = boss.SpawnSerial;
+            EnemyBehaviourState state = boss.BehaviourState;
+            boss.Position = new Vector2(30f, 0f);
+
+            director.Tick(1f, 0.1f, Vector2.zero, View(Vector2.zero));
+            Assert.That(boss.Position.magnitude, Is.LessThan(14f));
+            Assert.That(View(Vector2.zero).Contains(boss.Position), Is.False);
+            Assert.That(boss.CurrentHealth, Is.EqualTo(60f).Within(1e-4f));
+            Assert.That(boss.SpawnSerial, Is.EqualTo(serial));
+            Assert.That(boss.BehaviourState, Is.SameAs(state));
+            Assert.That(director.Bosses.Living, Is.EqualTo(new[] { boss }));
+        }
+
+        [Test]
+        public void BossesDoNotCountTowardTheTarget()
+        {
+            SpawnDirector director = Director(BossesAt(5));
+            director.SpawnBoss(m_Boss, View(Vector2.zero));
+
+            TickFor(director, 0f, 2f, Vector2.zero);
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(6));
+        }
+
+        [Test]
+        public void ClearedBossLeavesTheTracker()
+        {
+            SpawnDirector director = Director(BossesAt(0));
+            director.SpawnBoss(m_Boss, View(Vector2.zero));
+            m_Enemies.DespawnAll();
+            director.Enabled = false; // also while the developer toggle is off
+
+            director.Tick(1f, 0.1f, Vector2.zero, View(Vector2.zero));
+            Assert.That(director.Bosses.Living, Is.Empty);
         }
 
         [Test]

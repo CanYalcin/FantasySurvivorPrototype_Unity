@@ -21,6 +21,9 @@ namespace Game.Core
         [Min(0f)] public float FromSeconds;
         [Tooltip("Exclusive; use a large value for the rest of the run.")] public float ToSeconds;
         [Min(0f)] public float Weight;
+
+        [Tooltip("Not refilled while this many of it live, as a share of the living target; 0 = no limit. For enemies that outlive the others, such as ranged ones.")]
+        [Range(0f, 1f)] public float MaxShare;
     }
 
     /// <summary>A scheduled burst of enemies (TECHNICAL_DESIGN.md, Section 7.5).</summary>
@@ -30,6 +33,14 @@ namespace Game.Core
         [Min(0f)] public float TimeSeconds;
         public SwarmKind Kind;
         [Min(1)] public int Count;
+        public EnemyDefinition Enemy;
+    }
+
+    /// <summary>A scheduled boss arrival (TECHNICAL_DESIGN.md, Section 7.5).</summary>
+    [Serializable]
+    public struct BossEvent
+    {
+        [Min(0f)] public float TimeSeconds;
         public EnemyDefinition Enemy;
     }
 
@@ -53,10 +64,17 @@ namespace Game.Core
         [Tooltip("Sorted by time.")]
         public SwarmEvent[] Swarms = new SwarmEvent[0];
 
+        [Tooltip("Sorted by time. A boss ignores the cap, is never culled and is not part of the target.")]
+        public BossEvent[] Bosses = new BossEvent[0];
+
+        [Tooltip("Off-screen bosses farther than this from the player are moved back to just off-screen.")]
+        [Min(1f)] public float RelocationDistance = 22f;
+
+        [Tooltip("Length of the pause after a swarm, a boss kill and each breather time.")]
         [Min(0f)] public float BreatherSeconds = 12f;
         [Range(0f, 1f)] public float BreatherFactor = 0.5f;
 
-        [Tooltip("Run times (sorted) that start a breather besides the swarms, such as the 5:00 and 10:00 boss moments.")]
+        [Tooltip("Extra run times (sorted) that start a breather, besides the swarms and boss kills.")]
         public float[] Breathers = new float[0];
 
         [Tooltip("Health multiplier for enemies spawned during each minute from 0:00; the last value holds after the table ends.")]
@@ -82,7 +100,6 @@ namespace Game.Core
                 new SwarmEvent { TimeSeconds = 660f, Kind = SwarmKind.Ring, Count = 24 },
                 new SwarmEvent { TimeSeconds = 780f, Kind = SwarmKind.Stampede, Count = 30 },
             },
-            Breathers = new[] { 300f, 600f },
             // Enemies grow every minute, with bigger steps at the 5:00 and 10:00 boss moments (user decision, 2026-12-11;
             // growth cut by 40% after the 4b test, when the new enemy types made the run too hard).
             HealthPerMinute = new[] { 1f, 1.06f, 1.15f, 1.24f, 1.33f, 1.6f, 1.72f, 1.84f, 1.96f, 2.08f, 2.44f, 2.62f, 2.8f, 2.98f, 3.16f, 3.4f },

@@ -1,5 +1,6 @@
 using System.Linq;
 using Game.Core;
+using Game.Runtime;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -24,7 +25,7 @@ namespace Game.Tests
             SpawnSettings spawning = stage.Spawning;
 
             AssertEntry(spawning, "chaser", 0f, 6f);
-            AssertEntry(spawning, "ranged", 90f, 2f);
+            AssertEntry(spawning, "ranged", 90f, 1f, 0.2f);
             AssertEntry(spawning, "charger", 180f, 1.5f);
             AssertEntry(spawning, "heavy", 300f, 1f);
             Assert.That(spawning.Entries.Length, Is.EqualTo(4));
@@ -49,11 +50,41 @@ namespace Game.Tests
             Assert.That(heavy.CollisionRadius, Is.EqualTo(0.65f));
         }
 
-        private static void AssertEntry(SpawnSettings spawning, string id, float from, float weight)
+        [Test]
+        public void Stage01HasTheMiniBossSchedule()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+
+            Assert.That(stage.Spawning.Bosses.Select(b => b.TimeSeconds), Is.EqualTo(new[] { 300f, 600f }));
+            Assert.That(stage.Spawning.Bosses.All(b => b.Enemy != null && b.Enemy.Id == "miniboss"), Is.True);
+            Assert.That(stage.Spawning.Breathers, Is.Empty); // a boss kill starts the breather instead
+            Assert.That(stage.Spawning.RelocationDistance, Is.EqualTo(22f));
+        }
+
+        [Test]
+        public void MiniBossDefinition()
+        {
+            var boss = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Content/Enemies/MiniBoss.asset");
+
+            Assert.That(boss.Role, Is.EqualTo(EnemyRole.MiniBoss));
+            Assert.That(boss.StunResistance, Is.Zero);
+            Assert.That(boss.SlowResistance, Is.EqualTo(0.5f));
+            Assert.That(boss.XpReward, Is.EqualTo(30));
+            Assert.That(boss.GoldChance, Is.EqualTo(1f));
+            Assert.That(boss.GoldAmount, Is.EqualTo(10));
+            Assert.That(boss.HealthDropChance, Is.EqualTo(1f));
+            Assert.That(boss.Behaviour, Is.InstanceOf<MiniBossBehaviour>());
+            Assert.That(boss.Prefab, Is.Not.Null);
+            Assert.That(PrefabUtility.GetPrefabAssetType(boss.Prefab), Is.EqualTo(PrefabAssetType.Variant));
+            Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
+        }
+
+        private static void AssertEntry(SpawnSettings spawning, string id, float from, float weight, float maxShare = 0f)
         {
             SpawnEntry entry = spawning.Entries.Single(e => e.Enemy != null && e.Enemy.Id == id);
             Assert.That(entry.FromSeconds, Is.EqualTo(from), id);
             Assert.That(entry.Weight, Is.EqualTo(weight), id);
+            Assert.That(entry.MaxShare, Is.EqualTo(maxShare), id);
             Assert.That(float.IsPositiveInfinity(entry.ToSeconds), Is.True, id);
         }
     }

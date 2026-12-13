@@ -7,12 +7,13 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Runs a stage's spawn schedule (TECHNICAL_DESIGN.md, Section 7.5): culls distant off-screen enemies without
-    /// rewards, fires due swarms in full, and refills the living count toward the minute target at a capped rate, with
-    /// the strength threshold's multipliers. Owned by <see cref="RunSession"/> and ticked after the kills are resolved.
+    /// rewards, brings far bosses back, fires due bosses and swarms, and refills the living count toward the minute target
+    /// at a capped rate, with the minute's strength multipliers. Owned by <see cref="RunSession"/> and ticked after the kills are resolved.
     /// </summary>
     /// <remarks>
     /// A swarm always spawns in full, even at the cap (user decision); refill then waits until the living total is back
-    /// below both the target and the cap. Every enemy is ordinary in this slice; bosses (4c) are never culled.
+    /// below both the target and the cap. Bosses ignore the cap, are never culled and are not part of the living count;
+    /// killing one starts a breather, so the rest comes after the peak (user decision).
     /// </remarks>
     public sealed class SpawnDirector
     {
@@ -22,7 +23,11 @@ namespace Game.Runtime
         private readonly EnemySystem m_Enemies;
         private readonly StageWorld m_World;
         private readonly System.Random m_Random;
+        private readonly Func<EnemyDefinition, int> m_CountLiving;
+        private Vector2? m_LastPlayer;
         private int m_NextSwarm;
+        private int m_NextBoss;
+        private float m_BossBreatherStart = float.NegativeInfinity;
         private float m_Refill;
 
         public SpawnDirector(SpawnSettings settings, EnemySystem enemies, StageWorld world, System.Random random)
@@ -31,9 +36,12 @@ namespace Game.Runtime
             m_Enemies = enemies ?? throw new ArgumentNullException(nameof(enemies));
             m_World = world ?? throw new ArgumentNullException(nameof(world));
             m_Random = random ?? throw new ArgumentNullException(nameof(random));
+            m_CountLiving = CountLiving; // cached, so a refill allocates nothing
         }
 
-        /// <summary>Off only through developer tools: then nothing refills, no swarm fires and nothing is culled.</summary>
+        public BossTracker Bosses { get; } = new BossTracker();
+
+        /// <summary>Off only through developer tools: then nothing refills, no swarm or boss arrives and nothing is culled or moved.</summary>
         public bool Enabled { get; set; } = true;
 
         /// <summary>The living-count target at the last tick, breathers included.</summary>
@@ -56,14 +64,19 @@ namespace Game.Runtime
 
         public void Tick(float runTime, float deltaTime, Vector2 player, Rect view)
         {
-            Target = m_Schedule.TargetAlive(runTime);
+            Bosses.Prune();
+            Target = m_Schedule.TargetAlive(runTime, m_BossBreatherStart);
             m_Schedule.Multipliers(runTime, out float health, out float damage);
             HealthMultiplier = health;
             DamageMultiplier = damage;
+            Vector2 playerMove = player - (m_LastPlayer ?? player);
+            m_LastPlayer = player;
             if (!Enabled)
                 return;
 
-            Cull(player, view);
+            Cull(player, playerMove, view);
+            if (m_Schedule.TryTakeDueBoss(ref m_NextBoss, runTime, out BossEvent boss) && boss.Enemy != null)
+                SpawnBoss(boss.Enemy, view);
 
             if (m_Schedule.TryTakeDueSwarm(ref m_NextSwarm, runTime, out SwarmEvent swarm))
                 SpawnSwarm(swarm, player, view);
@@ -71,28 +84,75 @@ namespace Game.Runtime
             Refill(runTime, deltaTime, view);
         }
 
-        private void Cull(Vector2 player, Rect view)
+        /// <summary>Spawns and tracks a boss just off-screen, at the current minute's strength. The schedule and the developer tools use it.</summary>
+        public Enemy SpawnBoss(EnemyDefinition definition, Rect view)
+        {
+            Enemy boss = m_Enemies.Spawn(definition, m_World.FindSpawnPoint(view, k_SpawnMargin, definition.CollisionRadius, m_Random),
+                HealthMultiplier, DamageMultiplier);
+            if (boss != null)
+                Bosses.Track(boss);
+            return boss;
+        }
+
+        /// <summary>Called by <see cref="RunSession"/> when a non-ordinary enemy is killed: the breather starts.</summary>
+        public void OnBossKilled(Enemy boss, float runTime)
+        {
+            if (Bosses.OnKilled(boss))
+                m_BossBreatherStart = runTime;
+        }
+
+        private void Cull(Vector2 player, Vector2 playerMove, Rect view)
         {
             float distance = m_Schedule.Settings.DespawnDistance;
             float distanceSqr = distance * distance;
+            float relocation = m_Schedule.Settings.RelocationDistance;
+            float relocationSqr = relocation * relocation;
             IReadOnlyList<Enemy> active = m_Enemies.ActiveEnemies;
             // Backwards: Despawn swap-removes outside the enemy tick, moving only enemies already checked.
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 Enemy enemy = active[i];
-                if (!view.Contains(enemy.Position) && (enemy.Position - player).sqrMagnitude > distanceSqr)
+                if (view.Contains(enemy.Position))
+                    continue;
+
+                float sqrDistance = (enemy.Position - player).sqrMagnitude;
+                if (enemy.Definition.Role != EnemyRole.Ordinary)
+                {
+                    // Keeps its health and behaviour state; attacks start on screen, so one this far is not mid-attack.
+                    // Ahead of a running player: behind them it would be outrun again without ever coming into view.
+                    if (sqrDistance > relocationSqr)
+                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.Definition.CollisionRadius, m_Random, playerMove);
+                }
+                else if (sqrDistance > distanceSqr)
+                {
                     m_Enemies.Despawn(enemy);
+                }
             }
         }
+
+        private int CountLiving(EnemyDefinition definition)
+        {
+            IReadOnlyList<Enemy> active = m_Enemies.ActiveEnemies;
+            int count = 0;
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (ReferenceEquals(active[i].Definition, definition))
+                    count++;
+            }
+
+            return count;
+        }
+
+        private int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count;
 
         private void Refill(float runTime, float deltaTime, Rect view)
         {
             SpawnSettings settings = m_Schedule.Settings;
             // At most one second's worth banked, so an idle stretch never turns into a flood.
             m_Refill = Mathf.Min(m_Refill + settings.RefillPerSecond * deltaTime, settings.RefillPerSecond);
-            while (m_Refill >= 1f && m_Enemies.ActiveCount < Target && m_Enemies.ActiveCount < settings.MaxAlive)
+            while (m_Refill >= 1f && OrdinaryCount < Target && OrdinaryCount < settings.MaxAlive)
             {
-                EnemyDefinition enemy = m_Schedule.PickEnemy(runTime, m_Random);
+                EnemyDefinition enemy = m_Schedule.PickEnemy(runTime, m_Random, Target, m_CountLiving);
                 if (enemy == null)
                     break;
 

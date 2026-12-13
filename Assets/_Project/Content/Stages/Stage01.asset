@@ -832,7 +832,8 @@ MonoBehaviour:
     - Enemy: {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
       FromSeconds: 90
       ToSeconds: Infinity
-      Weight: 2
+      Weight: 1
+      MaxShare: 0.2
     - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
       FromSeconds: 180
       ToSeconds: Infinity
@@ -869,11 +870,15 @@ MonoBehaviour:
       Kind: 1
       Count: 30
       Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
+    Bosses:
+    - TimeSeconds: 300
+      Enemy: {fileID: 11400000, guid: 7b789d324b675334dabec2eb1b2bbcdb, type: 2}
+    - TimeSeconds: 600
+      Enemy: {fileID: 11400000, guid: 7b789d324b675334dabec2eb1b2bbcdb, type: 2}
+    RelocationDistance: 22
     BreatherSeconds: 12
     BreatherFactor: 0.5
-    Breathers:
-    - 300
-    - 600
+    Breathers: []
     HealthPerMinute:
     - 1
     - 1.06

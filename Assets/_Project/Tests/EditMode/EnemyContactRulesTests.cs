@@ -28,12 +28,22 @@ namespace Game.Tests
             Assert.That(AllDefinitions().Any(d => d.ContactDamage > 0f), Is.True);
         }
 
+        private static float StoppingDistance(EnemyBehaviour behaviour)
+        {
+            return behaviour switch
+            {
+                ChaseBehaviour chase => chase.StoppingDistance,
+                MiniBossBehaviour miniBoss => miniBoss.StoppingDistance,
+                _ => 0f,
+            };
+        }
+
         [Test]
         public void ContactRangeIsLongerThanStoppingDistance()
         {
             var violations = AllDefinitions()
-                .Where(d => d.ContactDamage > 0f && d.Behaviour is ChaseBehaviour chase && d.ContactRange <= chase.StoppingDistance)
-                .Select(d => $"{d.name}: contact range {d.ContactRange} <= stopping distance {((ChaseBehaviour)d.Behaviour).StoppingDistance}")
+                .Where(d => d.ContactDamage > 0f && d.ContactRange <= StoppingDistance(d.Behaviour))
+                .Select(d => $"{d.name}: contact range {d.ContactRange} <= stopping distance {StoppingDistance(d.Behaviour)}")
                 .ToList();
 
             Assert.That(violations, Is.Empty, "A contact-damage enemy must be able to reach the player.");
