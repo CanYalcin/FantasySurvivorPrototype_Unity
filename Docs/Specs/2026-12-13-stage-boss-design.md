@@ -36,7 +36,7 @@ The run ends in a fight worth reaching. At 15:00 a fire boss arrives and a ring 
 **The ring of fire:**
 - It rises when the stage boss arrives, around the player, with a diameter of 40 units, about 8 s to cross. The user wants to test this size: there is no dash, so it must not squeeze too hard.
 - Obstacles inside burn away as it rises.
-- Near the play-area edge the ring is shifted so that it fits.
+- Near the play-area edge the ring is shifted so that it fits. In a corner it reaches a little past the area instead of moving the player (changed after the review).
 - Lava covers at most 20% of it.
 
 **Rules changed from 4c-1:**

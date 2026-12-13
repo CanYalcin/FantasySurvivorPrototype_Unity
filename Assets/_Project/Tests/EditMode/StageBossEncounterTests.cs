@@ -384,5 +384,54 @@ namespace Game.Tests
             Assert.That(flow.IsOpen, Is.False);
             Assert.That(pause.IsPaused, Is.False);
         }
+
+        [Test]
+        public void ClearAfterTheStageBossFellDoesNotWin()
+        {
+            Enemy boss = ArriveAndGetBoss();
+            m_Director.SpawnBoss(m_MiniBoss, View());
+            Kill(boss);
+            Run(0.1f);
+            m_Session.ClearEnemies(); // the mini-boss was holding the victory back
+
+            Run(1f);
+            Assert.That(m_Session.IsVictoryPending, Is.False);
+        }
+
+        [Test]
+        public void SpawningOffStopsTheCrowdToo()
+        {
+            m_Director.Enabled = false;
+            m_Director.SpawnBoss(m_StageBoss, View());
+
+            Run(35f);
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(1)); // the boss can be tested alone
+        }
+
+        [Test]
+        public void FightCanStartRightAfterAClear()
+        {
+            Enemy miniBoss = m_Director.SpawnBoss(m_MiniBoss, View());
+            miniBoss.Position = new Vector2(25f, 0f);
+            m_Director.SpawnBoss(m_MiniBoss, View()).Position = new Vector2(25f, 0f); // one instance is reused, one stays pooled
+            m_Session.ClearEnemies(); // while paused: no tick in between
+
+            Assert.That(() => m_Director.SpawnBoss(m_StageBoss, View()), Throws.Nothing);
+            Assert.That(m_World.Arena, Is.Not.Null);
+        }
+
+        [Test]
+        public void ArrivalInAMapCornerKeepsThePlayerAndTheBossApart()
+        {
+            for (int seed = 0; seed < 20; seed++)
+            {
+                m_Session.ClearEnemies();
+                m_Movement.Position = new Vector2(149.5f, 149.5f);
+                Enemy boss = m_Director.SpawnBoss(m_StageBoss, View());
+
+                Assert.That(Vector2.Distance(boss.Position, m_Movement.Position), Is.GreaterThan(4f));
+                Assert.That(m_World.Resolve(m_Movement.Position, 0.5f, confined: true), Is.EqualTo(m_Movement.Position));
+            }
+        }
     }
 }

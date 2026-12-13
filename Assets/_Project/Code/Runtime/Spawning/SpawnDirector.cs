@@ -87,7 +87,6 @@ namespace Game.Runtime
                 SpawnEscorts(boss.Escorts, view, arrived != null ? arrived.Position - view.center : Vector2.zero);
             }
 
-
             if (IsEncounterActive)
                 return;
 
@@ -160,7 +159,7 @@ namespace Game.Runtime
                 float sqrDistance = (enemy.Position - player).sqrMagnitude;
                 if (enemy.Definition.Role != EnemyRole.Ordinary || enemy.IsElite)
                 {
-                    // Keeps its health and behaviour state; attacks start on screen, so one this far is not mid-attack.
+                    // Keeps its health and behaviour state. Only a teleport starts from off screen, and it lands where it was marked.
                     // Ahead of a running player: behind them it would be outrun again without ever coming into view.
                     if (sqrDistance > relocationSqr)
                         enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random, playerMove, confined: true);

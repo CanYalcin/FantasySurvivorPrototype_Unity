@@ -20,6 +20,7 @@ namespace Game.Runtime
         private readonly Action<Enemy> m_OnEnemyKilled;
         private Rect m_View;
         private float m_VictorySecondsLeft;
+        private bool m_BossFell;
 
         /// <summary>From the last boss's death to the end of the run: the field is empty and nothing can hurt the player.</summary>
         public const float k_VictorySeconds = 1.5f;
@@ -139,8 +140,9 @@ namespace Game.Runtime
             if (healthCollected > 0)
                 PlayerHealth.Heal(PlayerHealth.Maximum * Progress.Economy.HealthPickupFraction * healthCollected);
             Enemies.RemoveDead(m_OnEnemyKilled);
-            if (!IsVictoryPending && HasWon())
+            if (m_BossFell && HasWon())
                 BeginVictory();
+            m_BossFell = false;
 
             if (IsVictoryPending)
             {
@@ -184,13 +186,14 @@ namespace Game.Runtime
         public void ClearEnemies()
         {
             Enemies.DespawnAll();
+            Spawner?.Bosses.Prune();
             Shots?.DespawnAll();
             Hazards?.DespawnAll();
             Encounter?.End();
         }
 
-        // A boss that was cleared is not defeated, so clearing never wins.
-        private bool HasWon() => Spawner != null && Spawner.Bosses.Defeated(EnemyRole.StageBoss) > 0 && Spawner.Bosses.Living.Count == 0;
+        // Asked only when a boss was killed: a cleared boss is not defeated, so clearing never wins.
+        private bool HasWon() => !IsVictoryPending && Spawner != null && Spawner.Bosses.Defeated(EnemyRole.StageBoss) > 0 && Spawner.Bosses.Living.Count == 0;
 
         private void BeginVictory()
         {
@@ -211,7 +214,11 @@ namespace Game.Runtime
             EnemyDefinition definition = enemy.Definition;
             Events.RaiseEnemyKilled(definition, enemy.Position);
             if (definition.Role != EnemyRole.Ordinary)
+            {
+                m_BossFell = true;
                 Spawner?.OnBossKilled(enemy, RunTime);
+            }
+
             enemy.NotifyKilled(Hazards);
             Pickups.Spawn(enemy.XpReward, enemy.Position);
             // Once the stage boss is here only bosses give Gold, so its fight cannot be farmed.

@@ -63,7 +63,7 @@ namespace Game.Runtime
 
         public void Tick(float deltaTime, Vector2 player, Rect view)
         {
-            if (!IsActive)
+            if (!IsActive || !m_Director.Enabled)
                 return;
 
             m_Refill = Mathf.Min(m_Refill + m_Settings.RefillPerSecond * deltaTime, m_Settings.RefillPerSecond);

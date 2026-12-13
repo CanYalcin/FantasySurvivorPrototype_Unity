@@ -11,6 +11,7 @@ namespace Game.Core
     {
         private const int k_SpawnAttempts = 8;
         private const int k_ArenaSpawnAttempts = 32;
+        private const float k_ArenaPlayerMargin = 1f;
         private const float k_TowardsSpread = 40f * Mathf.Deg2Rad;
 
         private readonly ObstacleField m_Field;
@@ -31,12 +32,15 @@ namespace Game.Core
         public event System.Action ArenaChanged;
 
         /// <summary>
-        /// Raises an arena around <paramref name="centre"/>, shifted so that it fits the area, and removes the obstacles it
-        /// touches for the rest of the run.
+        /// Raises an arena around the player, shifted so that it fits the area, and removes the obstacles it touches for the
+        /// rest of the run. It is never shifted so far that the player would end up outside: in a corner of the area it
+        /// reaches a little past it instead.
         /// </summary>
-        public Circle RaiseArena(Vector2 centre, float radius)
+        public Circle RaiseArena(Vector2 player, float radius)
         {
-            var arena = new Circle(CollisionRules.ClampToArea(centre, radius, AreaSize), radius);
+            Vector2 fitting = CollisionRules.ClampToArea(player, radius, AreaSize);
+            Vector2 centre = player + Vector2.ClampMagnitude(fitting - player, Mathf.Max(0f, radius - k_ArenaPlayerMargin));
+            var arena = new Circle(centre, radius);
             m_Field.RemoveTouching(arena);
             Arena = arena;
             ArenaChanged?.Invoke();

@@ -170,19 +170,29 @@ namespace Game.Tests
             Assert.That(world.Resolve(new Vector2(5f, 5f), 0.5f, confined: true), Is.EqualTo(new Vector2(5f, 5f)));
         }
 
-        [TestCase(149f, 149f)]
         [TestCase(-149f, 20f)]
         [TestCase(0f, -149f)]
-        public void ArenaFitsInsideTheAreaCorner(float x, float y)
+        [TestCase(140f, 140f)]
+        public void ArenaFitsInsideTheArea(float x, float y)
         {
             var world = new StageWorld(s_Area, new ObstacleData[0]);
             Circle arena = world.RaiseArena(new Vector2(x, y), 20f);
 
             Assert.That(Mathf.Abs(arena.Centre.x), Is.LessThanOrEqualTo(130f));
             Assert.That(Mathf.Abs(arena.Centre.y), Is.LessThanOrEqualTo(130f));
-            // A player in a very corner is outside the circle that fits and is moved onto its edge by the next step.
-            Vector2 player = world.Resolve(new Vector2(x, y), 0.5f, confined: true);
-            Assert.That(Vector2.Distance(player, arena.Centre), Is.LessThanOrEqualTo(19.5f + 1e-3f));
+        }
+
+        [TestCase(149.5f, 149.5f)]
+        [TestCase(-149.5f, 149.5f)]
+        [TestCase(-149.5f, 0f)]
+        public void ArenaNeverMovesThePlayer(float x, float y)
+        {
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            var player = new Vector2(x, y);
+            Circle arena = world.RaiseArena(player, 20f);
+
+            Assert.That(world.Resolve(player, 0.5f, confined: true), Is.EqualTo(player));
+            Assert.That(Mathf.Abs(arena.Centre.x), Is.LessThan(137f)); // in a corner it reaches a little past the area
         }
 
         [Test]

@@ -5,7 +5,7 @@ namespace Game.Core
 {
     /// <summary>
     /// Static data of one stage (TECHNICAL_DESIGN.md, Sections 7.5, 7.10 and 8): the stage boss time, the play area and
-    /// the obstacle layout generated in the Editor. It also holds the spawn schedule; phase 4c adds the boss data.
+    /// the obstacle layout generated in the Editor. It also holds the spawn schedule with the boss arrivals, and the stage boss fight.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Stage Definition", fileName = "StageDefinition")]
     public sealed class StageDefinition : ScriptableObject
