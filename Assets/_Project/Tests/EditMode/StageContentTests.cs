@@ -60,12 +60,12 @@ namespace Game.Tests
         }
 
         [Test]
-        public void Stage01HasTheMiniBossSchedule()
+        public void Stage01HasTheBossSchedule()
         {
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
 
-            Assert.That(stage.Spawning.Bosses.Select(b => b.TimeSeconds), Is.EqualTo(new[] { 300f, 600f }));
-            Assert.That(stage.Spawning.Bosses.All(b => b.Enemy != null && b.Enemy.Id == "miniboss"), Is.True);
+            Assert.That(stage.Spawning.Bosses.Select(b => b.TimeSeconds), Is.EqualTo(new[] { 300f, 600f, stage.BossTime }));
+            Assert.That(stage.Spawning.Bosses.Select(b => b.Enemy.Id), Is.EqualTo(new[] { "miniboss", "miniboss", "stageboss" }));
             Assert.That(stage.Spawning.Breathers, Is.Empty); // a boss kill starts the breather instead
             Assert.That(stage.Spawning.RelocationDistance, Is.EqualTo(22f));
         }
@@ -79,6 +79,42 @@ namespace Game.Tests
             Escort escort = stage.Spawning.Bosses[1].Escorts.Single();
             Assert.That(escort.Enemy.Id, Is.EqualTo("heavy"));
             Assert.That(escort.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void StageBossDefinition()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+            BossEvent arrival = stage.Spawning.Bosses[2];
+            Assert.That(arrival.Escorts.Select(e => (e.Enemy.Id, e.Count)), Is.EqualTo(new[] { ("heavy", 4), ("charger", 2) }));
+
+            EnemyDefinition boss = arrival.Enemy;
+            Assert.That(boss.Role, Is.EqualTo(EnemyRole.StageBoss));
+            Assert.That(boss.StunResistance, Is.Zero);
+            Assert.That(boss.SlowResistance, Is.EqualTo(0.5f));
+            Assert.That((boss.GoldChance, boss.GoldAmount), Is.EqualTo((1f, 50)));
+            Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
+
+            var behaviour = (BossBehaviour)boss.Behaviour;
+            Assert.That(behaviour.Attacks.Select(a => a.name), Is.EqualTo(new[] { "Teleport", "FourStrikes", "FlameWave", "Lava" }));
+            Assert.That(behaviour.Order, Is.EqualTo(BossAttackOrder.Shuffled));
+            Assert.That((behaviour.AttacksPerRest, behaviour.RestSeconds), Is.EqualTo((5, 2f)));
+            BossAttack teleport = behaviour.Attacks[0];
+            BossAttack lava = behaviour.Attacks[3];
+            Assert.That(behaviour.Attacks.Where(a => a.MayStartOffScreen), Is.EqualTo(new[] { teleport }));
+            Assert.That(teleport.NotAfter, Is.SameAs(lava));
+            Assert.That(lava.NotAfter, Is.SameAs(teleport));
+        }
+
+        [Test]
+        public void StageBossFightHasNoRangedEnemiesOrExploders()
+        {
+            StageBossSettings fight = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset").StageBoss;
+
+            Assert.That(fight.Entries.Select(e => e.Enemy.Id), Is.EqualTo(new[] { "chaser", "charger" }));
+            Assert.That(fight.Waves.Select(w => (w.Enemy.Id, w.Count)), Is.EqualTo(new[] { ("chaser", 24), ("runner", 24) }));
+            Assert.That(fight.BurnAlways.Select(e => e.Id), Is.EqualTo(new[] { "ranged", "exploder" }));
+            Assert.That(fight.RingRadius, Is.EqualTo(20f));
         }
 
         [Test]

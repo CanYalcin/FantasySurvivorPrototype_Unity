@@ -10,12 +10,14 @@ namespace Game.Runtime
     /// </summary>
     /// <remarks>
     /// Never on the player, always inside the arena, and always with a gap between two pools, so there is a way through. A
-    /// pool that finds no such place is left out. It refuses to begin while the most pools allowed are burning.
+    /// pool that finds no such place is left out. It refuses to begin while the most pools allowed are burning, or
+    /// when the pools around the player leave no room for another.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Boss Attacks/Lava", fileName = "LavaAttack")]
     public sealed class LavaAttack : BossAttack
     {
         private const int k_TriesPerPool = 20;
+        private const int k_RoomChecks = 24;
 
         [SerializeField, Min(1)] private int m_PoolsPerCast = 5;
         [SerializeField, Min(1), Tooltip("Most pools alive at once.")] private int m_MaxPools = 9;
@@ -32,7 +34,22 @@ namespace Game.Runtime
 
         public override bool CanBegin(Enemy boss, in EnemyTickContext context)
         {
-            return context.Hazards != null && context.Hazards.CountActive(EnemyHazardKind.Pool) < m_MaxPools;
+            return context.Hazards != null && context.Hazards.CountActive(EnemyHazardKind.Pool) < m_MaxPools && HasRoom(context);
+        }
+
+        // A coarse look around the player, so the boss does not begin a cast that places nothing.
+        private bool HasRoom(in EnemyTickContext context)
+        {
+            for (int i = 0; i < k_RoomChecks; i++)
+            {
+                float angle = i * 2f * Mathf.PI / k_RoomChecks;
+                float distance = Mathf.Lerp(m_Radius + m_PlayerGap, m_MaxDistance, i % 3 * 0.5f);
+                Vector2 centre = context.PlayerPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+                if (IsInsideArena(centre, context.Arena) && IsClearOfPools(centre, context.Hazards.ActiveHazards))
+                    return true;
+            }
+
+            return false;
         }
 
         public override void Begin(Enemy boss, BossAttackState state, in EnemyTickContext context)

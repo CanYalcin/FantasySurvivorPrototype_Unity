@@ -18,6 +18,7 @@ namespace Game.Runtime
     {
         private readonly PlayerMovement m_Movement;
         private readonly Action<Enemy> m_OnEnemyKilled;
+        private Rect m_View;
 
         // Skills draw their random choices (such as Icicle Shard's targets) from it.
         private readonly System.Random m_Random = new System.Random();
@@ -27,12 +28,16 @@ namespace Game.Runtime
         /// <param name="spawner">Runs the stage's spawn schedule; null when enemies are spawned by hand (tests).</param>
         /// <param name="shots">The enemies' shots; null when no enemy fires (tests).</param>
         /// <param name="hazards">The enemies' ground hazards; null when no enemy starts any (tests).</param>
+        /// <param name="encounter">The stage boss fight; null when no stage boss comes (tests).</param>
         public RunSession(PlayerMovement movement, PlayerHealth health, EnemySystem enemies, SkillSystem skills,
             PickupSystem pickups, RunState progress, RunEvents events, StageWorld world = null, ProjectileSystem projectiles = null,
             SpawnDirector spawner = null, EnemyProjectileSystem shots = null,
-            EnemyHazardSystem hazards = null)
+            EnemyHazardSystem hazards = null, StageBossEncounter encounter = null)
         {
             Hazards = hazards;
+            Encounter = encounter;
+            if (spawner != null && encounter != null)
+                spawner.BossSpawned += OnBossSpawned;
             Shots = shots;
             Spawner = spawner;
             World = world;
@@ -60,6 +65,9 @@ namespace Game.Runtime
 
         /// <summary>The stage's spawn schedule; null when enemies are spawned by hand (tests).</summary>
         public SpawnDirector Spawner { get; }
+
+        /// <summary>The stage boss fight, idle until a stage boss arrives; null when none comes.</summary>
+        public StageBossEncounter Encounter { get; }
 
         /// <summary>The run's projectiles; null when the run has none (tests).</summary>
         public ProjectileSystem Projectiles { get; }
@@ -99,6 +107,7 @@ namespace Game.Runtime
             }
 
             RunTime += deltaTime;
+            m_View = visibleWorldArea;
             Vector2 playerPrevious = m_Movement.Position;
             m_Movement.Tick(deltaTime);
             if (World != null)
@@ -128,6 +137,7 @@ namespace Game.Runtime
             Enemies.RemoveDead(m_OnEnemyKilled);
             // After the kills, so the refill sees this frame's deaths; the cull is the step 8 distance check.
             Spawner?.Tick(RunTime, deltaTime, playerPosition, visibleWorldArea);
+            Encounter?.Tick(deltaTime, playerPosition, visibleWorldArea);
 
             if (PlayerHealth.IsDead)
                 Controller.EndRun(RunOutcome.Defeat);
@@ -153,6 +163,12 @@ namespace Game.Runtime
             return gained;
         }
 
+        private void OnBossSpawned(Enemy boss)
+        {
+            if (boss.Definition.Role == EnemyRole.StageBoss)
+                Encounter.Begin(boss, m_Movement.Position, m_View);
+        }
+
         private void OnEnemyKilled(Enemy enemy)
         {
             EnemyDefinition definition = enemy.Definition;
@@ -161,7 +177,9 @@ namespace Game.Runtime
                 Spawner?.OnBossKilled(enemy, RunTime);
             enemy.NotifyKilled(Hazards);
             Pickups.Spawn(enemy.XpReward, enemy.Position);
-            if (enemy.GoldAmount > 0 && m_Random.NextDouble() < enemy.GoldChance)
+            // Once the stage boss is here only bosses give Gold, so its fight cannot be farmed.
+            bool givesGold = definition.Role != EnemyRole.Ordinary || Encounter == null || !Encounter.IsActive;
+            if (givesGold && enemy.GoldAmount > 0 && m_Random.NextDouble() < enemy.GoldChance)
                 Progress.AddRunGold(enemy.GoldAmount);
             if (m_Random.NextDouble() < enemy.HealthDropChance)
                 Pickups.SpawnHealth(enemy.Position);

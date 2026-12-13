@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a06b6ebf2458de546899923e7ce00cef, type: 3}
+  m_Name: StageBoss
+  m_EditorClassIdentifier: Game.Core::Game.Core.EnemyDefinition
+  m_Id: stageboss
+  m_MaxHealth: 1500
+  m_MoveSpeed: 2.4
+  m_Behaviour: {fileID: 11400000, guid: 4c361f8c04e68b84699b73c510bc318a, type: 2}
+  m_Role: 2
+  m_Prefab: {fileID: 502050476391082282, guid: bb4932d431b4c1f45a8729c0e0a17c3a, type: 3}
+  m_StunResistance: 0
+  m_SlowResistance: 0.5
+  m_ContactDamage: 10
+  m_ContactRange: 1.8
+  m_ContactCooldown: 1
+  m_CollisionRadius: 1.3
+  m_XpReward: 0
+  m_GoldChance: 1
+  m_GoldAmount: 50
+  m_HealthDropChance: 0
+  m_Tint: {r: 1, g: 0.35, b: 0.05, a: 1}
+  m_Scale: 2.6

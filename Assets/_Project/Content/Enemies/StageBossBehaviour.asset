@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cacee7c37607e4b41a732c37cd50ae01, type: 3}
+  m_Name: StageBossBehaviour
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.BossBehaviour
+  m_StoppingDistance: 1.4
+  m_GapSeconds: 1.6
+  m_Attacks:
+  - {fileID: 11400000, guid: 4c4efc88a4e76bb46bced18b05665963, type: 2}
+  - {fileID: 11400000, guid: f746c638495ca054a850c06585bfd308, type: 2}
+  - {fileID: 11400000, guid: 5fe981a89b9b76b418f2360b4a892b3b, type: 2}
+  - {fileID: 11400000, guid: d187b7703755bd6488893235ce5dafad, type: 2}
+  m_Order: 1
+  m_AttacksPerRest: 5
+  m_RestSeconds: 2
+  m_LowHealthFraction: 0.5
+  m_LowHealthGapSeconds: 1.1

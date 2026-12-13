@@ -194,13 +194,15 @@ namespace Game.Runtime
             var enemies = new EnemySystem(m_EnemyPrefab, m_EnemyContainer, m_EliteSettings,
                 new EliteMarkerPool(m_EliteMarkerPrefab, m_EnemyContainer));
             var world = new StageWorld(m_Stage.PlayAreaSize, m_Stage.Obstacles);
+            var spawner = new SpawnDirector(m_Stage.Spawning, enemies, world, new System.Random());
             Run = new RunSession(m_Player, m_PlayerHealth, enemies, skills,
                 new PickupSystem(m_PickupPrefab, m_PickupContainer, m_PickupSettings), new RunState(m_Economy), new RunEvents(),
                 world,
                 new ProjectileSystem(m_ProjectilePrefab, m_ProjectileContainer, new System.Random()),
-                new SpawnDirector(m_Stage.Spawning, enemies, world, new System.Random()),
+                spawner,
                 new EnemyProjectileSystem(m_EnemyShotPrefab, m_EnemyShotContainer, m_FlameWavePrefab),
-                new EnemyHazardSystem(m_EnemyHazardPrefab, m_EnemyHazardContainer));
+                new EnemyHazardSystem(m_EnemyHazardPrefab, m_EnemyHazardContainer),
+                new StageBossEncounter(m_Stage.StageBoss, spawner, enemies, world, new System.Random()));
 
             m_ObstacleView.Initialize(m_Stage.Obstacles);
             m_PlayAreaBorderView.Initialize(m_Stage.PlayAreaSize);

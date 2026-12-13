@@ -279,6 +279,15 @@ namespace Game.Tests
         }
 
         [Test]
+        public void RefusesWhenThereIsNoRoomAroundThePlayer()
+        {
+            var attack = Create<LavaAttack>();
+            m_Hazards.Pool(m_PlayerPosition, 12f, 1f, 25f, 0.5f, 4f); // covers every place it could choose
+
+            Assert.That(attack.CanBegin(m_Boss, Context()), Is.False);
+        }
+
+        [Test]
         public void LavaBurnsAfterItsWarning()
         {
             var attack = Create<LavaAttack>();

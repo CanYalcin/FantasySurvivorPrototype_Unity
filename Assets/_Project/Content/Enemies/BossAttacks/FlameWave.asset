@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 248c22858d697e545bb19645b6e48762, type: 3}
+  m_Name: FlameWave
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.FlameWaveAttack
+  m_RecoverSeconds: 0.8
+  m_MayStartOffScreen: 0
+  m_NotAfter: {fileID: 0}
+  m_WindUpSeconds: 0.9
+  m_LowHealthCount: 6
+  m_Speed: 7
+  m_Range: 16
+  m_HalfWidth: 1
+  m_GrowthPerUnit: 0.15
+  m_MaxHalfWidth: 3
+  m_Damage: 15

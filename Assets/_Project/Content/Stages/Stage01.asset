@@ -892,6 +892,13 @@ MonoBehaviour:
       Escorts:
       - Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
         Count: 2
+    - TimeSeconds: 900
+      Enemy: {fileID: 11400000, guid: 3c0b6478d8b42f24297728aa1f91dad9, type: 2}
+      Escorts:
+      - Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
+        Count: 4
+      - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
+        Count: 2
     RelocationDistance: 22
     BreatherSeconds: 12
     BreatherFactor: 0.5
@@ -931,3 +938,35 @@ MonoBehaviour:
     - 1.51
     - 1.6
     DespawnDistance: 18
+  m_StageBoss:
+    RingRadius: 20
+    BurnAlways:
+    - {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
+    - {fileID: 11400000, guid: b18ae4690ed4d4b40b76e2efb4a5b29a, type: 2}
+    KeepNearest: 20
+    TargetAlive: 20
+    RefillPerSecond: 3
+    Entries:
+    - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+      FromSeconds: 0
+      ToSeconds: Infinity
+      Weight: 6
+      MaxShare: 0
+      NotDuringBosses: 0
+    - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
+      FromSeconds: 0
+      ToSeconds: Infinity
+      Weight: 1
+      MaxShare: 0
+      NotDuringBosses: 0
+    WaveIntervalSeconds: 30
+    Waves:
+    - TimeSeconds: 0
+      Kind: 0
+      Count: 24
+      Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
+    - TimeSeconds: 0
+      Kind: 0
+      Count: 24
+      Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
+    SkipWaveAbove: 40

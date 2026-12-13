@@ -47,6 +47,9 @@ namespace Game.Runtime
         /// <summary>Off only through developer tools: then nothing refills, no swarm or boss arrives and nothing is culled or moved.</summary>
         public bool Enabled { get; set; } = true;
 
+        /// <summary>While true the stage's refill and swarms wait; <see cref="StageBossEncounter"/> runs the crowd.</summary>
+        internal bool IsEncounterActive { get; set; }
+
         /// <summary>The living-count target at the last tick, breathers included.</summary>
         public int Target { get; private set; }
 
@@ -84,6 +87,9 @@ namespace Game.Runtime
                 SpawnEscorts(boss.Escorts, view, arrived != null ? arrived.Position - view.center : Vector2.zero);
             }
 
+
+            if (IsEncounterActive)
+                return;
 
             if (m_Schedule.TryTakeDueSwarm(ref m_NextSwarm, runTime, out SwarmEvent swarm))
                 SpawnSwarm(swarm, player, view);
@@ -169,7 +175,8 @@ namespace Game.Runtime
             return count;
         }
 
-        private int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count - m_Enemies.EliteCount;
+        /// <summary>Living enemies without bosses and elites.</summary>
+        internal int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count - m_Enemies.EliteCount;
 
         private void Refill(float runTime, float deltaTime, Rect view)
         {
@@ -182,13 +189,18 @@ namespace Game.Runtime
                 if (enemy == null)
                     break;
 
-                m_Enemies.Spawn(enemy, m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random),
-                    HealthMultiplier, DamageMultiplier);
+                SpawnOrdinary(enemy, view);
                 m_Refill -= 1f;
             }
         }
 
-        private void SpawnSwarm(in SwarmEvent swarm, Vector2 player, Rect view)
+        /// <summary>Spawns one enemy just off-screen at the minute's strength.</summary>
+        internal void SpawnOrdinary(EnemyDefinition enemy, Rect view)
+        {
+            m_Enemies.Spawn(enemy, m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random), HealthMultiplier, DamageMultiplier);
+        }
+
+        internal void SpawnSwarm(in SwarmEvent swarm, Vector2 player, Rect view)
         {
             if (swarm.Enemy == null)
                 return;

@@ -31,7 +31,12 @@ namespace Game.Core
         [Tooltip("The spawn schedule: minute targets, swarms, breathers, strength thresholds and culling.")]
         private SpawnSettings m_Spawning = SpawnSettings.Default;
 
+        [SerializeField]
+        [Tooltip("The ring and the crowd of the stage boss fight.")]
+        private StageBossSettings m_StageBoss = StageBossSettings.Default;
+
         public float BossTime => m_BossTime;
+        public StageBossSettings StageBoss => m_StageBoss;
         public SpawnSettings Spawning => m_Spawning;
         public Vector2 PlayAreaSize => m_PlayAreaSize;
         public ObstacleLayoutSettings LayoutSettings => m_LayoutSettings;
