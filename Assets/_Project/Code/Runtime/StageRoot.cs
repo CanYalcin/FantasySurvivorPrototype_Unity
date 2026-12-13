@@ -126,6 +126,10 @@ namespace Game.Runtime
         [SerializeField]
         private SlotRowsView m_SlotRows;
 
+        [Header("Bosses")]
+        [SerializeField]
+        private OffscreenBossArrows m_BossArrows;
+
         // Views this root created per skill instance, so an evolution can swap them.
         private readonly System.Collections.Generic.Dictionary<SkillInstance, GameObject> m_SkillViews =
             new System.Collections.Generic.Dictionary<SkillInstance, GameObject>();
@@ -156,7 +160,7 @@ namespace Game.Runtime
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
                 m_EnemyShotPrefab == null || m_EnemyShotContainer == null ||
-                m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null)
+                m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
             {
                 Debug.LogError("[StageRoot] A player, stage, enemy, skill, projectile, XP, feedback, HUD or pause reference is not assigned.", this);
                 enabled = false;
@@ -198,6 +202,7 @@ namespace Game.Runtime
             Pause = new PauseController();
             Pause.PausedChanged += paused => Time.timeScale = paused ? 0f : 1f;
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
+            m_BossArrows.Initialize(Run.Spawner.Bosses, m_Camera);
             m_PauseButton.Initialize(Pause, Run.Controller);
             m_PauseScreen.Initialize(Pause, localization);
 
