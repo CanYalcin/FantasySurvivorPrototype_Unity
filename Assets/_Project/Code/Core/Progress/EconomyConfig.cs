@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Game.Core
 {
     /// <summary>
-    /// Economy configuration (TECHNICAL_DESIGN.md, Section 8). Holds the XP curve parameters for now; starting Gold,
-    /// victory reward and fallback amounts join it in later phases.
+    /// Economy configuration (TECHNICAL_DESIGN.md, Section 8). Holds the XP curve, the fallback amounts and the
+    /// victory reward; the starting Gold joins it in phase 5.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Economy Config", fileName = "EconomyConfig")]
     public sealed class EconomyConfig : ScriptableObject
@@ -33,6 +33,11 @@ namespace Game.Core
         [Tooltip("Fraction of max health restored by a health pickup. Value [Open].")]
         private float m_HealthPickupFraction = 0.15f;
 
+        [SerializeField, Min(0)]
+        [Tooltip("Gold added to the run's Gold when the run is won. Placeholder until the shop has prices; [Open].")]
+        private int m_VictoryReward = 100;
+
+        public int VictoryReward => m_VictoryReward;
         public float HealFraction => m_HealFraction;
         public float HealthPickupFraction => m_HealthPickupFraction;
         public int FallbackGold => m_FallbackGold;

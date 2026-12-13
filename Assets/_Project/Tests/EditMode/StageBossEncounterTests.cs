@@ -287,6 +287,20 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AbandoningAWonRunIsStillAVictory()
+        {
+            Kill(ArriveAndGetBoss());
+            Run(0.1f);
+            Assert.That(m_Session.IsVictoryPending, Is.True);
+
+            m_Session.Abandon();
+
+            Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(m_Economy.VictoryReward, Is.EqualTo(100));
+            Assert.That(m_Session.Summarize(900f).Gold, Is.EqualTo(m_Session.Progress.RunGold + 100));
+        }
+
+        [Test]
         public void VictoryClearsTheFieldWithoutRewards()
         {
             Enemy boss = ArriveAndGetBoss();
@@ -300,6 +314,7 @@ namespace Game.Tests
             Assert.That(m_World.Arena, Is.Null);
             Assert.That(m_Encounter.IsActive, Is.False);
             Assert.That(m_Kills, Is.EqualTo(1)); // only the boss
+            Assert.That(m_Session.Kills, Is.EqualTo(1));
             Assert.That(m_Session.Progress.RunGold, Is.EqualTo(3));
         }
 
