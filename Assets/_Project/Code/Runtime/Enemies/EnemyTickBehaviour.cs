@@ -14,5 +14,10 @@ namespace Game.Runtime
     public abstract class EnemyTickBehaviour : EnemyBehaviour
     {
         public abstract void Tick(Enemy enemy, EnemyBehaviourState state, in EnemyTickContext context, float deltaTime);
+
+        /// <summary>Called when the player killed the enemy, just before it is removed; not when it is culled or cleared.</summary>
+        public virtual void OnKilled(Enemy enemy, EnemyHazardSystem hazards)
+        {
+        }
     }
 }

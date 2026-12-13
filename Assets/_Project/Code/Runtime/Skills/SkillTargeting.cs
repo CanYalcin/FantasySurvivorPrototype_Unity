@@ -6,7 +6,7 @@ namespace Game.Runtime
     /// <summary>Target queries over the enemy registry for skills (TECHNICAL_DESIGN.md, Sections 7.6 and 9).</summary>
     public static class SkillTargeting
     {
-        /// <summary>The nearest living enemy within <paramref name="range"/> other than <paramref name="exclude"/>, or null.</summary>
+        /// <summary>The nearest targetable enemy within <paramref name="range"/> other than <paramref name="exclude"/>, or null.</summary>
         public static Enemy Nearest(IReadOnlyList<Enemy> enemies, Vector2 from, float range, Enemy exclude = null)
         {
             Enemy nearest = null;
@@ -14,7 +14,7 @@ namespace Game.Runtime
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy enemy = enemies[i];
-                if (enemy.IsDead || ReferenceEquals(enemy, exclude))
+                if (!enemy.IsTargetable || ReferenceEquals(enemy, exclude))
                     continue;
 
                 float sqr = (enemy.Position - from).sqrMagnitude;
@@ -28,7 +28,7 @@ namespace Game.Runtime
             return nearest;
         }
 
-        /// <summary>Fills <paramref name="results"/> with every living enemy within <paramref name="range"/>; returns the count.</summary>
+        /// <summary>Fills <paramref name="results"/> with every targetable enemy within <paramref name="range"/>; returns the count.</summary>
         public static int InRange(IReadOnlyList<Enemy> enemies, Vector2 from, float range, List<Enemy> results)
         {
             results.Clear();
@@ -36,7 +36,7 @@ namespace Game.Runtime
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy enemy = enemies[i];
-                if (!enemy.IsDead && (enemy.Position - from).sqrMagnitude <= rangeSqr)
+                if (enemy.IsTargetable && (enemy.Position - from).sqrMagnitude <= rangeSqr)
                     results.Add(enemy);
             }
 

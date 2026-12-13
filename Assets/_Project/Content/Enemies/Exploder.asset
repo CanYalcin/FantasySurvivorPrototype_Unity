@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a06b6ebf2458de546899923e7ce00cef, type: 3}
+  m_Name: Exploder
+  m_EditorClassIdentifier: Game.Core::Game.Core.EnemyDefinition
+  m_Id: exploder
+  m_MaxHealth: 15
+  m_MoveSpeed: 3.4
+  m_Behaviour: {fileID: 11400000, guid: aa5107976df755141bc210f51de167eb, type: 2}
+  m_Role: 0
+  m_Prefab: {fileID: 0}
+  m_StunResistance: 1
+  m_SlowResistance: 1
+  m_ContactDamage: 0
+  m_ContactRange: 1
+  m_ContactCooldown: 1
+  m_CollisionRadius: 0.45
+  m_XpReward: 2
+  m_GoldChance: 0.15
+  m_GoldAmount: 1
+  m_HealthDropChance: 0.005
+  m_Tint: {r: 0.9, g: 0.1, b: 0.1, a: 1}
+  m_Scale: 0.9

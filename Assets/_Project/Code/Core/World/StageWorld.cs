@@ -10,6 +10,8 @@ namespace Game.Core
     public sealed class StageWorld
     {
         private const int k_SpawnAttempts = 8;
+        private const int k_ArenaSpawnAttempts = 32;
+        private const float k_ArenaPlayerMargin = 1f;
         private const float k_TowardsSpread = 40f * Mathf.Deg2Rad;
 
         private readonly ObstacleField m_Field;
@@ -23,10 +25,45 @@ namespace Game.Core
 
         public Vector2 AreaSize { get; }
 
-        /// <summary>Pushes a circle out of obstacles, then keeps it inside the area.</summary>
-        public Vector2 Resolve(Vector2 position, float radius)
+        /// <summary>The ring that confines the player and bosses during the stage boss fight; null otherwise.</summary>
+        public Circle? Arena { get; private set; }
+
+        /// <summary>Raised when the arena rises or falls.</summary>
+        public event System.Action ArenaChanged;
+
+        /// <summary>
+        /// Raises an arena around the player, shifted so that it fits the area, and removes the obstacles it touches for the
+        /// rest of the run. It is never shifted so far that the player would end up outside: in a corner of the area it
+        /// reaches a little past it instead.
+        /// </summary>
+        public Circle RaiseArena(Vector2 player, float radius)
         {
-            return CollisionRules.ClampToArea(m_Field.PushOut(position, radius), radius, AreaSize);
+            Vector2 fitting = CollisionRules.ClampToArea(player, radius, AreaSize);
+            Vector2 centre = player + Vector2.ClampMagnitude(fitting - player, Mathf.Max(0f, radius - k_ArenaPlayerMargin));
+            var arena = new Circle(centre, radius);
+            m_Field.RemoveTouching(arena);
+            Arena = arena;
+            ArenaChanged?.Invoke();
+            return arena;
+        }
+
+        public void LowerArena()
+        {
+            if (Arena == null)
+                return;
+
+            Arena = null;
+            ArenaChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Pushes a circle out of obstacles, then keeps it inside the area, and inside the arena too if it is
+        /// <paramref name="confined"/> (the player and bosses).
+        /// </summary>
+        public Vector2 Resolve(Vector2 position, float radius, bool confined = false)
+        {
+            position = CollisionRules.ClampToArea(m_Field.PushOut(position, radius), radius, AreaSize);
+            return confined && Arena != null ? CollisionRules.ClampToCircle(position, radius, Arena.Value) : position;
         }
 
         /// <summary>Inside the area and not overlapping an obstacle.</summary>
@@ -40,9 +77,10 @@ namespace Game.Core
         /// <summary>
         /// A valid spawn point just outside <paramref name="view"/>: tries several random directions; if none is valid,
         /// resolves the candidates into the area and prefers one that is still off-screen. With <paramref name="towards"/>,
-        /// the directions stay within <see cref="k_TowardsSpread"/> of it, unless the area ends on that side.
+        /// the directions stay within <see cref="k_TowardsSpread"/> of it, unless the area ends on that side. A
+        /// <paramref name="confined"/> point also lies inside the arena, in any direction if that one leads out of it.
         /// </summary>
-        public Vector2 FindSpawnPoint(Rect view, float margin, float radius, System.Random random, Vector2 towards = default)
+        public Vector2 FindSpawnPoint(Rect view, float margin, float radius, System.Random random, Vector2 towards = default, bool confined = false)
         {
             float expand = margin + radius;
             float halfWidth = view.width * 0.5f + expand;
@@ -51,9 +89,11 @@ namespace Game.Core
             float limitX = AreaSize.x * 0.5f - radius;
             float limitY = AreaSize.y * 0.5f - radius;
 
-            for (int i = 0; i < k_SpawnAttempts; i++)
+            Circle? arena = confined ? Arena : null;
+            int attempts = arena != null ? k_ArenaSpawnAttempts : k_SpawnAttempts;
+            for (int i = 0; i < attempts; i++)
             {
-                float angle = towards.sqrMagnitude > 1e-8f
+                float angle = towards.sqrMagnitude > 1e-8f && i < k_SpawnAttempts
                     ? Mathf.Atan2(towards.y, towards.x) + ((float)random.NextDouble() * 2f - 1f) * k_TowardsSpread
                     : (float)(random.NextDouble() * Mathf.PI * 2.0);
                 var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
@@ -68,20 +108,20 @@ namespace Game.Core
                 if (Mathf.Abs(candidate.y) > limitY)
                     candidate.y = 2f * centre.y - candidate.y;
 
-                if (IsValidSpawn(candidate, radius))
+                if (IsValidSpawn(candidate, radius) && (arena == null || CollisionRules.ClampToCircle(candidate, radius, arena.Value) == candidate))
                     return candidate;
 
-                m_Candidates[i] = candidate;
+                m_Candidates[i % k_SpawnAttempts] = candidate;
             }
 
             for (int i = 0; i < k_SpawnAttempts; i++)
             {
-                Vector2 resolved = Resolve(m_Candidates[i], radius);
+                Vector2 resolved = Resolve(m_Candidates[i], radius, confined);
                 if (!view.Contains(resolved) && IsValidSpawn(resolved, radius))
                     return resolved;
             }
 
-            return Resolve(m_Candidates[0], radius);
+            return Resolve(m_Candidates[0], radius, confined);
         }
     }
 }

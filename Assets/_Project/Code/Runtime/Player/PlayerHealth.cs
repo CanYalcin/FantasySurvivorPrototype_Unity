@@ -46,10 +46,8 @@ namespace Game.Runtime
         /// <summary>Raised once, on the hit that kills.</summary>
         public event Action Died;
 
-#if GAME_DEVTOOLS
-        /// <summary>Development builds only: while true, damage is ignored. Set by the developer tools.</summary>
+        /// <summary>While true, damage is ignored: after the last boss's death, and through the developer tools' toggle.</summary>
         public bool IsInvulnerable { get; set; }
-#endif
 
         /// <summary>Changes the maximum health (passives); raising it raises current health by the same amount.</summary>
         public void SetMaximum(float maximum)
@@ -74,10 +72,9 @@ namespace Game.Runtime
         /// <summary>The single damage path. Returns the damage actually taken after defence.</summary>
         public float TakeDamage(float baseDamage)
         {
-#if GAME_DEVTOOLS
             if (IsInvulnerable)
                 return 0f;
-#endif
+
             float taken = Pool.ApplyDamage(baseDamage, m_Defence);
             if (taken <= 0f)
                 return 0f;

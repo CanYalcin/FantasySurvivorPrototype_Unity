@@ -109,7 +109,7 @@ namespace Game.Runtime
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                if (enemy.IsDead || projectile.HitEnemies.Contains(enemy))
+                if (!enemy.IsTargetable || projectile.HitEnemies.Contains(enemy))
                     continue;
 
                 // The path relative to the enemy, which also moved this frame: from start − previous to end − current.
@@ -117,7 +117,7 @@ namespace Game.Runtime
                 Vector2 delta = end - enemy.Position - from;
                 float lengthSqr = delta.sqrMagnitude;
                 float t = lengthSqr > 0f ? Mathf.Clamp01(-Vector2.Dot(from, delta) / lengthSqr) : 0f;
-                float reach = radius + enemy.Definition.CollisionRadius;
+                float reach = radius + enemy.CollisionRadius;
                 if ((from + delta * t).sqrMagnitude > reach * reach)
                     continue;
 
@@ -149,8 +149,8 @@ namespace Game.Runtime
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                float reach = spec.ExplosionRadius + enemy.Definition.CollisionRadius;
-                if (enemy.IsDead || projectile.HitEnemies.Contains(enemy) || (enemy.Position - impact).sqrMagnitude > reach * reach)
+                float reach = spec.ExplosionRadius + enemy.CollisionRadius;
+                if (!enemy.IsTargetable || projectile.HitEnemies.Contains(enemy) || (enemy.Position - impact).sqrMagnitude > reach * reach)
                     continue;
 
                 enemies.ApplyDamage(enemy, spec.Damage * 0.5f, runTime);

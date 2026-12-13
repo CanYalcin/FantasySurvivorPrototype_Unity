@@ -94,7 +94,6 @@ namespace Game.Tests
             Assert.That(m_Changed, Is.EqualTo(changed + 1));
         }
 
-#if GAME_DEVTOOLS
         [Test]
         public void InvulnerabilityIgnoresDamageAndRaisesNothing()
         {
@@ -104,6 +103,5 @@ namespace Game.Tests
             Assert.That(m_Health.Current, Is.EqualTo(100f));
             Assert.That(m_Damaged + m_Changed, Is.EqualTo(0));
         }
-#endif
     }
 }

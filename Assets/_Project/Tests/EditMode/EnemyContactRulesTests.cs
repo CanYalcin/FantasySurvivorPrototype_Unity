@@ -33,7 +33,7 @@ namespace Game.Tests
             return behaviour switch
             {
                 ChaseBehaviour chase => chase.StoppingDistance,
-                MiniBossBehaviour miniBoss => miniBoss.StoppingDistance,
+                BossBehaviour boss => boss.StoppingDistance,
                 _ => 0f,
             };
         }

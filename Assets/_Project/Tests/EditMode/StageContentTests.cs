@@ -28,7 +28,16 @@ namespace Game.Tests
             AssertEntry(spawning, "ranged", 90f, 1f, 0.2f);
             AssertEntry(spawning, "charger", 180f, 1.5f);
             AssertEntry(spawning, "heavy", 300f, 1f);
-            Assert.That(spawning.Entries.Length, Is.EqualTo(4));
+            AssertEntry(spawning, "exploder", 360f, 0.5f, 0.03f);
+            Assert.That(spawning.Entries.Length, Is.EqualTo(5));
+            Assert.That(spawning.Entries.Single(e => e.NotDuringBosses).Enemy.Id, Is.EqualTo("exploder"));
+
+            EnemyDefinition exploder = spawning.Entries.Single(e => e.NotDuringBosses).Enemy;
+            Assert.That(exploder.MaxHealth, Is.EqualTo(15f));
+            Assert.That(exploder.MoveSpeed, Is.EqualTo(3.4f));
+            Assert.That(exploder.ContactDamage, Is.Zero);
+            Assert.That(exploder.XpReward, Is.EqualTo(2));
+            Assert.That(exploder.Behaviour, Is.InstanceOf<ExploderBehaviour>());
 
             SwarmEvent[] stampedes = spawning.Swarms.Where(s => s.Kind == SwarmKind.Stampede).ToArray();
             Assert.That(stampedes.Length, Is.EqualTo(3));
@@ -40,7 +49,7 @@ namespace Game.Tests
 
             EnemyDefinition runner = stampedes[0].Enemy;
             Assert.That(runner.MaxHealth, Is.EqualTo(5f));
-            Assert.That(runner.MoveSpeed, Is.EqualTo(4f));
+            Assert.That(runner.MoveSpeed, Is.EqualTo(7f)); // as fast as the player with every Swiftness level
             Assert.That(runner.ContactDamage, Is.EqualTo(1f));
 
             EnemyDefinition heavy = rings[1].Enemy;
@@ -51,14 +60,62 @@ namespace Game.Tests
         }
 
         [Test]
-        public void Stage01HasTheMiniBossSchedule()
+        public void Stage01HasTheBossSchedule()
         {
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
 
-            Assert.That(stage.Spawning.Bosses.Select(b => b.TimeSeconds), Is.EqualTo(new[] { 300f, 600f }));
-            Assert.That(stage.Spawning.Bosses.All(b => b.Enemy != null && b.Enemy.Id == "miniboss"), Is.True);
+            Assert.That(stage.Spawning.Bosses.Select(b => b.TimeSeconds), Is.EqualTo(new[] { 300f, 600f, stage.BossTime }));
+            Assert.That(stage.Spawning.Bosses.Select(b => b.Enemy.Id), Is.EqualTo(new[] { "miniboss", "miniboss", "stageboss" }));
             Assert.That(stage.Spawning.Breathers, Is.Empty); // a boss kill starts the breather instead
             Assert.That(stage.Spawning.RelocationDistance, Is.EqualTo(22f));
+        }
+
+        [Test]
+        public void SecondMiniBossHasTwoEliteHeavies()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+
+            Assert.That(stage.Spawning.Bosses[0].Escorts, Is.Empty);
+            Escort escort = stage.Spawning.Bosses[1].Escorts.Single();
+            Assert.That(escort.Enemy.Id, Is.EqualTo("heavy"));
+            Assert.That(escort.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void StageBossDefinition()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+            BossEvent arrival = stage.Spawning.Bosses[2];
+            Assert.That(arrival.Escorts.Select(e => (e.Enemy.Id, e.Count)), Is.EqualTo(new[] { ("heavy", 4), ("charger", 2) }));
+
+            EnemyDefinition boss = arrival.Enemy;
+            Assert.That(boss.Role, Is.EqualTo(EnemyRole.StageBoss));
+            Assert.That(boss.StunResistance, Is.Zero);
+            Assert.That(boss.SlowResistance, Is.EqualTo(0.5f));
+            Assert.That((boss.GoldChance, boss.GoldAmount), Is.EqualTo((1f, 50)));
+            Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
+
+            var behaviour = (BossBehaviour)boss.Behaviour;
+            Assert.That(behaviour.Attacks.Select(a => a.name), Is.EqualTo(new[] { "Teleport", "FourStrikes", "FlameWave", "Lava" }));
+            Assert.That(behaviour.Order, Is.EqualTo(BossAttackOrder.Shuffled));
+            Assert.That((behaviour.AttacksPerRest, behaviour.RestSeconds), Is.EqualTo((5, 2f)));
+            BossAttack teleport = behaviour.Attacks[0];
+            BossAttack lava = behaviour.Attacks[3];
+            Assert.That(behaviour.Attacks.Where(a => a.MayStartOffScreen), Is.EqualTo(new[] { teleport }));
+            Assert.That(teleport.NotAfter, Is.SameAs(lava));
+            Assert.That(lava.NotAfter, Is.SameAs(teleport));
+        }
+
+        [Test]
+        public void StageBossFightHasNoRangedEnemiesOrExploders()
+        {
+            StageBossSettings fight = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset").StageBoss;
+
+            Assert.That(fight.Entries.Select(e => e.Enemy.Id), Is.EqualTo(new[] { "chaser", "charger" }));
+            Assert.That(fight.Waves.Select(w => (w.Enemy.Id, w.Count)), Is.EqualTo(new[] { ("chaser", 24), ("runner", 24) }));
+            Assert.That(fight.BurnAlways.Select(e => e.Id), Is.EqualTo(new[] { "ranged", "exploder" }));
+            Assert.That(fight.RingRadius, Is.EqualTo(20f));
+            Assert.That(fight.WaveIntervalSeconds, Is.EqualTo(20f));
         }
 
         [Test]
@@ -73,7 +130,10 @@ namespace Game.Tests
             Assert.That(boss.GoldChance, Is.EqualTo(1f));
             Assert.That(boss.GoldAmount, Is.EqualTo(10));
             Assert.That(boss.HealthDropChance, Is.EqualTo(1f));
-            Assert.That(boss.Behaviour, Is.InstanceOf<MiniBossBehaviour>());
+            var behaviour = (BossBehaviour)boss.Behaviour;
+            Assert.That(behaviour.Attacks.Select(a => a.name), Is.EqualTo(new[] { "Slam", "Charge", "Meteors" }));
+            Assert.That(behaviour.Order, Is.EqualTo(BossAttackOrder.Fixed));
+            Assert.That(behaviour.AttacksPerRest, Is.Zero);
             Assert.That(boss.Prefab, Is.Not.Null);
             Assert.That(PrefabUtility.GetPrefabAssetType(boss.Prefab), Is.EqualTo(PrefabAssetType.Variant));
             Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);

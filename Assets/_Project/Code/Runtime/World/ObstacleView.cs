@@ -19,8 +19,21 @@ namespace Game.Runtime
         [SerializeField]
         private int m_SortingOrder = -6;
 
+        private IReadOnlyList<ObstacleData> m_Obstacles;
+
+        /// <summary>Hides the obstacles an arena burnt away; children and obstacles have the same order.</summary>
+        public void HideTouching(Circle arena)
+        {
+            for (int i = 0; i < m_Obstacles.Count; i++)
+            {
+                if (ObstacleField.Touches(arena, m_Obstacles[i]))
+                    transform.GetChild(i).gameObject.SetActive(false);
+            }
+        }
+
         public void Initialize(IReadOnlyList<ObstacleData> obstacles)
         {
+            m_Obstacles = obstacles;
             for (int i = 0; i < obstacles.Count; i++)
             {
                 var obstacle = new GameObject("Obstacle " + i);

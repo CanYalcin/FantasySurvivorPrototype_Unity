@@ -17,6 +17,10 @@ namespace Game.Core
         [Tooltip("Extra XP needed per level after that. Temporary value; [Open].")]
         private int m_XpGrowth = 3;
 
+        [SerializeField, Min(0f)]
+        [Tooltip("Extra XP per level squared, so late levels take longer. [Open].")]
+        private float m_XpAcceleration;
+
         [SerializeField, Range(0f, 1f)]
         [Tooltip("Fraction of max health restored by the Heal fallback choice. Value [Open].")]
         private float m_HealFraction = 0.2f;
@@ -35,7 +39,7 @@ namespace Game.Core
 
         public int XpToNextLevel(int level)
         {
-            return XpCurve.ToNextLevel(level, m_XpBase, m_XpGrowth);
+            return XpCurve.ToNextLevel(level, m_XpBase, m_XpGrowth, m_XpAcceleration);
         }
     }
 }

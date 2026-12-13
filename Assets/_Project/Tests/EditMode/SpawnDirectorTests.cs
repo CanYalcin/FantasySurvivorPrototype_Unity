@@ -277,6 +277,21 @@ namespace Game.Tests
             Assert.That(CountOf(m_Boss), Is.EqualTo(4));
         }
 
+        [Test]
+        public void EntryPausesWhileABossLives()
+        {
+            SpawnSettings settings = Settings(swarms: false, table: new[] { 10 });
+            settings.Entries = new[] { new SpawnEntry { Enemy = m_Chaser, ToSeconds = float.PositiveInfinity, Weight = 1f, NotDuringBosses = true } };
+            SpawnDirector director = Director(settings);
+            Enemy boss = director.SpawnBoss(m_Boss, View(Vector2.zero));
+
+            TickFor(director, 0f, 3f, Vector2.zero);
+            Assert.That(CountOf(m_Chaser), Is.Zero);
+            m_Enemies.Despawn(boss);
+            TickFor(director, 3f, 3f, Vector2.zero);
+            Assert.That(CountOf(m_Chaser), Is.EqualTo(10));
+        }
+
         private int CountOf(EnemyDefinition definition)
         {
             int count = 0;

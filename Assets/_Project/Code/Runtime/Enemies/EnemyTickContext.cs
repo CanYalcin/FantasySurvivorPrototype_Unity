@@ -33,12 +33,20 @@ namespace Game.Runtime
         /// <summary>Where bosses start their ground hazards; null when no enemy does (tests).</summary>
         public readonly EnemyHazardSystem Hazards;
 
+        /// <summary>The ring that confines the player and bosses in the stage boss fight; null otherwise.</summary>
+        public readonly Circle? Arena;
+
+        /// <summary>For behaviours that remove their own enemy; null in tests that need none.</summary>
+        public readonly EnemySystem Enemies;
+
         private const float k_OnScreenInset = 0.5f;
 
         public EnemyTickContext(Vector2 playerPosition, IReadOnlyList<Enemy> activeEnemies, PlayerHealth player, float runTime,
             StageWorld world = null, Rect visibleArea = default, EnemyProjectileSystem shots = null,
-            EnemyHazardSystem hazards = null)
+            EnemyHazardSystem hazards = null, Circle? arena = null, EnemySystem enemies = null)
         {
+            Enemies = enemies;
+            Arena = arena;
             Hazards = hazards;
             VisibleArea = visibleArea;
             Shots = shots;

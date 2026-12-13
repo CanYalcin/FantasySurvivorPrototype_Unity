@@ -59,25 +59,23 @@ namespace Game.Tests
             Assert.That(image.enabled, Is.False, "31%");
         }
 
-        [Test]
-        public void DefeatOverlayShowsOnlyOnDefeat()
+        [TestCase(RunOutcome.Defeat)]
+        [TestCase(RunOutcome.Victory)]
+        public void OverlayShowsTheOutcome(RunOutcome outcome)
         {
-            GameObject text = CreateChild("Defeated Text");
-            text.SetActive(false);
-            var overlay = CreateChild("Defeat Overlay").AddComponent<DefeatOverlay>();
-            var serialized = new SerializedObject(overlay);
-            serialized.FindProperty("m_Root").objectReferenceValue = text;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            GameObject defeat = CreateChild("Defeat");
+            GameObject victory = CreateChild("Victory");
+            defeat.SetActive(false);
+            victory.SetActive(false);
+            var overlay = CreateChild("Run End Overlay").AddComponent<RunEndOverlay>();
+            TestAttack.Set(overlay, ("m_DefeatRoot", defeat), ("m_VictoryRoot", victory));
+            var controller = new RunController();
+            overlay.Initialize(controller);
+            Assert.That(defeat.activeSelf || victory.activeSelf, Is.False);
 
-            var victory = new RunController();
-            overlay.Initialize(victory);
-            victory.EndRun(RunOutcome.Victory);
-            Assert.That(text.activeSelf, Is.False);
-
-            var defeat = new RunController();
-            overlay.Initialize(defeat);
-            defeat.EndRun(RunOutcome.Defeat);
-            Assert.That(text.activeSelf, Is.True);
+            controller.EndRun(outcome);
+            Assert.That(defeat.activeSelf, Is.EqualTo(outcome == RunOutcome.Defeat));
+            Assert.That(victory.activeSelf, Is.EqualTo(outcome == RunOutcome.Victory));
         }
 
         private GameObject CreateChild(string name)

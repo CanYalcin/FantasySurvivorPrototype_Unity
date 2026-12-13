@@ -96,6 +96,76 @@ namespace Game.Tests
             Assert.That(m_Hazards.ActiveCount, Is.Zero);
         }
 
+        // 4 damage every half second for 5 s, after a 1 s warning.
+        private EnemyHazard LavaPool(Enemy owner = null) => m_Hazards.Pool(Vector2.zero, 3f, 1f, 5f, 0.5f, 4f, owner);
+
+        [Test]
+        public void PoolBurnsOnlyAfterItsWarning()
+        {
+            Assert.That(LavaPool().Kind, Is.EqualTo(EnemyHazardKind.Pool));
+
+            Tick(Vector2.zero, 0.95f);
+            Assert.That(m_Player.Current, Is.EqualTo(100f));
+            Tick(Vector2.zero, 0.1f);
+            Assert.That(m_Player.Current, Is.EqualTo(96f).Within(1e-4f));
+        }
+
+        [Test]
+        public void PoolBurnsEveryIntervalWhileInside()
+        {
+            LavaPool();
+
+            Tick(Vector2.zero, 1f + 1.6f); // burns at 1.0, 1.5, 2.0 and 2.5 s
+            Assert.That(m_Player.Current, Is.EqualTo(84f).Within(1e-4f));
+        }
+
+        [Test]
+        public void LeavingThePoolStopsTheBurn()
+        {
+            LavaPool();
+            Tick(Vector2.zero, 1.1f);
+            var outside = new Vector2(3.3f, 0f); // the centre counts, not the edge
+
+            Tick(outside, 2f);
+            Assert.That(m_Player.Current, Is.EqualTo(96f).Within(1e-4f));
+        }
+
+        [Test]
+        public void PoolEndsAfterItsDuration()
+        {
+            LavaPool();
+
+            Tick(new Vector2(50f, 0f), 5.9f);
+            Assert.That(m_Hazards.CountActive(EnemyHazardKind.Pool), Is.EqualTo(1));
+            Tick(new Vector2(50f, 0f), 0.2f);
+            Assert.That(m_Hazards.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void PoolVanishesWithItsOwner()
+        {
+            Enemy owner = m_Enemies.Spawn(m_Definition, Vector2.zero);
+            LavaPool(owner);
+            Tick(new Vector2(50f, 0f), 2f);
+            m_Enemies.Despawn(owner);
+
+            Tick(Vector2.zero, 1f);
+            Assert.That(m_Player.Current, Is.EqualTo(100f));
+            Assert.That(m_Hazards.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void LaneNeverHits()
+        {
+            m_Hazards.Lane(Vector2.zero, Vector2.right, 10f, 2f, 4f, 0.9f);
+
+            Tick(new Vector2(1f, 0f), 0.85f);
+            Assert.That(m_Hazards.CountActive(EnemyHazardKind.Lane), Is.EqualTo(1));
+            Tick(new Vector2(1f, 0f), 0.3f);
+            Assert.That(m_Hazards.ActiveCount, Is.Zero);
+            Assert.That(m_Player.Current, Is.EqualTo(100f));
+        }
+
         [Test]
         public void OwnerDeathCancelsTheHazard()
         {
@@ -143,6 +213,8 @@ namespace Game.Tests
             var far = new Vector2(50f, 0f);
             m_Hazards.Strike(Vector2.zero, 3f, 10f, 15f);
             m_Hazards.Meteor(Vector2.zero, 1.1f, 10f, 10f);
+            m_Hazards.Pool(Vector2.zero, 3f, 0.1f, 10f, 0.5f, 4f);
+            m_Hazards.Lane(Vector2.zero, Vector2.right, 10f, 2f, 4f, 10f);
             Tick(far, 0.5f);
 
             Assert.That(() => m_Hazards.Tick(far, k_PlayerRadius, m_Player, 0.05f), Is.Not.AllocatingGCMemory());

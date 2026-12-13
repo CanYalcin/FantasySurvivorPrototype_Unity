@@ -7,7 +7,8 @@ using Object = UnityEngine.Object;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Owns the ground hazards that enemies start: telegraphed circle strikes and falling meteors (TECHNICAL_DESIGN.md,
+    /// Owns the ground hazards that enemies start: telegraphed circle strikes, falling meteors, burning pools
+    /// and lane warnings (TECHNICAL_DESIGN.md,
     /// Sections 6 and 9.4). Ticked by <see cref="RunSession"/> with the enemy shots, so a hazard that kills ends the frame
     /// like contact damage does.
     /// </summary>
@@ -18,6 +19,7 @@ namespace Game.Runtime
     public sealed class EnemyHazardSystem
     {
         private const float k_FlashSeconds = 0.2f;
+        private const float k_PoolFadeSeconds = 1f;
 
         private readonly EnemyHazard m_Prefab;
         private readonly Transform m_Container;
@@ -49,6 +51,39 @@ namespace Game.Runtime
             return Launch(EnemyHazardKind.Meteor, centre, radius, delay, damage, owner);
         }
 
+        /// <summary>
+        /// Marks a circle that burns for <paramref name="duration"/> seconds once <paramref name="delay"/> is over: every
+        /// <paramref name="interval"/> while the player's centre is inside, the first time at once.
+        /// </summary>
+        public EnemyHazard Pool(Vector2 centre, float radius, float delay, float duration, float interval, float damage, Enemy owner = null)
+        {
+            EnemyHazard hazard = Launch(EnemyHazardKind.Pool, centre, radius, delay, damage, owner);
+            hazard.Duration = duration;
+            hazard.Interval = interval;
+            hazard.NextBurn = delay;
+            return hazard;
+        }
+
+        /// <summary>Shows a lane for <paramref name="seconds"/>, as wide as what will come along it. It never hits.</summary>
+        public EnemyHazard Lane(Vector2 from, Vector2 direction, float length, float startWidth, float endWidth, float seconds, Enemy owner = null)
+        {
+            EnemyHazard hazard = Launch(EnemyHazardKind.Lane, from, startWidth * 0.5f, seconds, 0f, owner);
+            hazard.ShowLane(from + direction * length, startWidth, endWidth);
+            return hazard;
+        }
+
+        public int CountActive(EnemyHazardKind kind)
+        {
+            int count = 0;
+            for (int i = 0; i < m_Active.Count; i++)
+            {
+                if (m_Active[i].Kind == kind)
+                    count++;
+            }
+
+            return count;
+        }
+
         public void DespawnAll()
         {
             for (int i = m_Active.Count - 1; i >= 0; i--)
@@ -61,15 +96,45 @@ namespace Game.Runtime
             {
                 EnemyHazard hazard = m_Active[i];
                 hazard.Elapsed += deltaTime;
-                if (IsOwnerGone(hazard) || TickStrike(hazard, player, playerRadius, health))
+                if (hazard.Owner.IsGone || TickHazard(hazard, player, playerRadius, health))
                     Release(i);
             }
         }
 
-        private static bool IsOwnerGone(EnemyHazard hazard)
+        // Returns true when the hazard is over.
+        private static bool TickHazard(EnemyHazard hazard, Vector2 player, float playerRadius, PlayerHealth health)
         {
-            Enemy owner = hazard.Owner;
-            return owner is not null && (!owner.IsActive || owner.IsDead || owner.SpawnSerial != hazard.OwnerSerial);
+            switch (hazard.Kind)
+            {
+                case EnemyHazardKind.Lane:
+                    return hazard.Elapsed >= hazard.Delay;
+                case EnemyHazardKind.Pool:
+                    return TickPool(hazard, player, health);
+                default:
+                    return TickStrike(hazard, player, playerRadius, health);
+            }
+        }
+
+        private static bool TickPool(EnemyHazard hazard, Vector2 player, PlayerHealth health)
+        {
+            if (hazard.Elapsed < hazard.Delay)
+            {
+                hazard.ShowCountdown(hazard.Elapsed / hazard.Delay);
+                return false;
+            }
+
+            float left = hazard.Delay + hazard.Duration - hazard.Elapsed;
+            hazard.ShowLava(Mathf.Clamp01(left / k_PoolFadeSeconds));
+            // The centre, not the edge: walking past lava is safe.
+            if (hazard.Elapsed >= hazard.NextBurn && (player - hazard.Centre).sqrMagnitude <= hazard.Radius * hazard.Radius)
+            {
+                // Keeps the beat while the player stays inside; starts a new one when they come back later.
+                float next = hazard.NextBurn + hazard.Interval;
+                hazard.NextBurn = next > hazard.Elapsed ? next : hazard.Elapsed + hazard.Interval;
+                health.TakeDamage(hazard.Damage);
+            }
+
+            return left <= 0f;
         }
 
         private static bool TickStrike(EnemyHazard hazard, Vector2 player, float playerRadius, PlayerHealth health)

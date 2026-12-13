@@ -31,9 +31,15 @@ namespace Game.Runtime
         private bool m_IsTicking;
         private int m_CreatedCount;
         private int m_SpawnCount;
+        private readonly EliteSettings m_Elites;
+        private readonly EliteMarkerPool m_EliteMarkers;
 
-        public EnemySystem(Enemy prefab, Transform container)
+        /// <param name="elites">What makes an elite; null when none is spawned (tests).</param>
+        /// <param name="eliteMarkers">The rings elites wear; null to show none.</param>
+        public EnemySystem(Enemy prefab, Transform container, EliteSettings elites = null, EliteMarkerPool eliteMarkers = null)
         {
+            m_Elites = elites;
+            m_EliteMarkers = eliteMarkers;
             if (prefab == null)
                 throw new ArgumentNullException(nameof(prefab));
 
@@ -45,6 +51,9 @@ namespace Game.Runtime
         public IReadOnlyList<Enemy> ActiveEnemies => m_Active;
 
         public int ActiveCount => m_Active.Count;
+
+        /// <summary>Living elites; they are part of <see cref="ActiveCount"/>.</summary>
+        public int EliteCount { get; private set; }
 
         /// <summary>Inactive instances in every pool.</summary>
         public int PooledCount
@@ -61,9 +70,10 @@ namespace Game.Runtime
         /// <summary>
         /// Spawns an enemy of the given definition at a world position, its maximum health scaled by
         /// <paramref name="healthMultiplier"/> and its contact damage by <paramref name="damageMultiplier"/> (strength
-        /// thresholds, tanks). Returns null if it cannot be spawned.
+        /// thresholds, tanks). An <paramref name="elite"/> gets the elite settings on top. Returns null if it cannot be spawned.
         /// </summary>
-        public Enemy Spawn(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f, float damageMultiplier = 1f)
+        public Enemy Spawn(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f, float damageMultiplier = 1f,
+            bool elite = false)
         {
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
@@ -74,13 +84,18 @@ namespace Game.Runtime
 
             Enemy enemy = pool.Get();
             enemy.Pool = pool;
-            if (!enemy.Initialize(definition, position, healthMultiplier, damageMultiplier))
+            if (!enemy.Initialize(definition, position, healthMultiplier, damageMultiplier, elite ? m_Elites : null))
             {
                 pool.Release(enemy);
                 return null;
             }
 
             enemy.SpawnSerial = ++m_SpawnCount;
+            if (enemy.IsElite)
+            {
+                EliteCount++;
+                enemy.EliteMarker = m_EliteMarkers?.Attach(enemy);
+            }
 
             // Enemies spawned during a tick are appended and first ticked on the next frame.
             enemy.RegistryIndex = m_Active.Count;
@@ -106,11 +121,11 @@ namespace Game.Runtime
 
         /// <summary>
         /// The single path for damaging an enemy: applies the damage and starts its hit flash. Returns the damage
-        /// taken; an inactive, despawning or dead enemy takes none.
+        /// taken; an inactive, despawning, dead or hidden enemy takes none.
         /// </summary>
         public float ApplyDamage(Enemy enemy, float damage, float runTime)
         {
-            if (enemy == null || !enemy.IsActive || enemy.IsDespawnPending || enemy.IsDead)
+            if (!CanBeHit(enemy))
                 return 0f;
 
             return enemy.TakeDamage(damage, runTime);
@@ -119,7 +134,7 @@ namespace Game.Runtime
         /// <summary>Burns an enemy (TECHNICAL_DESIGN.md, Section 7.6); re-burning refreshes it without stacking.</summary>
         public void ApplyBurn(Enemy enemy, float damagePerSecond, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy))
+            if (CanBeHit(enemy))
                 enemy.ApplyBurn(damagePerSecond, duration, runTime);
         }
 
@@ -129,7 +144,7 @@ namespace Game.Runtime
         /// </summary>
         public void ApplySlow(Enemy enemy, float factor, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy) && enemy.Definition.SlowResistance > 0f)
+            if (CanBeHit(enemy) && enemy.Definition.SlowResistance > 0f)
                 enemy.ApplySlow(factor * enemy.Definition.SlowResistance, duration, runTime);
         }
 
@@ -139,11 +154,11 @@ namespace Game.Runtime
         /// </summary>
         public void ApplyStun(Enemy enemy, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy) && enemy.Definition.StunResistance > 0f)
-                enemy.ApplyStun(duration * enemy.Definition.StunResistance, runTime);
+            if (CanBeHit(enemy) && enemy.StunResistance > 0f)
+                enemy.ApplyStun(duration * enemy.StunResistance, runTime);
         }
 
-        private static bool CanTakeStatus(Enemy enemy) => enemy != null && enemy.IsActive && !enemy.IsDespawnPending && !enemy.IsDead;
+        private static bool CanBeHit(Enemy enemy) => enemy != null && enemy.IsTargetable && !enemy.IsDespawnPending;
 
         /// <summary>
         /// Removes every dead enemy (tick step 7, TECHNICAL_DESIGN.md Section 6). Deaths are resolved here rather than
@@ -198,6 +213,14 @@ namespace Game.Runtime
             m_Active[index] = last;
             last.RegistryIndex = index;
             m_Active.RemoveAt(lastIndex);
+
+            if (enemy.IsElite)
+            {
+                EliteCount--;
+                if (enemy.EliteMarker != null)
+                    m_EliteMarkers.Return(enemy.EliteMarker);
+                enemy.EliteMarker = null;
+            }
 
             enemy.Pool.Release(enemy);
         }

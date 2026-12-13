@@ -24,6 +24,9 @@ namespace Game.Core
 
         [Tooltip("Not refilled while this many of it live, as a share of the living target; 0 = no limit. For enemies that outlive the others, such as ranged ones.")]
         [Range(0f, 1f)] public float MaxShare;
+
+        [Tooltip("Not refilled while a boss lives.")]
+        public bool NotDuringBosses;
     }
 
     /// <summary>A scheduled burst of enemies (TECHNICAL_DESIGN.md, Section 7.5).</summary>
@@ -42,6 +45,17 @@ namespace Game.Core
     {
         [Min(0f)] public float TimeSeconds;
         public EnemyDefinition Enemy;
+
+        [Tooltip("Elites that arrive with the boss.")]
+        public Escort[] Escorts;
+    }
+
+    /// <summary>Elite bodyguards of one type.</summary>
+    [Serializable]
+    public struct Escort
+    {
+        public EnemyDefinition Enemy;
+        [Min(1)] public int Count;
     }
 
     /// <summary>

@@ -71,8 +71,8 @@ namespace Game.Runtime
         [SerializeField]
         private LowHealthOverlay m_LowHealthOverlay;
 
-        [SerializeField]
-        private DefeatOverlay m_DefeatOverlay;
+        [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("m_DefeatOverlay")]
+        private RunEndOverlay m_RunEndOverlay;
 
         [SerializeField]
         private MeleeArcView m_MeleeArcView;
@@ -87,6 +87,15 @@ namespace Game.Runtime
 
         [SerializeField]
         private EnemyShot m_EnemyShotPrefab;
+
+        [SerializeField]
+        private EliteSettings m_EliteSettings;
+
+        [SerializeField]
+        private Transform m_EliteMarkerPrefab;
+
+        [SerializeField]
+        private EnemyShot m_FlameWavePrefab;
 
         [SerializeField]
         [Tooltip("Parent for pooled enemy shots.")]
@@ -105,6 +114,9 @@ namespace Game.Runtime
 
         [SerializeField]
         private PlayAreaBorderView m_PlayAreaBorderView;
+
+        [SerializeField]
+        private ArenaRingView m_ArenaRingView;
 
         [Header("Pause and timer")]
         [SerializeField]
@@ -155,11 +167,12 @@ namespace Game.Runtime
 
             if (m_Player == null || m_Camera == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
-                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
+                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_RunEndOverlay == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
-                m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null ||
+                m_ObstacleView == null || m_PlayAreaBorderView == null || m_ArenaRingView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
-                m_EnemyShotPrefab == null || m_EnemyShotContainer == null ||
+                m_EliteSettings == null || m_EliteMarkerPrefab == null ||
+                m_EnemyShotPrefab == null || m_FlameWavePrefab == null || m_EnemyShotContainer == null ||
                 m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
             {
                 Debug.LogError("[StageRoot] A player, stage, enemy, skill, projectile, XP, feedback, HUD or pause reference is not assigned.", this);
@@ -178,25 +191,29 @@ namespace Game.Runtime
                 return;
             }
 
-            var enemies = new EnemySystem(m_EnemyPrefab, m_EnemyContainer);
+            var enemies = new EnemySystem(m_EnemyPrefab, m_EnemyContainer, m_EliteSettings,
+                new EliteMarkerPool(m_EliteMarkerPrefab, m_EnemyContainer));
             var world = new StageWorld(m_Stage.PlayAreaSize, m_Stage.Obstacles);
+            var spawner = new SpawnDirector(m_Stage.Spawning, enemies, world, new System.Random());
             Run = new RunSession(m_Player, m_PlayerHealth, enemies, skills,
                 new PickupSystem(m_PickupPrefab, m_PickupContainer, m_PickupSettings), new RunState(m_Economy), new RunEvents(),
                 world,
                 new ProjectileSystem(m_ProjectilePrefab, m_ProjectileContainer, new System.Random()),
-                new SpawnDirector(m_Stage.Spawning, enemies, world, new System.Random()),
-                new EnemyProjectileSystem(m_EnemyShotPrefab, m_EnemyShotContainer),
-                new EnemyHazardSystem(m_EnemyHazardPrefab, m_EnemyHazardContainer));
+                spawner,
+                new EnemyProjectileSystem(m_EnemyShotPrefab, m_EnemyShotContainer, m_FlameWavePrefab),
+                new EnemyHazardSystem(m_EnemyHazardPrefab, m_EnemyHazardContainer),
+                new StageBossEncounter(m_Stage.StageBoss, spawner, enemies, world, new System.Random()));
 
             m_ObstacleView.Initialize(m_Stage.Obstacles);
             m_PlayAreaBorderView.Initialize(m_Stage.PlayAreaSize);
+            m_ArenaRingView.Initialize(world, m_ObstacleView);
 
             m_PlayerHitFeedback.Initialize(m_PlayerHealth);
             m_HealthBar.Initialize(m_PlayerHealth);
             m_XpBar.Initialize(Run.Progress);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
             LocalizationService localization = App.Services.Localization;
-            m_DefeatOverlay.Initialize(Run.Controller, localization);
+            m_RunEndOverlay.Initialize(Run.Controller, localization);
             m_MeleeArcView.Initialize(basicAttack);
 
             Pause = new PauseController();

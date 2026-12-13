@@ -6,6 +6,12 @@ namespace Game.Runtime
     {
         Strike,
         Meteor,
+
+        /// <summary>Burns for a while after its warning (lava).</summary>
+        Pool,
+
+        /// <summary>Only a warning: a lane something will come along.</summary>
+        Lane,
     }
 
     /// <summary>
@@ -22,6 +28,8 @@ namespace Game.Runtime
         private static readonly Color s_Outline = new Color(1f, 0.2f, 0.15f, 0.9f);
         private static readonly Color s_Fill = new Color(1f, 0.2f, 0.15f, 0.35f);
         private static readonly Color s_Flash = new Color(1f, 0.55f, 0.4f, 0.8f);
+        private static readonly Color s_Lava = new Color(1f, 0.45f, 0.05f, 0.6f);
+        private static readonly Color s_Lane = new Color(1f, 0.2f, 0.2f, 0.35f);
 
         // Shared by every hazard: filled and handed to the line renderer at once, on the main thread.
         private static readonly Vector3[] s_Points = new Vector3[k_OutlinePoints];
@@ -46,8 +54,10 @@ namespace Game.Runtime
         public float Damage { get; private set; }
 
         internal float Delay;
-        internal Enemy Owner;
-        internal int OwnerSerial;
+        internal float Duration;
+        internal float Interval;
+        internal float NextBurn;
+        internal EnemyLink Owner;
         internal float Elapsed;
         internal bool HasLanded;
 
@@ -58,8 +68,10 @@ namespace Game.Runtime
             Radius = radius;
             Delay = delay;
             Damage = damage;
-            Owner = owner;
-            OwnerSerial = owner != null ? owner.SpawnSerial : 0;
+            Owner = new EnemyLink(owner);
+            Duration = 0f;
+            Interval = 0f;
+            NextBurn = 0f;
             Elapsed = 0f;
             HasLanded = false;
             transform.position = new Vector3(centre.x, centre.y, 0f);
@@ -70,8 +82,33 @@ namespace Game.Runtime
                 m_Rock.transform.localScale = new Vector3(radius, radius, 1f);
             }
 
+            if (m_Fill != null)
+                m_Fill.enabled = kind != EnemyHazardKind.Lane;
+            if (kind == EnemyHazardKind.Lane)
+                return; // drawn by ShowLane, which knows its direction
+
             ShowCountdown(0f);
             DrawOutline();
+        }
+
+        /// <summary>Burning; fades out with <paramref name="strength"/> from 1 to 0 as it ends.</summary>
+        internal void ShowLava(float strength) => DrawFill(Radius, new Color(s_Lava.r, s_Lava.g, s_Lava.b, s_Lava.a * strength));
+
+        internal void ShowLane(Vector2 end, float startWidth, float endWidth)
+        {
+            if (m_Outline == null)
+                return;
+
+            m_Outline.loop = false;
+            s_Points[0] = Centre;
+            s_Points[1] = end;
+            m_Outline.positionCount = 2;
+            m_Outline.SetPositions(s_Points);
+            m_Outline.widthMultiplier = 1f;
+            m_Outline.startWidth = startWidth;
+            m_Outline.endWidth = endWidth;
+            m_Outline.startColor = s_Lane;
+            m_Outline.endColor = s_Lane;
         }
 
         /// <summary>The disc reaches the edge, and a meteor's rock the ground, at the moment it lands.</summary>
@@ -109,9 +146,12 @@ namespace Game.Runtime
                 s_Points[i] = new Vector3(Centre.x + Mathf.Cos(angle) * Radius, Centre.y + Mathf.Sin(angle) * Radius, 0f);
             }
 
+            m_Outline.loop = true;
             m_Outline.positionCount = k_OutlinePoints;
             m_Outline.SetPositions(s_Points);
-            m_Outline.widthMultiplier = k_OutlineWidth;
+            m_Outline.widthMultiplier = 1f;
+            m_Outline.startWidth = k_OutlineWidth;
+            m_Outline.endWidth = k_OutlineWidth;
             m_Outline.startColor = s_Outline;
             m_Outline.endColor = s_Outline;
         }

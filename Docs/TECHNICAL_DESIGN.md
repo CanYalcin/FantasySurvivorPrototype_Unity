@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.3  
+**Version:** 1.4  
 **Last updated:** 2026-12-13  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.18 and `PROTOTYPE_SCOPE.md` v0.18 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.19 and `PROTOTYPE_SCOPE.md` v0.19 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -262,6 +262,7 @@ Tick order within a frame:
 7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue. Enemies killed during steps 3–5 stay registered, marked dead, until this step removes them, so no system changes the registry while another iterates it; dead enemies are skipped by targeting and deal no contact damage.
    Then the spawn director runs (phase 4a): it culls distant off-screen enemies without rewards, brings far bosses back, fires a due boss and a due swarm and refills toward the target, so the refill sees this frame's deaths.
 8. Run checks: victory and defeat conditions. (The boss schedule and relocation run in the spawn director, step 7.)
+   - **Victory (phase 4c-2)** is checked right after the kills of step 7: a stage boss was defeated and no boss lives. Enemies, shots, hazards and the ring are then removed without rewards, the player becomes invulnerable, nothing spawns, and level-ups are not shown. After 1.5 s the run ends with `RunOutcome.Victory`. A death earlier in the same frame has already ended the run.
 
 The level-up interface is opened only after step 8. If the run ended during the frame, the queued level-ups are discarded and `EndRun` proceeds: a run end takes precedence over a level-up earned in the same frame.
 
@@ -395,8 +396,16 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - **Role and resistances:** `EnemyDefinition` has a `Role` (ordinary, mini-boss, stage boss), a stun resistance (multiplies a stun's duration; 0 = immune) and a slow resistance (multiplies a slow's strength). `EnemySystem.ApplyStun` and `ApplySlow` apply them. Bosses use 0 and 0.5.
   - **Prefab per definition:** a definition may name its own prefab, usually a **prefab variant** of `Enemy.prefab`; without one it uses the shared prefab. `EnemySystem` keeps one pool per prefab behind the single active registry, so targeting, skills and collision see no difference. `Enemy.SpawnSerial` is unique per spawn, so a holder can tell a reused pooled instance from the enemy it knew.
   - **Direction for the art phase:** each creature becomes a variant with its own sprite, animation and size. Crowd enemies use a light sprite-flipbook script, because an `Animator` per enemy is costly in large crowds; the few bosses can use an `Animator`.
-  - **`MiniBossBehaviour`:** a per-enemy state machine with a fixed cycle: slam, charge, meteors, each with a warning and a recovery in which the boss stands still, 2.5 s apart. Attacks start only on screen. The slam and the meteors are hazards owned by the boss (Section 9.4); every third meteor aims at the player's current position and the others lie on a golden-angle spiral around it; the charge reuses the warning line with a wider lane from the prefab and ends by distance.
+  - **`BossBehaviour` and `BossAttack`** (phase 4c-2; replaced the mini-boss's own class): every boss is one `BossBehaviour` asset with a list of `BossAttack` assets.
+    - The behaviour owns what all bosses share: chasing, the gap between attacks, the order (fixed, or shuffled without repeats), recovery, a rest after a number of attacks, and a shorter gap at low health.
+    - An attack begins, ticks until it is finished, and may refuse to begin. It is stateless like a behaviour; what it needs while running lives in the boss's `BossAttackState`. `NotAfter` keeps two attacks apart, and `MayStartOffScreen` lets a boss that was outrun catch up.
+    - **A new boss from known attacks is assets only; a new kind of attack is one small class.** Attacks today: `StrikeAttack` (a layout of circles turned toward the player: the mini-boss's slam and the stage boss's four strikes), `ChargeAttack`, `MeteorAttack`, `TeleportAttack`, `FlameWaveAttack`, `LavaAttack`.
+    - **Mini-boss:** slam, charge, meteors in a fixed order. **Stage boss:** teleport, four strikes, flame wave, lava, shuffled, with a rest after 5.
   - **Boss health bar:** `BossHealthBar` is a child of the mini-boss variant, so ordinary enemies carry nothing. It undoes the boss's scale and redraws only when the health changes.
+- **Phase 4c-2 (implemented):**
+  - **Hidden enemies:** `Enemy.IsHidden` (a teleporting boss) is not drawn, deals no contact damage, and takes no hits or new statuses; its behaviour and a running burn go on. Skills choose and hit only `IsTargetable` enemies. `JumpTo` also resets the previous position, so swept hits do not catch a boss on its way.
+  - **Elites:** `EnemySystem.Spawn(…, elite: true)` applies the one `EliteSettings` asset. `Enemy` exposes its own size, contact range, resistances and rewards, and code that deals with a living enemy reads those instead of the definition. The golden ring comes from `EliteMarkerPool`, so ordinary enemies carry nothing.
+  - **`ExploderBehaviour`:** starts an ownerless strike near the player and despawns when it lands. `EnemyTickBehaviour.OnKilled`, called only by the kill handler, gives a killed exploder its explosion; culled, burnt and cleared ones have none.
 
 ### 7.5 Spawning and encounters
 
@@ -424,6 +433,12 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - Bosses ignore the cap, are never culled and do not count toward the refill target. One that is off screen and farther than `RelocationDistance` (22) is moved to a new off-screen point near the player, within 40° of the direction the player is running in (any direction when they stand still).
   - A spawn entry may have a `MaxShare`: the refill skips it while that share of the living target is already of its type. Stage01 limits ranged enemies to 0.2. Without it they outlived everything else and filled the screen (23–29 ranged against 1–8 Chasers in a play-mode measurement; 6–13 with it).
   - A boss kill starts a breather. Stage01 no longer has clock breathers at 5:00 and 10:00.
+- **Phase 4c-2 (implemented):**
+  - **`StageBossEncounter`**, owned by `RunSession`, begins when a stage boss arrives (`SpawnDirector.BossSpawned`) and ends with victory or the developer Clear. `StageDefinition.StageBoss` (`StageBossSettings`) holds the ring, the crowd and the waves.
+  - Begin: raises the arena (Section 7.10), burns the crowd, and brings other living bosses inside. While it is active the director neither refills nor sends swarms; culling, relocation and boss events go on. The encounter keeps its own crowd and waves.
+  - `BossEvent.Escorts` lists the elites that arrive with a boss. Elites are relocated instead of culled and do not count toward the target.
+  - `SpawnEntry.NotDuringBosses` pauses an entry while a boss lives (exploders).
+  - Ordinary enemies and elites give no Gold while the encounter is active.
 - **[Open]** Spawn rates, the enemy population cap, boss stats, and the despawn and relocation distances (set during balancing).
 
 ### 7.6 Skills, passives, and evolution
@@ -502,7 +517,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - **[Open]** Cap (set from device profiling), merge distance, and merge radius. Starting values: cap 300, merge distance 10 units, merge radius 1.5 units, at most 4 merges and 16 examined pickups per frame.
 - **Implemented behaviour (phase 2):** each enemy killed in step 7 drops one pickup worth its definition's XP reward (Chaser 1; 0 drops nothing) and raises `RunEvents.EnemyKilled`. A pickup inside the pickup radius flies to the player, accelerating from the player's speed to a maximum above it, and keeps flying once pulled. All XP goes through `RunSession.AddXp`, which raises `RunEvents.LevelGained` once per level gained. Starting values, **[Open]**: pickup radius 1.5, collect radius 0.3, pull speed 5 → 12 units/s at 20 units/s². The pickup radius is a `StageRoot` setting until StatBlock exists. The pull's maximum speed (12) stays above the player's speed: player speed bonuses are planned at no more than +20–40% (about 6–7 units/s; user, 2026-12-09).
 - `RunState` (Core) holds the level, XP within the level, and pending level-ups; until the phase 3 level-up interface exists, gained levels only accumulate there. The run lifecycle enum is `RunPhase` (Playing, Ended) on `RunController`.
-- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; temporary curve: `5 + 3 × (level − 1)` XP per level. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
+- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; current curve: `5 + 3 × (level − 1) + 0.2 × (level − 1)²` XP per level, rounded. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
 - **Health pickups (phase 4a):** `PickupSystem` has a pickup kind. Health pickups are pulled like XP but never merge and give no XP; each one collected heals `EconomyConfig.HealthPickupFraction` (15%) of maximum health, wasted at full health.
 - `ProjectileSystem` owns pooled projectiles, their movement, range, piercing state, hit detection (Section 9.2) and the burn rolls (its own `System.Random`; each hit and each explosion victim rolls independently). It is ticked in step 5. Projectiles ignore obstacles.
 
@@ -537,6 +552,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - Spawn positions inside an obstacle are rejected and replaced. `StageWorld.FindSpawnPoint` tries several directions just outside the camera's view and returns the first point inside the area and clear of obstacles. If none qualifies, it resolves the candidates into the area and prefers one that is still off-screen.
 - Obstacles are circles (agreed 2026-12-10). A static uniform grid of 4-unit cells, built once at run start (`ObstacleField`), keeps each entity's checks to the obstacles near it. Up to four push-out passes settle a circle that touches several obstacles. Other shapes are added only when a stage design needs them.
 - The collision push-out and slide are pure functions in `Game.Core` (`CollisionRules`, `ObstacleField`, `StageWorld`) and covered by EditMode tests. The player (radius 0.5) resolves right after moving. Each enemy (radius from `EnemyDefinition`, Chaser 0.4) resolves after its behaviour and before its contact check.
+- **Arena (phase 4c-2):** `StageWorld.RaiseArena` sets a circle around the player, shifted so that it fits the area but never so far that the player ends up outside (in a corner it reaches a little past the area), and removes the obstacles it touches for the rest of the run. `Resolve` and `FindSpawnPoint` keep *confined* circles inside it: the player and bosses, not other enemies. `ArenaRingView` draws it and hides the burnt obstacles.
 - **Layout (agreed 2026-12-10):** each stage has one fixed obstacle layout, the same every run.
   - The layout is generated in the Editor: the stage asset's Inspector has Generate and Clear buttons, a "placed N of M" status and a preview map. The result is saved in `StageDefinition` as plain `ObstacleData` (position, radius), editable by hand and unaffected by later generator changes.
   - The generator uses rejection sampling with a seeded `System.Random`.
@@ -605,6 +621,8 @@ Requirements that any future change must keep:
 
 **Enemy shots (phase 4b):** `EnemyProjectileSystem` is a separate pooled system rather than a mode of `ProjectileSystem`, so the player's per-frame loop stays unbranched. Each shot's step, clipped at its 12-unit range, is tested against the player with the same relative sweep: from `start − playerPrevious` to `end − playerCurrent`, against the shot radius 0.25 plus the player's collision radius. A hit applies `PlayerHealth.TakeDamage` once and despawns the shot; the range despawns it. Shots ignore obstacles. The tick allocates nothing once warm (EditMode test). This settles the "revisit with the ranged enemy" item of Section 17.
 
+**Waves (phase 4c-2):** a wave is a wide enemy shot: a straight front across its flight direction that grows with the distance travelled. It hits once, when the player's circle touches the area the front swept this frame relative to the player (`CollisionRules.CircleTouchesSweep`), so it does not tunnel. It is drawn as wide as it hits and vanishes with its owner.
+
 Alternatives, considered only if profiling or play shows a real problem: a simple spatial grid built from the registry, Physics2D overlap or cast queries, or trigger callbacks.
 
 ### 9.3 If Physics2D is selected later
@@ -630,6 +648,8 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 - **Strike:** a circle with a delay. At the end of the delay it hits the player once if their centre is within the radius plus their own radius.
 - **Meteor:** a strike with a rock that falls onto the marker while it counts down; the hit rule is the same.
+- **Pool (phase 4c-2):** a strike's warning, then a burning area for a duration. It burns at a fixed interval while the player's *centre* is inside, the first time at once. Walking past its edge is safe.
+- **Lane (phase 4c-2):** a warning only, widening from its start to its end like the wave it announces (Section 17).
 - **Owner:** optional. A hazard whose owner died, despawned or was reused (spawn serial) disappears without hitting. A hazard without an owner lives on, for example an exploder's blast.
 - The outline is a world-space `LineRenderer`, so its width does not depend on the radius.
 
@@ -769,7 +789,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 
 - Build profile scripting defines are additive to project defines and apply to Editor and player code while the profile is active ([Build Profiles reference](https://docs.unity3d.com/6000.3/Documentation/Manual/build-profiles-reference.html)). Local Editor work uses the Dev profile. Switching profiles triggers a recompile.
 - **`GAME_DEVTOOLS` must not be defined in project-wide scripting symbols** (Player Settings scripting define symbols or a `csc.rsp` file). It exists **only** in the Android – Dev profile. Because profile defines are additive, a project-wide definition would leak developer tools into the Tester profile.
-- Verification (phase 0, and after any change to scripting symbols or profiles): with Android – Tester active, the project compiles without the `Game.DevTools` assembly, and the resulting build contains no developer tools.
+- Verification (phase 0, after any change to scripting symbols or profiles, and before finishing every slice, because the Editor and its tests run with the Dev profile and cannot see code that needs `GAME_DEVTOOLS`): with Android – Tester active, the project compiles without the `Game.DevTools` assembly, and the resulting build contains no developer tools.
 - Release step for tester builds: activate Android – Tester, build, and confirm that no developer tool is reachable.
 - The development-only Gold override is not a player-facing Gold source and is not part of the eventual commercial build.
 - **Developer Spawn tab (phase 4a):** a readout (time, target and cap, active count, next swarm, threshold), "+1 min" (`RunSession.SkipTime`; due swarms then fire one per tick) and a spawning on/off toggle. While spawning is off there is no refill, no swarm and no cull, so hand-spawned test enemies survive.
@@ -888,17 +908,23 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Hiding the warning every frame | Enemy variety 4b (review, deferred minor) | Performance profiling with large crowds | `HideTelegraph` sets `SpriteRenderer.enabled` every frame for each stunned or dead enemy; guard it with `IsTelegraphing` |
 | Enemy variety test and comment gaps | Enemy variety 4b (review, deferred minor) | Next edit of the enemy tests or `RunSession` | No test that the warning hides on death (the code does); ranged and charger asset values are not pinned like Runner and Heavy; `RunSession.Tick`'s `visibleWorldArea` comment still says "for pickup merging"; a whitespace-only line before the new `RunSessionTests` test |
 | Edge reach and Expanse | Mini-boss 4c-1 (ruling) | Balancing | The 0.4 shortening keeps today's reach against Chasers exactly, but only without Expanse: at Expanse level 5 (×1.4) the basic attack reaches 2.64 from a Chaser's centre instead of 2.8, because the multiplier scales the skill, not the enemy's body |
-| Mini-boss health | Mini-boss 4c-1 (ruling, measured) | Balancing, and again when escorts arrive (4c-2) | Base 1200 instead of the design's 2000. A play-mode bot that stands still facing the boss, in the full crowd with sensible upgrades, needed 74–116 s with 2000; with 1200 it needs 50–83 s at 5:00 and 49–74 s at 10:00. The user's own fight took about 50 s and felt right |
+| Mini-boss health | Mini-boss 4c-1 (ruling, measured) | Balancing | Base 1200 instead of the design's 2000. A play-mode bot that stands still facing the boss, in the full crowd with sensible upgrades, needed 74–116 s with 2000; with 1200 it needs 50–83 s at 5:00 and 49–74 s at 10:00. The user's own fight took about 50 s and felt right. With two elites at 10:00 a bot that avoids markers needs 59–79 s |
 | Boss reward feels small | User's test of 4c-1 | Balancing (phase 7) | 30 XP, 10 Gold and a health pickup do not feel like enough; the user suggests a whole level |
-| Stage boss attacks | Mini-boss 4c-1 (user feedback) | Stage boss design (4c-2) | The falling meteors planned for the stage boss went to the mini-boss. The user's other idea, shots in every direction, is free for the stage boss |
 | Meteors while running | Mini-boss 4c-1 (ruling, accepted in the user's device test) | Balancing | The scattered markers follow the player's position of the moment, so a runner sees new ones appear ahead; each still gives 1 s of warning |
-| Charge lane length | Mini-boss 4c-1 (ruling) | Next edit of `MiniBossBehaviour` | The lane is drawn 8 units plus the boss's radius, so it covers the whole body at the end of the dash |
+| Charge lane length | Mini-boss 4c-1 (ruling) | Next edit of `ChargeAttack` | The lane is drawn 8 units plus the boss's radius, so it covers the whole body at the end of the dash |
 | Boss bar and hazard looks | Mini-boss 4c-1 (rulings) | Art pass | The bar's fill is amber, because red looked like the player's own bar when they overlap; a strike's disc grows from its centre to show the countdown; meteors are a plain falling disc. The user found all of them readable on the device |
-| `BossTracker` owned by `SpawnDirector` | Mini-boss 4c-1 (ruling) | Victory condition (4c-2) | The director spawns, relocates and counts bosses, so it owns the tracker; the arrows and the victory check read `run.Spawner.Bosses` |
 | Charge can slide off its lane | Mini-boss 4c-1 (review, deferred minor; not noticed in the user's tests) | Denser stages | An off-centre hit on an obstacle pushes the boss sideways around it, up to about 2.5 units, so it can touch the player outside the drawn lane; end the dash when the obstacle moves it off its line if this feels unfair |
 | Moving arrows may re-batch the HUD | Mini-boss 4c-1 (review, deferred minor) | Device profiling | The arrows share the HUD canvas, so a moving one can rebuild its batches every frame while a boss is off screen; give them a nested `Canvas` if it costs |
-| Cleared bosses never count as defeated | Mini-boss 4c-1 (review) | Victory condition (4c-2) | The developer Clear leaves a boss counted as spawned but not defeated, so victory must not compare the two counts; use "every scheduled boss arrived and none is living" |
 | Mini-boss test and comment gaps | Mini-boss 4c-1 (review, deferred minor) | Next edit of `ArcRules` tests or `MeleeArcBehaviour` | The edge tests cover only a 60° half-angle (checked beyond that in review, no mismatch); the `MeleeArcBehaviour` summary still says the enemy's centre must be inside the arc |
+| Wave warning and crescent slightly narrower than the hit | Stage boss 4c-2 (review, deferred minor) | Art pass, or if a hit at the edge feels early | The lane widens evenly over 16 units but the wave is fully grown after 13.3, so the marker is up to 0.33 too narrow per side there; the crescent's tips are drawn behind the straight front that hits |
+| Stage boss fight length | Stage boss 4c-2 (measured) | User's test, balancing | With 1500 base health a play-mode bot at levels 33–35 that stays in melee reach and walks out of markers, lava and waves needed 47–83 s (average 69) over 9 runs, and 64–76 s over 4 runs after the waves became more frequent. It lost 13–20 health per second; the same bot loses 27–35 at the 5:00 mini-boss, which the user found right |
+| XP curve | Stage boss 4c-2 (user's test; measured) | User's test, balancing | A farming bot took every upgrade at 5:20 with the linear curve and at about 11:30 with the new one; the user, who took them all by 8–9 minutes, collects roughly half as much XP, which gives about level 20 at 5:00, 30 at 10:00 and 38 at 15:00. An estimate from one report |
+| Ring size, crowd and half-health tempo | Stage boss 4c-2 (accepted in the user's test) | Balancing | Diameter 40, 20 enemies plus a wave every 20 s (raised from 30 s on request), six waves and a 1.1 s gap below half health |
+| Landing strike plus contact | Stage boss 4c-2 (ruling, accepted in the user's test) | Balancing | Staying on the teleport marker costs the strike and the boss's touch in the same moment |
+| Lava around a player who stands still | Stage boss 4c-2 (ruling) | User's test | About five pools fit near one spot, so nine are reached only when the player moves (accepted in the user's test). Lava refuses to start when there is no room |
+| Primed exploder under a stun | Stage boss 4c-2 (ruling) | If it is noticed | A stunned exploder stays visible until the stun ends, up to 0.8 s after its blast |
+| Elite values | Stage boss 4c-2 (ruling) | Balancing | Size, rewards and the 10:00 escorts are starting values; the marker has a dark gap so that it shows on the yellow Charger |
+| More bosses | Stage boss 4c-2 (user plan: about 20 mini-bosses and 10 stage bosses after the prototype) | When a boss needs a second health threshold, conditions or attack combos | `BossBehaviour` deliberately has one threshold and no editor; extend it when a real boss needs it |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Tremor fade rewrites vertex colours | Skills slice 3b-2 (ruling) | If arc views become numerous | `MeleeArcView` fades by rewriting its cached vertex colours in place (about 26 vertices per frame, only while fading) rather than a material colour, whose handling by the URP sprite shader was uncertain |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |
@@ -908,7 +934,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Placeholder icons drawn by code | Skills slice 3b-2 (design) | Phase 7 (art) | Skills on a disc, passives on a rounded square; the generator was a one-off Editor script, so redraws mean editing the PNGs or writing a new script |
 | Skill views live under the player | Skills slice 3b-2 (ruling) | If a skill view must not follow the player | `StageRoot` parents every view prefab to the player transform, like the basic attack's arc |
 | Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
-| Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts |
+| Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts. In the 4c-2 test: portrait 44–60 and uneven, landscape 58–60 |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items

@@ -14,6 +14,7 @@ namespace Game.Core
         private const int k_MaxPasses = 4;
 
         private readonly ObstacleData[] m_Obstacles;
+        private readonly bool[] m_Removed;
         private readonly int[][] m_Cells;
         private readonly Vector2 m_Origin;
         private readonly float m_CellSize;
@@ -28,6 +29,7 @@ namespace Game.Core
             m_Rows = Mathf.Max(1, Mathf.CeilToInt(areaSize.y / cellSize));
 
             m_Obstacles = new ObstacleData[obstacles.Count];
+            m_Removed = new bool[obstacles.Count];
             var buckets = new List<int>[m_Columns * m_Rows];
             for (int i = 0; i < obstacles.Count; i++)
             {
@@ -61,6 +63,9 @@ namespace Game.Core
 
                         for (int i = 0; i < cell.Length; i++)
                         {
+                            if (m_Removed[cell[i]])
+                                continue;
+
                             ObstacleData obstacle = m_Obstacles[cell[i]];
                             Vector2 pushed = CollisionRules.PushOutOfCircle(position, radius, obstacle.Position, obstacle.Radius);
                             if (pushed != position)
@@ -79,6 +84,19 @@ namespace Game.Core
             return position;
         }
 
+        /// <summary>Removes every obstacle that touches the circle, for the rest of the run.</summary>
+        public void RemoveTouching(in Circle circle)
+        {
+            for (int i = 0; i < m_Obstacles.Length; i++)
+                m_Removed[i] |= Touches(circle, m_Obstacles[i]);
+        }
+
+        public static bool Touches(in Circle circle, in ObstacleData obstacle)
+        {
+            float reach = circle.Radius + obstacle.Radius;
+            return (obstacle.Position - circle.Centre).sqrMagnitude < reach * reach;
+        }
+
         /// <summary>Whether a circle overlaps any obstacle.</summary>
         public bool Overlaps(Vector2 position, float radius)
         {
@@ -93,6 +111,9 @@ namespace Game.Core
 
                     for (int i = 0; i < cell.Length; i++)
                     {
+                        if (m_Removed[cell[i]])
+                            continue;
+
                         ObstacleData obstacle = m_Obstacles[cell[i]];
                         float minDistance = radius + obstacle.Radius;
                         if ((position - obstacle.Position).sqrMagnitude < minDistance * minDistance)

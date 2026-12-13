@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.Core;
 using Game.Runtime;
 using NUnit.Framework;
@@ -6,8 +7,11 @@ using UnityEngine;
 
 namespace Game.Tests
 {
-    /// <summary>The mini-boss: its slam, charge and meteor cycle (TECHNICAL_DESIGN.md, Section 7.4; phase 4c-1 design, Section 7.7).</summary>
-    public sealed class MiniBossBehaviourTests
+    /// <summary>
+    /// The modular boss behaviour (TECHNICAL_DESIGN.md, Section 7.4): the mini-boss's slam, charge and meteor cycle, then the
+    /// shared rules for choosing attacks, resting and low health.
+    /// </summary>
+    public sealed class BossBehaviourTests
     {
         private const float k_Step = 0.05f;
 
@@ -21,7 +25,11 @@ namespace Game.Tests
         private EnemySystem m_Enemies;
         private EnemyHazardSystem m_Hazards;
         private PlayerHealth m_Player;
-        private MiniBossBehaviour m_MiniBoss;
+        private BossBehaviour m_Boss;
+        private BossAttack m_Slam;
+        private BossAttack m_Charge;
+        private BossAttack m_Meteors;
+        private readonly List<Object> m_Created = new List<Object>();
         private EnemyDefinition m_Definition;
         private Vector2 m_PlayerPosition;
         private float m_Time;
@@ -38,13 +46,16 @@ namespace Game.Tests
             m_Hazards = new EnemyHazardSystem(hazardPrefab, m_Root.transform);
             m_Player = new GameObject("Player").AddComponent<PlayerHealth>();
             m_Player.transform.SetParent(m_Root.transform, false);
-            m_MiniBoss = ScriptableObject.CreateInstance<MiniBossBehaviour>();
+            m_Slam = Create<StrikeAttack>(("m_RecoverSeconds", 1.2f), ("m_Centres", new[] { Vector2.zero }), ("m_Radius", 4f), ("m_DelaySeconds", 1.4f), ("m_Damage", 15f));
+            m_Charge = Create<ChargeAttack>(("m_RecoverSeconds", 1f));
+            m_Meteors = Create<MeteorAttack>(("m_RecoverSeconds", 0.8f));
+            m_Boss = Create<BossBehaviour>(("m_Attacks", new Object[] { m_Slam, m_Charge, m_Meteors }), ("m_StoppingDistance", 1.2f), ("m_GapSeconds", 2.5f));
             m_Definition = ScriptableObject.CreateInstance<EnemyDefinition>();
             var serialized = new SerializedObject(m_Definition);
             serialized.FindProperty("m_MaxHealth").floatValue = 2000f;
             serialized.FindProperty("m_MoveSpeed").floatValue = 1.8f;
             serialized.FindProperty("m_StunResistance").floatValue = 0f;
-            serialized.FindProperty("m_Behaviour").objectReferenceValue = m_MiniBoss;
+            serialized.FindProperty("m_Behaviour").objectReferenceValue = m_Boss;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             m_PlayerPosition = Vector2.zero;
             m_Time = 0f;
@@ -55,7 +66,17 @@ namespace Game.Tests
         {
             Object.DestroyImmediate(m_Root);
             Object.DestroyImmediate(m_Definition);
-            Object.DestroyImmediate(m_MiniBoss);
+            foreach (Object created in m_Created)
+                Object.DestroyImmediate(created);
+            m_Created.Clear();
+        }
+
+        private T Create<T>(params (string name, object value)[] fields) where T : ScriptableObject
+        {
+            var asset = ScriptableObject.CreateInstance<T>();
+            m_Created.Add(asset);
+            TestAttack.Set(asset, fields);
+            return asset;
         }
 
         private Enemy Spawn(float x = 5f, float y = 0f) => m_Enemies.Spawn(m_Definition, new Vector2(x, y), 1f, 1.2f);
@@ -75,21 +96,22 @@ namespace Game.Tests
         public void CyclesSlamChargeMeteorsInOrder()
         {
             Enemy boss = Spawn();
-            var expected = new (float time, MiniBossPhase phase)[]
+            var expected = new (float time, BossPhase phase, BossAttack attack)[]
             {
-                (2.4f, MiniBossPhase.Approach), (k_InSlamWindUp, MiniBossPhase.SlamWindUp), (3.4f, MiniBossPhase.SlamWindUp),
-                (4.1f, MiniBossPhase.SlamRecover), (5f, MiniBossPhase.SlamRecover), (5.3f, MiniBossPhase.Approach),
-                (7.5f, MiniBossPhase.Approach), (k_InChargeWindUp, MiniBossPhase.ChargeWindUp), (8.4f, MiniBossPhase.ChargeWindUp),
-                (8.7f, MiniBossPhase.ChargeDash), (k_AfterDash, MiniBossPhase.ChargeRecover), (9.9f, MiniBossPhase.ChargeRecover),
-                (10.3f, MiniBossPhase.Approach), (12.4f, MiniBossPhase.Approach), (k_InMeteorCast, MiniBossPhase.MeteorCast),
-                (13.7f, MiniBossPhase.MeteorCast), (14.1f, MiniBossPhase.MeteorRecover), (14.5f, MiniBossPhase.MeteorRecover),
-                (15f, MiniBossPhase.Approach), (17.5f, MiniBossPhase.SlamWindUp),
+                (2.4f, BossPhase.Approach, null), (k_InSlamWindUp, BossPhase.Attack, m_Slam), (3.4f, BossPhase.Attack, m_Slam),
+                (4.1f, BossPhase.Recover, m_Slam), (5f, BossPhase.Recover, m_Slam), (5.3f, BossPhase.Approach, null),
+                (7.5f, BossPhase.Approach, null), (k_InChargeWindUp, BossPhase.Attack, m_Charge), (8.4f, BossPhase.Attack, m_Charge),
+                (8.7f, BossPhase.Attack, m_Charge), (k_AfterDash, BossPhase.Recover, m_Charge), (9.9f, BossPhase.Recover, m_Charge),
+                (10.3f, BossPhase.Approach, null), (12.4f, BossPhase.Approach, null), (k_InMeteorCast, BossPhase.Attack, m_Meteors),
+                (13.7f, BossPhase.Attack, m_Meteors), (14.1f, BossPhase.Recover, m_Meteors), (14.5f, BossPhase.Recover, m_Meteors),
+                (15f, BossPhase.Approach, null), (17.5f, BossPhase.Attack, m_Slam),
             };
 
-            foreach ((float time, MiniBossPhase phase) in expected)
+            foreach ((float time, BossPhase phase, BossAttack attack) in expected)
             {
                 TickUntil(time);
-                Assert.That(m_MiniBoss.Phase(boss), Is.EqualTo(phase), $"at {time}");
+                Assert.That(m_Boss.Phase(boss), Is.EqualTo(phase), $"at {time}");
+                Assert.That(m_Boss.CurrentAttack(boss), Is.EqualTo(attack), $"at {time}");
             }
         }
 
@@ -103,7 +125,7 @@ namespace Game.Tests
                 TickUntil(time - 0.5f);
                 boss.Position = new Vector2(0f, 5.5f);
                 TickUntil(time);
-                Assert.That(m_MiniBoss.Phase(boss), Is.EqualTo(MiniBossPhase.Approach), $"at {time}");
+                Assert.That(m_Boss.Phase(boss), Is.EqualTo(BossPhase.Approach), $"at {time}");
             }
 
             Assert.That(m_Hazards.ActiveCount, Is.Zero);
@@ -215,7 +237,7 @@ namespace Game.Tests
             Enemy boss = Spawn(3f);
             TickUntil(2.4f);
 
-            Assert.That(boss.Position.x, Is.EqualTo(m_MiniBoss.StoppingDistance).Within(1e-3f));
+            Assert.That(boss.Position.x, Is.EqualTo(m_Boss.StoppingDistance).Within(1e-3f));
         }
 
         [Test]
@@ -226,7 +248,7 @@ namespace Game.Tests
             m_Enemies.ApplyStun(boss, 5f, m_Time);
 
             TickUntil(4.1f);
-            Assert.That(m_MiniBoss.Phase(boss), Is.EqualTo(MiniBossPhase.SlamRecover));
+            Assert.That(m_Boss.Phase(boss), Is.EqualTo(BossPhase.Recover));
         }
 
         [Test]
@@ -238,9 +260,122 @@ namespace Game.Tests
             m_Enemies.ApplySlow(boss, 0.5f, 10f, m_Time);
 
             TickUntil(k_AfterDash);
-            Assert.That(m_MiniBoss.Phase(boss), Is.EqualTo(MiniBossPhase.ChargeDash));
+            Assert.That(m_Boss.Phase(boss), Is.EqualTo(BossPhase.Attack));
             TickUntil(10f);
             Assert.That(start.x - boss.Position.x, Is.EqualTo(8f).Within(1e-3f));
+        }
+
+        // Replaces the mini-boss's attacks; a gap of 1.6 s, 1.1 s at half health, and each attack and recovery take 0.5 s.
+        private void UseTestAttacks(BossAttackOrder order, int attacksPerRest, params BossAttack[] attacks)
+        {
+            m_Created.AddRange(attacks);
+            TestAttack.Set(m_Boss, ("m_Attacks", (Object[])attacks), ("m_Order", (int)order), ("m_GapSeconds", 1.6f),
+                ("m_AttacksPerRest", attacksPerRest), ("m_RestSeconds", 2f), ("m_LowHealthFraction", 0.5f), ("m_LowHealthGapSeconds", 1.1f));
+        }
+
+        // Runs until the given number of attacks began, calling back at each begin.
+        private void RunAttacks(Enemy boss, int count, System.Action<BossAttack, float> onBegin)
+        {
+            BossPhase last = m_Boss.Phase(boss);
+            for (int ticks = 0; count > 0; ticks++)
+            {
+                Assert.That(ticks, Is.LessThan(20000), "the boss stopped attacking");
+                TickUntil(m_Time + k_Step);
+                BossPhase phase = m_Boss.Phase(boss);
+                if (phase == BossPhase.Attack && last != BossPhase.Attack)
+                {
+                    count--;
+                    onBegin(m_Boss.CurrentAttack(boss), m_Time);
+                }
+
+                last = phase;
+            }
+        }
+
+        [Test]
+        public void ShuffledOrderNeverRepeatsAndUsesEveryAttack()
+        {
+            UseTestAttacks(BossAttackOrder.Shuffled, 0, TestAttack.Create(), TestAttack.Create(), TestAttack.Create(), TestAttack.Create());
+            BossAttack last = null;
+            var used = new HashSet<BossAttack>();
+
+            RunAttacks(Spawn(), 60, (attack, _) =>
+            {
+                Assert.That(attack, Is.Not.SameAs(last));
+                last = attack;
+                used.Add(attack);
+            });
+            Assert.That(used.Count, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void NotAfterIsRespected()
+        {
+            BossAttack first = TestAttack.Create();
+            BossAttack second = TestAttack.Create();
+            TestAttack.Set(second, ("m_NotAfter", first));
+            UseTestAttacks(BossAttackOrder.Shuffled, 0, first, second, TestAttack.Create());
+            BossAttack last = null;
+
+            RunAttacks(Spawn(), 60, (attack, _) =>
+            {
+                Assert.That(attack == second && last == first, Is.False);
+                last = attack;
+            });
+        }
+
+        [TestCase(1f)]
+        [TestCase(0.4f)]
+        public void RestsAfterFiveAttacks(float health)
+        {
+            UseTestAttacks(BossAttackOrder.Shuffled, 5, TestAttack.Create(), TestAttack.Create(), TestAttack.Create());
+            Enemy boss = Spawn();
+            m_Enemies.ApplyDamage(boss, 2000f * (1f - health), 0f);
+            float gap = health > 0.5f ? 1.6f : 1.1f;
+            var begins = new List<float>();
+
+            RunAttacks(boss, 11, (_, time) => begins.Add(time));
+            for (int i = 1; i < begins.Count; i++)
+            {
+                // Attack 0.5 + recovery 0.5 + gap, and the 2 s rest after the fifth and the tenth.
+                float expected = 1f + gap + (i % 5 == 0 ? 2f : 0f);
+                Assert.That(begins[i] - begins[i - 1], Is.EqualTo(expected).Within(0.21f), $"before attack {i + 1}");
+            }
+        }
+
+        [Test]
+        public void StandsStillWhileResting()
+        {
+            UseTestAttacks(BossAttackOrder.Fixed, 1, TestAttack.Create());
+            Enemy boss = Spawn();
+            while (m_Boss.Phase(boss) != BossPhase.Rest)
+                TickUntil(m_Time + k_Step);
+
+            Vector2 position = boss.Position;
+            m_PlayerPosition = new Vector2(-9f, 4f);
+            TickUntil(m_Time + 1.8f);
+            Assert.That(m_Boss.Phase(boss), Is.EqualTo(BossPhase.Rest));
+            Assert.That(boss.Position, Is.EqualTo(position));
+        }
+
+        [Test]
+        public void RefusedAttackIsReplaced()
+        {
+            BossAttack refusing = TestAttack.Create(refuses: true);
+            UseTestAttacks(BossAttackOrder.Fixed, 0, refusing, TestAttack.Create(), TestAttack.Create());
+
+            RunAttacks(Spawn(), 6, (attack, _) => Assert.That(attack, Is.Not.SameAs(refusing)));
+        }
+
+        [Test]
+        public void OffScreenOnlyAllowedAttacksStart()
+        {
+            BossAttack anywhere = TestAttack.Create(mayStartOffScreen: true);
+            UseTestAttacks(BossAttackOrder.Shuffled, 0, TestAttack.Create(), anywhere, TestAttack.Create());
+            m_PlayerPosition = new Vector2(0f, 30f); // the boss follows the player, always outside the view
+            Enemy boss = Spawn(0f, 28f);
+
+            RunAttacks(boss, 5, (attack, _) => Assert.That(attack, Is.SameAs(anywhere))); // and may repeat
         }
     }
 }

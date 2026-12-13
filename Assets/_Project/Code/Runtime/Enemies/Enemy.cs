@@ -70,6 +70,7 @@ namespace Game.Runtime
         private Vector2 m_Position;
         private Vector2 m_PreviousPosition;
         private float m_DamageMultiplier = 1f;
+        private EliteSettings m_Elite;
 
         /// <summary>Index in the EnemySystem registry; -1 while pooled.</summary>
         internal int RegistryIndex { get; set; } = -1;
@@ -101,6 +102,31 @@ namespace Game.Runtime
         /// <summary>True from the killing hit until EnemySystem.RemoveDead removes the enemy in tick step 7.</summary>
         public bool IsDead => IsActive && m_Health.IsDead;
         public EnemyBehaviourState BehaviourState => m_BehaviourState;
+
+        public bool IsElite => m_Elite != null;
+
+        /// <summary>The golden ring an elite wears; null for everyone else.</summary>
+        internal Transform EliteMarker { get; set; }
+
+        // What an elite changes; everything that deals with a living enemy reads these instead of its definition.
+        private float SizeMultiplier => m_Elite != null ? m_Elite.SizeMultiplier : 1f;
+        public float Scale => m_Definition.Scale * SizeMultiplier;
+        public float CollisionRadius => m_Definition.CollisionRadius * SizeMultiplier;
+        public float ContactRange => m_Definition.ContactRange * SizeMultiplier;
+        public float StunResistance => m_Definition.StunResistance * (m_Elite != null ? m_Elite.StunMultiplier : 1f);
+        public int XpReward => m_Definition.XpReward * (m_Elite != null ? m_Elite.XpMultiplier : 1);
+        public float GoldChance => m_Elite != null ? 1f : m_Definition.GoldChance;
+        public int GoldAmount => m_Definition.GoldAmount * (m_Elite != null ? m_Elite.GoldMultiplier : 1);
+        public float HealthDropChance => m_Elite != null ? m_Elite.HealthDropChance : m_Definition.HealthDropChance;
+
+        /// <summary>
+        /// True while it is gone for a moment, such as a teleporting boss: not drawn, and it neither hurts nor can be hurt. Its
+        /// behaviour and a burn that already runs go on.
+        /// </summary>
+        public bool IsHidden { get; private set; }
+
+        /// <summary>Whether skills may choose and hit it.</summary>
+        public bool IsTargetable => IsActive && !IsDead && !IsHidden;
 
         /// <summary>True while the enemy is registered with the EnemySystem (spawned and not yet despawned).</summary>
         public bool IsActive => RegistryIndex >= 0;
@@ -140,7 +166,8 @@ namespace Game.Runtime
         }
 
         /// <summary>Prepares a pooled instance for a new life. Returns false if the definition is unusable.</summary>
-        internal bool Initialize(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f, float damageMultiplier = 1f)
+        internal bool Initialize(EnemyDefinition definition, Vector2 position, float healthMultiplier = 1f, float damageMultiplier = 1f,
+            EliteSettings elite = null)
         {
             var behaviour = definition.Behaviour as EnemyTickBehaviour;
             if (behaviour == null)
@@ -158,8 +185,9 @@ namespace Game.Runtime
             m_Definition = definition;
             m_Behaviour = behaviour;
             m_BehaviourState = behaviour.CreateState();
-            float maxHealth = definition.MaxHealth * healthMultiplier;
-            m_DamageMultiplier = damageMultiplier;
+            m_Elite = elite;
+            float maxHealth = definition.MaxHealth * healthMultiplier * (elite != null ? elite.HealthMultiplier : 1f);
+            m_DamageMultiplier = damageMultiplier * (elite != null ? elite.DamageMultiplier : 1f);
             if (m_Health == null)
                 m_Health = new Health(maxHealth);
             else
@@ -170,14 +198,29 @@ namespace Game.Runtime
             ClearStatuses();
             IsDespawnPending = false;
 
-            m_Transform.localScale = new Vector3(definition.Scale, definition.Scale, 1f);
+            m_Transform.localScale = new Vector3(Scale, Scale, 1f);
             if (m_Renderer != null)
                 m_Renderer.color = definition.Tint;
 
             Position = position;
             m_PreviousPosition = position;
             HideTelegraph();
+            SetHidden(false);
             return true;
+        }
+
+        internal void SetHidden(bool hidden)
+        {
+            IsHidden = hidden;
+            if (m_Renderer != null)
+                m_Renderer.enabled = !hidden;
+        }
+
+        /// <summary>Moves at once, without sweeping through what lies between (projectiles measure from the previous position).</summary>
+        internal void JumpTo(Vector2 position)
+        {
+            Position = position;
+            m_PreviousPosition = position;
         }
 
         /// <summary>
@@ -195,6 +238,9 @@ namespace Game.Runtime
 
             return taken;
         }
+
+        /// <summary>Lets the behaviour answer its death, such as an exploder. Use from the kill handler only.</summary>
+        internal void NotifyKilled(EnemyHazardSystem hazards) => m_Behaviour.OnKilled(this, hazards);
 
         /// <summary>Starts or refreshes a burn: the rate and end time are replaced, the tick schedule kept. Use EnemySystem.ApplyBurn.</summary>
         internal void ApplyBurn(float damagePerSecond, float duration, float runTime)
@@ -247,10 +293,10 @@ namespace Game.Runtime
 
             // After movement and before the contact check, so contact uses the resolved position (Section 7.10).
             if (context.World != null)
-                Position = context.World.Resolve(m_Position, m_Definition.CollisionRadius);
+                Position = context.World.Resolve(m_Position, CollisionRadius, confined: m_Definition.Role != EnemyRole.Ordinary);
 
             // An enemy its behaviour removed this tick (for example an exploder) deals no contact damage as well.
-            if (!IsDespawnPending)
+            if (!IsDespawnPending && !IsHidden)
                 TryContactDamage(context);
         }
 
@@ -261,7 +307,7 @@ namespace Game.Runtime
             if (damage <= 0f || context.RunTime < m_NextContactTime)
                 return;
 
-            float range = m_Definition.ContactRange;
+            float range = ContactRange;
             if ((context.PlayerPosition - m_Position).sqrMagnitude > range * range)
                 return;
 
@@ -277,7 +323,7 @@ namespace Game.Runtime
                 return;
 
             Transform line = m_Telegraph.transform;
-            float scale = m_Definition != null ? m_Definition.Scale : 1f;
+            float scale = m_Definition != null ? Scale : 1f;
             line.position = (Vector3)(m_Position + direction * (length * 0.5f));
             line.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
             // The line is a child, so undo the enemy's own scale.
@@ -361,12 +407,14 @@ namespace Game.Runtime
         internal void ResetForPool()
         {
             m_Definition = null;
+            m_Elite = null;
             m_Behaviour = null;
             m_BehaviourState = null;
             m_NextContactTime = 0f;
             m_FlashEndTime = 0f;
             ClearStatuses();
             HideTelegraph();
+            SetHidden(false);
             RegistryIndex = -1;
             IsDespawnPending = false;
         }

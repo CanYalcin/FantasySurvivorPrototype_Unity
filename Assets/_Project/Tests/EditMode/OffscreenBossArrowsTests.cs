@@ -122,6 +122,22 @@ namespace Game.Tests
         }
 
         [Test]
+        public void HiddenBossHasNoArrow()
+        {
+            Enemy boss = SpawnBoss(new Vector2(30f, 0f));
+            var teleport = ScriptableObject.CreateInstance<TeleportAttack>();
+            try
+            {
+                teleport.Begin(boss, new BossAttackState(), new EnemyTickContext(Vector2.zero, m_Enemies.ActiveEnemies, null, 0f));
+                Assert.That(Visible(), Is.Zero);
+            }
+            finally
+            {
+                Object.DestroyImmediate(teleport);
+            }
+        }
+
+        [Test]
         public void MoreBossesThanArrowsIsHarmless()
         {
             for (int i = 0; i < 5; i++)

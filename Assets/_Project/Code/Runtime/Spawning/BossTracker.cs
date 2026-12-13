@@ -5,7 +5,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// The run's living bosses and how many of each role spawned and were defeated (TECHNICAL_DESIGN.md, Section 7.5).
-    /// Owned by <see cref="SpawnDirector"/>; the off-screen arrows read it, and the victory check will.
+    /// Owned by <see cref="SpawnDirector"/>; the off-screen arrows and the victory check read it.
     /// </summary>
     public sealed class BossTracker
     {
