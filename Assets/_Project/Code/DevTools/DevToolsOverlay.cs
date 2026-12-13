@@ -63,11 +63,13 @@ namespace Game.DevTools
         private static readonly GUIContent s_SpawnLabel = new GUIContent("Spawn Chaser");
         private static readonly GUIContent s_ClearLabel = new GUIContent("Clear Enemies");
         private static readonly GUIContent s_SpawnTankLabel = new GUIContent("Spawn Tank");
-        private static readonly string[] s_TypeIds = { "runner", "heavy", "ranged", "charger", "miniboss" };
+        private const int k_TypesPerRow = 3;
+        private static readonly string[] s_TypeIds = { "runner", "heavy", "ranged", "charger", "exploder", "miniboss", "stageboss", "heavy", "charger" };
+        private const int k_FirstEliteType = 7; // from here on the types spawn as elites
         private static readonly GUIContent[] s_TypeLabels =
         {
-            new GUIContent("Spawn Runner"), new GUIContent("Spawn Heavy"), new GUIContent("Spawn Ranged"), new GUIContent("Spawn Charger"),
-            new GUIContent("Spawn Mini-boss"),
+            new GUIContent("Runner"), new GUIContent("Heavy"), new GUIContent("Ranged"), new GUIContent("Charger"), new GUIContent("Exploder"),
+            new GUIContent("Mini-boss"), new GUIContent("Stage boss"), new GUIContent("Elite Heavy"), new GUIContent("Elite Charger"),
         };
         private static readonly GUIContent s_WidestCount = new GUIContent("Enemies 0000");
         private static readonly GUIContent s_WidestHealth = new GUIContent("HP 0000/0000");
@@ -196,7 +198,7 @@ namespace Game.DevTools
         }
 
         /// <summary>Spawns one enemy of the catalog type <paramref name="id"/> just outside the view. Called by the overlay's buttons.</summary>
-        public bool SpawnTestEnemy(string id, float healthMultiplier)
+        public bool SpawnTestEnemy(string id, float healthMultiplier, bool elite = false)
         {
             RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
             Camera view = Camera.main;
@@ -211,22 +213,20 @@ namespace Game.DevTools
 
                 // Through the director, so the boss is tracked and gets the minute's strength like a scheduled one.
                 if (enemies[i].Role != EnemyRole.Ordinary && run.Spawner != null)
-                    return run.Spawner.SpawnBoss(enemies[i], VisibleArea(view)) != null;
+                    return run.Spawner.SpawnScheduledBoss(enemies[i], VisibleArea(view)) != null;
 
-                return run.Enemies.Spawn(enemies[i], SpawnPoint(run, view, enemies[i].CollisionRadius), healthMultiplier) != null;
+                return run.Enemies.Spawn(enemies[i], SpawnPoint(run, view, enemies[i].CollisionRadius), healthMultiplier, elite: elite) != null;
             }
 
             Debug.LogWarning($"[DevTools] No enemy definition with ID '{id}' in the ContentCatalog.");
             return false;
         }
 
-        /// <summary>Despawns every active enemy, enemy shot and ground hazard. Called by the overlay's button.</summary>
+        /// <summary>Despawns every active enemy, enemy shot and ground hazard and ends a stage boss fight. Called by the overlay's button.</summary>
         public void ClearEnemies()
         {
             RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
-            run?.Enemies.DespawnAll();
-            run?.Shots?.DespawnAll();
-            run?.Hazards?.DespawnAll();
+            run?.ClearEnemies();
         }
 
         /// <summary>Starts a fresh run by reloading the Stage scene (one run per Stage-scene load).</summary>
@@ -264,7 +264,8 @@ namespace Game.DevTools
             for (int i = 0; i < s_TypeIds.Length; i++)
             {
                 string id = s_TypeIds[i];
-                m_SpawnType[i] = () => SpawnTestEnemy(id, 1f);
+                bool elite = i >= k_FirstEliteType;
+                m_SpawnType[i] = () => SpawnTestEnemy(id, 1f, elite);
             }
             m_SkipMinute = () => m_StageRoot.Run.SkipTime(60f);
             m_ToggleSpawning = () =>
@@ -647,13 +648,13 @@ namespace Game.DevTools
                     cursor = x;
                     for (int i = 0; i < s_TypeLabels.Length; i++)
                     {
-                        if (i > 0 && i % 2 == 0)
+                        if (i > 0 && i % k_TypesPerRow == 0)
                         {
                             y += m_RowHeight + k_Margin;
                             cursor = x;
                         }
 
-                        Button(Place(ref cursor, y, s_TypeLabels[4]), s_TypeLabels[i], m_SpawnType[i], m_Style);
+                        Button(Place(ref cursor, y, s_TypeLabels[8]), s_TypeLabels[i], m_SpawnType[i], m_Style);
                     }
 
                     y += m_RowHeight + k_Margin;
@@ -835,7 +836,7 @@ namespace Game.DevTools
             widest = Mathf.Max(widest, RowWidth(s_OrientationLabels));
             widest = Mathf.Max(widest, RowWidth(s_WidestHealth, s_HurtLabel, s_HealLabel, s_InvulnerableLabel));
             widest = Mathf.Max(widest, RowWidth(s_SpawnLabel, s_SpawnTankLabel));
-            widest = Mathf.Max(widest, RowWidth(s_TypeLabels[4], s_TypeLabels[4]));
+            widest = Mathf.Max(widest, RowWidth(s_TypeLabels[8], s_TypeLabels[8], s_TypeLabels[8]));
             widest = Mathf.Max(widest, RowWidth(s_ClearLabel, s_WidestCount));
             widest = Mathf.Max(widest, RowWidth(s_WidestProgress));
             widest = Mathf.Max(widest, RowWidth(s_AddXpLabel, s_AddLevelLabel));

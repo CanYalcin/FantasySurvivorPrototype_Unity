@@ -71,8 +71,8 @@ namespace Game.Runtime
         [SerializeField]
         private LowHealthOverlay m_LowHealthOverlay;
 
-        [SerializeField]
-        private DefeatOverlay m_DefeatOverlay;
+        [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("m_DefeatOverlay")]
+        private RunEndOverlay m_RunEndOverlay;
 
         [SerializeField]
         private MeleeArcView m_MeleeArcView;
@@ -167,7 +167,7 @@ namespace Game.Runtime
 
             if (m_Player == null || m_Camera == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
-                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_DefeatOverlay == null ||
+                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_RunEndOverlay == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_ArenaRingView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
@@ -213,7 +213,7 @@ namespace Game.Runtime
             m_XpBar.Initialize(Run.Progress);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
             LocalizationService localization = App.Services.Localization;
-            m_DefeatOverlay.Initialize(Run.Controller, localization);
+            m_RunEndOverlay.Initialize(Run.Controller, localization);
             m_MeleeArcView.Initialize(basicAttack);
 
             Pause = new PauseController();

@@ -12,13 +12,17 @@ namespace Game.Runtime
     /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses)
     /// and then the enemies' shots and ground hazards (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
-    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
+    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills), 8. run checks (victory, defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {
         private readonly PlayerMovement m_Movement;
         private readonly Action<Enemy> m_OnEnemyKilled;
         private Rect m_View;
+        private float m_VictorySecondsLeft;
+
+        /// <summary>From the last boss's death to the end of the run: the field is empty and nothing can hurt the player.</summary>
+        public const float k_VictorySeconds = 1.5f;
 
         // Skills draw their random choices (such as Icicle Shard's targets) from it.
         private readonly System.Random m_Random = new System.Random();
@@ -135,6 +139,17 @@ namespace Game.Runtime
             if (healthCollected > 0)
                 PlayerHealth.Heal(PlayerHealth.Maximum * Progress.Economy.HealthPickupFraction * healthCollected);
             Enemies.RemoveDead(m_OnEnemyKilled);
+            if (!IsVictoryPending && HasWon())
+                BeginVictory();
+
+            if (IsVictoryPending)
+            {
+                m_VictorySecondsLeft -= deltaTime;
+                if (m_VictorySecondsLeft <= 0f)
+                    Controller.EndRun(RunOutcome.Victory);
+                return;
+            }
+
             // After the kills, so the refill sees this frame's deaths; the cull is the step 8 distance check.
             Spawner?.Tick(RunTime, deltaTime, playerPosition, visibleWorldArea);
             Encounter?.Tick(deltaTime, playerPosition, visibleWorldArea);
@@ -161,6 +176,28 @@ namespace Game.Runtime
                 Events.RaiseLevelGained(level);
 
             return gained;
+        }
+
+        public bool IsVictoryPending { get; private set; }
+
+        /// <summary>Removes every enemy, shot and hazard without rewards and ends a stage boss fight (developer Clear).</summary>
+        public void ClearEnemies()
+        {
+            Enemies.DespawnAll();
+            Shots?.DespawnAll();
+            Hazards?.DespawnAll();
+            Encounter?.End();
+        }
+
+        // A boss that was cleared is not defeated, so clearing never wins.
+        private bool HasWon() => Spawner != null && Spawner.Bosses.Defeated(EnemyRole.StageBoss) > 0 && Spawner.Bosses.Living.Count == 0;
+
+        private void BeginVictory()
+        {
+            IsVictoryPending = true;
+            m_VictorySecondsLeft = k_VictorySeconds;
+            PlayerHealth.IsInvulnerable = true;
+            ClearEnemies();
         }
 
         private void OnBossSpawned(Enemy boss)

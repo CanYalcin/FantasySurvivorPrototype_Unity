@@ -112,6 +112,16 @@ namespace Game.Runtime
             return boss;
         }
 
+        /// <summary>Spawns a boss now with the escorts of its first arrival on the schedule (developer tools).</summary>
+        public Enemy SpawnScheduledBoss(EnemyDefinition definition, Rect view)
+        {
+            Enemy boss = SpawnBoss(definition, view);
+            int index = Array.FindIndex(m_Schedule.Settings.Bosses, b => b.Enemy == definition);
+            if (boss != null && index >= 0)
+                SpawnEscorts(m_Schedule.Settings.Bosses[index].Escorts, view, boss.Position - view.center);
+            return boss;
+        }
+
         /// <summary>Spawns elites just off-screen, on the side of <paramref name="towards"/> (their boss), at the minute's strength.</summary>
         public void SpawnEscorts(Escort[] escorts, Rect view, Vector2 towards)
         {

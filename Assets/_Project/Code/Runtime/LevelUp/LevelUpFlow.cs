@@ -66,7 +66,8 @@ namespace Game.Runtime
 
         public void Tick()
         {
-            if (m_Run.Controller.Phase != RunPhase.Playing)
+            // A won run is over for the player, even while its last moment still plays.
+            if (m_Run.Controller.Phase != RunPhase.Playing || m_Run.IsVictoryPending)
             {
                 if (IsOpen)
                     Close();

@@ -3,6 +3,7 @@ key	English	Turkish
 pause.title	Paused	
 pause.resume	Resume	
 defeat.title	Defeated	
+victory.title	Victory	Zafer
 # Level-up screen
 levelup.title	Level Up!	
 levelup.new	New	

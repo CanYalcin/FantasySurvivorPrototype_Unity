@@ -22,6 +22,10 @@ namespace Game.Tests
         private SpawnDirector m_Director;
         private StageBossEncounter m_Encounter;
         private RunSession m_Session;
+        private PlayerHealth m_Health;
+        private EnemyProjectileSystem m_Shots;
+        private EconomyConfig m_Economy;
+        private int m_Kills;
 
         [SetUp]
         public void SetUp()
@@ -58,12 +62,16 @@ namespace Game.Tests
             settings.Waves[1].Enemy = m_Runner;
             settings.BurnAlways = new[] { m_Ranged, m_Exploder };
             m_Encounter = new StageBossEncounter(settings, m_Director, m_Enemies, m_World, new System.Random(1));
-            var economy = Create<EconomyConfig>();
-            PlayerHealth health = Prefab<PlayerHealth>();
-            health.IsInvulnerable = true;
-            m_Session = new RunSession(m_Movement, health, m_Enemies, new SkillSystem(),
-                new PickupSystem(Prefab<Pickup>(), m_Root.transform, PickupSettings.Default), new RunState(economy), new RunEvents(), m_World,
-                spawner: m_Director, hazards: m_Hazards, encounter: m_Encounter);
+            m_Economy = Create<EconomyConfig>();
+            m_Health = Prefab<PlayerHealth>();
+            m_Health.IsInvulnerable = true;
+            m_Shots = new EnemyProjectileSystem(Prefab<EnemyShot>(), m_Root.transform);
+            var events = new RunEvents();
+            m_Kills = 0;
+            events.EnemyKilled += (_, _) => m_Kills++;
+            m_Session = new RunSession(m_Movement, m_Health, m_Enemies, new SkillSystem(),
+                new PickupSystem(Prefab<Pickup>(), m_Root.transform, PickupSettings.Default), new RunState(m_Economy), events, m_World,
+                spawner: m_Director, shots: m_Shots, hazards: m_Hazards, encounter: m_Encounter);
             m_Session.SkipTime(899.95f);
         }
 
@@ -249,6 +257,132 @@ namespace Game.Tests
             Run(2f);
             Assert.That(m_World.Arena, Is.Null);
             Assert.That(Count(m_Ranged), Is.GreaterThan(5));
+        }
+
+        private Enemy ArriveAndGetBoss()
+        {
+            Run(0.1f);
+            return m_Director.Bosses.Living.Single(b => b.Definition == m_StageBoss);
+        }
+
+        private void Kill(Enemy enemy) => m_Enemies.ApplyDamage(enemy, 1e6f, m_Session.RunTime);
+
+        [Test]
+        public void LastBossDeathWinsAfterTheDelay()
+        {
+            Enemy boss = ArriveAndGetBoss();
+            int ends = 0;
+            m_Session.Controller.Ended += _ => ends++;
+            Assert.That(m_Session.IsVictoryPending, Is.False);
+            Kill(boss);
+
+            Run(0.1f);
+            Assert.That(m_Session.IsVictoryPending, Is.True);
+            Run(1.3f);
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Playing));
+            Run(0.3f);
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+            Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ends, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void VictoryClearsTheFieldWithoutRewards()
+        {
+            Enemy boss = ArriveAndGetBoss();
+            Run(8f);
+            m_Shots.Fire(new Vector2(3f, 3f), Vector2.zero, 1f, 5f);
+            m_Hazards.Pool(new Vector2(5f, 5f), 3f, 0f, 25f, 0.5f, 4f);
+            Kill(boss);
+
+            Run(1f);
+            Assert.That(m_Enemies.ActiveCount + m_Shots.ActiveCount + m_Hazards.ActiveCount, Is.Zero);
+            Assert.That(m_World.Arena, Is.Null);
+            Assert.That(m_Encounter.IsActive, Is.False);
+            Assert.That(m_Kills, Is.EqualTo(1)); // only the boss
+            Assert.That(m_Session.Progress.RunGold, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void LivingMiniBossHoldsVictoryBack()
+        {
+            Enemy boss = ArriveAndGetBoss();
+            Enemy miniBoss = m_Director.SpawnBoss(m_MiniBoss, View());
+            Kill(boss);
+            Run(3f);
+            Assert.That(m_Session.IsVictoryPending, Is.False);
+            Assert.That(m_World.Arena, Is.Not.Null); // the fight goes on in the ring
+
+            Kill(miniBoss);
+            Run(0.1f);
+            Assert.That(m_Session.IsVictoryPending, Is.True);
+        }
+
+        [Test]
+        public void MiniBossDeathsAloneDoNotWin()
+        {
+            Enemy miniBoss = m_Director.SpawnBoss(m_MiniBoss, View());
+            Kill(miniBoss);
+
+            m_Session.Tick(0.01f, View());
+            Assert.That(m_Session.IsVictoryPending, Is.False);
+        }
+
+        [Test]
+        public void ClearEndsTheFightWithoutWinning()
+        {
+            ArriveAndGetBoss();
+            m_Session.ClearEnemies();
+            Assert.That(m_World.Arena, Is.Null);
+            Assert.That(m_Enemies.ActiveCount, Is.Zero);
+
+            Run(3f);
+            Assert.That(m_Session.IsVictoryPending, Is.False);
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Playing));
+            Assert.That(Count(m_Ranged), Is.GreaterThan(5)); // the stage's own refill is back
+        }
+
+        [Test]
+        public void PlayerCannotBeHurtWhilePending()
+        {
+            m_Health.IsInvulnerable = false;
+            Enemy boss = ArriveAndGetBoss();
+            Kill(boss);
+            Run(0.1f);
+
+            m_Health.TakeDamage(1000f);
+            Run(1.6f);
+            Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(m_Health.IsDead, Is.False);
+        }
+
+        [Test]
+        public void DeathInTheSameFrameBeatsVictory()
+        {
+            m_Health.IsInvulnerable = false;
+            Enemy boss = ArriveAndGetBoss();
+            Kill(boss); // resolved at the end of the next frame
+            m_Hazards.Strike(m_Movement.Position, 3f, 0.01f, 1000f);
+
+            Run(0.1f);
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+            Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Defeat));
+        }
+
+        [Test]
+        public void NoLevelUpScreenDuringVictory()
+        {
+            var pause = new PauseController();
+            var flow = new LevelUpFlow(m_Session, pause, new Loadout(), new PlayerStats(100f, 5f, 1.5f), new List<SkillDefinition>(),
+                new List<PassiveDefinition>(), m_Economy, 1);
+            Enemy boss = ArriveAndGetBoss();
+            Kill(boss);
+            Run(0.1f);
+            m_Session.AddXp(5); // the boss's XP, say
+
+            flow.Tick();
+            Assert.That(flow.IsOpen, Is.False);
+            Assert.That(pause.IsPaused, Is.False);
         }
     }
 }

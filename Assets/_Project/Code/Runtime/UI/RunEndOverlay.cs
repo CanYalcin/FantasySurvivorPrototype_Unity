@@ -1,17 +1,22 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.Runtime
 {
     /// <summary>
-    /// Temporary placeholder shown when the run ends in defeat (TECHNICAL_DESIGN.md, Section 6). The Results screen
-    /// replaces it in phase 4; its text comes from the localization table.
+    /// Temporary placeholder shown when the run ends, with one text per outcome (TECHNICAL_DESIGN.md, Section 6). The
+    /// Results screen replaces it in phase 4d; its texts come from the localization table.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class DefeatOverlay : MonoBehaviour
+    public sealed class RunEndOverlay : MonoBehaviour
     {
-        [SerializeField]
+        [SerializeField, FormerlySerializedAs("m_Root")]
         [Tooltip("Inactive root holding the centred \"Defeated\" text.")]
-        private GameObject m_Root;
+        private GameObject m_DefeatRoot;
+
+        [SerializeField]
+        [Tooltip("Inactive root holding the centred \"Victory\" text.")]
+        private GameObject m_VictoryRoot;
 
         private RunController m_Controller;
 
@@ -33,8 +38,9 @@ namespace Game.Runtime
 
         private void OnEnded(RunOutcome outcome)
         {
-            if (outcome == RunOutcome.Defeat && m_Root != null)
-                m_Root.SetActive(true);
+            GameObject root = outcome == RunOutcome.Victory ? m_VictoryRoot : m_DefeatRoot;
+            if (root != null)
+                root.SetActive(true);
         }
     }
 }
