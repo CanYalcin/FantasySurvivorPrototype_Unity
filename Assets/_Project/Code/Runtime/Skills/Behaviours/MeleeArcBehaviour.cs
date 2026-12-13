@@ -107,7 +107,7 @@ namespace Game.Runtime
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                if (enemy.IsDead || arc.Hit.Contains(enemy))
+                if (!enemy.IsTargetable || arc.Hit.Contains(enemy))
                     continue;
 
                 if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach * context.AreaMultiplier, cosHalfAngle,

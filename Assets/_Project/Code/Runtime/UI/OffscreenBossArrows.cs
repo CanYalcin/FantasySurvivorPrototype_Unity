@@ -47,8 +47,8 @@ namespace Game.Runtime
             int shown = 0;
             for (int i = 0; i < bosses.Count && shown < m_Arrows.Length; i++)
             {
-                // A cleared boss stays listed until the next gameplay tick, which a pause can hold back.
-                if (bosses[i].IsActive && !IsVisible(bosses[i]))
+                // A cleared boss stays listed until the next gameplay tick, which a pause can hold back. A teleporting one is nowhere.
+                if (bosses[i].IsTargetable && !IsVisible(bosses[i]))
                     Show(m_Arrows[shown++], bosses[i]);
             }
 

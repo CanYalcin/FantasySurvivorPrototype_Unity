@@ -149,7 +149,7 @@ namespace Game.Runtime
             for (int e = 0; e < active.Count; e++)
             {
                 Enemy enemy = active[e];
-                if (enemy.IsDead || (s.NextHit.TryGetValue(enemy, out float next) && context.RunTime < next))
+                if (!enemy.IsTargetable || (s.NextHit.TryGetValue(enemy, out float next) && context.RunTime < next))
                     continue;
 
                 // The inner ring first: an enemy touching both rings takes the inner ring's damage, once per interval.

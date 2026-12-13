@@ -27,6 +27,7 @@ namespace Game.Runtime
 
         private int m_ShownSerial;
         private float m_ShownHealth = -1f;
+        private bool m_IsShown = true;
 
         private void LateUpdate()
         {
@@ -45,6 +46,13 @@ namespace Game.Runtime
                 float scale = m_Enemy.Definition.Scale;
                 transform.localScale = new Vector3(1f / scale, 1f / scale, 1f);
                 transform.localPosition = new Vector3(0f, 0.5f + k_Gap / scale, 0f); // the body is one unit wide before scaling
+            }
+
+            if (m_IsShown == m_Enemy.IsHidden)
+            {
+                m_IsShown = !m_Enemy.IsHidden;
+                for (int i = 0; i < transform.childCount; i++)
+                    transform.GetChild(i).gameObject.SetActive(m_IsShown);
             }
 
             float health = m_Enemy.CurrentHealth;

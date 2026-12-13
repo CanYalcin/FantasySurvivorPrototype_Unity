@@ -34,6 +34,14 @@ namespace Game.Runtime
         /// <summary>Called every tick after the one it began in. Returns true when the attack is finished.</summary>
         public abstract bool Tick(Enemy boss, BossAttackState state, in EnemyTickContext context, float deltaTime);
 
+        /// <summary>Turns a direction counterclockwise.</summary>
+        protected static Vector2 Rotate(Vector2 direction, float radians)
+        {
+            float cos = Mathf.Cos(radians);
+            float sin = Mathf.Sin(radians);
+            return new Vector2(direction.x * cos - direction.y * sin, direction.x * sin + direction.y * cos);
+        }
+
         /// <summary>The unit direction from the boss to the player; right when they stand on each other.</summary>
         protected static Vector2 DirectionToPlayer(Enemy boss, in EnemyTickContext context)
         {

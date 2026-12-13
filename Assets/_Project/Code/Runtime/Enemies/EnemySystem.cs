@@ -106,11 +106,11 @@ namespace Game.Runtime
 
         /// <summary>
         /// The single path for damaging an enemy: applies the damage and starts its hit flash. Returns the damage
-        /// taken; an inactive, despawning or dead enemy takes none.
+        /// taken; an inactive, despawning, dead or hidden enemy takes none.
         /// </summary>
         public float ApplyDamage(Enemy enemy, float damage, float runTime)
         {
-            if (enemy == null || !enemy.IsActive || enemy.IsDespawnPending || enemy.IsDead)
+            if (!CanBeHit(enemy))
                 return 0f;
 
             return enemy.TakeDamage(damage, runTime);
@@ -119,7 +119,7 @@ namespace Game.Runtime
         /// <summary>Burns an enemy (TECHNICAL_DESIGN.md, Section 7.6); re-burning refreshes it without stacking.</summary>
         public void ApplyBurn(Enemy enemy, float damagePerSecond, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy))
+            if (CanBeHit(enemy))
                 enemy.ApplyBurn(damagePerSecond, duration, runTime);
         }
 
@@ -129,7 +129,7 @@ namespace Game.Runtime
         /// </summary>
         public void ApplySlow(Enemy enemy, float factor, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy) && enemy.Definition.SlowResistance > 0f)
+            if (CanBeHit(enemy) && enemy.Definition.SlowResistance > 0f)
                 enemy.ApplySlow(factor * enemy.Definition.SlowResistance, duration, runTime);
         }
 
@@ -139,11 +139,11 @@ namespace Game.Runtime
         /// </summary>
         public void ApplyStun(Enemy enemy, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy) && enemy.Definition.StunResistance > 0f)
+            if (CanBeHit(enemy) && enemy.Definition.StunResistance > 0f)
                 enemy.ApplyStun(duration * enemy.Definition.StunResistance, runTime);
         }
 
-        private static bool CanTakeStatus(Enemy enemy) => enemy != null && enemy.IsActive && !enemy.IsDespawnPending && !enemy.IsDead;
+        private static bool CanBeHit(Enemy enemy) => enemy != null && enemy.IsTargetable && !enemy.IsDespawnPending;
 
         /// <summary>
         /// Removes every dead enemy (tick step 7, TECHNICAL_DESIGN.md Section 6). Deaths are resolved here rather than

@@ -20,10 +20,7 @@ namespace Game.Runtime
             Vector2 forward = DirectionToPlayer(boss, context);
             for (int i = 0; i < m_Count; i++)
             {
-                float angle = i * 2f * Mathf.PI / m_Count;
-                float cos = Mathf.Cos(angle);
-                float sin = Mathf.Sin(angle);
-                var direction = new Vector2(forward.x * cos - forward.y * sin, forward.x * sin + forward.y * cos);
+                Vector2 direction = Rotate(forward, i * 2f * Mathf.PI / m_Count);
                 context.Hazards?.Strike(boss.Position + direction * m_Offset, m_Radius, m_DelaySeconds, m_Damage * boss.DamageMultiplier, boss);
             }
 

@@ -102,6 +102,15 @@ namespace Game.Runtime
         public bool IsDead => IsActive && m_Health.IsDead;
         public EnemyBehaviourState BehaviourState => m_BehaviourState;
 
+        /// <summary>
+        /// True while it is gone for a moment, such as a teleporting boss: not drawn, and it neither hurts nor can be hurt. Its
+        /// behaviour and a burn that already runs go on.
+        /// </summary>
+        public bool IsHidden { get; private set; }
+
+        /// <summary>Whether skills may choose and hit it.</summary>
+        public bool IsTargetable => IsActive && !IsDead && !IsHidden;
+
         /// <summary>True while the enemy is registered with the EnemySystem (spawned and not yet despawned).</summary>
         public bool IsActive => RegistryIndex >= 0;
 
@@ -177,7 +186,22 @@ namespace Game.Runtime
             Position = position;
             m_PreviousPosition = position;
             HideTelegraph();
+            SetHidden(false);
             return true;
+        }
+
+        internal void SetHidden(bool hidden)
+        {
+            IsHidden = hidden;
+            if (m_Renderer != null)
+                m_Renderer.enabled = !hidden;
+        }
+
+        /// <summary>Moves at once, without sweeping through what lies between (projectiles measure from the previous position).</summary>
+        internal void JumpTo(Vector2 position)
+        {
+            Position = position;
+            m_PreviousPosition = position;
         }
 
         /// <summary>
@@ -250,7 +274,7 @@ namespace Game.Runtime
                 Position = context.World.Resolve(m_Position, m_Definition.CollisionRadius);
 
             // An enemy its behaviour removed this tick (for example an exploder) deals no contact damage as well.
-            if (!IsDespawnPending)
+            if (!IsDespawnPending && !IsHidden)
                 TryContactDamage(context);
         }
 
@@ -367,6 +391,7 @@ namespace Game.Runtime
             m_FlashEndTime = 0f;
             ClearStatuses();
             HideTelegraph();
+            SetHidden(false);
             RegistryIndex = -1;
             IsDespawnPending = false;
         }

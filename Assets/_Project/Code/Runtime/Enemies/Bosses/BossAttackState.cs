@@ -10,6 +10,17 @@ namespace Game.Runtime
     [Serializable]
     public sealed class BossAttackState
     {
+        public BossAttackState()
+        {
+        }
+
+        /// <param name="random">The boss's random source; the boss behaviour sets it, tests pass their own.</param>
+        public BossAttackState(System.Random random, bool isLowHealth = false)
+        {
+            Random = random;
+            IsLowHealth = isLowHealth;
+        }
+
         public float EndTime;
         public float NextTime;
         public int Count;
