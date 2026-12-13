@@ -1,6 +1,6 @@
 # Mini-Boss and Boss Framework — Design (Phase 4c-1)
 
-**Status:** Draft for approval (builder check done)
+**Status:** Approved (2026-12-11); implemented
 **Date:** 2026-12-11
 **Branch:** `feature/mini-boss`
 **Phase:** Phase 4. Slices:
@@ -242,7 +242,7 @@ The existing per-definition reward fields already express this, so no new code i
 **The warning lane width** comes from the prefab (`m_TelegraphWidth` overridden on the boss variant), so the lane matches the boss's size.
 
 **Mini-boss definition** (all [Open]):
-- base health 2000;
+- base health 2000 (1200 after measuring the fight length in play mode);
 - speed 1.8;
 - contact damage 8; contact range 1.6;
 - collision radius 1.1;

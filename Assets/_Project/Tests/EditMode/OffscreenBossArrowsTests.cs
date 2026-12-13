@@ -112,6 +112,16 @@ namespace Game.Tests
         }
 
         [Test]
+        public void DespawnedBossNotYetPrunedIsSkipped()
+        {
+            // The developer Clear while paused: nothing ticks, so the tracker still lists the pooled boss.
+            SpawnBoss(new Vector2(30f, 0f));
+            m_Enemies.DespawnAll();
+
+            Assert.That(Visible(), Is.Zero);
+        }
+
+        [Test]
         public void MoreBossesThanArrowsIsHarmless()
         {
             for (int i = 0; i < 5; i++)
