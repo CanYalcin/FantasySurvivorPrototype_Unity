@@ -42,7 +42,7 @@ namespace Game.Runtime
             new Level { Damage = 15f, Cooldown = 1.4f, Count = 1, BurnChance = 0.3f, BurnDps = 2f, BurnDuration = 3f },
             new Level { Damage = 15f, Cooldown = 1.4f, Count = 2, BurnChance = 0.3f, BurnDps = 2f, BurnDuration = 3f },
             new Level { Damage = 15f, Cooldown = 1.4f, Count = 2, BurnChance = 0.45f, BurnDps = 3f, BurnDuration = 3f },
-            new Level { Damage = 15f, Cooldown = 1.4f, Count = 2, BurnChance = 0.45f, BurnDps = 3f, BurnDuration = 3f, ExplosionRadius = 1.2f },
+            new Level { Damage = 15f, Cooldown = 1.4f, Count = 2, BurnChance = 0.45f, BurnDps = 3f, BurnDuration = 3f, ExplosionRadius = 0.8f },
         };
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];

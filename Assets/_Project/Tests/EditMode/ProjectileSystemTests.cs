@@ -212,6 +212,19 @@ namespace Game.Tests
         }
 
         [Test]
+        public void ExplosionReachesTheEnemyEdge()
+        {
+            Spawn(2f);
+            Enemy touching = Spawn(2f, 1.1f);
+            ProjectileSpec spec = Spec(new Vector2(180f, 0f), damage: 20f);
+            spec.ExplosionRadius = 0.8f;
+            m_Projectiles.Spawn(spec);
+
+            Tick(3);
+            Assert.That(touching.CurrentHealth, Is.EqualTo(90f));
+        }
+
+        [Test]
         public void AppliesBurnAndSlowOnHit()
         {
             Enemy burned = Spawn(1f);

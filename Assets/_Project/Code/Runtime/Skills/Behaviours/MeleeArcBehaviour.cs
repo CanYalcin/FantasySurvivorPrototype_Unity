@@ -53,11 +53,11 @@ namespace Game.Runtime
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
         {
-            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
-            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
-            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
-            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
-            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 2f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 1.6f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 1.6f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 1.6f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 1.6f, AngleDegrees = 120f },
+            new Level { Damage = 10f, Cooldown = 1.2f, Reach = 1.6f, AngleDegrees = 120f },
         };
 
         /// <summary>The values of a level, clamped to the table (1 to its length).</summary>
@@ -110,7 +110,8 @@ namespace Game.Runtime
                 if (enemy.IsDead || arc.Hit.Contains(enemy))
                     continue;
 
-                if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach * context.AreaMultiplier, cosHalfAngle, enemy.Position))
+                if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach * context.AreaMultiplier, cosHalfAngle,
+                        enemy.Position, enemy.Definition.CollisionRadius))
                 {
                     enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime);
                     arc.Hit.Add(enemy);

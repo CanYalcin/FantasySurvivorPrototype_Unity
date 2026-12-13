@@ -75,12 +75,26 @@ namespace Game.Tests
         }
 
         [Test]
+        public void HitsAnEnemyWhoseEdgeIsInside()
+        {
+            var serialized = new SerializedObject(m_EnemyDefinition);
+            serialized.FindProperty("m_CollisionRadius").floatValue = 0.65f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Enemy touching = Spawn(2.6f);
+            Enemy outside = Spawn(2.8f);
+
+            Tick(0f);
+            Assert.That(touching.CurrentHealth, Is.EqualTo(92f));
+            Assert.That(outside.CurrentHealth, Is.EqualTo(100f));
+        }
+
+        [Test]
         public void TremorFiresWithoutEnemies()
         {
             Tick(0f);
 
             Assert.That(m_Pulses.Count, Is.EqualTo(1));
-            Assert.That(m_Pulses[0].reach, Is.EqualTo(2.5f));
+            Assert.That(m_Pulses[0].reach, Is.EqualTo(2.1f));
             Assert.That(m_Pulses[0].angle, Is.EqualTo(360f));
             Assert.That(m_Pulses[0].seconds, Is.EqualTo(0.3f).Within(1e-5f));
         }
@@ -98,11 +112,11 @@ namespace Game.Tests
         [Test]
         public void TremorFollowsHasteAndExpanse()
         {
-            Enemy far = Spawn(3.4f); // radius 2.5 × 1.4 = 3.5
+            Enemy far = Spawn(3.3f); // radius 2.1 × 1.4 = 2.94, plus the enemy's 0.4
 
             Tick(0f, cooldown: 0.5f, area: 1.4f);
             Assert.That(far.IsStunned, Is.True);
-            Assert.That(m_Pulses[0].reach, Is.EqualTo(3.5f).Within(1e-5f));
+            Assert.That(m_Pulses[0].reach, Is.EqualTo(2.94f).Within(1e-5f));
 
             Tick(1.49f, cooldown: 0.5f, area: 1.4f);
             Assert.That(m_Pulses.Count, Is.EqualTo(1));
@@ -126,7 +140,7 @@ namespace Game.Tests
             m_Tremor.DescribeLevel(1, lines);
             Assert.That(lines, Is.EqualTo(new[]
             {
-                new StatLine("stat.damage", "8"), new StatLine("stat.cooldown", "3.0 s"), new StatLine("stat.radius", "2.5"),
+                new StatLine("stat.damage", "8"), new StatLine("stat.cooldown", "3.0 s"), new StatLine("stat.radius", "2.1"),
                 new StatLine("stat.stun", "0.5 s"),
             }));
 

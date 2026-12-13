@@ -16,21 +16,21 @@ MonoBehaviour:
   m_Levels:
   - Damage: 8
     Cooldown: 3
-    Radius: 2.5
+    Radius: 2.1
     StunSeconds: 0.5
   - Damage: 11
     Cooldown: 3
-    Radius: 2.5
+    Radius: 2.1
     StunSeconds: 0.5
   - Damage: 11
     Cooldown: 3
-    Radius: 3
+    Radius: 2.6
     StunSeconds: 0.5
   - Damage: 11
     Cooldown: 2.6
-    Radius: 3
+    Radius: 2.6
     StunSeconds: 0.8
   - Damage: 15
     Cooldown: 2.6
-    Radius: 3.5
+    Radius: 3.1
     StunSeconds: 0.8

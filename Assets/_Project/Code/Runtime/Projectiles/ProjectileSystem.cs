@@ -145,12 +145,12 @@ namespace Game.Runtime
         private void Explode(Projectile projectile, EnemySystem enemies, Vector2 impact, float runTime)
         {
             ProjectileSpec spec = projectile.Spec;
-            float radiusSqr = spec.ExplosionRadius * spec.ExplosionRadius;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                if (enemy.IsDead || projectile.HitEnemies.Contains(enemy) || (enemy.Position - impact).sqrMagnitude > radiusSqr)
+                float reach = spec.ExplosionRadius + enemy.Definition.CollisionRadius;
+                if (enemy.IsDead || projectile.HitEnemies.Contains(enemy) || (enemy.Position - impact).sqrMagnitude > reach * reach)
                     continue;
 
                 enemies.ApplyDamage(enemy, spec.Damage * 0.5f, runTime);
