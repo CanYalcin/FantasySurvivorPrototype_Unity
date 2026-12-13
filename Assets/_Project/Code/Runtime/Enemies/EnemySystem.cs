@@ -21,27 +21,42 @@ namespace Game.Runtime
         private const int k_DefaultPoolCapacity = 64;
         private const int k_MaxPoolSize = 512;
 
-        private readonly Enemy m_Prefab;
         private readonly Transform m_Container;
-        private readonly ObjectPool<Enemy> m_Pool;
+        private readonly ObjectPool<Enemy> m_SharedPool;
+
+        // One pool per own prefab, created on first use. Targeting and ticking only see the single registry below.
+        private readonly Dictionary<GameObject, ObjectPool<Enemy>> m_OwnPools = new Dictionary<GameObject, ObjectPool<Enemy>>();
         private readonly List<Enemy> m_Active = new List<Enemy>(k_DefaultPoolCapacity);
         private readonly List<Enemy> m_PendingDespawns = new List<Enemy>(k_DefaultPoolCapacity);
         private bool m_IsTicking;
         private int m_CreatedCount;
+        private int m_SpawnCount;
 
         public EnemySystem(Enemy prefab, Transform container)
         {
-            m_Prefab = prefab != null ? prefab : throw new ArgumentNullException(nameof(prefab));
+            if (prefab == null)
+                throw new ArgumentNullException(nameof(prefab));
+
             m_Container = container;
-            m_Pool = new ObjectPool<Enemy>(CreatePooled, OnTakeFromPool, OnReturnToPool, OnDestroyPooled,
-                collectionCheck: Application.isEditor, defaultCapacity: k_DefaultPoolCapacity, maxSize: k_MaxPoolSize);
+            m_SharedPool = CreatePool(prefab);
         }
 
         /// <summary>The registry of active enemies, for targeting and area queries. Iterate by index.</summary>
         public IReadOnlyList<Enemy> ActiveEnemies => m_Active;
 
         public int ActiveCount => m_Active.Count;
-        public int PooledCount => m_Pool.CountInactive;
+
+        /// <summary>Inactive instances in every pool.</summary>
+        public int PooledCount
+        {
+            get
+            {
+                int count = m_SharedPool.CountInactive;
+                foreach (ObjectPool<Enemy> pool in m_OwnPools.Values)
+                    count += pool.CountInactive;
+                return count;
+            }
+        }
 
         /// <summary>
         /// Spawns an enemy of the given definition at a world position, its maximum health scaled by
@@ -53,12 +68,19 @@ namespace Game.Runtime
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
 
-            Enemy enemy = m_Pool.Get();
+            ObjectPool<Enemy> pool = GetPool(definition);
+            if (pool == null)
+                return null;
+
+            Enemy enemy = pool.Get();
+            enemy.Pool = pool;
             if (!enemy.Initialize(definition, position, healthMultiplier, damageMultiplier))
             {
-                m_Pool.Release(enemy);
+                pool.Release(enemy);
                 return null;
             }
+
+            enemy.SpawnSerial = ++m_SpawnCount;
 
             // Enemies spawned during a tick are appended and first ticked on the next frame.
             enemy.RegistryIndex = m_Active.Count;
@@ -101,18 +123,24 @@ namespace Game.Runtime
                 enemy.ApplyBurn(damagePerSecond, duration, runTime);
         }
 
-        /// <summary>Slows an enemy by <paramref name="factor"/> of its speed; the strongest active slow applies.</summary>
+        /// <summary>
+        /// Slows an enemy by <paramref name="factor"/> of its speed, scaled by its slow resistance; the strongest active
+        /// slow applies.
+        /// </summary>
         public void ApplySlow(Enemy enemy, float factor, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy))
-                enemy.ApplySlow(factor, duration, runTime);
+            if (CanTakeStatus(enemy) && enemy.Definition.SlowResistance > 0f)
+                enemy.ApplySlow(factor * enemy.Definition.SlowResistance, duration, runTime);
         }
 
-        /// <summary>Stuns an enemy: it neither moves nor deals contact damage.</summary>
+        /// <summary>
+        /// Stuns an enemy, its duration scaled by its stun resistance (0 = immune, such as bosses): it neither moves nor
+        /// deals contact damage.
+        /// </summary>
         public void ApplyStun(Enemy enemy, float duration, float runTime)
         {
-            if (CanTakeStatus(enemy))
-                enemy.ApplyStun(duration, runTime);
+            if (CanTakeStatus(enemy) && enemy.Definition.StunResistance > 0f)
+                enemy.ApplyStun(duration * enemy.Definition.StunResistance, runTime);
         }
 
         private static bool CanTakeStatus(Enemy enemy) => enemy != null && enemy.IsActive && !enemy.IsDespawnPending && !enemy.IsDead;
@@ -171,12 +199,38 @@ namespace Game.Runtime
             last.RegistryIndex = index;
             m_Active.RemoveAt(lastIndex);
 
-            m_Pool.Release(enemy);
+            enemy.Pool.Release(enemy);
         }
 
-        private Enemy CreatePooled()
+        private ObjectPool<Enemy> GetPool(EnemyDefinition definition)
         {
-            Enemy enemy = Object.Instantiate(m_Prefab, m_Container);
+            GameObject prefab = definition.Prefab;
+            if (prefab == null)
+                return m_SharedPool;
+
+            if (m_OwnPools.TryGetValue(prefab, out ObjectPool<Enemy> pool))
+                return pool;
+
+            if (!prefab.TryGetComponent(out Enemy enemyPrefab))
+            {
+                Debug.LogError($"[EnemySystem] The prefab of definition '{definition.name}' has no Enemy component on its root.", definition);
+                return null;
+            }
+
+            pool = CreatePool(enemyPrefab);
+            m_OwnPools.Add(prefab, pool);
+            return pool;
+        }
+
+        private ObjectPool<Enemy> CreatePool(Enemy prefab)
+        {
+            return new ObjectPool<Enemy>(() => CreatePooled(prefab), OnTakeFromPool, OnReturnToPool, OnDestroyPooled,
+                collectionCheck: Application.isEditor, defaultCapacity: k_DefaultPoolCapacity, maxSize: k_MaxPoolSize);
+        }
+
+        private Enemy CreatePooled(Enemy prefab)
+        {
+            Enemy enemy = Object.Instantiate(prefab, m_Container);
             enemy.name = "Enemy " + (++m_CreatedCount);
             return enemy;
         }

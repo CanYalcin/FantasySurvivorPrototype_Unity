@@ -95,6 +95,34 @@ namespace Game.Tests
             Assert.That(enemy.IsBurning, Is.False);
         }
 
+        private Enemy SpawnWithResistances(float stun, float slow)
+        {
+            var serialized = new SerializedObject(m_StillDefinition);
+            serialized.FindProperty("m_StunResistance").floatValue = stun;
+            serialized.FindProperty("m_SlowResistance").floatValue = slow;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return m_System.Spawn(m_StillDefinition, new Vector2(5f, 0f));
+        }
+
+        [Test]
+        public void StunImmuneEnemyIsNotStunned()
+        {
+            Enemy enemy = SpawnWithResistances(stun: 0f, slow: 1f);
+            m_System.ApplyStun(enemy, 2f, 1f);
+
+            Assert.That(enemy.IsStunned, Is.False);
+            Assert.That(TintOf(enemy), Is.EqualTo(s_DefinitionTint));
+        }
+
+        [Test]
+        public void SlowResistanceScalesTheSlow()
+        {
+            Enemy enemy = SpawnWithResistances(stun: 1f, slow: 0.5f);
+            m_System.ApplySlow(enemy, 0.4f, 2f, 0f);
+
+            Assert.That(enemy.MoveSpeedMultiplier, Is.EqualTo(0.8f).Within(1e-5f));
+        }
+
         [Test]
         public void ReburningRefreshesWithoutStacking()
         {

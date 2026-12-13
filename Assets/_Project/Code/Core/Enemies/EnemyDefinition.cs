@@ -27,6 +27,22 @@ namespace Game.Core
         [SerializeField]
         private EnemyBehaviour m_Behaviour;
 
+        [SerializeField]
+        private EnemyRole m_Role;
+
+        [SerializeField]
+        [Tooltip("This enemy's own prefab, with an Enemy component on its root (usually a variant of the shared Enemy prefab). Empty uses the shared prefab.")]
+        private GameObject m_Prefab;
+
+        [Header("Status resistance (TECHNICAL_DESIGN.md, Section 7.6)")]
+        [SerializeField, Min(0f)]
+        [Tooltip("Multiplies the duration of stuns on this enemy: 1 = normal, 0 = immune.")]
+        private float m_StunResistance = 1f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Multiplies the strength of slows on this enemy: 1 = normal, 0.5 = half as slowed.")]
+        private float m_SlowResistance = 1f;
+
         [Header("Contact (TECHNICAL_DESIGN.md, Section 7.3)")]
         [SerializeField, Min(0f)]
         [Tooltip("Damage per contact hit before defence. 0 = no contact damage. Prototype value.")]
@@ -72,6 +88,10 @@ namespace Game.Core
         public float MaxHealth => m_MaxHealth;
         public float MoveSpeed => m_MoveSpeed;
         public EnemyBehaviour Behaviour => m_Behaviour;
+        public EnemyRole Role => m_Role;
+        public GameObject Prefab => m_Prefab;
+        public float StunResistance => m_StunResistance;
+        public float SlowResistance => m_SlowResistance;
         public float ContactDamage => m_ContactDamage;
         public float ContactRange => m_ContactRange;
         public float ContactCooldown => m_ContactCooldown;

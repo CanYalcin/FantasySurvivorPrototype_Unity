@@ -1,5 +1,6 @@
 using Game.Core;
 using UnityEngine;
+using UnityEngine.Pool;
 
 namespace Game.Runtime
 {
@@ -72,6 +73,12 @@ namespace Game.Runtime
 
         /// <summary>Index in the EnemySystem registry; -1 while pooled.</summary>
         internal int RegistryIndex { get; set; } = -1;
+
+        /// <summary>Unique per spawn within a run, so a holder of a pooled enemy can tell that the instance was reused.</summary>
+        public int SpawnSerial { get; internal set; }
+
+        /// <summary>The pool this instance returns to.</summary>
+        internal ObjectPool<Enemy> Pool { get; set; }
 
         /// <summary>True while a despawn requested during the tick is waiting to be applied.</summary>
         internal bool IsDespawnPending { get; set; }
