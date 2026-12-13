@@ -475,7 +475,7 @@ The prototype contains:
   - Bosses are immune to stuns (a stun would freeze the whole fight) and slowed only half as much. Their damage is taken normally.
   - Fights are tuned to 45–90 s with an average build.
 - **Mini-boss** (decided 2026-12-11 in phase 4c-1; every value [Open]): a big, slow brute that repeats three attacks in a fixed, learnable order, 2.5 s apart:
-  1. **Slam:** a circle around itself fills up for 1 s, then hits the player if they are still inside (radius 4, 15 damage).
+  1. **Slam:** a circle around itself fills up for 1.4 s, then hits the player if they are still inside (radius 4, 15 damage).
   2. **Charge:** a lane as wide as the boss is shown for 0.9 s, then the boss dashes 8 units along it.
   3. **Meteors:** 12 rocks fall one after another within about 1.5 s, each marked on the ground for 1 s (radius 1.1, 10 damage). Every third one is aimed at the player, the others spread around them with room to walk between. This replaced an expanding ring after the user's test (2026-12-13).
   - Health 1200, speed 1.8, contact damage 8, before the minute's multipliers. The second appearance is stronger only through those multipliers.

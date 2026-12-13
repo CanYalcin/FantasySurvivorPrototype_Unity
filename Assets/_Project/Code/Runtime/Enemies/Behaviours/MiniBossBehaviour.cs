@@ -41,7 +41,7 @@ namespace Game.Runtime
 
         [Header("Slam")]
         [SerializeField, Min(0.1f)] private float m_SlamRadius = 4f;
-        [SerializeField, Min(0f)] private float m_SlamDelaySeconds = 1f;
+        [SerializeField, Min(0f)] private float m_SlamDelaySeconds = 1.4f;
         [SerializeField, Min(0f), Tooltip("Before the enemy's damage multiplier.")] private float m_SlamDamage = 15f;
         [SerializeField, Min(0f)] private float m_SlamRecoverSeconds = 1.2f;
 

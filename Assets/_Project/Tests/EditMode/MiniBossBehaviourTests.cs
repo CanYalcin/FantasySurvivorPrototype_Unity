@@ -13,9 +13,9 @@ namespace Game.Tests
 
         // With the player at the origin and the boss on screen from 0:00 (checks sit between the exact boundaries).
         private const float k_InSlamWindUp = 2.7f;
-        private const float k_InChargeWindUp = 7.4f;
-        private const float k_AfterDash = 8.9f;
-        private const float k_InMeteorCast = 12.4f;
+        private const float k_InChargeWindUp = 7.8f;
+        private const float k_AfterDash = 9.3f;
+        private const float k_InMeteorCast = 12.8f;
 
         private GameObject m_Root;
         private EnemySystem m_Enemies;
@@ -78,12 +78,12 @@ namespace Game.Tests
             var expected = new (float time, MiniBossPhase phase)[]
             {
                 (2.4f, MiniBossPhase.Approach), (k_InSlamWindUp, MiniBossPhase.SlamWindUp), (3.4f, MiniBossPhase.SlamWindUp),
-                (3.7f, MiniBossPhase.SlamRecover), (4.6f, MiniBossPhase.SlamRecover), (4.9f, MiniBossPhase.Approach),
-                (7.1f, MiniBossPhase.Approach), (k_InChargeWindUp, MiniBossPhase.ChargeWindUp), (8f, MiniBossPhase.ChargeWindUp),
-                (8.3f, MiniBossPhase.ChargeDash), (k_AfterDash, MiniBossPhase.ChargeRecover), (9.5f, MiniBossPhase.ChargeRecover),
-                (9.9f, MiniBossPhase.Approach), (12f, MiniBossPhase.Approach), (k_InMeteorCast, MiniBossPhase.MeteorCast),
-                (13.3f, MiniBossPhase.MeteorCast), (13.7f, MiniBossPhase.MeteorRecover), (14.1f, MiniBossPhase.MeteorRecover),
-                (14.6f, MiniBossPhase.Approach), (17.1f, MiniBossPhase.SlamWindUp),
+                (4.1f, MiniBossPhase.SlamRecover), (5f, MiniBossPhase.SlamRecover), (5.3f, MiniBossPhase.Approach),
+                (7.5f, MiniBossPhase.Approach), (k_InChargeWindUp, MiniBossPhase.ChargeWindUp), (8.4f, MiniBossPhase.ChargeWindUp),
+                (8.7f, MiniBossPhase.ChargeDash), (k_AfterDash, MiniBossPhase.ChargeRecover), (9.9f, MiniBossPhase.ChargeRecover),
+                (10.3f, MiniBossPhase.Approach), (12.4f, MiniBossPhase.Approach), (k_InMeteorCast, MiniBossPhase.MeteorCast),
+                (13.7f, MiniBossPhase.MeteorCast), (14.1f, MiniBossPhase.MeteorRecover), (14.5f, MiniBossPhase.MeteorRecover),
+                (15f, MiniBossPhase.Approach), (17.5f, MiniBossPhase.SlamWindUp),
             };
 
             foreach ((float time, MiniBossPhase phase) in expected)
@@ -142,12 +142,12 @@ namespace Game.Tests
         public void MeteorsFallOneByOneAroundAndOnThePlayer()
         {
             Spawn();
-            TickUntil(12f);
-            m_Hazards.DespawnAll(); // the slam, which this test never ticks away
             TickUntil(12.4f);
+            m_Hazards.DespawnAll(); // the slam, which this test never ticks away
+            TickUntil(12.8f);
             Assert.That(m_Hazards.ActiveCount, Is.InRange(1, 4)); // spread over the cast, not all at once
 
-            TickUntil(13.7f);
+            TickUntil(14.1f);
             Assert.That(m_Hazards.ActiveCount, Is.EqualTo(12));
             int onThePlayer = 0;
             foreach (EnemyHazard meteor in m_Hazards.ActiveHazards)
@@ -167,9 +167,9 @@ namespace Game.Tests
         public void ScatteredMeteorsLeaveRoomBetweenThem()
         {
             Spawn();
-            TickUntil(12f);
+            TickUntil(12.4f);
             m_Hazards.DespawnAll();
-            TickUntil(13.7f);
+            TickUntil(14.1f);
 
             var hazards = m_Hazards.ActiveHazards;
             for (int i = 0; i < hazards.Count; i++)
@@ -182,11 +182,11 @@ namespace Game.Tests
         public void MeteorsFollowARunningPlayer()
         {
             Spawn();
-            TickUntil(12f);
+            TickUntil(12.4f);
             m_Hazards.DespawnAll();
-            TickUntil(12.9f);
+            TickUntil(13.3f);
             m_PlayerPosition = new Vector2(0f, 4f);
-            TickUntil(13.7f);
+            TickUntil(14.1f);
 
             bool aimedAtTheNewPosition = false;
             foreach (EnemyHazard meteor in m_Hazards.ActiveHazards)
@@ -194,10 +194,10 @@ namespace Game.Tests
             Assert.That(aimedAtTheNewPosition, Is.True);
         }
 
-        [TestCase(k_InSlamWindUp, 4.6f)]
-        [TestCase(k_InChargeWindUp, 8f)]
-        [TestCase(k_AfterDash, 9.5f)]
-        [TestCase(k_InMeteorCast, 14.1f)]
+        [TestCase(k_InSlamWindUp, 5f)]
+        [TestCase(k_InChargeWindUp, 8.4f)]
+        [TestCase(k_AfterDash, 9.9f)]
+        [TestCase(k_InMeteorCast, 14.5f)]
         public void StandsStillDuringWindUpsAndRecoveries(float from, float to)
         {
             Enemy boss = Spawn();
@@ -225,7 +225,7 @@ namespace Game.Tests
             TickUntil(k_InSlamWindUp);
             m_Enemies.ApplyStun(boss, 5f, m_Time);
 
-            TickUntil(3.7f);
+            TickUntil(4.1f);
             Assert.That(m_MiniBoss.Phase(boss), Is.EqualTo(MiniBossPhase.SlamRecover));
         }
 
@@ -239,7 +239,7 @@ namespace Game.Tests
 
             TickUntil(k_AfterDash);
             Assert.That(m_MiniBoss.Phase(boss), Is.EqualTo(MiniBossPhase.ChargeDash));
-            TickUntil(9.6f);
+            TickUntil(10f);
             Assert.That(start.x - boss.Position.x, Is.EqualTo(8f).Within(1e-3f));
         }
     }
