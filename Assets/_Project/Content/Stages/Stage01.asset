@@ -830,21 +830,31 @@ MonoBehaviour:
       ToSeconds: Infinity
       Weight: 6
       MaxShare: 0
+      NotDuringBosses: 0
     - Enemy: {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
       FromSeconds: 90
       ToSeconds: Infinity
       Weight: 1
       MaxShare: 0.2
+      NotDuringBosses: 0
     - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
       FromSeconds: 180
       ToSeconds: Infinity
       Weight: 1.5
       MaxShare: 0
+      NotDuringBosses: 0
     - Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
       FromSeconds: 300
       ToSeconds: Infinity
       Weight: 1
       MaxShare: 0
+      NotDuringBosses: 0
+    - Enemy: {fileID: 11400000, guid: b18ae4690ed4d4b40b76e2efb4a5b29a, type: 2}
+      FromSeconds: 360
+      ToSeconds: Infinity
+      Weight: 0.5
+      MaxShare: 0.03
+      NotDuringBosses: 1
     TargetAlivePerMinute: 0f000000160000001d000000240000002b00000032000000380000003e000000440000004a00000050000000550000005a0000005f00000064000000
     RefillPerSecond: 10
     MaxAlive: 150

@@ -95,14 +95,16 @@ namespace Game.Core
 
         /// <summary>
         /// An enemy from the entries active at <paramref name="runTime"/>, picked by weight; null if none is active. Entries
-        /// that already reached their share of <paramref name="target"/>, counted by <paramref name="countLiving"/>, are left out.
+        /// that already reached their share of <paramref name="target"/>, counted by <paramref name="countLiving"/>, are left out,
+        /// and so are those that pause during bosses while one lives.
         /// </summary>
-        public EnemyDefinition PickEnemy(float runTime, System.Random random, int target = 0, System.Func<EnemyDefinition, int> countLiving = null)
+        public EnemyDefinition PickEnemy(float runTime, System.Random random, int target = 0, System.Func<EnemyDefinition, int> countLiving = null,
+            bool bossLives = false)
         {
             float total = 0f;
             foreach (SpawnEntry entry in m_Settings.Entries)
             {
-                if (IsActive(entry, runTime) && HasRoom(entry, target, countLiving))
+                if (IsActive(entry, runTime, bossLives) && HasRoom(entry, target, countLiving))
                     total += entry.Weight;
             }
 
@@ -113,7 +115,7 @@ namespace Game.Core
             SpawnEntry last = default;
             foreach (SpawnEntry entry in m_Settings.Entries)
             {
-                if (!IsActive(entry, runTime) || !HasRoom(entry, target, countLiving))
+                if (!IsActive(entry, runTime, bossLives) || !HasRoom(entry, target, countLiving))
                     continue;
 
                 last = entry;
@@ -128,7 +130,7 @@ namespace Game.Core
         private static bool HasRoom(in SpawnEntry entry, int target, System.Func<EnemyDefinition, int> countLiving) =>
             entry.MaxShare <= 0f || countLiving == null || countLiving(entry.Enemy) < Mathf.CeilToInt(entry.MaxShare * target);
 
-        private static bool IsActive(in SpawnEntry entry, float runTime) =>
-            entry.Weight > 0f && runTime >= entry.FromSeconds && runTime < entry.ToSeconds;
+        private static bool IsActive(in SpawnEntry entry, float runTime, bool bossLives) =>
+            entry.Weight > 0f && !(bossLives && entry.NotDuringBosses) && runTime >= entry.FromSeconds && runTime < entry.ToSeconds;
     }
 }

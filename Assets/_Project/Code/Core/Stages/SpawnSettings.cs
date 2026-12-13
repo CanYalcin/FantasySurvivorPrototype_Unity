@@ -24,6 +24,9 @@ namespace Game.Core
 
         [Tooltip("Not refilled while this many of it live, as a share of the living target; 0 = no limit. For enemies that outlive the others, such as ranged ones.")]
         [Range(0f, 1f)] public float MaxShare;
+
+        [Tooltip("Not refilled while a boss lives.")]
+        public bool NotDuringBosses;
     }
 
     /// <summary>A scheduled burst of enemies (TECHNICAL_DESIGN.md, Section 7.5).</summary>

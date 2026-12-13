@@ -19,6 +19,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
   - {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
   - {fileID: 11400000, guid: 7b789d324b675334dabec2eb1b2bbcdb, type: 2}
+  - {fileID: 11400000, guid: b18ae4690ed4d4b40b76e2efb4a5b29a, type: 2}
   m_Skills:
   - {fileID: 11400000, guid: cfb83a147f2681e428063a8570052833, type: 2}
   - {fileID: 11400000, guid: 88d5e827f32f5d943a24297be2756f41, type: 2}

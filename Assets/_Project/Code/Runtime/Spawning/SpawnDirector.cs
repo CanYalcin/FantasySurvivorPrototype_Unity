@@ -178,7 +178,7 @@ namespace Game.Runtime
             m_Refill = Mathf.Min(m_Refill + settings.RefillPerSecond * deltaTime, settings.RefillPerSecond);
             while (m_Refill >= 1f && OrdinaryCount < Target && OrdinaryCount < settings.MaxAlive)
             {
-                EnemyDefinition enemy = m_Schedule.PickEnemy(runTime, m_Random, Target, m_CountLiving);
+                EnemyDefinition enemy = m_Schedule.PickEnemy(runTime, m_Random, Target, m_CountLiving, Bosses.Living.Count > 0);
                 if (enemy == null)
                     break;
 

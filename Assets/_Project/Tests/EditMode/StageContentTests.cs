@@ -28,7 +28,16 @@ namespace Game.Tests
             AssertEntry(spawning, "ranged", 90f, 1f, 0.2f);
             AssertEntry(spawning, "charger", 180f, 1.5f);
             AssertEntry(spawning, "heavy", 300f, 1f);
-            Assert.That(spawning.Entries.Length, Is.EqualTo(4));
+            AssertEntry(spawning, "exploder", 360f, 0.5f, 0.03f);
+            Assert.That(spawning.Entries.Length, Is.EqualTo(5));
+            Assert.That(spawning.Entries.Single(e => e.NotDuringBosses).Enemy.Id, Is.EqualTo("exploder"));
+
+            EnemyDefinition exploder = spawning.Entries.Single(e => e.NotDuringBosses).Enemy;
+            Assert.That(exploder.MaxHealth, Is.EqualTo(15f));
+            Assert.That(exploder.MoveSpeed, Is.EqualTo(3.4f));
+            Assert.That(exploder.ContactDamage, Is.Zero);
+            Assert.That(exploder.XpReward, Is.EqualTo(2));
+            Assert.That(exploder.Behaviour, Is.InstanceOf<ExploderBehaviour>());
 
             SwarmEvent[] stampedes = spawning.Swarms.Where(s => s.Kind == SwarmKind.Stampede).ToArray();
             Assert.That(stampedes.Length, Is.EqualTo(3));

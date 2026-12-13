@@ -239,6 +239,9 @@ namespace Game.Runtime
             return taken;
         }
 
+        /// <summary>Lets the behaviour answer its death, such as an exploder. Use from the kill handler only.</summary>
+        internal void NotifyKilled(EnemyHazardSystem hazards) => m_Behaviour.OnKilled(this, hazards);
+
         /// <summary>Starts or refreshes a burn: the rate and end time are replaced, the tick schedule kept. Use EnemySystem.ApplyBurn.</summary>
         internal void ApplyBurn(float damagePerSecond, float duration, float runTime)
         {
