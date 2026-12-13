@@ -349,7 +349,7 @@ Include exactly the following content targets for the prototype:
   | Enemy | Behaviour | Health | Speed | Contact damage | XP | Gold | Health drop |
   |---|---|---|---|---|---|---|---|
   | Chaser | Swarm: chases the player | 10 | 2.7 | 1 | 1 | 10% × 1 | 0.5% |
-  | Runner | Chases; fragile, and faster than the player's base speed of 5 (raised from 4.0 on 2026-12-13, when it felt slow next to a player with Swiftness); used for stampedes | 5 | 6.0 | 1 | 1 | 5% × 1 | 0.25% |
+  | Runner | Chases; fragile, and faster than the player's base speed of 5: as fast as a player with every Swiftness level (raised from 4.0 on 2026-12-13, when it felt slow); used for stampedes | 5 | 7.0 | 1 | 1 | 5% × 1 | 0.25% |
   | Heavy | Chases; slow, large and tough | 60 | 1.6 | 4 | 4 | 30% × 2 | 1% |
   | Ranged | Closes to about 6 units and onto the screen, then holds; every 2 s fires a dodgeable shot (3 damage, 6 units/s, 12 units range) at the player's position | 15 | 2.2 | 0 | 2 | 15% × 1 | 0.5% |
   | Charger | Chases; within 6 units and on screen it stops, shows a red warning line for 0.6 s, then dashes about 5 units along it, recovers and waits 3 s | 25 | 2.0 (12 dashing) | 5 | 2 | 15% × 1 | 0.5% |

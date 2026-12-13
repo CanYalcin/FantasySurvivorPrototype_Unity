@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.EnemyDefinition
   m_Id: runner
   m_MaxHealth: 5
-  m_MoveSpeed: 6
+  m_MoveSpeed: 7
   m_Behaviour: {fileID: 11400000, guid: 1cc6e8452649a5c4a8724aa7023a00a3, type: 2}
   m_Role: 0
   m_Prefab: {fileID: 0}

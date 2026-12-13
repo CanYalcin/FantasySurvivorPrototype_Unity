@@ -49,7 +49,7 @@ namespace Game.Tests
 
             EnemyDefinition runner = stampedes[0].Enemy;
             Assert.That(runner.MaxHealth, Is.EqualTo(5f));
-            Assert.That(runner.MoveSpeed, Is.EqualTo(6f)); // faster than the player's base speed of 5
+            Assert.That(runner.MoveSpeed, Is.EqualTo(7f)); // as fast as the player with every Swiftness level
             Assert.That(runner.ContactDamage, Is.EqualTo(1f));
 
             EnemyDefinition heavy = rings[1].Enemy;
