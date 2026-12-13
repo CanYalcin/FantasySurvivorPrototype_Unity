@@ -93,13 +93,16 @@ namespace Game.Core
             return false;
         }
 
-        /// <summary>An enemy from the entries active at <paramref name="runTime"/>, picked by weight; null if none is active.</summary>
-        public EnemyDefinition PickEnemy(float runTime, System.Random random)
+        /// <summary>
+        /// An enemy from the entries active at <paramref name="runTime"/>, picked by weight; null if none is active. Entries
+        /// that already reached their share of <paramref name="target"/>, counted by <paramref name="countLiving"/>, are left out.
+        /// </summary>
+        public EnemyDefinition PickEnemy(float runTime, System.Random random, int target = 0, System.Func<EnemyDefinition, int> countLiving = null)
         {
             float total = 0f;
             foreach (SpawnEntry entry in m_Settings.Entries)
             {
-                if (IsActive(entry, runTime))
+                if (IsActive(entry, runTime) && HasRoom(entry, target, countLiving))
                     total += entry.Weight;
             }
 
@@ -110,7 +113,7 @@ namespace Game.Core
             SpawnEntry last = default;
             foreach (SpawnEntry entry in m_Settings.Entries)
             {
-                if (!IsActive(entry, runTime))
+                if (!IsActive(entry, runTime) || !HasRoom(entry, target, countLiving))
                     continue;
 
                 last = entry;
@@ -121,6 +124,9 @@ namespace Game.Core
 
             return last.Enemy;
         }
+
+        private static bool HasRoom(in SpawnEntry entry, int target, System.Func<EnemyDefinition, int> countLiving) =>
+            entry.MaxShare <= 0f || countLiving == null || countLiving(entry.Enemy) < Mathf.CeilToInt(entry.MaxShare * target);
 
         private static bool IsActive(in SpawnEntry entry, float runTime) =>
             entry.Weight > 0f && runTime >= entry.FromSeconds && runTime < entry.ToSeconds;

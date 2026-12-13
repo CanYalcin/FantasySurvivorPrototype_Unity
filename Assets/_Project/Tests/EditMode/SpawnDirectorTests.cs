@@ -255,6 +255,60 @@ namespace Game.Tests
         }
 
         [Test]
+        public void EntryStopsSpawningAtItsShareOfTheTarget()
+        {
+            SpawnSettings settings = Settings(swarms: false, table: new[] { 20 });
+            settings.Entries = new[]
+            {
+                new SpawnEntry { Enemy = m_Chaser, ToSeconds = float.PositiveInfinity, Weight = 1f },
+                new SpawnEntry { Enemy = m_Boss, ToSeconds = float.PositiveInfinity, Weight = 50f, MaxShare = 0.2f },
+            };
+            SpawnDirector director = Director(settings);
+
+            TickFor(director, 0f, 4f, Vector2.zero);
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(20));
+            Assert.That(CountOf(m_Boss), Is.EqualTo(4));
+
+            // A killed one frees its place.
+            foreach (Enemy enemy in new List<Enemy>(m_Enemies.ActiveEnemies))
+                if (enemy.Definition == m_Boss)
+                    m_Enemies.Despawn(enemy);
+            TickFor(director, 4f, 4f, Vector2.zero);
+            Assert.That(CountOf(m_Boss), Is.EqualTo(4));
+        }
+
+        private int CountOf(EnemyDefinition definition)
+        {
+            int count = 0;
+            foreach (Enemy enemy in m_Enemies.ActiveEnemies)
+                if (enemy.Definition == definition)
+                    count++;
+            return count;
+        }
+
+        [Test]
+        public void FarBossIsRelocatedAheadOfTheRunningPlayer()
+        {
+            SpawnDirector director = Director(BossesAt(0));
+            foreach (Vector2 direction in new[] { Vector2.up, Vector2.right, Vector2.down, Vector2.left })
+            {
+                Enemy boss = director.SpawnBoss(m_Boss, View(Vector2.zero));
+                for (int seed = 0; seed < 5; seed++)
+                {
+                    director.Tick(1f, 0.1f, Vector2.zero, View(Vector2.zero));
+                    boss.Position = direction * -30f; // left behind
+                    Vector2 player = direction * 0.5f;
+                    director.Tick(1.1f, 0.1f, player, View(player));
+                    Vector2 toBoss = boss.Position - player;
+                    Assert.That(Vector2.Angle(direction, toBoss), Is.LessThan(60f), $"running {direction}, boss at {toBoss}");
+                    Assert.That(View(player).Contains(boss.Position), Is.False);
+                }
+
+                m_Enemies.DespawnAll();
+            }
+        }
+
+        [Test]
         public void BossEventsFireOncePerTickAcrossASkip()
         {
             SpawnDirector director = Director(BossesAt(0, 300f, 600f));

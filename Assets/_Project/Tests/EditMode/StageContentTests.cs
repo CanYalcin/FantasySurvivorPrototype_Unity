@@ -25,7 +25,7 @@ namespace Game.Tests
             SpawnSettings spawning = stage.Spawning;
 
             AssertEntry(spawning, "chaser", 0f, 6f);
-            AssertEntry(spawning, "ranged", 90f, 2f);
+            AssertEntry(spawning, "ranged", 90f, 1f, 0.2f);
             AssertEntry(spawning, "charger", 180f, 1.5f);
             AssertEntry(spawning, "heavy", 300f, 1f);
             Assert.That(spawning.Entries.Length, Is.EqualTo(4));
@@ -79,11 +79,12 @@ namespace Game.Tests
             Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
         }
 
-        private static void AssertEntry(SpawnSettings spawning, string id, float from, float weight)
+        private static void AssertEntry(SpawnSettings spawning, string id, float from, float weight, float maxShare = 0f)
         {
             SpawnEntry entry = spawning.Entries.Single(e => e.Enemy != null && e.Enemy.Id == id);
             Assert.That(entry.FromSeconds, Is.EqualTo(from), id);
             Assert.That(entry.Weight, Is.EqualTo(weight), id);
+            Assert.That(entry.MaxShare, Is.EqualTo(maxShare), id);
             Assert.That(float.IsPositiveInfinity(entry.ToSeconds), Is.True, id);
         }
     }

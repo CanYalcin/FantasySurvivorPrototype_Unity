@@ -832,7 +832,8 @@ MonoBehaviour:
     - Enemy: {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
       FromSeconds: 90
       ToSeconds: Infinity
-      Weight: 2
+      Weight: 1
+      MaxShare: 0.2
     - Enemy: {fileID: 11400000, guid: 5e00635ce1c6b5a4699b408524ea976d, type: 2}
       FromSeconds: 180
       ToSeconds: Infinity

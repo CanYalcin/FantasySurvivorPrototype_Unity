@@ -23,6 +23,8 @@ namespace Game.Runtime
         private readonly EnemySystem m_Enemies;
         private readonly StageWorld m_World;
         private readonly System.Random m_Random;
+        private readonly Func<EnemyDefinition, int> m_CountLiving;
+        private Vector2? m_LastPlayer;
         private int m_NextSwarm;
         private int m_NextBoss;
         private float m_BossBreatherStart = float.NegativeInfinity;
@@ -34,6 +36,7 @@ namespace Game.Runtime
             m_Enemies = enemies ?? throw new ArgumentNullException(nameof(enemies));
             m_World = world ?? throw new ArgumentNullException(nameof(world));
             m_Random = random ?? throw new ArgumentNullException(nameof(random));
+            m_CountLiving = CountLiving; // cached, so a refill allocates nothing
         }
 
         public BossTracker Bosses { get; } = new BossTracker();
@@ -66,10 +69,12 @@ namespace Game.Runtime
             m_Schedule.Multipliers(runTime, out float health, out float damage);
             HealthMultiplier = health;
             DamageMultiplier = damage;
+            Vector2 playerMove = player - (m_LastPlayer ?? player);
+            m_LastPlayer = player;
             if (!Enabled)
                 return;
 
-            Cull(player, view);
+            Cull(player, playerMove, view);
             if (m_Schedule.TryTakeDueBoss(ref m_NextBoss, runTime, out BossEvent boss) && boss.Enemy != null)
                 SpawnBoss(boss.Enemy, view);
 
@@ -96,7 +101,7 @@ namespace Game.Runtime
                 m_BossBreatherStart = runTime;
         }
 
-        private void Cull(Vector2 player, Rect view)
+        private void Cull(Vector2 player, Vector2 playerMove, Rect view)
         {
             float distance = m_Schedule.Settings.DespawnDistance;
             float distanceSqr = distance * distance;
@@ -114,14 +119,28 @@ namespace Game.Runtime
                 if (enemy.Definition.Role != EnemyRole.Ordinary)
                 {
                     // Keeps its health and behaviour state; attacks start on screen, so one this far is not mid-attack.
+                    // Ahead of a running player: behind them it would be outrun again without ever coming into view.
                     if (sqrDistance > relocationSqr)
-                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.Definition.CollisionRadius, m_Random);
+                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.Definition.CollisionRadius, m_Random, playerMove);
                 }
                 else if (sqrDistance > distanceSqr)
                 {
                     m_Enemies.Despawn(enemy);
                 }
             }
+        }
+
+        private int CountLiving(EnemyDefinition definition)
+        {
+            IReadOnlyList<Enemy> active = m_Enemies.ActiveEnemies;
+            int count = 0;
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (ReferenceEquals(active[i].Definition, definition))
+                    count++;
+            }
+
+            return count;
         }
 
         private int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count;
@@ -133,7 +152,7 @@ namespace Game.Runtime
             m_Refill = Mathf.Min(m_Refill + settings.RefillPerSecond * deltaTime, settings.RefillPerSecond);
             while (m_Refill >= 1f && OrdinaryCount < Target && OrdinaryCount < settings.MaxAlive)
             {
-                EnemyDefinition enemy = m_Schedule.PickEnemy(runTime, m_Random);
+                EnemyDefinition enemy = m_Schedule.PickEnemy(runTime, m_Random, Target, m_CountLiving);
                 if (enemy == null)
                     break;
 
