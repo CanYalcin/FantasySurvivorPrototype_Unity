@@ -1,0 +1,122 @@
+using Game.Core;
+using Game.Runtime;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+
+namespace Game.Tests
+{
+    /// <summary>The Results screen shown when a run ends (TECHNICAL_DESIGN.md, Sections 6 and 11).</summary>
+    public sealed class ResultsScreenTests
+    {
+        private GameObject m_Root;
+        private GameObject m_Visual;
+        private GameObject m_Defeat;
+        private GameObject m_Victory;
+        private TMP_Text m_Time;
+        private TMP_Text m_Kills;
+        private TMP_Text m_Gold;
+        private ResultsScreen m_Screen;
+        private int m_Continues;
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_Root = new GameObject("Test Root", typeof(RectTransform));
+            m_Visual = Child("Visual");
+            var group = m_Visual.AddComponent<CanvasGroup>();
+            m_Defeat = Child("Defeat");
+            m_Victory = Child("Victory");
+            m_Time = Child("Time").AddComponent<TextMeshProUGUI>();
+            m_Kills = Child("Kills").AddComponent<TextMeshProUGUI>();
+            m_Gold = Child("Gold").AddComponent<TextMeshProUGUI>();
+            m_Screen = m_Root.AddComponent<ResultsScreen>();
+            TestAttack.Set(m_Screen, ("m_Root", m_Visual), ("m_Group", group), ("m_DefeatTitle", m_Defeat), ("m_VictoryTitle", m_Victory),
+                ("m_Time", m_Time), ("m_Kills", m_Kills), ("m_Gold", m_Gold), ("m_Build", Child("Build").AddComponent<SlotRowsView>()));
+            m_Continues = 0;
+            m_Screen.Initialize(new Loadout(), () => m_Continues++);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(m_Root);
+        }
+
+        private GameObject Child(string name)
+        {
+            var child = new GameObject(name, typeof(RectTransform));
+            child.transform.SetParent(m_Root.transform, false);
+            return child;
+        }
+
+        private static RunSummary Summary(bool won = false, float seconds = 60f) => new RunSummary(won, seconds, 900f, 1284, 143, 100);
+
+        [Test]
+        public void IsHiddenUntilTheRunEnds()
+        {
+            Assert.That(m_Visual.activeSelf, Is.False);
+            m_Screen.Continue();
+            Assert.That(m_Continues, Is.Zero);
+
+            m_Screen.Show(Summary());
+
+            Assert.That(m_Visual.activeSelf, Is.True);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ShowsTheTitleOfTheOutcome(bool won)
+        {
+            m_Screen.Show(Summary(won));
+
+            Assert.That(m_Victory.activeSelf, Is.EqualTo(won));
+            Assert.That(m_Defeat.activeSelf, Is.EqualTo(!won));
+        }
+
+        [TestCase(false, 762f, "12:42 / 15:00")]
+        [TestCase(false, 968f, "16:08")]
+        [TestCase(true, 968f, "16:08")]
+        public void ShowsTheTimeAndBeforeTheBossItsGoal(bool won, float seconds, string expected)
+        {
+            m_Screen.Show(Summary(won, seconds));
+
+            Assert.That(m_Time.text, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void ShowsKillsAndGold()
+        {
+            m_Screen.Show(Summary(won: true));
+
+            Assert.That(m_Kills.text, Is.EqualTo("1284"));
+            Assert.That(m_Gold.text, Is.EqualTo("+243"));
+        }
+
+        [Test]
+        public void ContinueIsLockedDuringTheFade()
+        {
+            m_Screen.Show(Summary());
+
+            m_Screen.Tick(0.49f);
+            m_Screen.Continue();
+            Assert.That(m_Continues, Is.Zero);
+
+            m_Screen.Tick(0.02f);
+            m_Screen.Continue();
+            Assert.That(m_Continues, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ContinueFiresOnce()
+        {
+            m_Screen.Show(Summary());
+            m_Screen.Tick(1f);
+
+            m_Screen.Continue();
+            m_Screen.Continue();
+
+            Assert.That(m_Continues, Is.EqualTo(1));
+        }
+    }
+}

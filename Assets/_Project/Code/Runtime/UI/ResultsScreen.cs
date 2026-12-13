@@ -1,0 +1,86 @@
+using System;
+using Game.Core;
+using TMPro;
+using UnityEngine;
+
+namespace Game.Runtime
+{
+    /// <summary>
+    /// Shown once when a run ends: the outcome, the time, enemies defeated, the Gold earned and the build
+    /// (TECHNICAL_DESIGN.md, Sections 6 and 11). The frozen battle stays visible behind it.
+    /// </summary>
+    /// <remarks>
+    /// It fades in, and Continue works only once the fade is done, so a finger that was steering does not press it by
+    /// accident. The component is enabled only while the screen is shown.
+    /// </remarks>
+    [DisallowMultipleComponent]
+    public sealed class ResultsScreen : MonoBehaviour
+    {
+        public const float k_FadeSeconds = 0.5f;
+
+        [SerializeField]
+        [Tooltip("Inactive root holding the dark layer and the content.")]
+        private GameObject m_Root;
+
+        [SerializeField] private CanvasGroup m_Group;
+        [SerializeField] private GameObject m_DefeatTitle;
+        [SerializeField] private GameObject m_VictoryTitle;
+        [SerializeField] private TMP_Text m_Time;
+        [SerializeField] private TMP_Text m_Kills;
+        [SerializeField] private TMP_Text m_Gold;
+
+        [SerializeField]
+        [Tooltip("The same slot rows as the HUD's.")]
+        private SlotRowsView m_Build;
+
+        private Loadout m_Loadout;
+        private Action m_OnContinue;
+        private float m_ShownSeconds;
+
+        public void Initialize(Loadout loadout, Action onContinue, LocalizationService localization = null)
+        {
+            m_Loadout = loadout;
+            m_OnContinue = onContinue;
+            if (localization != null)
+                foreach (LocalizedText text in GetComponentsInChildren<LocalizedText>(true))
+                    text.Initialize(localization);
+
+            m_Root.SetActive(false);
+            enabled = false;
+        }
+
+        public void Show(in RunSummary summary)
+        {
+            m_DefeatTitle.SetActive(!summary.Won);
+            m_VictoryTitle.SetActive(summary.Won);
+            m_Time.text = summary.EndedBeforeBoss ? $"{Clock(summary.Seconds)} / {Clock(summary.BossSeconds)}" : Clock(summary.Seconds);
+            m_Kills.text = summary.Kills.ToString();
+            m_Gold.text = "+" + summary.Gold;
+            m_Build.Initialize(m_Loadout); // the build cannot change any more
+            m_ShownSeconds = 0f;
+            m_Group.alpha = 0f;
+            m_Root.SetActive(true);
+            enabled = true;
+        }
+
+        public void Tick(float unscaledDeltaTime)
+        {
+            m_ShownSeconds += unscaledDeltaTime;
+            m_Group.alpha = Mathf.Clamp01(m_ShownSeconds / k_FadeSeconds);
+        }
+
+        /// <summary>Called by the Continue button's click event and the back action. Works once.</summary>
+        public void Continue()
+        {
+            if (!enabled || m_ShownSeconds < k_FadeSeconds)
+                return;
+
+            enabled = false;
+            m_OnContinue?.Invoke();
+        }
+
+        private void Update() => Tick(Time.unscaledDeltaTime);
+
+        private static string Clock(int seconds) => $"{seconds / 60:00}:{seconds % 60:00}";
+    }
+}

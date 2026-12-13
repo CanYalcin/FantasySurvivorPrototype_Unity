@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Game.Tests
 {
     /// <summary>
-    /// The safe-area margin, the low-health edge tint and the defeat overlay (GAME_DESIGN_OVERVIEW.md, Gameplay HUD and
+    /// The safe-area margin and the low-health edge tint (GAME_DESIGN_OVERVIEW.md, Gameplay HUD and
     /// player feedback; TECHNICAL_DESIGN.md, Sections 7.1 and 7.9).
     /// </summary>
     public sealed class HudFeedbackTests
@@ -57,25 +57,6 @@ namespace Game.Tests
 
             health.Heal(2f);
             Assert.That(image.enabled, Is.False, "31%");
-        }
-
-        [TestCase(RunOutcome.Defeat)]
-        [TestCase(RunOutcome.Victory)]
-        public void OverlayShowsTheOutcome(RunOutcome outcome)
-        {
-            GameObject defeat = CreateChild("Defeat");
-            GameObject victory = CreateChild("Victory");
-            defeat.SetActive(false);
-            victory.SetActive(false);
-            var overlay = CreateChild("Run End Overlay").AddComponent<RunEndOverlay>();
-            TestAttack.Set(overlay, ("m_DefeatRoot", defeat), ("m_VictoryRoot", victory));
-            var controller = new RunController();
-            overlay.Initialize(controller);
-            Assert.That(defeat.activeSelf || victory.activeSelf, Is.False);
-
-            controller.EndRun(outcome);
-            Assert.That(defeat.activeSelf, Is.EqualTo(outcome == RunOutcome.Defeat));
-            Assert.That(victory.activeSelf, Is.EqualTo(outcome == RunOutcome.Victory));
         }
 
         private GameObject CreateChild(string name)

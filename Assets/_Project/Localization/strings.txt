@@ -4,6 +4,11 @@ pause.title	Paused
 pause.resume	Resume	
 defeat.title	Defeated	
 victory.title	Victory	Zafer
+# Results screen
+results.time	Time	
+results.enemies	Enemies defeated	
+results.gold	Gold	
+results.continue	Continue	
 # Level-up screen
 levelup.title	Level Up!	
 levelup.new	New	
