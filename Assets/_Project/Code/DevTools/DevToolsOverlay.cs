@@ -213,12 +213,13 @@ namespace Game.DevTools
             return false;
         }
 
-        /// <summary>Despawns every active enemy and enemy shot. Called by the overlay's button.</summary>
+        /// <summary>Despawns every active enemy, enemy shot and ground hazard. Called by the overlay's button.</summary>
         public void ClearEnemies()
         {
             RunSession run = m_StageRoot != null ? m_StageRoot.Run : null;
             run?.Enemies.DespawnAll();
             run?.Shots?.DespawnAll();
+            run?.Hazards?.DespawnAll();
         }
 
         /// <summary>Starts a fresh run by reloading the Stage scene (one run per Stage-scene load).</summary>

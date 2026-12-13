@@ -352,5 +352,23 @@ namespace Game.Tests
             Assert.That(session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
             Assert.That(m_Pickups.ActiveCount, Is.Zero); // the kill was not resolved in the death frame
         }
+
+        [Test]
+        public void HazardDeathStopsTheFrame()
+        {
+            var hazardPrefab = new GameObject("Hazard Prefab").AddComponent<EnemyHazard>();
+            hazardPrefab.transform.SetParent(m_Root.transform, false);
+            var hazards = new EnemyHazardSystem(hazardPrefab, m_Root.transform);
+            var session = new RunSession(m_Root.GetComponentInChildren<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups,
+                new RunState(m_Economy), m_Events, hazards: hazards);
+            m_Health.TakeDamage(99f);
+            hazards.Strike(Vector2.zero, 3f, 0.01f, 15f);
+            Enemy dying = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(4f, 2f));
+            m_Enemies.ApplyDamage(dying, 100f, 0f);
+
+            session.Tick(0.016f, s_View);
+            Assert.That(session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+            Assert.That(m_Pickups.ActiveCount, Is.Zero); // the kill was not resolved in the death frame
+        }
     }
 }
