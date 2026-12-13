@@ -9745,6 +9745,7 @@ MonoBehaviour:
   m_ProjectilePrefab: {fileID: 7623072183144133004, guid: 9864d76db9d2630418992497408b2b31, type: 3}
   m_ProjectileContainer: {fileID: 1619138410}
   m_EnemyShotPrefab: {fileID: 2417662269350552886, guid: ca216c24299b90e45b32c82059b93c55, type: 3}
+  m_FlameWavePrefab: {fileID: 2498653698750398956, guid: 309ef27d4b61a21468d841ec48acee4a, type: 3}
   m_EnemyShotContainer: {fileID: 10427429}
   m_EnemyHazardPrefab: {fileID: 7070577520528289790, guid: eb8ad690f5a607446a4d259996415803, type: 3}
   m_EnemyHazardContainer: {fileID: 711752439}

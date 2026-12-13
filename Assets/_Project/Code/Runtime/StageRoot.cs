@@ -89,6 +89,9 @@ namespace Game.Runtime
         private EnemyShot m_EnemyShotPrefab;
 
         [SerializeField]
+        private EnemyShot m_FlameWavePrefab;
+
+        [SerializeField]
         [Tooltip("Parent for pooled enemy shots.")]
         private Transform m_EnemyShotContainer;
 
@@ -159,7 +162,7 @@ namespace Game.Runtime
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
-                m_EnemyShotPrefab == null || m_EnemyShotContainer == null ||
+                m_EnemyShotPrefab == null || m_FlameWavePrefab == null || m_EnemyShotContainer == null ||
                 m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
             {
                 Debug.LogError("[StageRoot] A player, stage, enemy, skill, projectile, XP, feedback, HUD or pause reference is not assigned.", this);
@@ -185,7 +188,7 @@ namespace Game.Runtime
                 world,
                 new ProjectileSystem(m_ProjectilePrefab, m_ProjectileContainer, new System.Random()),
                 new SpawnDirector(m_Stage.Spawning, enemies, world, new System.Random()),
-                new EnemyProjectileSystem(m_EnemyShotPrefab, m_EnemyShotContainer),
+                new EnemyProjectileSystem(m_EnemyShotPrefab, m_EnemyShotContainer, m_FlameWavePrefab),
                 new EnemyHazardSystem(m_EnemyHazardPrefab, m_EnemyHazardContainer));
 
             m_ObstacleView.Initialize(m_Stage.Obstacles);
