@@ -22,15 +22,48 @@ namespace Game.Tests
         }
 
         [Test]
-        public void BreatherHalvesTheTargetAfterASwarmAndAThreshold()
+        public void BreatherHalvesTheTargetAfterASwarmAndABreatherTime()
         {
-            SpawnSchedule schedule = Default();
+            SpawnSettings settings = SpawnSettings.Default;
+            settings.Breathers = new[] { 300f };
+            var schedule = new SpawnSchedule(settings);
 
             Assert.That(schedule.TargetAlive(125f), Is.EqualTo(15)); // 29 × 0.5 rounded up, after the 2:00 ring
             Assert.That(schedule.InBreather(125f), Is.True);
             Assert.That(schedule.TargetAlive(133f), Is.EqualTo(29));
-            Assert.That(schedule.TargetAlive(305f), Is.EqualTo(25)); // 50 × 0.5, after the 5:00 threshold
-            Assert.That(schedule.InBreather(905f), Is.False); // the 15:00 threshold starts no breather
+            Assert.That(schedule.TargetAlive(305f), Is.EqualTo(25)); // 50 × 0.5, after the 5:00 breather time
+        }
+
+        [Test]
+        public void ExtraBreatherHalvesTheTarget()
+        {
+            SpawnSchedule schedule = Default();
+
+            Assert.That(schedule.TargetAlive(305f), Is.EqualTo(50));
+            Assert.That(schedule.TargetAlive(305f, 300f), Is.EqualTo(25));
+            Assert.That(schedule.TargetAlive(313f, 300f), Is.EqualTo(50)); // 12 s later
+        }
+
+        [Test]
+        public void DefaultHasNoClockBreathers()
+        {
+            Assert.That(SpawnSettings.Default.Breathers, Is.Empty);
+        }
+
+        [Test]
+        public void BossEventsAreTakenOnceEach()
+        {
+            SpawnSettings settings = SpawnSettings.Default;
+            settings.Bosses = new[] { new BossEvent { TimeSeconds = 300f }, new BossEvent { TimeSeconds = 600f } };
+            var schedule = new SpawnSchedule(settings);
+            int next = 0;
+
+            Assert.That(schedule.TryTakeDueBoss(ref next, 299f, out _), Is.False);
+            Assert.That(schedule.TryTakeDueBoss(ref next, 650f, out BossEvent first), Is.True);
+            Assert.That(first.TimeSeconds, Is.EqualTo(300f));
+            Assert.That(schedule.TryTakeDueBoss(ref next, 650f, out BossEvent second), Is.True);
+            Assert.That(second.TimeSeconds, Is.EqualTo(600f));
+            Assert.That(schedule.TryTakeDueBoss(ref next, 650f, out _), Is.False);
         }
 
         [Test]

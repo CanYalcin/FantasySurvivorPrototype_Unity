@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses)
     /// and then the enemies' shots and ground hazards (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
-    /// pickups and are removed; then the spawn director culls distant enemies, fires swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
+    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills), 8. run checks (defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {
@@ -157,6 +157,8 @@ namespace Game.Runtime
         {
             EnemyDefinition definition = enemy.Definition;
             Events.RaiseEnemyKilled(definition, enemy.Position);
+            if (definition.Role != EnemyRole.Ordinary)
+                Spawner?.OnBossKilled(enemy, RunTime);
             Pickups.Spawn(definition.XpReward, enemy.Position);
             if (definition.GoldAmount > 0 && m_Random.NextDouble() < definition.GoldChance)
                 Progress.AddRunGold(definition.GoldAmount);

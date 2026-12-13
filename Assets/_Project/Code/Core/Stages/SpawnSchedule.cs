@@ -19,20 +19,24 @@ namespace Game.Core
         public SpawnSettings Settings => m_Settings;
 
         /// <summary>The minute table's value, halved (rounded up) during a breather.</summary>
-        public int TargetAlive(float runTime)
+        /// <param name="extraBreatherStart">When the last unscheduled breather (a boss kill) started.</param>
+        public int TargetAlive(float runTime, float extraBreatherStart = float.NegativeInfinity)
         {
             int[] table = m_Settings.TargetAlivePerMinute;
             if (table.Length == 0)
                 return 0;
 
             int target = table[Mathf.Clamp(Mathf.FloorToInt(runTime / 60f), 0, table.Length - 1)];
-            return InBreather(runTime) ? Mathf.CeilToInt(target * m_Settings.BreatherFactor) : target;
+            return InBreather(runTime, extraBreatherStart) ? Mathf.CeilToInt(target * m_Settings.BreatherFactor) : target;
         }
 
-        /// <summary>True for <c>BreatherSeconds</c> after each swarm and after each breather time.</summary>
-        public bool InBreather(float runTime)
+        /// <summary>True for <c>BreatherSeconds</c> after each swarm, each breather time and the extra start.</summary>
+        public bool InBreather(float runTime, float extraBreatherStart = float.NegativeInfinity)
         {
             float length = m_Settings.BreatherSeconds;
+            if (runTime >= extraBreatherStart && runTime < extraBreatherStart + length)
+                return true;
+
             foreach (SwarmEvent swarm in m_Settings.Swarms)
             {
                 if (runTime >= swarm.TimeSeconds && runTime < swarm.TimeSeconds + length)
@@ -72,6 +76,20 @@ namespace Game.Core
             }
 
             swarm = default;
+            return false;
+        }
+
+        /// <summary>Gives the next boss whose time has come, with the same contract as <see cref="TryTakeDueSwarm"/>.</summary>
+        public bool TryTakeDueBoss(ref int nextIndex, float runTime, out BossEvent boss)
+        {
+            BossEvent[] bosses = m_Settings.Bosses;
+            if (nextIndex < bosses.Length && bosses[nextIndex].TimeSeconds <= runTime)
+            {
+                boss = bosses[nextIndex++];
+                return true;
+            }
+
+            boss = default;
             return false;
         }
 
