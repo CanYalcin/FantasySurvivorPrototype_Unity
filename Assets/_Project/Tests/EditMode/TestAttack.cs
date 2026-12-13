@@ -32,6 +32,11 @@ namespace Game.Tests
                     case float number: property.floatValue = number; break;
                     case bool flag: property.boolValue = flag; break;
                     case Object reference: property.objectReferenceValue = reference; break;
+                    case Vector2[] points:
+                        property.arraySize = points.Length;
+                        for (int i = 0; i < points.Length; i++)
+                            property.GetArrayElementAtIndex(i).vector2Value = points[i];
+                        break;
                     case Object[] references:
                         property.arraySize = references.Length;
                         for (int i = 0; i < references.Length; i++)

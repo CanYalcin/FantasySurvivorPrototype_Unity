@@ -4,13 +4,14 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Marks circles around the boss that land together (TECHNICAL_DESIGN.md, Section 7.4): one on the boss is a slam,
-    /// several at an offset leave gaps between them. The first one lies toward the player.
+    /// several can cover its surroundings in any shape. The shape is turned toward the player.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Boss Attacks/Strike", fileName = "StrikeAttack")]
     public sealed class StrikeAttack : BossAttack
     {
-        [SerializeField, Min(1)] private int m_Count = 1;
-        [SerializeField, Min(0f), Tooltip("Distance of the circles from the boss; 0 puts them on it.")] private float m_Offset;
+        [SerializeField, Tooltip("The circles' centres from the boss: X toward the player, Y to the side.")]
+        private Vector2[] m_Centres = { Vector2.zero };
+
         [SerializeField, Min(0.1f)] private float m_Radius = 4f;
         [SerializeField, Min(0f), Tooltip("Seconds from the marker to the impact.")] private float m_DelaySeconds = 1.4f;
         [SerializeField, Min(0f), Tooltip("Before the enemy's damage multiplier.")] private float m_Damage = 15f;
@@ -18,10 +19,10 @@ namespace Game.Runtime
         public override void Begin(Enemy boss, BossAttackState state, in EnemyTickContext context)
         {
             Vector2 forward = DirectionToPlayer(boss, context);
-            for (int i = 0; i < m_Count; i++)
+            var side = new Vector2(-forward.y, forward.x);
+            foreach (Vector2 centre in m_Centres)
             {
-                Vector2 direction = Rotate(forward, i * 2f * Mathf.PI / m_Count);
-                context.Hazards?.Strike(boss.Position + direction * m_Offset, m_Radius, m_DelaySeconds, m_Damage * boss.DamageMultiplier, boss);
+                context.Hazards?.Strike(boss.Position + forward * centre.x + side * centre.y, m_Radius, m_DelaySeconds, m_Damage * boss.DamageMultiplier, boss);
             }
 
             state.EndTime = context.RunTime + m_DelaySeconds;

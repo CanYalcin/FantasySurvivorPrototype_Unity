@@ -184,23 +184,23 @@ namespace Game.Tests
         [Test]
         public void RefillHoldsTwenty()
         {
-            Run(25f);
+            Run(15f);
 
             Assert.That(Count(m_Chaser), Is.EqualTo(20));
             Assert.That(Count(m_Ranged), Is.Zero); // neither the stage's refill nor its 15:10 swarm
         }
 
         [Test]
-        public void WavesAlternateEveryThirtySeconds()
+        public void WavesAlternateEveryTwentySeconds()
         {
-            Run(29.5f);
+            Run(19.5f);
             Assert.That(Count(m_Chaser), Is.EqualTo(20));
             Run(1f);
             Assert.That(Count(m_Chaser), Is.EqualTo(44));
             foreach (Enemy enemy in m_Enemies.ActiveEnemies.Where(e => e.Definition == m_Chaser && !e.IsElite).Take(30).ToList())
                 m_Enemies.Despawn(enemy);
 
-            Run(30f);
+            Run(20f);
             Assert.That(Count(m_Runner), Is.EqualTo(24));
         }
 
@@ -211,7 +211,7 @@ namespace Game.Tests
             Place(m_Chaser, 41, 8f);
             int before = m_Enemies.ActiveCount;
 
-            Run(31f);
+            Run(21f);
             Assert.That(m_Enemies.ActiveCount, Is.EqualTo(before));
         }
 

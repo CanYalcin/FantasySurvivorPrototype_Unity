@@ -15,8 +15,8 @@ MonoBehaviour:
   m_RecoverSeconds: 1.2
   m_MayStartOffScreen: 0
   m_NotAfter: {fileID: 0}
-  m_Count: 1
-  m_Offset: 0
+  m_Centres:
+  - {x: 0, y: 0}
   m_Radius: 4
   m_DelaySeconds: 1.4
   m_Damage: 15

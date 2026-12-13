@@ -32,7 +32,27 @@ namespace Game.Tests
             Assert.That(XpCurve.ToNextLevel(1, 5, 3), Is.EqualTo(5));
             Assert.That(XpCurve.ToNextLevel(2, 5, 3), Is.EqualTo(8));
             Assert.That(XpCurve.ToNextLevel(3, 5, 3), Is.EqualTo(11));
+            Assert.That(XpCurve.ToNextLevel(11, 5, 3, 0.2f), Is.EqualTo(55)); // 5 + 30 + 0.2 × 100
             Assert.That(m_Economy.XpToNextLevel(2), Is.EqualTo(8));
+        }
+
+        [Test]
+        public void ShippedCurveKeepsUpgradesComingUntilTheStageBoss()
+        {
+            var economy = UnityEditor.AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Project/Content/EconomyConfig.asset");
+            int total = 0;
+            var reached = new System.Collections.Generic.Dictionary<int, int>();
+            for (int level = 1; level <= 45; level++)
+            {
+                reached[level] = total;
+                total += economy.XpToNextLevel(level);
+            }
+
+            // XP a good run collected by 5:00, 10:00 and 15:00 in the 4c-2 tests; every upgrade is taken at level 42.
+            Assert.That(reached[20], Is.LessThanOrEqualTo(1100));
+            Assert.That(reached[28], Is.LessThanOrEqualTo(3100));
+            Assert.That(reached[35], Is.LessThanOrEqualTo(5350));
+            Assert.That(reached[42], Is.GreaterThan(5350));
         }
 
         [Test]

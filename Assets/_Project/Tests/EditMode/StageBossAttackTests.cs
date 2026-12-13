@@ -147,31 +147,46 @@ namespace Game.Tests
             Assert.That(reused.IsTargetable, Is.True);
         }
 
-        private StrikeAttack FourStrikes() => Create<StrikeAttack>(("m_Count", 4), ("m_Offset", 4f), ("m_Radius", 1.9f), ("m_DelaySeconds", 1.2f));
+        // The shipped asset: its layout is the attack's point.
+        private static StrikeAttack FourStrikes() =>
+            UnityEditor.AssetDatabase.LoadAssetAtPath<StrikeAttack>("Assets/_Project/Content/Enemies/BossAttacks/FourStrikes.asset");
 
         [Test]
-        public void FourStrikesSurroundTheBoss()
+        public void FourStrikesHugTheBossAndLeanTowardThePlayer()
         {
-            m_PlayerPosition = new Vector2(5f, -3f); // straight below the boss
+            m_PlayerPosition = new Vector2(5f, -8f); // straight below the boss
             FourStrikes().Begin(m_Boss, m_State, Context());
 
-            var expected = new[] { new Vector2(5f, -4f), new Vector2(9f, 0f), new Vector2(5f, 4f), new Vector2(1f, 0f) };
             Assert.That(m_Hazards.ActiveCount, Is.EqualTo(4));
-            for (int i = 0; i < expected.Length; i++)
-                Assert.That(Vector2.Distance(m_Hazards.ActiveHazards[i].Centre, expected[i]), Is.LessThan(1e-3f), $"circle {i}");
+            const float bossRadius = 1.3f;
+            int towardThePlayer = 0;
+            foreach (EnemyHazard strike in m_Hazards.ActiveHazards)
+            {
+                Vector2 offset = strike.Centre - m_Boss.Position;
+                // Each touches the boss's body or nearly so.
+                Assert.That(offset.magnitude - strike.Radius - bossRadius, Is.InRange(-0.05f, 0.35f));
+                if (offset.y < -1f)
+                    towardThePlayer++;
+            }
+
+            Assert.That(towardThePlayer, Is.EqualTo(3)); // front and both sides; the fourth covers the back
         }
 
-        [TestCase(45f, 100f)]
-        [TestCase(0f, 70f)]
-        public void DiagonalsAreSafeWithinMeleeReach(float degrees, float healthLeft)
+        [TestCase(0f, true)]
+        [TestCase(35f, true)]
+        [TestCase(-60f, true)]
+        [TestCase(180f, true)]
+        [TestCase(123f, false)] // the gaps behind the boss
+        [TestCase(-123f, false)]
+        public void MeleeReachIsDangerousExceptBehindTheBoss(float degrees, bool hit)
         {
             StrikeAttack strikes = FourStrikes();
             strikes.Begin(m_Boss, m_State, Context()); // aimed at the player on the left
             float angle = (180f + degrees) * Mathf.Deg2Rad;
-            m_PlayerPosition = m_Boss.Position + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 2.5f;
+            m_PlayerPosition = m_Boss.Position + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 2.8f;
 
             Run(strikes, 1.3f);
-            Assert.That(m_Player.Current, Is.EqualTo(healthLeft).Within(1e-3f));
+            Assert.That(m_Player.Current, hit ? Is.LessThan(100f) : Is.EqualTo(100f));
         }
 
         [Test]

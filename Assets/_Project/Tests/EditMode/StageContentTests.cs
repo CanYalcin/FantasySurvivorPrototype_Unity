@@ -49,7 +49,7 @@ namespace Game.Tests
 
             EnemyDefinition runner = stampedes[0].Enemy;
             Assert.That(runner.MaxHealth, Is.EqualTo(5f));
-            Assert.That(runner.MoveSpeed, Is.EqualTo(4f));
+            Assert.That(runner.MoveSpeed, Is.EqualTo(6f)); // faster than the player's base speed of 5
             Assert.That(runner.ContactDamage, Is.EqualTo(1f));
 
             EnemyDefinition heavy = rings[1].Enemy;
@@ -115,6 +115,7 @@ namespace Game.Tests
             Assert.That(fight.Waves.Select(w => (w.Enemy.Id, w.Count)), Is.EqualTo(new[] { ("chaser", 24), ("runner", 24) }));
             Assert.That(fight.BurnAlways.Select(e => e.Id), Is.EqualTo(new[] { "ranged", "exploder" }));
             Assert.That(fight.RingRadius, Is.EqualTo(20f));
+            Assert.That(fight.WaveIntervalSeconds, Is.EqualTo(20f));
         }
 
         [Test]

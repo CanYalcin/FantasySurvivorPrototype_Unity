@@ -24,7 +24,7 @@ namespace Game.Core
         [Min(0.1f)] public float RefillPerSecond = 3f;
         public SpawnEntry[] Entries = new SpawnEntry[0];
 
-        [Min(1f)] public float WaveIntervalSeconds = 30f;
+        [Min(1f)] public float WaveIntervalSeconds = 20f;
 
         [Tooltip("Sent in turn; their times are ignored.")]
         public SwarmEvent[] Waves = new SwarmEvent[0];

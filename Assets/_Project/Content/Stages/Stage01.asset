@@ -959,7 +959,7 @@ MonoBehaviour:
       Weight: 1
       MaxShare: 0
       NotDuringBosses: 0
-    WaveIntervalSeconds: 30
+    WaveIntervalSeconds: 20
     Waves:
     - TimeSeconds: 0
       Kind: 0

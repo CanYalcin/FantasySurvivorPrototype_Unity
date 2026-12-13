@@ -46,7 +46,7 @@ namespace Game.Tests
             m_Hazards = new EnemyHazardSystem(hazardPrefab, m_Root.transform);
             m_Player = new GameObject("Player").AddComponent<PlayerHealth>();
             m_Player.transform.SetParent(m_Root.transform, false);
-            m_Slam = Create<StrikeAttack>(("m_RecoverSeconds", 1.2f), ("m_Count", 1), ("m_Offset", 0f), ("m_Radius", 4f), ("m_DelaySeconds", 1.4f), ("m_Damage", 15f));
+            m_Slam = Create<StrikeAttack>(("m_RecoverSeconds", 1.2f), ("m_Centres", new[] { Vector2.zero }), ("m_Radius", 4f), ("m_DelaySeconds", 1.4f), ("m_Damage", 15f));
             m_Charge = Create<ChargeAttack>(("m_RecoverSeconds", 1f));
             m_Meteors = Create<MeteorAttack>(("m_RecoverSeconds", 0.8f));
             m_Boss = Create<BossBehaviour>(("m_Attacks", new Object[] { m_Slam, m_Charge, m_Meteors }), ("m_StoppingDistance", 1.2f), ("m_GapSeconds", 2.5f));

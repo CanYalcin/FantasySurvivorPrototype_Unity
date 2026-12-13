@@ -223,6 +223,7 @@ Everything in this section is required for prototype completion unless an item i
 - XP progression expectations for the 15-minute reference stage:
   - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
   - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
+  - **Curve (2026-12-13, values [Open]):** a level costs 5 + 3 × (level − 1) + 0.2 × (level − 1)² XP. The squared part was added after the user's test, in which every upgrade was taken by minute 8–9 and the run stopped growing. All upgrades together take about level 42, so they should now last until the stage boss.
   - These are balancing expectations, not level caps or strict limits. The player may reach Level 50, Level 100, or higher; do not prevent high levels artificially.
 - Balance XP gain so the build is meaningfully developed by the stage boss.
 - The normal progression pool is finite. Once all normal choices are exhausted, the Heal/Gold fallback (Section 5.5) becomes available through the same level-up interface. This is intentional and is not a balancing failure.
@@ -348,7 +349,7 @@ Include exactly the following content targets for the prototype:
   | Enemy | Behaviour | Health | Speed | Contact damage | XP | Gold | Health drop |
   |---|---|---|---|---|---|---|---|
   | Chaser | Swarm: chases the player | 10 | 2.7 | 1 | 1 | 10% × 1 | 0.5% |
-  | Runner | Chases; fast and fragile, used for stampedes | 5 | 4.0 | 1 | 1 | 5% × 1 | 0.25% |
+  | Runner | Chases; fragile, and faster than the player's base speed of 5 (raised from 4.0 on 2026-12-13, when it felt slow next to a player with Swiftness); used for stampedes | 5 | 6.0 | 1 | 1 | 5% × 1 | 0.25% |
   | Heavy | Chases; slow, large and tough | 60 | 1.6 | 4 | 4 | 30% × 2 | 1% |
   | Ranged | Closes to about 6 units and onto the screen, then holds; every 2 s fires a dodgeable shot (3 damage, 6 units/s, 12 units range) at the player's position | 15 | 2.2 | 0 | 2 | 15% × 1 | 0.5% |
   | Charger | Chases; within 6 units and on screen it stops, shows a red warning line for 0.6 s, then dashes about 5 units along it, recovers and waits 3 s | 25 | 2.0 (12 dashing) | 5 | 2 | 15% × 1 | 0.5% |
@@ -371,7 +372,7 @@ Include exactly the following content targets for the prototype:
   - When a boss dies, its pending attacks vanish with it.
 - **Stage boss** (decided 2026-12-13 in phase 4c-2; every value [Open]): a fire boss that jumps to the player and slowly takes space away. Where the mini-boss says "wait, read, escape", this one says "never stand still, watch the ground". Four attacks in a shuffled order, never the same twice in a row:
   1. **Teleport:** it vanishes and cannot be hit; its landing spot, where the player stood, is marked. 1 s later it lands with a strike (radius 2.5, 15 damage) and stands still for 0.5 s. It may do this from off screen, so it cannot be outrun.
-  2. **Four strikes:** four circles around it (radius 1.9, 4 units away) land together after 1.2 s: toward the player, opposite, and on both sides. The diagonals between them are safe, also within melee reach (15 damage).
+  2. **Four strikes:** four circles right against its body (radius 1.8) land together after 1.2 s: one toward the player, two at its sides leaning toward the player, and one behind it (15 damage). They keep the player away from the boss; the only gaps are behind it (shape drawn by the user, 2026-12-13).
   3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them.
   4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the ring, always with a way between them, and never on the player.
   - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
@@ -379,7 +380,7 @@ Include exactly the following content targets for the prototype:
 - **Stage boss fight** (decided 2026-12-13; values [Open]):
   - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in.
   - The rising ring burns the crowd down to the 20 nearest enemies, without rewards. All ranged enemies and exploders burn.
-  - The constant flow stops: about 20 Chasers and a few Chargers stay around, and every 30 s a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
+  - The constant flow stops: about 20 Chasers and a few Chargers stay around, and every 20 s (30 s before the user's test) a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
   - A mini-boss that is still alive is brought into the ring and must be defeated too.
 - **Elites** (decided 2026-12-13; values [Open]): stronger individuals of a known type with a golden ring, neither ordinary nor bosses: ×4 health, ×1.5 damage, ×1.3 size, ×5 XP and Gold, 25% chance of a health pickup, stunned half as long. They are never removed for being far away. They escort bosses: none at 5:00, 2 Heavies at 10:00, 4 Heavies and 2 Chargers at 15:00.
 - **Exploder** (decided 2026-12-13; values [Open]): an ordinary enemy from 6:00, rare (at most 3% of the target number, 2–3 at once), and none arrive while a boss lives. It runs at the player, stops 1.8 units away, and after 1 s explodes (radius 2.5, 12 damage). Killed earlier, it leaves the same marked explosion where it died. It hurts only the player. Health 15, speed 3.4, no contact damage, 2 XP.
