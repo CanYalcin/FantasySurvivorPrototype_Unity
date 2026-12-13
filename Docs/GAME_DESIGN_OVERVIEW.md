@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.17  
-**Last updated:** 2026-12-11  
+**Version:** 0.18  
+**Last updated:** 2026-12-13  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -259,7 +259,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - the run Gold counter (Section 9) and the run timer;
   - the icons of the owned active skills and passives, each showing its level (1–5) and a marker for an evolved form;
   - the pause button;
-  - a boss health bar while a mini-boss or the stage boss is alive;
+  - a health bar above the head of each living mini-boss and stage boss;
   - the off-screen boss direction indicators (Section 3).
 - Not shown: cooldown indicators on skill icons (attacks are automatic), a kill counter, or a minimap.
 - **Placement (agreed 2026-12-10, following the layout of comparable mobile survivor-likes):**
@@ -267,7 +267,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - The XP bar sits below it, 5% narrower than the screen, with the level number at its right end.
   - Under the bar's left end, a row of four active skill slots and a row of four passive slots. Each slot shows its item's icon and level pips, or an empty frame.
   - The player's health bar sits above the character's head and moves with it.
-  - **[Open]** The placement of the remaining elements (boss health bar, off-screen indicators).
+  - Each boss carries its health bar above its head, because two bosses can be alive at once (decided 2026-12-11).
+  - The off-screen boss arrows sit at the edge of the safe area, below the XP bar: orange for a mini-boss, red and larger for the stage boss (decided 2026-12-11).
 - **Run timer (agreed 2026-12-09):** a countdown to the stage boss in `mm:ss`. When it reaches 00:00 the stage boss spawns, and the timer turns red and stays at 00:00 to mark that the dangerous event has begun; it does not count on. The boss time is set per stage (15:00 in the prototype), so later stages can differ. XP keeps flowing after 00:00; only the Gold from ordinary enemies stops.
 - **Damage feedback** must stay readable, and must never make the game hard to play, when many enemies hit in quick succession:
   - A brief, subtle tint on the player character only; no full-screen flash.
@@ -334,7 +335,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 
   | Skill | Designated passive | Evolved form ([Open] values) |
   |---|---|---|
-  | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 2.2) |
+  | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 1.8) |
   | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
   | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit 2.8) |
 
@@ -415,11 +416,12 @@ The initial elemental families are:
   | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion whose victims each roll the burn chance. | 12 damage, 30% burn (2/s for 3 s), 1.4 s |
   | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
-  | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.5, 0.5 s stun, 3 s |
+  | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.1, 0.5 s stun, 3 s |
   | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the hit radius grow together (orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
 
   Passives (per level): Might +10% damage; Haste −6% cooldowns of every skill, the basic attack included (it also shortens Orbiting Blades' off time); Expanse +8% hit areas only (basic-attack reach, Tremor radius, the blades' orbit and size, the Fireball explosion, projectile width) but never targeting or shot ranges; Swiftness +8% move speed; Vitality +15% maximum health; Magnet +10% pickup radius (decided 2026-12-10).
 - **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
+- **Area hits reach the enemy's edge** (decided 2026-12-11): a skill hits an enemy as soon as its area touches the enemy's body, so big enemies can be hit from farther away. The basic attack, Tremor and the Fireball explosion were shortened by the Chaser's radius (0.4) at the same time, so against Chasers nothing changed.
 - **[Open]** Balancing of every skill, passive and status value.
 - **[Deferred]** Element combinations/reactions (for example, fire plus wind creating lightning) and elemental resistance.
 
@@ -465,7 +467,20 @@ The prototype contains:
   - **Contact damage is relative to the Chaser's 1:** the Chaser's danger is in numbers, so tougher enemies hit harder per touch. The per-minute damage multiplier applies to every enemy and to the ranged shot.
   - **Visible area:** the ranged enemy fires only while on screen. The charger starts its warning only while on screen; once the warning has started, the wind-up and the dash continue even if the charger leaves the screen, because the player has already seen the warning and walking away makes the dash miss.
   - Enemy shots ignore obstacles and can always be sidestepped.
-  - The **exploder** is kept as an idea for the bosses' bodyguards (phase 4c).
+  - The **exploder** is kept as an idea for the bosses' bodyguards (phase 4c-2).
+- **Boss rules** (decided 2026-12-11, after research into what players like and dislike in this genre's bosses):
+  - No invulnerable phases and no forced arena; the crowd keeps attacking during the fight.
+  - Every attack is telegraphed for about 0.8 s or more, starts only while the boss is on screen, and can be escaped on foot, because the player has no dash.
+  - Every attack is followed by a recovery in which the boss stands still and can be hit, also with the melee basic attack.
+  - Bosses are immune to stuns (a stun would freeze the whole fight) and slowed only half as much. Their damage is taken normally.
+  - Fights are tuned to 45–90 s with an average build.
+- **Mini-boss** (decided 2026-12-11 in phase 4c-1; every value [Open]): a big, slow brute that repeats three attacks in a fixed, learnable order, 2.5 s apart:
+  1. **Slam:** a circle around itself fills up for 1 s, then hits the player if they are still inside (radius 3, 15 damage).
+  2. **Charge:** a lane as wide as the boss is shown for 0.9 s, then the boss dashes 8 units along it.
+  3. **Wave:** the reach is shown for 0.8 s, then a ring expands to 7 units, slower than the player walks (8 damage). Outrunning it or walking through it are both fair choices.
+  - Health 1200, speed 1.8, contact damage 8, before the minute's multipliers. The second appearance is stronger only through those multipliers.
+  - Rewards: a guaranteed health pickup, 30 XP and 10 Gold.
+  - When a boss dies, its pending attacks vanish with it.
 
 These are prototype content counts, not permanent limits on the full game's enemy taxonomy. Creature identity, behaviour, and stats remain independently configurable design dimensions.
 
@@ -498,11 +513,11 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - **Pressure model** (decided 2026-12-11; every value [Open]):
   - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
   - **Swarms:** a ring around the player at 2:00, 6:00 and 11:00 (sizes in the swarm assignment below), and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
-  - **Breathers:** the target is halved for 12 s after each swarm and after the 5:00 and 10:00 boss moments.
+  - **Breathers:** the target is halved for 12 s after each swarm and after each boss kill. The boss is the peak of the tension, so the rest comes after it, not when it arrives (decided 2026-12-11).
   - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%.
   - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 2), chargers from 3:00 (weight 1.5) and heavies from 5:00 (weight 1). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
-  - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c).
+  - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c-2).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 
 **[Agreed]** Spawn, victory, and defeat rules:
