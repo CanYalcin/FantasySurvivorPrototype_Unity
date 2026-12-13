@@ -59,7 +59,7 @@ namespace Game.Runtime
         // On screen as soon as any part of the body is.
         private bool IsVisible(Enemy boss)
         {
-            float radius = boss.Definition.CollisionRadius;
+            float radius = boss.CollisionRadius;
             float halfHeight = m_Camera.orthographicSize + radius;
             float halfWidth = m_Camera.orthographicSize * m_Camera.aspect + radius;
             Vector2 offset = boss.Position - (Vector2)m_Camera.transform.position;

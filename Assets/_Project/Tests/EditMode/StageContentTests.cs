@@ -62,6 +62,17 @@ namespace Game.Tests
         }
 
         [Test]
+        public void SecondMiniBossHasTwoEliteHeavies()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+
+            Assert.That(stage.Spawning.Bosses[0].Escorts, Is.Empty);
+            Escort escort = stage.Spawning.Bosses[1].Escorts.Single();
+            Assert.That(escort.Enemy.Id, Is.EqualTo("heavy"));
+            Assert.That(escort.Count, Is.EqualTo(2));
+        }
+
+        [Test]
         public void MiniBossDefinition()
         {
             var boss = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Content/Enemies/MiniBoss.asset");

@@ -72,7 +72,7 @@ namespace Game.Runtime
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                float reach = radius + enemy.Definition.CollisionRadius;
+                float reach = radius + enemy.CollisionRadius;
                 if (!enemy.IsTargetable || (enemy.Position - context.PlayerPosition).sqrMagnitude > reach * reach)
                     continue;
 

@@ -153,7 +153,7 @@ namespace Game.Runtime
                     continue;
 
                 // The inner ring first: an enemy touching both rings takes the inner ring's damage, once per interval.
-                float collision = enemy.Definition.CollisionRadius;
+                float collision = enemy.CollisionRadius;
                 float hit = Touches(enemy.Position, s.Positions, s.Count, s.BladeRadius + collision) ? damage
                     : Touches(enemy.Position, s.OuterPositions, s.OuterCount, s.OuterBladeRadius + collision) ? outerDamage
                     : -1f;

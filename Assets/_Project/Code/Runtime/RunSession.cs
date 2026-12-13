@@ -159,10 +159,10 @@ namespace Game.Runtime
             Events.RaiseEnemyKilled(definition, enemy.Position);
             if (definition.Role != EnemyRole.Ordinary)
                 Spawner?.OnBossKilled(enemy, RunTime);
-            Pickups.Spawn(definition.XpReward, enemy.Position);
-            if (definition.GoldAmount > 0 && m_Random.NextDouble() < definition.GoldChance)
-                Progress.AddRunGold(definition.GoldAmount);
-            if (m_Random.NextDouble() < definition.HealthDropChance)
+            Pickups.Spawn(enemy.XpReward, enemy.Position);
+            if (enemy.GoldAmount > 0 && m_Random.NextDouble() < enemy.GoldChance)
+                Progress.AddRunGold(enemy.GoldAmount);
+            if (m_Random.NextDouble() < enemy.HealthDropChance)
                 Pickups.SpawnHealth(enemy.Position);
         }
     }

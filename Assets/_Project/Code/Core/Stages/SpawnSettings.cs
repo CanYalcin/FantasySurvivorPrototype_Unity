@@ -42,6 +42,17 @@ namespace Game.Core
     {
         [Min(0f)] public float TimeSeconds;
         public EnemyDefinition Enemy;
+
+        [Tooltip("Elites that arrive with the boss.")]
+        public Escort[] Escorts;
+    }
+
+    /// <summary>Elite bodyguards of one type.</summary>
+    [Serializable]
+    public struct Escort
+    {
+        public EnemyDefinition Enemy;
+        [Min(1)] public int Count;
     }
 
     /// <summary>

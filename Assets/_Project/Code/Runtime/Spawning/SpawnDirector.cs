@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// </summary>
     /// <remarks>
     /// A swarm always spawns in full, even at the cap (user decision); refill then waits until the living total is back
-    /// below both the target and the cap. Bosses ignore the cap, are never culled and are not part of the living count;
+    /// below both the target and the cap. Bosses and elites ignore the cap, are never culled and are not part of the living count;
     /// killing one starts a breather, so the rest comes after the peak (user decision).
     /// </remarks>
     public sealed class SpawnDirector
@@ -40,6 +40,9 @@ namespace Game.Runtime
         }
 
         public BossTracker Bosses { get; } = new BossTracker();
+
+        /// <summary>Raised for every boss that arrives, scheduled or from the developer tools, before its escorts.</summary>
+        public event Action<Enemy> BossSpawned;
 
         /// <summary>Off only through developer tools: then nothing refills, no swarm or boss arrives and nothing is culled or moved.</summary>
         public bool Enabled { get; set; } = true;
@@ -76,7 +79,11 @@ namespace Game.Runtime
 
             Cull(player, playerMove, view);
             if (m_Schedule.TryTakeDueBoss(ref m_NextBoss, runTime, out BossEvent boss) && boss.Enemy != null)
-                SpawnBoss(boss.Enemy, view);
+            {
+                Enemy arrived = SpawnBoss(boss.Enemy, view);
+                SpawnEscorts(boss.Escorts, view, arrived != null ? arrived.Position - view.center : Vector2.zero);
+            }
+
 
             if (m_Schedule.TryTakeDueSwarm(ref m_NextSwarm, runTime, out SwarmEvent swarm))
                 SpawnSwarm(swarm, player, view);
@@ -91,8 +98,26 @@ namespace Game.Runtime
                 m_World.FindSpawnPoint(view, k_SpawnMargin, definition.CollisionRadius, m_Random, confined: true),
                 HealthMultiplier, DamageMultiplier);
             if (boss != null)
+            {
                 Bosses.Track(boss);
+                BossSpawned?.Invoke(boss);
+            }
+
             return boss;
+        }
+
+        /// <summary>Spawns elites just off-screen, on the side of <paramref name="towards"/> (their boss), at the minute's strength.</summary>
+        public void SpawnEscorts(Escort[] escorts, Rect view, Vector2 towards)
+        {
+            if (escorts == null)
+                return;
+
+            foreach (Escort escort in escorts)
+            {
+                for (int i = 0; i < escort.Count && escort.Enemy != null; i++)
+                    m_Enemies.Spawn(escort.Enemy, m_World.FindSpawnPoint(view, k_SpawnMargin, escort.Enemy.CollisionRadius, m_Random, towards),
+                        HealthMultiplier, DamageMultiplier, elite: true);
+            }
         }
 
         /// <summary>Called by <see cref="RunSession"/> when a non-ordinary enemy is killed: the breather starts.</summary>
@@ -117,12 +142,12 @@ namespace Game.Runtime
                     continue;
 
                 float sqrDistance = (enemy.Position - player).sqrMagnitude;
-                if (enemy.Definition.Role != EnemyRole.Ordinary)
+                if (enemy.Definition.Role != EnemyRole.Ordinary || enemy.IsElite)
                 {
                     // Keeps its health and behaviour state; attacks start on screen, so one this far is not mid-attack.
                     // Ahead of a running player: behind them it would be outrun again without ever coming into view.
                     if (sqrDistance > relocationSqr)
-                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.Definition.CollisionRadius, m_Random, playerMove, confined: true);
+                        enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random, playerMove, confined: true);
                 }
                 else if (sqrDistance > distanceSqr)
                 {
@@ -144,7 +169,7 @@ namespace Game.Runtime
             return count;
         }
 
-        private int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count;
+        private int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count - m_Enemies.EliteCount;
 
         private void Refill(float runTime, float deltaTime, Rect view)
         {

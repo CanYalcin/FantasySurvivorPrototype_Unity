@@ -43,7 +43,7 @@ namespace Game.Runtime
             {
                 m_ShownSerial = m_Enemy.SpawnSerial;
                 m_ShownHealth = -1f;
-                float scale = m_Enemy.Definition.Scale;
+                float scale = m_Enemy.Scale;
                 transform.localScale = new Vector3(1f / scale, 1f / scale, 1f);
                 transform.localPosition = new Vector3(0f, 0.5f + k_Gap / scale, 0f); // the body is one unit wide before scaling
             }

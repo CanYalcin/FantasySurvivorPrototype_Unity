@@ -19,7 +19,7 @@ namespace Game.Runtime
             state.Remaining = m_Distance;
             state.EndTime = context.RunTime + m_WindUpSeconds;
             // The lane covers the whole body at the end of the dash, not only its centre.
-            boss.ShowTelegraph(state.Direction, m_Distance + boss.Definition.CollisionRadius);
+            boss.ShowTelegraph(state.Direction, m_Distance + boss.CollisionRadius);
         }
 
         public override bool Tick(Enemy boss, BossAttackState state, in EnemyTickContext context, float deltaTime)

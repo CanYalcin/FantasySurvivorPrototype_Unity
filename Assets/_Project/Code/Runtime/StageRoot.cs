@@ -89,6 +89,12 @@ namespace Game.Runtime
         private EnemyShot m_EnemyShotPrefab;
 
         [SerializeField]
+        private EliteSettings m_EliteSettings;
+
+        [SerializeField]
+        private Transform m_EliteMarkerPrefab;
+
+        [SerializeField]
         private EnemyShot m_FlameWavePrefab;
 
         [SerializeField]
@@ -165,6 +171,7 @@ namespace Game.Runtime
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_ArenaRingView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
+                m_EliteSettings == null || m_EliteMarkerPrefab == null ||
                 m_EnemyShotPrefab == null || m_FlameWavePrefab == null || m_EnemyShotContainer == null ||
                 m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
             {
@@ -184,7 +191,8 @@ namespace Game.Runtime
                 return;
             }
 
-            var enemies = new EnemySystem(m_EnemyPrefab, m_EnemyContainer);
+            var enemies = new EnemySystem(m_EnemyPrefab, m_EnemyContainer, m_EliteSettings,
+                new EliteMarkerPool(m_EliteMarkerPrefab, m_EnemyContainer));
             var world = new StageWorld(m_Stage.PlayAreaSize, m_Stage.Obstacles);
             Run = new RunSession(m_Player, m_PlayerHealth, enemies, skills,
                 new PickupSystem(m_PickupPrefab, m_PickupContainer, m_PickupSettings), new RunState(m_Economy), new RunEvents(),
