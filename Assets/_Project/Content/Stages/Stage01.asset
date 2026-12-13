@@ -869,11 +869,15 @@ MonoBehaviour:
       Kind: 1
       Count: 30
       Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
+    Bosses:
+    - TimeSeconds: 300
+      Enemy: {fileID: 11400000, guid: 7b789d324b675334dabec2eb1b2bbcdb, type: 2}
+    - TimeSeconds: 600
+      Enemy: {fileID: 11400000, guid: 7b789d324b675334dabec2eb1b2bbcdb, type: 2}
+    RelocationDistance: 22
     BreatherSeconds: 12
     BreatherFactor: 0.5
-    Breathers:
-    - 300
-    - 600
+    Breathers: []
     HealthPerMinute:
     - 1
     - 1.06

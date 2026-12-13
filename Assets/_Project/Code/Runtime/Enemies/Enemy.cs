@@ -96,6 +96,7 @@ namespace Game.Runtime
 
         public EnemyDefinition Definition => m_Definition;
         public float CurrentHealth => IsActive ? m_Health.Current : 0f;
+        public float MaxHealth => IsActive ? m_Health.Maximum : 0f;
 
         /// <summary>True from the killing hit until EnemySystem.RemoveDead removes the enemy in tick step 7.</summary>
         public bool IsDead => IsActive && m_Health.IsDead;

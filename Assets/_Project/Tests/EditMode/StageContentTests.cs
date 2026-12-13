@@ -1,5 +1,6 @@
 using System.Linq;
 using Game.Core;
+using Game.Runtime;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -47,6 +48,35 @@ namespace Game.Tests
             Assert.That(heavy.MoveSpeed, Is.EqualTo(1.6f));
             Assert.That(heavy.ContactDamage, Is.EqualTo(4f));
             Assert.That(heavy.CollisionRadius, Is.EqualTo(0.65f));
+        }
+
+        [Test]
+        public void Stage01HasTheMiniBossSchedule()
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
+
+            Assert.That(stage.Spawning.Bosses.Select(b => b.TimeSeconds), Is.EqualTo(new[] { 300f, 600f }));
+            Assert.That(stage.Spawning.Bosses.All(b => b.Enemy != null && b.Enemy.Id == "miniboss"), Is.True);
+            Assert.That(stage.Spawning.Breathers, Is.Empty); // a boss kill starts the breather instead
+            Assert.That(stage.Spawning.RelocationDistance, Is.EqualTo(22f));
+        }
+
+        [Test]
+        public void MiniBossDefinition()
+        {
+            var boss = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Content/Enemies/MiniBoss.asset");
+
+            Assert.That(boss.Role, Is.EqualTo(EnemyRole.MiniBoss));
+            Assert.That(boss.StunResistance, Is.Zero);
+            Assert.That(boss.SlowResistance, Is.EqualTo(0.5f));
+            Assert.That(boss.XpReward, Is.EqualTo(30));
+            Assert.That(boss.GoldChance, Is.EqualTo(1f));
+            Assert.That(boss.GoldAmount, Is.EqualTo(10));
+            Assert.That(boss.HealthDropChance, Is.EqualTo(1f));
+            Assert.That(boss.Behaviour, Is.InstanceOf<MiniBossBehaviour>());
+            Assert.That(boss.Prefab, Is.Not.Null);
+            Assert.That(PrefabUtility.GetPrefabAssetType(boss.Prefab), Is.EqualTo(PrefabAssetType.Variant));
+            Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
         }
 
         private static void AssertEntry(SpawnSettings spawning, string id, float from, float weight)
