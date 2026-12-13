@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.18  
+**Version:** 0.19  
 **Last updated:** 2026-12-13  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -467,10 +467,9 @@ The prototype contains:
   - **Contact damage is relative to the Chaser's 1:** the Chaser's danger is in numbers, so tougher enemies hit harder per touch. The per-minute damage multiplier applies to every enemy and to the ranged shot.
   - **Visible area:** the ranged enemy fires only while on screen. The charger starts its warning only while on screen; once the warning has started, the wind-up and the dash continue even if the charger leaves the screen, because the player has already seen the warning and walking away makes the dash miss.
   - Enemy shots ignore obstacles and can always be sidestepped.
-  - The **exploder** is kept as an idea for the bosses' bodyguards (phase 4c-2).
 - **Boss rules** (decided 2026-12-11, after research into what players like and dislike in this genre's bosses):
-  - No invulnerable phases and no forced arena; the crowd keeps attacking during the fight.
-  - Every attack is telegraphed for about 0.8 s or more, starts only while the boss is on screen, and can be escaped on foot, because the player has no dash.
+  - Moments in which a boss cannot be hit are short and readable (changed 2026-12-13; before: none at all). No forced arena, except for the stage boss fight, the finale. The crowd keeps attacking during the fight.
+  - Every attack is telegraphed for about 0.8 s or more, starts only while the boss is on screen (unless its marker is on the player), and can be escaped on foot, because the player has no dash.
   - Every attack is followed by a recovery in which the boss stands still and can be hit, also with the melee basic attack.
   - Bosses are immune to stuns (a stun would freeze the whole fight) and slowed only half as much. Their damage is taken normally.
   - Fights are tuned to 45–90 s with an average build.
@@ -481,6 +480,21 @@ The prototype contains:
   - Health 1200, speed 1.8, contact damage 8, before the minute's multipliers. The second appearance is stronger only through those multipliers.
   - Rewards: a guaranteed health pickup, 30 XP and 10 Gold.
   - When a boss dies, its pending attacks vanish with it.
+- **Stage boss** (decided 2026-12-13 in phase 4c-2; every value [Open]): a fire boss that jumps to the player and slowly takes space away. Where the mini-boss says "wait, read, escape", this one says "never stand still, watch the ground". Four attacks in a shuffled order, never the same twice in a row:
+  1. **Teleport:** it vanishes and cannot be hit; its landing spot, where the player stood, is marked. 1 s later it lands with a strike (radius 2.5, 15 damage) and stands still for 0.5 s. It may do this from off screen, so it cannot be outrun.
+  2. **Four strikes:** four circles around it (radius 1.9, 4 units away) land together after 1.2 s: toward the player, opposite, and on both sides. The diagonals between them are safe, also within melee reach (15 damage).
+  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them.
+  4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the ring, always with a way between them, and never on the player.
+  - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
+  - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 50 Gold.
+- **Stage boss fight** (decided 2026-12-13; values [Open]):
+  - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in.
+  - The rising ring burns the crowd down to the 20 nearest enemies, without rewards. All ranged enemies and exploders burn.
+  - The constant flow stops: about 20 Chasers and a few Chargers stay around, and every 30 s a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
+  - A mini-boss that is still alive is brought into the ring and must be defeated too.
+- **Elites** (decided 2026-12-13; values [Open]): stronger individuals of a known type with a golden ring, neither ordinary nor bosses: ×4 health, ×1.5 damage, ×1.3 size, ×5 XP and Gold, 25% chance of a health pickup, stunned half as long. They are never removed for being far away. They escort bosses: none at 5:00, 2 Heavies at 10:00, 4 Heavies and 2 Chargers at 15:00.
+- **Exploder** (decided 2026-12-13; values [Open]): an ordinary enemy from 6:00, rare (at most 3% of the target number, 2–3 at once), and none arrive while a boss lives. It runs at the player, stops 1.8 units away, and after 1 s explodes (radius 2.5, 12 damage). Killed earlier, it leaves the same marked explosion where it died. It hurts only the player. Health 15, speed 3.4, no contact damage, 2 XP.
+- **[Deferred]** Shielded enemies: moments when an enemy cannot be hit are allowed if they are short and readable (user idea, 2026-12-13).
 
 These are prototype content counts, not permanent limits on the full game's enemy taxonomy. Creature identity, behaviour, and stats remain independently configurable design dimensions.
 
@@ -515,16 +529,16 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   - **Swarms:** a ring around the player at 2:00, 6:00 and 11:00 (sizes in the swarm assignment below), and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
   - **Breathers:** the target is halved for 12 s after each swarm and after each boss kill. The boss is the peak of the tension, so the rest comes after it, not when it arrives (decided 2026-12-11).
   - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%.
-  - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5) and heavies from 5:00 (weight 1). Runners appear only in stampedes.
+  - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
-  - **Elites** arrive with the mini-bosses and the stage boss as their bodyguards (phase 4c-2).
+  - **Elites** escort the second mini-boss and the stage boss (see the enemy content section).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 
 **[Agreed]** Spawn, victory, and defeat rules:
 
 - The timer and ordinary enemy spawning continue while any mini-boss or boss remains alive.
 - Scheduled boss spawns are not postponed because an earlier boss is still alive: the next mini-boss appears around minute 10, and the stage boss appears around minute 15 even if earlier bosses remain alive.
-- **Victory condition:** defeat every mini-boss and the stage boss that spawned during the stage. The stage boss is mandatory for prototype completion.
+- **Victory condition:** defeat every mini-boss and the stage boss that spawned during the stage. The stage boss is mandatory for prototype completion. When the last one dies, the remaining enemies, hazards and the ring vanish, nothing can hurt the player any more, and the run is won 1.5 s later. Escorts need not be killed. Dying in the same moment still loses (decided 2026-12-13).
 - There is no automatic victory or automatic failure at 15:00, and no hard time limit or automatic enrage rule. If a boss remains alive after 15:00, the encounter continues until the player wins or is defeated.
 - **Defeat condition:** the player's health reaches zero, or the player confirms Abandon Run from the pause menu. Both use the same defeat/results flow.
 - **Same-moment precedence:** if the run ends (defeat or victory) at the same moment a level-up is earned, the run end takes precedence and the level-up interface is not shown.
