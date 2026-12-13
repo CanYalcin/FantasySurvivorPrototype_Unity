@@ -1,6 +1,6 @@
 # Run End and Results — Design (Phase 4d)
 
-**Status:** Waiting for approval
+**Status:** Approved (2026-12-13); implemented
 **Date:** 2026-12-13
 **Branch:** `feature/run-end`
 **Phase:** Phase 4, last slice. 4a spawning, 4b enemy variety, 4c-1 mini-boss and 4c-2 stage boss are done.

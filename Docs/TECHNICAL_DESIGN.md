@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.4  
+**Version:** 1.5  
 **Last updated:** 2026-12-13  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.19 and `PROTOTYPE_SCOPE.md` v0.19 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.20 and `PROTOTYPE_SCOPE.md` v0.20 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -244,6 +244,14 @@ Results → Continue
 - **Settlement happens before Results is shown**, so the Gold is already saved if the application is terminated while Results is visible.
 - Results displays the `RunSummary` snapshot and never reads live gameplay systems.
 - Settlement rules (from the design documents): accumulated Run Gold is added to the wallet on victory, defeat, and confirmed Abandon Run; the victory reward is added only on victory.
+
+**Phase 4d (implemented):**
+
+- `RunSession.Summarize` copies the run's numbers into a `RunSummary` (Core) once the run has ended. Its `Gold` is the settled amount: Run Gold, plus `EconomyConfig.VictoryReward` (100) on victory. `RunSession.Kills` counts the player's kills; despawned and cleared enemies do not count.
+- `ResultsScreen` shows the summary. The build row is a second `SlotRowsView` on the run's `Loadout`, the one exception to the snapshot rule: the loadout cannot change after the run has ended.
+- Step 4 (wallet and save) arrives in phase 5 and adds `RunSummary.Gold` to the wallet. Until then Continue reloads the Stage scene.
+- Enemies, projectiles, shots and warnings stay frozen behind the screen on purpose: they show what killed the player.
+- `RunSession.Abandon` ends the run as a defeat, or as the victory it already is during the victory moment.
 
 ### Gameplay tick
 
@@ -533,7 +541,8 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - **Evolved-form marker:** an evolved skill's five slot pips turn gold (phase 3c placeholder; refined with the visual design).
 - **Layout:** the top row holds the pause button (left), the run timer (centred) and Run Gold (right). The XP bar sits below it, and under the bar's left end are the active and passive slot rows (`SlotRowsView`, updated on loadout changes).
 - **Run timer:** it counts down from `StageDefinition.BossTime` to 00:00, rounded up to the whole second; at the boss time it turns red and stays at 00:00.
-- **Pause screen:** the pause screen is a full-screen dim overlay with a Resume button (Settings and Abandon Run arrive in phases 6 and 4).
+- **Pause screen:** a full-screen dim overlay with Resume and Abandon Run (Settings arrives in phase 6). Abandon Run opens a confirmation; Keep Playing sits where Abandon Run was, so a double tap does not abandon. Any pause change, such as leaving the app, closes the confirmation.
+- **Results screen:** fades in over 0.5 s of unscaled time; Continue and the back action are ignored until then. One centred column fits both orientations.
 - HUD elements update when their values change (events or dirty flags), not every frame. The timer text updates once per second. Numeric text uses allocation-free TextMeshPro `SetText` overloads. Frequently changing HUD elements use a separate canvas from static UI.
 - **Damage feedback:**
   - A short tint on the player sprite, started from `PlayerDamaged` and rate-limited to at most one every 0.3 seconds. This keeps it within the WCAG 2.3.1 limit of three flashes per second ([reference](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
@@ -657,6 +666,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
+- Implemented in phase 5, next to the shop (moved from phase 4 on 2026-12-13).
 - Persistence is local only. No backend, remote database, accounts, cloud saves, or online services. Builds from different clones use independent local saves.
 - Two JSON files in `Application.persistentDataPath`, each containing a schema version:
   - `profile.json` — Gold balance and purchased shop upgrade levels (by stable product ID), plus any minimal progression data the shop requires.
@@ -684,7 +694,8 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
   - Abandon Run confirmation (and any future confirmation dialog) → cancel.
 - Each screen decides how it handles the back action; the router only delivers it to the topmost screen.
 - Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
-- Abandon Run, once confirmed, calls `EndRun(Defeat)`.
+- Abandon Run, once confirmed, calls `RunSession.Abandon`.
+- The `BackRouter` arrives with the menus in phase 5. Until then `StageRoot` routes the back action: Results, then the abandon confirmation, then the pause menu.
 - Only screens with meaningful logic (Shop, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
 - **[Open]** Back-action behaviour on the Main Menu.
 - **[Open]** Verify that the back action, including predictive back gestures on Android 13 and later, reaches the Input System on the test device.
@@ -805,8 +816,8 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 2 | **Combat core:** `EnemySystem` with chasing enemies, pooling, basic attack (warrior melee arc) with the minimal skill structure, health, defence, contact range and cooldown, damage feedback, XP pickups, magnet and pickup cap merging, `PauseController`, run timer, `RunEvents` | 1 | A short playable loop | Plays on the device; pause and resume; early profiling of a crowded scene |
 | 2b | **Play area and obstacles:** play-area bounds in `StageDefinition`, player clamping, static circle obstacles with push-out and slide, spawn-position validation | 2 | A bounded stage with obstacles | EditMode geometry tests; enemies slide around obstacles in a crowded scene without visible sticking |
 | 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, three evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
-| 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, `SaveService` and `ProgressionService` with settlement, Results, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests; Gold persists across restarts |
-| 5 | **Front end and shop:** Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
+| 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, Results with the settled Gold, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests |
+| 5 | **Front end and shop:** `SaveService` and `ProgressionService` with the wallet, Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
 | 7 | **Feel and performance:** effects and feedback, HUD readability, demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
 | 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
@@ -822,7 +833,7 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
 | Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
-| Safe save-file replacement on Android | Phase 4 | Verify file operations on the device |
+| Safe save-file replacement on Android | Phase 5 | Verify file operations on the device |
 | Audio Mixer values applied in `Start` | Phase 6 | Verify |
 | Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
 | Git LFS | When real assets arrive | Not needed for placeholders |
@@ -873,7 +884,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Burn rolled per hit by `ProjectileSystem` | Skills slice 3b-1 (user decision, 2026-12-10) | When a skill needs a burn roll outside projectiles (Tremor stuns only) | The impact and each explosion victim roll on their own; the system owns its own `System.Random`, separate from the skills' random source in `RunSession` |
 | Projectile hit set and pooled enemies | Skills slice 3b-1 (ruling) | If projectiles get long lifetimes | A pooled enemy that dies and respawns while a projectile flies is not hit by it again; the same accepted limit as the melee swing |
 | Projectile skills need a `ProjectileSystem` | Skills slice 3b-1 (ruling) | If a projectile skill is ticked in a run built without one | `SkillTickContext.Projectiles` is null in tests that build `RunSession` without projectiles; projectile skills do not guard against it. The Stage always passes one |
-| Projectiles freeze when the run ends | Skills slice 3b-1 (ruling) | Results screen (phase 4) | Projectiles are not despawned at defeat; they stop with the tick behind the defeat overlay |
 | `Projectile.Spec` is public | Skills slice 3b-1 (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Read-only, so tests can inspect fired shots; narrow it to internal then |
 | Icicle Shard shares one static target list | Skills slice 3b-1 (ruling) | If skills ever tick off the main thread | Skills tick one at a time, so one scratch list serves every Icicle Shard instance without allocating |
 | Placeholder projectile looks | Skills slice 3b-1 (design) | Phase 7 (art) | Tinted, stretched circles: orange fireball, pale-blue shard, white crescent-like blade |
@@ -902,7 +912,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Ranged enemy off screen | Enemy variety 4b (ruling) | Playtest | Off screen it keeps closing in, stopping at most 1 unit from the player, until it is on screen; it never fires from off screen |
 | Charger dash and stun timing | Enemy variety 4b (rulings) | Next edit of `ChargerBehaviour` | The dash ends by distance, so a slowed dash lasts longer over the same 5.4 units; a stun pauses every phase timer and the cooldown. The tests check phase boundaries at mid-step times so float accumulation cannot flip them |
 | Enemy shot look and order | Enemy variety 4b (ruling; revised after the user's device test) | Art pass | The first green orb looked like an XP gem, so players ran into shots; it is now a red ring with a white core (scale 0.5), a shape no pickup uses, at sorting order 1 above enemies. `EnemyShot` exposes its velocity and damage read-only for tests |
-| Shots and warnings left after the run ends | Enemy variety 4b (plan note; review, deferred minor) | Results screen (4d) | Shots stop with the run tick, like player projectiles, and stay visible behind the defeat overlay, as do a charger's warning line and the mini-boss's hazards if the run ends mid-attack; clear or fade them when the results screen is built |
 | Warning line look | Enemy variety 4b (user feedback after the test) | Art pass | The line is 0.5 units wide (thinner than the charger, which reads like a laser sight) at alpha 0.35, at sorting order −2 under enemy bodies; the user found it fine that crowds can cover it |
 | Chargers do not separate | Enemy variety 4b (review, deferred minor; ranged part fixed after the user's device test) | Playtest | Ranged enemies now push gently apart (0.9 units, 30% of speed); chargers still have no separation and can overlap while chasing |
 | Hiding the warning every frame | Enemy variety 4b (review, deferred minor) | Performance profiling with large crowds | `HideTelegraph` sets `SpriteRenderer.enabled` every frame for each stunned or dead enemy; guard it with `IsTelegraphing` |
