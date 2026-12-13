@@ -1,6 +1,6 @@
 # Stage Boss, Elites, Exploder and Victory — Design (Phase 4c-2)
 
-**Status:** Draft for approval (builder check done)
+**Status:** Approved (2026-12-13)
 **Date:** 2026-12-13
 **Branch:** `feature/stage-boss`
 **Phase:** Phase 4. Slices: 4a spawning, 4b enemy variety and 4c-1 mini-boss (done); **4c-2, this slice**; 4d run end, save and results.
