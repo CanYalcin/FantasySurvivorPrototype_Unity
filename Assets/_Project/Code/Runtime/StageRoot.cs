@@ -221,7 +221,7 @@ namespace Game.Runtime
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
             m_BossArrows.Initialize(Run.Spawner.Bosses, m_Camera);
             m_PauseButton.Initialize(Pause, Run.Controller);
-            m_PauseScreen.Initialize(Pause, localization);
+            m_PauseScreen.Initialize(Pause, localization, Run.Abandon);
 
             Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius);
             Stats.Changed += ApplyStats;
@@ -242,10 +242,10 @@ namespace Game.Runtime
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (playing)
-                    Pause.HandleBack();
-                else
+                if (!playing)
                     m_ResultsScreen.Continue();
+                else if (!m_PauseScreen.HandleBack())
+                    Pause.HandleBack();
             }
 
             // RunSession stops simulating once the run has ended.

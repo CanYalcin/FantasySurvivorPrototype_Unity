@@ -89,6 +89,22 @@ namespace Game.Tests
             }
         }
 
+        [Test]
+        public void DoubleTapOnAbandonRunDoesNotConfirm()
+        {
+            Transform screen = Find<PauseScreen>().transform;
+
+            Assert.That(WorldRect(FindChild(screen, "AbandonRun")).Overlaps(WorldRect(FindChild(screen, "Abandon"))), Is.False);
+            Assert.That(WorldRect(FindChild(screen, "AbandonRun")).Overlaps(WorldRect(FindChild(screen, "KeepPlaying"))), Is.True);
+        }
+
+        private static Rect WorldRect(Transform element)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)element).GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
         // The short side of both orientations is 1080 units, minus the safe area's margins.
         [Test]
         public void ResultsContentFitsBothOrientations()

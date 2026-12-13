@@ -2,6 +2,10 @@ key	English	Turkish
 # Pause and defeat
 pause.title	Paused	
 pause.resume	Resume	
+pause.abandon	Abandon Run	
+pause.abandon_question	Abandon this run?	
+pause.abandon_confirm	Abandon	
+pause.keep_playing	Keep Playing	
 defeat.title	Defeated	
 victory.title	Victory	Zafer
 # Results screen

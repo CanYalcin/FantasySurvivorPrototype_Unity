@@ -15,6 +15,9 @@ namespace Game.Tests
         private RunController m_Run;
         private PauseButton m_Button;
         private PauseScreen m_Screen;
+        private GameObject m_Menu;
+        private GameObject m_Confirm;
+        private int m_Abandons;
 
         [SetUp]
         public void SetUp()
@@ -36,8 +39,15 @@ namespace Game.Tests
             m_Screen = m_Root.AddComponent<PauseScreen>();
             var screen = new SerializedObject(m_Screen);
             screen.FindProperty("m_Root").objectReferenceValue = m_ScreenRoot;
+            m_Menu = new GameObject("Menu");
+            m_Menu.transform.SetParent(m_ScreenRoot.transform, false);
+            m_Confirm = new GameObject("Confirm");
+            m_Confirm.transform.SetParent(m_ScreenRoot.transform, false);
+            screen.FindProperty("m_Menu").objectReferenceValue = m_Menu;
+            screen.FindProperty("m_Confirm").objectReferenceValue = m_Confirm;
             screen.ApplyModifiedPropertiesWithoutUndo();
-            m_Screen.Initialize(m_Pause);
+            m_Abandons = 0;
+            m_Screen.Initialize(m_Pause, abandon: () => m_Abandons++);
         }
 
         [TearDown]
@@ -60,6 +70,70 @@ namespace Game.Tests
             m_Screen.Resume();
             Assert.That(m_ScreenRoot.activeSelf, Is.False);
             Assert.That(m_Pause.Has(PauseReason.PauseMenu), Is.False);
+        }
+
+        private void AssertShowsConfirmation(bool confirming)
+        {
+            Assert.That(m_Confirm.activeSelf, Is.EqualTo(confirming));
+            Assert.That(m_Menu.activeSelf, Is.EqualTo(!confirming));
+        }
+
+        [Test]
+        public void AbandonAsksFirst()
+        {
+            m_Pause.Add(PauseReason.PauseMenu);
+            AssertShowsConfirmation(false);
+
+            m_Screen.AskAbandon();
+
+            AssertShowsConfirmation(true);
+            Assert.That(m_Abandons, Is.Zero);
+
+            m_Screen.KeepPlaying();
+
+            AssertShowsConfirmation(false);
+            Assert.That(m_Pause.IsPaused, Is.True);
+            Assert.That(m_Abandons, Is.Zero);
+        }
+
+        [Test]
+        public void BackClosesTheConfirmationAndStaysPaused()
+        {
+            m_Pause.Add(PauseReason.PauseMenu);
+            m_Screen.AskAbandon();
+
+            Assert.That(m_Screen.HandleBack(), Is.True);
+            AssertShowsConfirmation(false);
+            Assert.That(m_Pause.Has(PauseReason.PauseMenu), Is.True);
+
+            Assert.That(m_Screen.HandleBack(), Is.False);
+        }
+
+        [Test]
+        public void ConfirmClosesThePauseMenuAndAbandonsOnce()
+        {
+            m_Pause.Add(PauseReason.PauseMenu);
+            m_Screen.AskAbandon();
+
+            m_Screen.ConfirmAbandon();
+            m_Screen.ConfirmAbandon();
+
+            Assert.That(m_Pause.IsPaused, Is.False);
+            Assert.That(m_ScreenRoot.activeSelf, Is.False);
+            Assert.That(m_Abandons, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GoingToTheBackgroundClosesTheConfirmation()
+        {
+            m_Pause.Add(PauseReason.PauseMenu);
+            m_Screen.AskAbandon();
+
+            m_Pause.EnterBackground();
+            m_Pause.ReturnFromBackground();
+
+            Assert.That(m_ScreenRoot.activeSelf, Is.True);
+            AssertShowsConfirmation(false);
         }
 
         [Test]
