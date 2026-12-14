@@ -1,6 +1,6 @@
 # Skill Upgrades and the Hard Stage — Design (Phase 5d)
 
-**Status:** Approved (2026-12-14)
+**Status:** Approved (2026-12-14), implemented
 **Date:** 2026-12-14
 **Branch:** `feature/skill-upgrades`
 **Phase:** Phase 5, last slice. 5a menus and save, 5b general and warrior upgrades and 5c pacing are done. Next: phase 6 (settings, audio, Turkish).

@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.8  
+**Version:** 1.9  
 **Last updated:** 2026-12-14  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.23 and `PROTOTYPE_SCOPE.md` v0.23 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.24 and `PROTOTYPE_SCOPE.md` v0.24 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -247,7 +247,7 @@ Results → Continue
 
 **Phase 4d (implemented):**
 
-- `RunSession.Summarize` copies the run's numbers into a `RunSummary` (Core) once the run has ended. Its `Gold` is the settled amount: Run Gold, plus `EconomyConfig.VictoryReward` (100) on victory. `RunSession.Kills` counts the player's kills; despawned and cleared enemies do not count.
+- `RunSession.Summarize` copies the run's numbers into a `RunSummary` (Core) once the run has ended. Its `Gold` is the settled amount: Run Gold, plus the stage's `VictoryReward` on victory. `RunSession.Kills` counts the player's kills; despawned and cleared enemies do not count.
 - `ResultsScreen` shows the summary. The build row is a second `SlotRowsView` on the run's `Loadout`, the one exception to the snapshot rule: the loadout cannot change after the run has ended.
 - Step 4 (phase 5a): `StageRoot` passes the summary to `ProgressionService.ApplySettlement`, which adds `RunSummary.Gold`, updates the stage's best result and saves, before the screen is shown. Continue returns to Stage Selection through `SceneFlow`.
 - Enemies, projectiles, shots and warnings stay frozen behind the screen on purpose: they show what killed the player.
@@ -265,7 +265,7 @@ Tick order within a frame:
 2. Player: move, regenerate health.
 3. `EnemySystem`: behaviours, movement (including obstacle sliding), and player-contact checks using this frame's positions. Then `EnemyProjectileSystem` (phase 4b) moves the enemy shots and `EnemyHazardSystem` (phase 4c-1) advances the ground hazards; both test against the player. If the player is dead after this step, the run ends and the frame stops there: no skills, pickups or resolution run, so the death frame grants nothing.
 4. `SkillSystem`: cooldowns, targeting, area damage, projectile spawning.
-5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions.
+5. `ProjectileSystem`: movement and hit detection against this frame's enemy positions. Then `SkillEffectSystem` (phase 5d) slows the enemies in the ice pits and fades the explosion visuals.
 6. `PickupSystem`: magnet, collection, and over-cap merging.
 7. Resolution: deaths, despawns, XP drops, Run Gold, `RunEvents`, level-up queue. Enemies killed during steps 3–5 stay registered, marked dead, until this step removes them, so no system changes the registry while another iterates it; dead enemies are skipped by targeting and deal no contact damage.
    Then the spawn director runs (phase 4a): it culls distant off-screen enemies without rewards, brings far bosses back, fires a due boss and a due swarm and refills toward the target, so the refill sees this frame's deaths.
@@ -331,6 +331,7 @@ Every system reads positions written earlier in the same tick, so no system quer
 - **Formula:** `(base + flat) × (1 + permanent %) × (1 + Σ passive bonus × level)`; cooldowns `(1 − permanent %) × (1 − Haste)`, at lowest 0.63. Groups multiply, bonuses within a group add.
 - `StageRoot` reads `ProgressionService.Totals()` once at the start of a run and passes it on: `PlayerStats` (health, damage, area, cooldown, pickup radius), `PlayerHealth.ApplyUpgrades` (regeneration, defence), `RunSession.Upgrades` (health pickups, XP) and `EnemySystem.StrongEnemyDamageMultiplier` (bosses and elites, stored on the enemy at its spawn, so burn ticks are included).
 - The XP bonus carries fractions over, so it counts on pickups of 1 XP.
+- **Skill upgrades (phase 5d)** are `UpgradeDefinition`s of the group `Skill` that name the skill they belong to. `ProgressionService.Totals(skill)` sums one skill's levels; `SkillSystem.UpgradesFor` gives them to each `SkillInstance`, which keeps them when it evolves. `SkillTickContext.For` multiplies the skill's damage, cooldown and area into the player's multipliers, so the lowest cooldown is 0.58. The other effects are read by the behaviour that has them.
 
 The general stat model stays **intentionally undecided** until the actual player stats, passive effects, and permanent upgrades are listed. Do not build a generalized formula or modifier framework before then.
 
@@ -497,6 +498,10 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - The evolved forms reuse their base behaviours through optional configuration: `MeleeArcBehaviour`'s alternating direction (Twin Slash), `GaleBladeBehaviour`'s `Directions` (1, 2 or 4), and `OrbitingBladesBehaviour`'s outer ring (sharing the per-enemy hit interval; the inner ring is checked first).
   - `SkillSystem.Replace` swaps an instance in place and raises `Replaced`. `StageRoot` destroys the old view (or deactivates the scene's basic-attack arc) and creates the new one.
   - `LevelUpFlow.PrepareEvolution` (developer tools) raises a skill to level 5 and adds its passive through the normal apply path.
+- **Phase 5d (implemented):** the fifth levels of the skill upgrades.
+  - **Full circle:** `MeleeArcBehaviour` counts its swings; `MeleeArcView` reuses its arrays when the angle changes. **Aftershock** and **burst** are timers in the state of Tremor and Orbiting Blades.
+  - **Boomerang:** `ProjectileSpec.Returns` turns a projectile back to where the player is at the end of its range, with fresh hits.
+  - **Ice pits and explosions:** `SkillEffectSystem` pools `SkillEffect` sprites under the enemies. It is ticked centrally after the projectiles and uses no physics. Pits slow through `EnemySystem.ApplySlow`, every tick for 0.2 s, so an enemy that leaves is soon free again; an equal slow never shortens a longer one.
 - **[Open]** Every skill, status and evolved-form value.
 
 ### 7.7 Level-up
@@ -590,7 +595,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 ### Definitions versus runtime state
 
 - `StageDefinition` exists from phase 2 with `BossTime` (seconds until the stage boss; prototype 900); phase 4 adds the spawn schedule, bosses and play-area size.
-- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, `UpgradeDefinition`, `EconomyConfig` (initial Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
+- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, `UpgradeDefinition`, `EconomyConfig` (initial Gold, fallback amounts, XP curve parameters), and `SoundDefinition`.
 - Definition fields are private and serialized, exposed through read-only accessors.
 - **ScriptableObject assets are never modified at runtime.** In the Editor, changes made to an asset during Play mode are written to the asset file; in a build they are lost. Runtime state lives in components and plain C# objects.
 - Mutable state examples: `SkillInstance`, the Enemy component, `RunState`, the player profile (wallet and upgrade levels), settings values.
@@ -710,7 +715,8 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
 - Abandon Run, once confirmed, calls `RunSession.Abandon`.
 - **Back action routing:** `MenuRoot` asks the navigator; `StageRoot` asks Results, then the abandon confirmation, then the pause menu. A separate router class was planned and is not needed.
-- **Upgrades screen** (phase 5b): `UpgradesScreen` shows a tab per `UpgradeGroup`, an `UpgradeCard` per upgrade and the selected upgrade's levels (`UpgradeText`: one text key per effect). Landscape puts the details beside the cards, portrait below them; both shrink to fit small safe areas such as a 4:3 tablet. Buying is locked for 0.3 s after opening, against double taps. Menu screens listen to the progression only while open.
+- **Upgrades screen** (phase 5b): `UpgradesScreen` shows a tab per `UpgradeGroup`, an `UpgradeCard` per upgrade and the selected upgrade's levels (`UpgradeText`: one text key per effect). Landscape puts the details beside the cards, portrait below them; both shrink to fit small safe areas such as a 4:3 tablet. Buying is locked for 0.3 s after opening, against double taps. The cards' area takes the height of the open tab's rows (six cards in Skills). Menu screens listen to the progression only while open.
+- **Hard stage** (phase 5d): `StageDefinition.IsHard` shows the red layer of the `StageCard`. Its strength is the stage's own `HealthPerMinute` and `DamagePerMinute` tables, Stage 1's times one factor each; a test keeps them in step.
 - Only screens with meaningful logic (Upgrades, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
 - The Android back action reaches the Input System as Escape on the test device (Android 11). **[Open]** Predictive back on Android 13 and later; `androidPredictiveBackSupport` is off.
 
@@ -831,7 +837,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 2b | **Play area and obstacles:** play-area bounds in `StageDefinition`, player clamping, static circle obstacles with push-out and slide, spawn-position validation | 2 | A bounded stage with obstacles | EditMode geometry tests; enemies slide around obstacles in a crowded scene without visible sticking |
 | 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, three evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, Results with the settled Gold, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests |
-| 5 | **Front end and upgrades:** 5a `SaveService` and `ProgressionService` with the wallet and stage results, Main Menu, Stage Selection, navigation, Results → Stage Selection; 5b Upgrades screen with the general and warrior groups, applied at run start; 5c skill upgrades, prices and difficulty | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
+| 5 | **Front end and upgrades:** 5a `SaveService` and `ProgressionService` with the wallet and stage results, Main Menu, Stage Selection, navigation, Results → Stage Selection; 5b Upgrades screen with the general and warrior groups, applied at run start; 5c pacing; 5d skill upgrades and the hard Stage 2 | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
 | 7 | **Feel and performance:** effects and feedback, HUD readability, demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
 | 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
@@ -947,10 +953,10 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Full runs by the user | User's device test of 5b | Pacing and difficulty, phase 5 | Won both. **Without upgrades:** 16:34, 7,138 enemies, 1,081 run Gold; three skills evolved and five items at level 5 at about 13:00, without Magnet. **With every upgrade:** 15:40, 7,706 enemies, 1,456 run Gold; the same build at about 10:00; the first 2–3 minutes are far too easy. The Gold is close to the farming bot's, not half of it as the 5b design assumed, so all seven upgrades take about 6 runs, not 10 |
 | Pacing after 5c | Pacing 5c (measured) | User's test; difficulty in 5d | A play-mode bot that plays about like the user, four runs without upgrades: health lost per second rises evenly from 4 at 5:00 over 13 at 10:00 to 19 at 15:00; at most 6 chargers (23 before); level 41 at 15:00 with about 1,100 XP on the ground, so the calm completes the build; 1,010 Gold. Running in one direction shows 18–29 enemies (10–16 before). Enemies that touch a runner less than 0.8 s after they came into view: 17–26 per minute along the long axis, 12–16 along the short one (97 before the correction from the user's test). Without upgrades the user died at about 13:00 and finds the difficulty, the health pickups and the calm right |
 | Running along the short axis may now be too safe | Pacing 5c (measured) | User's test with the 5d build | A bot that reacts at once and steers around what is ahead loses 0.5 health per second there against 4–7 along the long axis. If it becomes the best way to flee, raise `k_AheadShareShortAxis` (0.4) in `SpawnDirector` |
-| Stage 2 as a hard stage | User's idea, device test of 5b | Difficulty, after the skill upgrades | Tune Stage 2 so that it needs the permanent upgrades. It then is no longer a plain copy |
+| Stage 2's strength | Skill upgrades 5d (measured) | User's test, balancing | Health ×2.75 and damage ×3 on Stage 1's tables. A play-mode bot counts how often a health bar with regeneration but without pickups would have run out: 62 times per run on Stage 1 without upgrades (three runs), 50 on Stage 2 with every upgrade (two runs; 38 at ×2.5 / ×3, 60 at ×3 / ×3). Stage boss at level 40 with every upgrade: 60 s on average (44–99) against 75 s at level 38 on Stage 1 without. Without upgrades at ×3 / ×3 the first death came after 99 s. The build matters a lot: single runs range from 31 to 69. If it is too hard or too easy, change the two factors and the test that pins them |
+| Tremor's uptime with everything | Skill upgrades 5d (measured) | Balancing | With every upgrade, 10–25% of the enemies within 4 units are stunned at a time (average over a run, level-5 Tremor, also together with Blade Halo); without upgrades 3–13%. The player still loses health at the rate of the other builds, so Tremor does not make them untouchable |
+| Blue frame on the selected stage card | Skill upgrades 5d (ruling) | Art pass | The former 35% blue tint turned the red card purple; the selection is now a frame with a 5% tint |
 | Strength with every upgrade | Upgrades 5b (measured) | Difficulty and prices, 5c | The 15:00 boss at level 38, play-mode bot, four fights each. Without upgrades: 50–64 s (average 55), 15 health lost per second. With all seven at level 5: 27–60 s (average 42), 9 per second. The designed length is 60–90 s |
-| Tremor with the shortest cooldown | Upgrades 5b (design) | Difficulty, 5c | With Haste and Attack Speed at their maximum, Tremor pulses every 1.6 s and stuns for 0.8 s: nearby enemies are stunned about half of the time (44% without the upgrade) |
-| Stage 2 is a copy of Stage 1 | Menus 5a (user request, for testing) | Before sharing a tester build | Decide whether testers see it; removing it is one entry in the `ContentCatalog` |
 | A profile from a newer build | Menus 5a (review, deferred minor) | When the save version changes, and before a public release | An older build reads it, drops what it does not know and saves it as its own version. Only developers install older builds over newer ones; a released game would need a rule |
 | Results screen does not yet ask for another run | Run end 4d (user's test) | Art pass (phase 7), and when the upgrades give Gold a use (phase 5b) | The contents are accepted; the user finds that the plain screen hardly makes them want another run and will judge it again after the visual design |
 | Damage per skill on the Results screen | Run end 4d (user request) | Balancing (phase 7) | Show the damage each skill dealt in the run. The user wants it as a detail for players, and it gives us numbers to balance skills with. Every hit must then know its skill, including projectiles, explosions and burn |

@@ -80,6 +80,22 @@ namespace Game.Tests
             Assert.That(stage.IsHard, Is.EqualTo(hard));
         }
 
+        // Stage 2 is Stage 1 with stronger enemies; only the two factors are tuned (phase 5d, measured with a play-mode bot).
+        [Test]
+        public void TheHardStageIsStage1WithStrongerEnemies()
+        {
+            SpawnSettings normal = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset").Spawning;
+            SpawnSettings hard = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage02.asset").Spawning;
+
+            Assert.That(hard.HealthPerMinute, Is.EqualTo(normal.HealthPerMinute.Select(v => v * 2.75f)).Within(0.001f));
+            Assert.That(hard.DamagePerMinute, Is.EqualTo(normal.DamagePerMinute.Select(v => v * 3f)).Within(0.001f));
+            Assert.That(hard.CrowdDamagePerMinute, Is.EqualTo(normal.CrowdDamagePerMinute));
+            Assert.That(hard.TargetAlivePerMinute, Is.EqualTo(normal.TargetAlivePerMinute));
+            Assert.That(hard.Entries, Is.EqualTo(normal.Entries));
+            Assert.That(hard.Swarms, Is.EqualTo(normal.Swarms));
+            Assert.That(hard.Bosses.Select(b => (b.TimeSeconds, b.Enemy)), Is.EqualTo(normal.Bosses.Select(b => (b.TimeSeconds, b.Enemy))));
+        }
+
         // With one drop per 30 s at most, the doubled chance gives about the same rate in every minute (phase 5c).
         [TestCase("Chaser", 0.01f)]
         [TestCase("Charger", 0.01f)]

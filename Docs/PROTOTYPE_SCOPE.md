@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.23  
+**Version:** 0.24  
 **Last updated:** 2026-12-14  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -81,7 +81,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Rendering | 2D; no 2.5D/3D | [Agreed] |
 | Players | Single-player, offline | [Agreed] |
 | Main menu | Play and Settings; a title/logo may be displayed | [Agreed]; final title/logo [Open] |
-| Stage selection | One playable stage with its best result, the Gold balance, access to Upgrades, and navigation back to the Main Menu | [Agreed] |
+| Stage selection | Two playable stages (the second is the hard stage) with their best results, the Gold balance, access to Upgrades, and navigation back to the Main Menu | [Agreed] |
 | Results | Shown after victory or defeat; continuing returns to Stage Selection | [Agreed] |
 | Play area | One bounded stage play area (crossing it takes roughly 40–120 s) with small static obstacles; distant enemies removed, distant bosses moved near the player | [Agreed]; sizes, thresholds, and edge visuals [Open] |
 | Stage | One 15-minute reference stage | [Agreed]; pacing is a [Working Proposal] |
@@ -103,7 +103,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Settings | Master, music, and sound effects volume; language selection | [Agreed] |
 | Audio | Basic audio infrastructure connected to functional volume controls | [Agreed]; final assets and event mapping [Open] |
 | Languages | Turkish and English for all player-facing UI text; first-install language follows the device if Turkish or English, otherwise English | [Agreed] |
-| Upgrades | Permanent general, character and skill upgrades, opened from Stage Selection | [Agreed]; effects and prices [Open] |
+| Upgrades | Permanent general, character and skill upgrades, opened from Stage Selection | [Agreed]; values and prices [Open] |
 | Gold | Four sources (initial wallet, fallback, enemy kills, victory reward); HUD counter; settlement at run end | [Agreed]; amounts [Open] |
 | Persistence | Local save of settings, Gold, upgrades, and stage results; no backend | [Agreed] |
 | Build distribution | Source on a public repository; playable build shared privately; no builds or secrets committed | [Agreed] |
@@ -503,7 +503,8 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 - Pressing **Play** on the main menu opens a Stage Selection / Level Map screen.
 - The screen contains:
-  - The playable stages as cards. Selecting one enables a **Play** button; pressing it starts the stage. The prototype has one real stage and a copy of it as Stage 2, for testing the selection and the results per stage (2026-12-14). Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades keeps the selection.
+  - The playable stages as cards. Selecting one enables a **Play** button; pressing it starts the stage. The prototype has two stages. Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades keeps the selection.
+  - **Stage 2 is the hard stage** (the user's idea; phase 5d): the same schedule and map as Stage 1, but every enemy and boss is stronger from the first second (health ×2.75, damage ×3, [Open]). A fully upgraded warrior should find it as hard as Stage 1 without upgrades, "possible, but very hard"; without upgrades the player dies early. Its card is red and says "Hard". It is not locked.
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory. Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -560,7 +561,7 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 - No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
 - A development-only debug utility may set or override the Gold balance to test purchases. (details under Gold sources).
-- **Prototype upgrades** (decided 2026-12-14 in phase 5b; values are prototype values, tuned in 5c). Each level costs 50, 100, 175, 275 and 400 Gold:
+- **Prototype upgrades** of the general and warrior groups (decided 2026-12-14 in phase 5b; prototype values). Each level costs 50, 100, 175, 275 and 400 Gold:
 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
   |---|---|---|---|---|---|
@@ -572,10 +573,23 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
   | **Area** | +2% | +3% | +3% | +3% | +4% |
   | **Attack Speed** (shorter cooldowns) | 1% | 2% | 2% | 2% | 3% |
 
-- **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
+- **Skill upgrades** (decided 2026-12-14 in phase 5d; prototype values). Each level costs 50, 100, 175, 275 and 600 Gold; the fifth costs more because it changes how the skill works:
+
+  | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+  |---|---|---|---|---|---|
+  | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
+  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.5 blast radius: it explodes from skill level 1 on, and wider at level 5 |
+  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
+  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade returns to the player and hits again |
+  | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
+  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back |
+
+  - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
+  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.
+- All 13 upgrades together cost 14,200 Gold, about 9 to 13 won runs.
+- **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
 - The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
-- **[Open]** The skill upgrades' effects (phase 5c).
 
 #### Shop
 
@@ -589,7 +603,7 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.
 
 - A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
-- The victory reward is 100 Gold, a prototype value like the prices; the stage boss gives another 50.
+- The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 50.
 - The initial wallet balance is 100 Gold, enough for two first levels.
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
@@ -860,7 +874,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Exact XP curve, pickup-radius values, and bonus amounts.
 - **[Open]** Heal and Gold fallback amounts.
 - **[Open]** Initial wallet amount, victory reward amount, and the enemy-kill Gold reward model, probabilities, and enemy-specific values.
-- **[Open]** The skill upgrades' effects; the tuning of prices and values (phase 5c).
+- **[Open]** The final prices and values of the upgrades, and the strength of Stage 2.
 - **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping.
 - **[Open]** Final game title/logo.
 - **[Open]** Frame-rate target and enemy-count performance target (test device: Redmi Note 8 Pro).
@@ -966,6 +980,8 @@ Completion of these criteria triggers a review and a separate decision about the
 63. **Upgrades screen (phase 5b):** seven permanent upgrades with five different levels each (Section 5.13); permanent and in-run bonuses multiply; a dot on the Upgrades button shows that something can be bought.
 
 64. **Pacing (phase 5c):** chargers limited to 6% of the target, enemies removed and refilled close to the screen, a calm with all XP collected before the stage boss, at most one health pickup from ordinary enemies every 30 s, a steeper XP curve and a slightly more dangerous crowd in the second half (Sections 5.4 and 5.8).
+
+65. **Skill upgrades and the hard stage (phase 5d):** one upgrade per skill with five levels, the fifth with a new behaviour and a price of 600 Gold (Section 5.13); Stage 2 becomes the hard stage with a red card and a victory reward of 300 Gold (Section 5.12).
 
 ### Working Proposals to validate through playtesting or review
 

@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.23  
+**Version:** 0.24  
 **Last updated:** 2026-12-14  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -231,7 +231,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - A functional main menu with exactly two buttons: **Play** and **Settings**. A game title/logo may be displayed. There is no Upgrades or Shop button on the main menu.
 - No How to Play screen. No Exit button is required for the Android prototype.
 - **Play** opens a Stage Selection / Level Map screen containing:
-  - The playable stages as cards. Selecting one enables a Play button, which starts it. The prototype has one real stage and a copy of it as Stage 2, for testing the selection and the results per stage (2026-12-14). Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades keeps the selection.
+  - The playable stages as cards. Selecting one enables a Play button, which starts it. The prototype has two stages. Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades keeps the selection.
+  - **Stage 2 is the hard stage** (the user's idea; phase 5d): the same schedule and map as Stage 1, but every enemy and boss is stronger from the first second (health ×2.75, damage ×3, [Open]). A fully upgraded warrior should find it as hard as Stage 1 without upgrades, "possible, but very hard"; without upgrades the player dies early. Its card is red and says "Hard". It is not locked.
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory (decided 2026-12-14). Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -593,7 +594,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
 - A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance below, and is not part of the eventual commercial build.
-- **Prototype upgrades** (decided 2026-12-14 in phase 5b; values are prototype values, tuned in 5c). Each level costs 50, 100, 175, 275 and 400 Gold:
+- **Prototype upgrades** of the general and warrior groups (decided 2026-12-14 in phase 5b; prototype values). Each level costs 50, 100, 175, 275 and 400 Gold:
 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
   |---|---|---|---|---|---|
@@ -605,10 +606,23 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   | **Area** | +2% | +3% | +3% | +3% | +4% |
   | **Attack Speed** (shorter cooldowns) | 1% | 2% | 2% | 2% | 3% |
 
-- **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
+- **Skill upgrades** (decided 2026-12-14 in phase 5d; prototype values). Each level costs 50, 100, 175, 275 and 600 Gold; the fifth costs more because it changes how the skill works:
+
+  | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+  |---|---|---|---|---|---|
+  | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
+  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.5 blast radius: it explodes from skill level 1 on, and wider at level 5 |
+  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
+  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade returns to the player and hits again |
+  | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
+  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back |
+
+  - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
+  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.
+- All 13 upgrades together cost 14,200 Gold, about 9 to 13 won runs.
+- **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
 - The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
-- **[Open]** The skill upgrades' effects (phase 5c).
 
 ### Shop (full game)
 
@@ -643,7 +657,7 @@ Settlement:
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
-- The victory reward is 100 Gold, a prototype value like the prices; the stage boss gives another 50.
+- The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 50.
 - The initial wallet balance is 100 Gold, enough for two first levels (phase 5a).
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
@@ -760,7 +774,7 @@ These are core quality requirements, not optional polish tasks:
 - Balance of the evolved forms.
 - Heal and Gold fallback amounts.
 - Gold amounts: initial wallet balance, victory reward, and the enemy-kill reward model, probabilities, and enemy-specific values.
-- The skill upgrades' effects; the tuning of prices and values (phase 5c).
+- The final prices and values of the upgrades, and the strength of Stage 2.
 - Status-effect values and armour/defence values.
 - Distance thresholds for distant enemies and bosses; XP pickup cap and merge radius; stage play-area sizes.
 - Visual treatment of the play-area edge and camera behaviour near it.
