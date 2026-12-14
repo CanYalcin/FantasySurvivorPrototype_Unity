@@ -95,7 +95,7 @@ namespace Game.Tests
             Run(0.45f);
             Assert.That(enemy.CurrentHealth, Is.EqualTo(990f));
             Run(0.3f);
-            Assert.That(enemy.CurrentHealth, Is.EqualTo(980f));
+            Assert.That(enemy.CurrentHealth, Is.EqualTo(985f)); // half damage
             Run(0.5f);
             Assert.That(m_Projectiles.ActiveCount, Is.Zero);
         }
@@ -108,14 +108,56 @@ namespace Game.Tests
             m_Projectiles.Spawn(Blade());
             Run(0.4f);
             m_PlayerPosition = new Vector2(x, y);
-            Run(0.12f); // turned
-            if (m_Projectiles.ActiveCount > 0)
-                Assert.That(Vector2.Angle(m_Projectiles.ActiveProjectiles[0].Spec.Velocity, m_PlayerPosition - new Vector2(5f, 0f)), Is.LessThan(1f));
 
-            m_PlayerPosition += new Vector2(0f, 50f); // runs away: the blade does not follow
-            Run(atMost + 0.05f);
+            Run(0.12f + atMost + 0.05f);
 
             Assert.That(m_Projectiles.ActiveCount, Is.Zero);
+        }
+
+        // The user's test of 5d: a blade that flew back to where the player had been looked wrong.
+        [Test]
+        public void AReturningBladeFollowsTheMovingPlayerAndIsFainter()
+        {
+            m_Projectiles.Spawn(Blade());
+            Run(0.55f); // turned at 5 units
+            Assert.That(m_Projectiles.ActiveProjectiles[0].Spec.Color.a, Is.LessThan(0.6f));
+
+            m_PlayerPosition = new Vector2(0f, -6f);
+            Run(0.2f);
+            Projectile blade = m_Projectiles.ActiveProjectiles[0];
+            Assert.That(Vector2.Angle(blade.Spec.Velocity, m_PlayerPosition - blade.Position), Is.LessThan(5f));
+
+            Run(1f);
+            Assert.That(m_Projectiles.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void AReturningBladeNeverFliesForever()
+        {
+            m_Projectiles.Spawn(Blade());
+            for (int i = 0; i < 60; i++) // faster than the blade for 6 s
+            {
+                m_PlayerPosition += new Vector2(0f, 2f);
+                Run(0.1f);
+            }
+
+            Assert.That(m_Projectiles.ActiveCount, Is.Zero);
+        }
+
+        // On its way back it has no limit of hits, and an enemy that stays in its path is hit again.
+        [Test]
+        public void AReturningBladeCanHitTheSameEnemyAgain()
+        {
+            Enemy big = Spawn(5f);
+            TestAttack.Set(m_Definition, ("m_CollisionRadius", 6f));
+            ProjectileSpec spec = Blade(maxHits: 2);
+            m_PlayerPosition = new Vector2(-5f, 0f);
+            m_Projectiles.Spawn(spec);
+
+            Run(2f);
+
+            // 10 on the way out; on the way back at the turn and 0.4 s later. After 0.8 s the blade has left it.
+            Assert.That(big.CurrentHealth, Is.EqualTo(1000f - 10f - 2f * 5f));
         }
 
         [Test]

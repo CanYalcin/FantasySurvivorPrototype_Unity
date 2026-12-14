@@ -77,6 +77,9 @@ namespace Game.Runtime
         /// <summary>Returns true when the projectile is spent.</summary>
         private bool Advance(Projectile projectile, EnemySystem enemies, float runTime, float deltaTime, Vector2 player)
         {
+            if (projectile.IsReturning && !projectile.FlyHome(player, deltaTime))
+                return true;
+
             ProjectileSpec spec = projectile.Spec;
             float speed = spec.Velocity.magnitude;
             float travel = Mathf.Min(speed * deltaTime, spec.Range - projectile.Travelled);
@@ -108,7 +111,11 @@ namespace Game.Runtime
             if (projectile.Travelled < spec.Range - k_RangeEpsilon)
                 return false;
 
-            return !spec.Returns || !projectile.TurnBack(player);
+            if (!spec.Returns)
+                return true;
+
+            projectile.TurnBack();
+            return false;
         }
 
         // Fills m_Hits with the living enemies not yet hit whose circle the path touches, sorted along the path.

@@ -34,7 +34,7 @@ namespace Game.Runtime
         /// <summary>When above 0, the last hit explodes: every other living enemy this close takes half damage and its own burn roll.</summary>
         public float ExplosionRadius;
 
-        /// <summary>At the end of its range it turns once, flies to the player and hits again.</summary>
+        /// <summary>At the end of its range it turns, follows the player until it reaches them, and hits again for half the damage.</summary>
         public bool Returns;
 
         /// <summary>When above 0, every hit leaves an ice pit that slows by <see cref="SlowFactor"/> for <see cref="PitSeconds"/>.</summary>

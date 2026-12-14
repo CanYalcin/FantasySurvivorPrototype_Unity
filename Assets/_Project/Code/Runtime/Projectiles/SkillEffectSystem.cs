@@ -20,7 +20,7 @@ namespace Game.Runtime
         private const float k_SlowSeconds = 0.2f;
 
         private static readonly Color s_Ice = new Color(0.45f, 0.8f, 1f, 0.3f);
-        private static readonly Color s_Blast = new Color(1f, 0.6f, 0.2f, 0.45f);
+        private static readonly Color s_Blast = new Color(1f, 0.6f, 0.2f, 0.28f);
 
         private readonly ObjectPool<SkillEffect> m_Pool;
 

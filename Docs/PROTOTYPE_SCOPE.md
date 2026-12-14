@@ -504,7 +504,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 - Pressing **Play** on the main menu opens a Stage Selection / Level Map screen.
 - The screen contains:
   - The playable stages as cards. Selecting one enables a **Play** button; pressing it starts the stage. The prototype has two stages. Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades keeps the selection.
-  - **Stage 2 is the hard stage** (the user's idea; phase 5d): the same schedule and map as Stage 1, but every enemy and boss is stronger from the first second (health ×2.75, damage ×3, [Open]). A fully upgraded warrior should find it as hard as Stage 1 without upgrades, "possible, but very hard"; without upgrades the player dies early. Its card is red and says "Hard". It is not locked.
+  - **Stage 2 is the hard stage** (the user's idea; phase 5d): the same schedule and map as Stage 1, but every enemy and boss is stronger from the first second (health ×2.75, damage ×3 over the default tables, [Open]); Stage 1's enemies hit less hard than the defaults until 8:00 (×0.7 at the start). A fully upgraded warrior should find it as hard as Stage 1 without upgrades, "possible, but very hard"; without upgrades the player dies early. Its card is red and says "Hard". It is not locked.
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory. Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -578,11 +578,11 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
-  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.5 blast radius: it explodes from skill level 1 on, and wider at level 5 |
+  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.9 blast radius: it explodes from skill level 1 on, and wider at level 5 |
   | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
-  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade returns to the player and hits again |
+  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, fainter, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
-  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back |
+  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back (Blade Halo: the outer ring, to 1.5 times) |
 
   - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
   - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.

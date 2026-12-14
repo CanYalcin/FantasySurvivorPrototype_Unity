@@ -10,12 +10,14 @@ namespace Game.Tests
     public sealed class StageContentTests
     {
         [Test]
-        public void StageStrengthTablesMatchTheDefaults()
+        public void Stage1IsGentlerInTheFirstMinutes()
         {
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
 
             Assert.That(stage.Spawning.HealthPerMinute, Is.EqualTo(SpawnSettings.Default.HealthPerMinute));
-            Assert.That(stage.Spawning.DamagePerMinute, Is.EqualTo(SpawnSettings.Default.DamagePerMinute));
+            // Up to 8:00 its enemies hit less hard than the defaults (the user's test of 5d); from then on the same.
+            Assert.That(stage.Spawning.DamagePerMinute.Take(8), Is.EqualTo(new[] { 0.7f, 0.7f, 0.75f, 0.8f, 0.9f, 1f, 1.1f, 1.2f }));
+            Assert.That(stage.Spawning.DamagePerMinute.Skip(8), Is.EqualTo(SpawnSettings.Default.DamagePerMinute.Skip(8)));
         }
 
         [Test]
@@ -80,15 +82,15 @@ namespace Game.Tests
             Assert.That(stage.IsHard, Is.EqualTo(hard));
         }
 
-        // Stage 2 is Stage 1 with stronger enemies; only the two factors are tuned (phase 5d, measured with a play-mode bot).
+        // Stage 2 is the default schedule with stronger enemies; only the two factors are tuned (phase 5d).
         [Test]
-        public void TheHardStageIsStage1WithStrongerEnemies()
+        public void TheHardStageIsTheDefaultScheduleWithStrongerEnemies()
         {
             SpawnSettings normal = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset").Spawning;
             SpawnSettings hard = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage02.asset").Spawning;
 
-            Assert.That(hard.HealthPerMinute, Is.EqualTo(normal.HealthPerMinute.Select(v => v * 2.75f)).Within(0.001f));
-            Assert.That(hard.DamagePerMinute, Is.EqualTo(normal.DamagePerMinute.Select(v => v * 3f)).Within(0.001f));
+            Assert.That(hard.HealthPerMinute, Is.EqualTo(SpawnSettings.Default.HealthPerMinute.Select(v => v * 2.75f)).Within(0.001f));
+            Assert.That(hard.DamagePerMinute, Is.EqualTo(SpawnSettings.Default.DamagePerMinute.Select(v => v * 3f)).Within(0.001f));
             Assert.That(hard.CrowdDamagePerMinute, Is.EqualTo(normal.CrowdDamagePerMinute));
             Assert.That(hard.TargetAlivePerMinute, Is.EqualTo(normal.TargetAlivePerMinute));
             Assert.That(hard.Entries, Is.EqualTo(normal.Entries));

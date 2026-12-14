@@ -9180,7 +9180,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MeleeArcView
   m_Color: {r: 1, g: 1, b: 1, a: 0.25}
-  m_FadeOut: 0
 --- !u!23 &867880462
 MeshRenderer:
   m_ObjectHideFlags: 0

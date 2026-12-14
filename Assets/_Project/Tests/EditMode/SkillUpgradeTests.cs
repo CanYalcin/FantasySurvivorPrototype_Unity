@@ -115,7 +115,7 @@ namespace Game.Tests
 
             Assert.That(Shot.BurnChance, Is.EqualTo(0.4f).Within(1e-4f));
             Assert.That(Shot.BurnDps, Is.EqualTo(2f * 1.2f * 1.3f).Within(1e-3f));
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.5f).Within(1e-4f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.9f).Within(1e-4f));
         }
 
         [Test]
@@ -126,7 +126,7 @@ namespace Game.Tests
             m_Area = 1.4f;
             Run(k_Step);
 
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(1.3f * 1.4f).Within(1e-3f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(1.7f * 1.4f).Within(1e-3f));
         }
 
         [Test]
@@ -248,9 +248,10 @@ namespace Game.Tests
             Assert.That(Lost(enemy) / (10f * 1.22f), Is.InRange(21.5f, 24.5f));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void TheBurstSweepsTheInnerRingOut(bool evolved)
+        // Blade Halo's outer ring does it: its inner ring would only sweep where the outer one hits already.
+        [TestCase(false, 1.6f * 2.2f, 2.8f)]
+        [TestCase(true, 1.6f, 2.8f * 1.5f)]
+        public void TheBurstSweepsTheOutermostRingOut(bool evolved, float widest, float widestOuter)
         {
             Use("OrbitingBlades", 5);
             if (evolved)
@@ -263,13 +264,13 @@ namespace Game.Tests
                 OrbitingBladesBehaviour.BladeSnapshot now = blades.Snapshot(m_Skill);
                 largest = Mathf.Max(largest, now.Radius);
                 outer = Mathf.Max(outer, now.OuterRadius);
-                if (Mathf.Abs(now.Radius - 1.6f) < 1e-3f)
+                if (Mathf.Abs(now.Radius - 1.6f) < 1e-3f && (!evolved || Mathf.Abs(now.OuterRadius - 2.8f) < 1e-3f))
                     calm += k_Step;
             }
 
-            Assert.That(largest, Is.EqualTo(1.6f * 2.2f).Within(0.02f));
+            Assert.That(largest, Is.EqualTo(widest).Within(0.02f));
             Assert.That(calm, Is.EqualTo(3f).Within(0.1f));
-            Assert.That(outer, Is.EqualTo(2.8f).Within(1e-3f));
+            Assert.That(outer, Is.EqualTo(widestOuter).Within(0.02f));
         }
 
         [Test]
