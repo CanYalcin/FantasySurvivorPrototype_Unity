@@ -3,7 +3,7 @@
 **Document status:** Pre-production working document  
 **Version:** 1.5  
 **Last updated:** 2026-12-13  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.20 and `PROTOTYPE_SCOPE.md` v0.20 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.21 and `PROTOTYPE_SCOPE.md` v0.21 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >

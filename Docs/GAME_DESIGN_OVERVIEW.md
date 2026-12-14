@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.20  
-**Last updated:** 2026-12-13  
+**Version:** 0.21  
+**Last updated:** 2026-12-14  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -50,7 +50,7 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 - No multiplayer, online infrastructure, accounts, or backend are currently required.
 - Do not build live-operations features merely because larger mobile games use them.
 - Do not add systems solely to make the game appear technically impressive.
-- Prove the core gameplay is enjoyable before adding polish or systems solely for portfolio presentation. This is a product-validation principle, not a prescribed implementation sequence: the technical design document will determine the implementation order, and the required prototype menus, settings, shop, and other agreed features remain in scope.
+- Prove the core gameplay is enjoyable before adding polish or systems solely for portfolio presentation. This is a product-validation principle, not a prescribed implementation sequence: the technical design document will determine the implementation order, and the required prototype menus, settings, upgrades, and other agreed features remain in scope.
 
 ### Public repository and prototype build distribution
 
@@ -228,13 +228,16 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 
 **Status:** [Agreed] for the prototype unless marked
 
-- A functional main menu with exactly two buttons: **Play** and **Settings**. A game title/logo may be displayed. There is no Shop button on the main menu.
+- A functional main menu with exactly two buttons: **Play** and **Settings**. A game title/logo may be displayed. There is no Upgrades or Shop button on the main menu.
 - No How to Play screen. No Exit button is required for the Android prototype.
 - **Play** opens a Stage Selection / Level Map screen containing:
   - The single playable prototype stage, shown as a selectable node or level entry. Selecting it enables a Play button, which starts the stage.
-  - Access to the **Shop**.
+  - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory (decided 2026-12-14). Beating it shows "New best!" on the Results screen.
+  - The Gold balance.
+  - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
   - Navigation back to the Main Menu.
-- The Shop is opened from Stage Selection, not the Main Menu. Returning from the Shop leads back to Stage Selection.
+- Upgrades is opened from Stage Selection, not the Main Menu. Returning from it leads back to Stage Selection.
+- A button whose screen does not exist yet is shown disabled.
 - After victory or defeat, the Results screen is displayed. Continuing from Results returns to Stage Selection.
 - The Results screen shows (decided 2026-12-13 in phase 4d):
   - the outcome;
@@ -246,8 +249,9 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - Until Stage Selection exists (phase 5), Continue starts a new run.
 - The stage-selection screen should be structured so more stages can be added later. Multiple stages, stage unlock/progression systems, placeholder levels, and a complex world map are not part of the prototype.
 - Back action (system/device back):
+  - Main Menu → the application goes to the background, as Android users expect (decided 2026-12-14).
   - Stage Selection → Main Menu.
-  - Shop → Stage Selection.
+  - Upgrades → Stage Selection.
   - Settings → the screen from which Settings was opened.
   - Pause menu → resumes gameplay.
   - Level-up selection → no effect. The back action must not close, dismiss, skip, or cancel the level-up interface (see Section 6).
@@ -255,7 +259,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - Results → Continue (returns to Stage Selection).
   - Abandon Run confirmation dialog → cancels the dialog and returns to the pause menu. Any future confirmation dialog follows the same rule.
 - Credits is not a required prototype feature. If Credits is added later, Settings is the default place to access it.
-- **[Open]** The final game title/logo; back-action behaviour on the Main Menu.
+- **[Open]** The final game title/logo.
 
 ### Gameplay HUD and player feedback
 
@@ -317,7 +321,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed] for the prototype
 
 - The prototype is a single-player offline project with local persistence only.
-- Persist only the minimum necessary player data locally: language and volume settings, shop currency, purchased shop upgrades and their levels, and any other minimal progression data the prototype shop requires.
+- Persist only the minimum necessary player data locally: language and volume settings, the Gold balance, purchased upgrades and their levels, and the best result of each stage.
 - No backend, remote database, accounts, cloud saves, cloud synchronization, online services, or server credentials. Do not introduce a backend or database to support the prototype.
 - A person who clones the public repository and builds the project runs an independent local instance. It does not connect to or modify any private project database or service.
 - A development-only save reset/debug utility may exist for development and testing. It is not exposed as a normal player feature.
@@ -393,7 +397,7 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - One built-in basic attack, not associated with an element.
 - Five additional skills in the offer pool: one **Fire**, one **Ice**, one **Wind**, one **Earth/Stone**, and one additional skill not associated with an element. The player can acquire no more than three of them per run.
 - Six passive skills in the offer pool; the player can acquire no more than four of them per run.
-- The basic attack and one additional skill have evolution paths in the prototype.
+- The basic attack and two additional skills have evolution paths in the prototype (Section 6).
 - All prototype skills and passives use five ordinary levels.
 - XP progression expectations for the standard 15-minute stage:
   - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
@@ -453,7 +457,7 @@ A creature's lore group does not dictate its combat behaviour. Different creatur
 
 The prototype contains:
 
-- **Four ordinary enemy types/behaviour samples:**
+- **Six ordinary enemy types** (the original four, plus the Runner and the Exploder added in phases 4b and 4c-2):
   1. Swarm / low-durability melee enemy.
   2. Ranged enemy.
   3. Heavy / tank enemy.
@@ -558,23 +562,42 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - **[Working Proposal]** Other stages in the eventual game may be designed for 5, 10, 15, or 20 minutes. Shorter stages should preserve a satisfying progression curve by adjusting XP sources and encounter design, not simply by scaling enemy health. Interactive objectives such as destroying a cult altar may grant a concentrated XP reward.
 - **[Agreed]** The 15-minute stage is the baseline for XP/progression pacing. Other stage lengths should be balanced relative to that baseline.
 
-## 9. Permanent progression, shop, bestiary, and achievements
+## 9. Permanent progression, upgrades, bestiary, and achievements
 
-**Status:** Prototype shop and Gold [Agreed]; full-game systems as marked below.
+**Status:** Prototype upgrades and Gold [Agreed]; full-game systems as marked below.
 
-### Prototype shop
+### Permanent upgrades
 
 **Status:** [Agreed] unless marked
 
-- The prototype includes a **limited, functional shop**, opened from the Stage Selection screen (see Section 5). It is not the complete commercial game's final economy.
-- The shop displays the player's Gold balance. Each purchasable entry displays its price and current upgrade/purchase state.
-- Purchases work, insufficient Gold is handled, and purchases are saved locally. Shop state and Gold persist across runs and application restarts.
-- The shop offers a small selection of permanent stat upgrades that apply to subsequent runs.
-- No refund/respec functionality is required in the prototype shop.
+- The **Upgrades screen** is opened from the Stage Selection screen (see Section 5). The player spends Gold there on permanent upgrades that apply to every later run. (It was called the shop until 2026-12-14; the Shop is now a separate, later screen, see below.)
+- It displays the player's Gold balance. Each upgrade displays its level, its next effect and its price.
+- Purchases work, insufficient Gold is handled, and purchases are saved locally. Upgrades and Gold persist across runs and application restarts.
+- **The feeling it is for** (user, 2026-12-14): "I could not pass this part, so I made my character stronger, and now I can." Growing stronger should be felt from one run to the next.
+- **Three groups** (decided 2026-12-14):
+
+  | Group | Applies to | In the prototype |
+  |---|---|---|
+  | **General:** staying alive and collecting | Every character | Maximum health, health regeneration, defence, XP pickup radius |
+  | **Character:** how the character hits | That character | Warrior: damage, hit area, haste |
+  | **Skill:** one skill's own upgrade track | Every character that can use the skill | Sword Swing, Fireball, Icicle Shard, Gale Blade, Tremor, Orbiting Blades |
+
+- **Every upgrade has five levels, and each level has its own effect and price.** The levels of one upgrade do not all give the same thing. Examples from the user: defence +10, +20, +20, +30, then +10%; Fireball damage, burn chance, damage, burn damage, then blast area. This makes the next level, and using the skill, more attractive.
+- A skill upgrade does not give the skill; it must still be found in the run. It also applies to the skill's evolved form.
+- **Left out of the prototype:**
+  - Critical hits: the game has none, and without damage numbers or hit effects the player would not notice them. They come with that feedback.
+  - Movement speed: Runners are tuned to the speed of a player with full Swiftness, and a permanent bonus would break that.
+- **How long the first victory takes:** in the prototype, an average player should win in their first to third run. In the full game each stage is harder than the one before, the upgrades make a hard stage passable, and four to six runs is the target.
+- No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
-- A development-only debug utility may set or override the Gold balance to test shop purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance below, and is not part of the eventual commercial build.
-- **[Open]** The exact product list. Candidates are maximum health, health regeneration, defence, and XP pickup radius.
-- **[Open]** Upgrade values, prices, and maximum levels.
+- A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance below, and is not part of the eventual commercial build.
+- **[Open]** The effect, value and price of each level.
+
+### Shop (full game)
+
+- **[Agreed]** (2026-12-14) A separate Shop screen will offer Gold for watching an advertisement, with a daily limit. Advertisements speed progress up modestly and never replace playing (Section 10).
+- **[Open]** Selling Gold for real money. The user wants it; the concern is that Gold is power, so it would sell power. Decide with the monetization plan; the alternatives already listed are ad removal and cosmetics.
+- **In the prototype**, Stage Selection only shows a disabled "Shop – Soon" button. There is no Shop screen, advertisement or purchase code.
 
 ### Gold
 
@@ -582,7 +605,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 
 Gold sources in the prototype:
 
-1. **Initial wallet balance:** the player starts with a small amount of persistent Gold so the shop is usable from the beginning. It is granted when a fresh local player save is initialized. Resetting the local save creates a fresh save, so the normal initial balance is granted again.
+1. **Initial wallet balance:** the player starts with a small amount of persistent Gold so the first upgrade can be bought at once. It is granted when a fresh local player save is initialized. Resetting the local save creates a fresh save, so the normal initial balance is granted again.
 2. **Level-up fallback:** the Gold option in the Heal/Gold fallback.
 3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object. Prototype model (2026-12-11, [Open]): each enemy type has a Gold chance and amount (Chaser 10% × 1).
    - Once the stage boss has spawned, ordinary enemies no longer award Gold; mini-bosses and the stage boss still do. Because the encounter has no time limit, this prevents unlimited Gold farming while the stage boss is kept alive.
@@ -603,13 +626,13 @@ Settlement:
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
-- The victory reward is 100 Gold, a placeholder until the shop has prices (phase 4d).
+- The victory reward is 100 Gold, a placeholder until the upgrades have prices (phase 4d).
 - **[Open]** The initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 ### Full-game permanent progression
 
-- **[Working Proposal]** A finite permanent stat shop. It should be understandable, reasonably completable, and refundable/respec-capable if practical.
-- **[Deferred]** The complete commercial stat shop and final meta-progression economy. The limited prototype shop above is not deferred.
+- **[Working Proposal]** A finite set of permanent upgrades. It should be understandable, reasonably completable, and refundable/respec-capable if practical.
+- **[Deferred]** The complete set of upgrades and the final meta-progression economy. The limited prototype upgrades above are not deferred.
 - **[Open]** Full-game stats, prices, caps, and completion time.
 
 ### Bestiary / creature encyclopedia
@@ -623,7 +646,7 @@ Examples (illustrative only):
 - Hydra kill milestones may grant gold and/or a small maximum-health bonus.
 - A boss may grant a small elemental damage bonus, such as +1% fire damage or +1% ice damage.
 
-The reward type may differ by creature. Permanent bonuses must be balanced globally alongside the stat shop so collecting entries does not create uncontrolled power inflation.
+The reward type may differ by creature. Permanent bonuses must be balanced globally alongside the permanent upgrades so collecting entries does not create uncontrolled power inflation.
 
 - **[Open]** Exact milestone counts, rewards, caps, and whether bonuses are additive.
 
@@ -702,7 +725,7 @@ These are core quality requirements, not optional polish tasks:
 - Extensive cutscenes, branching dialogue, or a large lore bible.
 - A large character roster or dozens of enemies before the core loop is proven.
 - Multiple stages, stage unlock/progression systems, and a complex world map in the prototype.
-- The complete commercial stat shop and final meta-progression economy (the limited prototype shop is required, not deferred).
+- The complete set of permanent upgrades and the final meta-progression economy (the limited prototype upgrades are required, not deferred).
 - Any fallback economy beyond the simple Heal/Gold level-up fallback.
 - Elaborate localization frameworks, external translation services, or complex audio-management frameworks.
 - Final monetization tuning before the prototype validates the game.
@@ -719,7 +742,7 @@ These are core quality requirements, not optional polish tasks:
 - Balance of the evolved forms.
 - Heal and Gold fallback amounts.
 - Gold amounts: initial wallet balance, victory reward, and the enemy-kill reward model, probabilities, and enemy-specific values.
-- Prototype shop product list, upgrade values, prices, and maximum levels.
+- The effect, value and price of each permanent upgrade level.
 - Status-effect values and armour/defence values.
 - Distance thresholds for distant enemies and bosses; XP pickup cap and merge radius; stage play-area sizes.
 - Visual treatment of the play-area edge and camera behaviour near it.
@@ -728,8 +751,8 @@ These are core quality requirements, not optional polish tasks:
 - Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 33–35) and with-bonuses (approximately Level 40) expectations.
 - Final audio assets, sound sources, and detailed gameplay sound-event mapping.
 - Settings beyond the basic set; full-game language scope.
-- Final game title/logo; back-action behaviour on the Main Menu.
-- Full-game permanent stat shop contents, caps, and economy.
+- Final game title/logo.
+- Full-game permanent upgrades, caps, and economy; whether Gold is sold for real money.
 - Bestiary milestone structure and global bonus caps.
 - Achievement catalogue and selected platform achievements.
 - Final monetization, ad limits, and supporter-pack benefits.
