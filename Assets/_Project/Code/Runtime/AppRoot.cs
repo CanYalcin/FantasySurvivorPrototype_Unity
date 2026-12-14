@@ -28,6 +28,10 @@ namespace Game.Runtime
         [Tooltip("The tab-separated text table (key, English, Turkish).")]
         private TextAsset m_StringTable;
 
+        [SerializeField]
+        [Tooltip("Holds the Gold a new player starts with.")]
+        private EconomyConfig m_Economy;
+
         // The context this instance created; null for a duplicate or a failed initialization.
         private AppServices m_Services;
 
@@ -62,10 +66,10 @@ namespace Game.Runtime
                 return;
             }
 
-            if (m_ContentCatalog == null || m_StringTable == null)
+            if (m_ContentCatalog == null || m_StringTable == null || m_Economy == null)
             {
                 Debug.LogError(
-                    "[AppRoot] Initialization failed: the ContentCatalog or string table reference on the AppRoot prefab is not assigned. " +
+                    "[AppRoot] Initialization failed: the ContentCatalog, string table or EconomyConfig reference on the AppRoot prefab is not assigned. " +
                     "The application is not initialized.", this);
                 Destroy(gameObject);
                 return;
@@ -75,8 +79,17 @@ namespace Game.Runtime
             Application.targetFrameRate = k_TargetFrameRate;
 
             // Application services are created here, in the agreed order, as they are implemented (Section 4).
-            m_Services = new AppServices(m_ContentCatalog, new LocalizationService(LocalizationTable.Parse(m_StringTable.text)));
+            var save = new SaveService(Application.persistentDataPath);
+            var localization = new LocalizationService(LocalizationTable.Parse(m_StringTable.text));
+            m_Services = new AppServices(m_ContentCatalog, localization, new ProgressionService(save, m_Economy.InitialGold), new SceneFlow());
             App.Initialize(m_Services);
+        }
+
+        // Every change is saved at once; this is the second chance for a save that failed.
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                m_Services?.Progression.SaveIfNeeded();
         }
 
         private void OnDestroy()

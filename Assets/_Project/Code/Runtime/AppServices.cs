@@ -13,14 +13,22 @@ namespace Game.Runtime
     /// </remarks>
     public sealed class AppServices
     {
-        public AppServices(ContentCatalog contentCatalog, LocalizationService localization)
+        public AppServices(ContentCatalog contentCatalog, LocalizationService localization, ProgressionService progression, SceneFlow sceneFlow)
         {
             if (contentCatalog == null)
                 throw new ArgumentNullException(nameof(contentCatalog));
 
             ContentCatalog = contentCatalog;
             Localization = localization ?? throw new ArgumentNullException(nameof(localization));
+            Progression = progression ?? throw new ArgumentNullException(nameof(progression));
+            SceneFlow = sceneFlow ?? throw new ArgumentNullException(nameof(sceneFlow));
         }
+
+        /// <summary>The wallet and the best results (TECHNICAL_DESIGN.md, Section 10).</summary>
+        public ProgressionService Progression { get; }
+
+        /// <summary>Scene changes and the selected stage (TECHNICAL_DESIGN.md, Section 6).</summary>
+        public SceneFlow SceneFlow { get; }
 
         /// <summary>Player-facing text by key; roots pass it to screens (TECHNICAL_DESIGN.md, Section 12).</summary>
         public LocalizationService Localization { get; }
