@@ -34,10 +34,10 @@ namespace Game.Core
         public float MoveSpeed { get; private set; }
         public float DamageMultiplier { get; private set; }
 
-        /// <summary>What skills multiply their cooldowns by (Haste): 1 minus the bonus.</summary>
+        /// <summary>What skills multiply their cooldowns by (Haste, Attack Speed).</summary>
         public float CooldownMultiplier { get; private set; }
 
-        /// <summary>What skills multiply their hit areas by (Expanse); never targeting or shot ranges.</summary>
+        /// <summary>What skills multiply their hit areas by (Expanse, Area); never targeting or shot ranges.</summary>
         public float AreaMultiplier { get; private set; }
         public float PickupRadius { get; private set; }
 

@@ -703,7 +703,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
 - Abandon Run, once confirmed, calls `RunSession.Abandon`.
 - **Back action routing:** `MenuRoot` asks the navigator; `StageRoot` asks Results, then the abandon confirmation, then the pause menu. A separate router class was planned and is not needed.
-- **Upgrades screen** (phase 5b): `UpgradesScreen` shows a tab per `UpgradeGroup`, an `UpgradeCard` per upgrade and the selected upgrade's levels (`UpgradeText`: one text key per effect). Landscape puts the details beside the cards, portrait below them. Menu screens listen to the progression only while open.
+- **Upgrades screen** (phase 5b): `UpgradesScreen` shows a tab per `UpgradeGroup`, an `UpgradeCard` per upgrade and the selected upgrade's levels (`UpgradeText`: one text key per effect). Landscape puts the details beside the cards, portrait below them; both shrink to fit small safe areas such as a 4:3 tablet. Buying is locked for 0.3 s after opening, against double taps. Menu screens listen to the progression only while open.
 - Only screens with meaningful logic (Upgrades, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
 - The Android back action reaches the Input System as Escape on the test device (Android 11). **[Open]** Predictive back on Android 13 and later; `androidPredictiveBackSupport` is off.
 
@@ -936,6 +936,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Landing strike plus contact | Stage boss 4c-2 (ruling, accepted in the user's test) | Balancing | Staying on the teleport marker costs the strike and the boss's touch in the same moment |
 | Lava around a player who stands still | Stage boss 4c-2 (ruling) | User's test | About five pools fit near one spot, so nine are reached only when the player moves (accepted in the user's test). Lava refuses to start when there is no room |
 | Primed exploder under a stun | Stage boss 4c-2 (ruling) | If it is noticed | A stunned exploder stays visible until the stun ends, up to 0.8 s after its blast |
+| No test covers the hand-over of the upgrades in `StageRoot` | Upgrades 5b (review, deferred minor) | Next edit of `StageRoot.Awake` | `ApplyStats()` at the start, `Run.Upgrades` and the strong-enemy multiplier are tested in their own classes and were checked in play mode; `StageRoot` itself needs the application context and a wired scene |
 | Strength with every upgrade | Upgrades 5b (measured) | Difficulty and prices, 5c | The 15:00 boss at level 38, play-mode bot, four fights each. Without upgrades: 50–64 s (average 55), 15 health lost per second. With all seven at level 5: 27–60 s (average 42), 9 per second. The designed length is 60–90 s |
 | Tremor with the shortest cooldown | Upgrades 5b (design) | Difficulty, 5c | With Haste and Attack Speed at their maximum, Tremor pulses every 1.6 s and stuns for 0.8 s: nearby enemies are stunned about half of the time (44% without the upgrade) |
 | Stage 2 is a copy of Stage 1 | Menus 5a (user request, for testing) | Before sharing a tester build | Decide whether testers see it; removing it is one entry in the `ContentCatalog` |

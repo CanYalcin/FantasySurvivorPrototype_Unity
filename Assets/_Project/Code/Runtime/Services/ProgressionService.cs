@@ -6,8 +6,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Owns the player's profile: the wallet, the best results and the bought upgrades (TECHNICAL_DESIGN.md, Sections 6
-    /// and 10). The only
-    /// class that changes the profile, and it saves every change at once.
+    /// and 10). The only class that changes the profile, and it saves every change at once.
     /// </summary>
     public sealed class ProgressionService
     {

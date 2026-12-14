@@ -87,13 +87,13 @@ namespace Game.Runtime
         public StageWorld World { get; }
         public RunController Controller { get; } = new RunController();
 
-        /// <summary>The player's damage multiplier from passives, passed to skills each tick.</summary>
+        /// <summary>The player's damage multiplier from passives and permanent upgrades, passed to skills each tick.</summary>
         public float DamageMultiplier { get; set; } = 1f;
 
-        /// <summary>The player's cooldown multiplier from passives (Haste), passed to skills each tick.</summary>
+        /// <summary>The player's cooldown multiplier (Haste, Attack Speed), passed to skills each tick.</summary>
         public float CooldownMultiplier { get; set; } = 1f;
 
-        /// <summary>The player's hit-area multiplier from passives (Expanse), passed to skills each tick.</summary>
+        /// <summary>The player's hit-area multiplier (Expanse, Area), passed to skills each tick.</summary>
         public float AreaMultiplier { get; set; } = 1f;
 
         /// <summary>The permanent upgrades, for the effects that are not player stats (health pickups, XP).</summary>

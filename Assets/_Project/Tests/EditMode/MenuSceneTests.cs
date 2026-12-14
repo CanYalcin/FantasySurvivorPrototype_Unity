@@ -1,6 +1,8 @@
 using System.Linq;
+using Game.Core;
 using Game.Runtime;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem.UI;
@@ -53,7 +55,7 @@ namespace Game.Tests
         [TestCase("Upgrades", "OpenUpgrades")]
         [TestCase("General", "ShowGroup")]
         [TestCase("Warrior", "ShowGroup")]
-        [TestCase("Buy", "Buy")]
+        [TestCase("Buy", "PressBuy")]
         [TestCase("Back", "Back")]
         [TestCase("PlayStage", "Play")]
         public void ButtonsCallTheirMethod(string button, string method)
@@ -64,6 +66,15 @@ namespace Game.Tests
                 Assert.That(found.onClick.GetPersistentMethodName(0), Is.EqualTo(method));
                 Assert.That(found.onClick.GetPersistentTarget(0).GetType().GetMethod(method), Is.Not.Null);
             }
+        }
+
+        [TestCase("General", UpgradeGroup.General)]
+        [TestCase("Warrior", UpgradeGroup.Warrior)]
+        public void ATabOpensItsGroup(string button, UpgradeGroup group)
+        {
+            var serialized = new SerializedObject(All<Button>().Single(b => b.name == button));
+
+            Assert.That(serialized.FindProperty("m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_IntArgument").intValue, Is.EqualTo((int)group));
         }
 
         // The second tap of a double tap lands on the next screen.

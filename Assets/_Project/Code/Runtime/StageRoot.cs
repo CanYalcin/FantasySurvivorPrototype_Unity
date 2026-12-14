@@ -157,7 +157,7 @@ namespace Game.Runtime
         /// <summary>The run's level-up flow; null if the scene is not wired correctly.</summary>
         public LevelUpFlow LevelUp { get; private set; }
 
-        /// <summary>The player's stats, fed by passives.</summary>
+        /// <summary>The player's stats, fed by the permanent upgrades and the run's passives.</summary>
         public PlayerStats Stats { get; private set; }
 
         private void Awake()

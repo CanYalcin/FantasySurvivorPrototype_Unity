@@ -110,6 +110,44 @@ namespace Game.Tests
             Assert.That(m_Progression.Gold, Is.EqualTo(50));
         }
 
+        // In portrait the button appears where Stage Selection's Upgrades button was, under the second tap of a double tap.
+        [Test]
+        public void APressRightAfterOpeningBuysNothing()
+        {
+            m_Screen.PressBuy();
+
+            Assert.That(m_Progression.Gold, Is.EqualTo(100));
+        }
+
+        // Safe areas, in canvas units: 20:9, 16:9 and 4:3, landscape and portrait.
+        [TestCase(2300f, 992f)]
+        [TestCase(1832f, 992f)]
+        [TestCase(1352f, 992f)]
+        [TestCase(992f, 2300f)]
+        [TestCase(992f, 1832f)]
+        [TestCase(992f, 1352f)]
+        public void CardsAndDetailsStayOnTheScreen(float width, float height)
+        {
+            var root = (RectTransform)m_Screen.transform;
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(width, height);
+
+            m_Screen.Layout();
+
+            Rect Area(string name)
+            {
+                RectTransform part = Part<RectTransform>(name);
+                Vector2 min = root.InverseTransformPoint(part.TransformPoint(part.rect.min));
+                Vector2 max = root.InverseTransformPoint(part.TransformPoint(part.rect.max));
+                return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            }
+
+            Rect screen = root.rect, cards = Area("Cards"), details = Area("Details");
+            foreach (Rect part in new[] { cards, details })
+                Assert.That(part.xMin >= screen.xMin - 0.1f && part.xMax <= screen.xMax + 0.1f && part.yMin >= screen.yMin - 0.1f, Is.True, part.ToString());
+            Assert.That(cards.Overlaps(details), Is.False);
+        }
+
         [Test]
         public void AMaxedUpgradeSaysSo()
         {

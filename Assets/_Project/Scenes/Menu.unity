@@ -4016,7 +4016,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1383466301}
         m_TargetAssemblyTypeName: Game.Runtime.UpgradesScreen, Game.Runtime
-        m_MethodName: Buy
+        m_MethodName: PressBuy
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

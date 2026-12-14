@@ -10,10 +10,15 @@ namespace Game.Runtime
     /// The Upgrades screen: a tab per group, a card per upgrade, and for the selected one all its levels and the button
     /// that buys the next (GAME_DESIGN_OVERVIEW.md, Permanent upgrades; TECHNICAL_DESIGN.md, Section 11).
     /// </summary>
-    /// <remarks>Landscape: cards left, details right. Portrait: details below the cards.</remarks>
+    /// <remarks>
+    /// Landscape: cards left, details right. Portrait: details below the cards. Both shrink on screens that are too small
+    /// for them, such as a 4:3 tablet.
+    /// </remarks>
     [DisallowMultipleComponent]
     public sealed class UpgradesScreen : MonoBehaviour
     {
+        private const float k_TapLockSeconds = 0.3f;
+
         private static readonly Color s_Bought = new Color(0.5f, 0.9f, 0.55f);
         private static readonly Color s_Next = Color.white;
         private static readonly Color s_Later = new Color(1f, 1f, 1f, 0.45f);
@@ -44,7 +49,8 @@ namespace Game.Runtime
         private ProgressionService m_Progression;
         private LocalizationService m_Localization;
         private UpgradeDefinition m_Selected;
-        private bool m_Landscape;
+        private Vector2 m_LaidOutSize;
+        private float m_OpenedAt;
 
         public void Initialize(ProgressionService progression, LocalizationService localization)
         {
@@ -79,11 +85,40 @@ namespace Game.Runtime
             Select(first);
         }
 
-        /// <summary>Called by the Upgrade button's click event.</summary>
+        /// <summary>
+        /// Called by the Upgrade button's click event. Ignored right after opening: the button can appear under the second
+        /// tap of a double tap, and there is no refund.
+        /// </summary>
+        public void PressBuy()
+        {
+            if (Time.unscaledTime - m_OpenedAt >= k_TapLockSeconds)
+                Buy();
+        }
+
+        /// <summary>Buys the selected upgrade's next level, if the Gold is enough.</summary>
         public void Buy()
         {
             if (m_Selected != null)
                 m_Progression.TryBuy(m_Selected);
+        }
+
+        /// <summary>Places the cards and the details for the screen's current size.</summary>
+        public void Layout()
+        {
+            m_LaidOutSize = ((RectTransform)transform).rect.size;
+            Vector2 cards = m_Cards.rect.size;
+            Vector2 details = m_Details.rect.size;
+            bool landscape = m_LaidOutSize.x >= m_LaidOutSize.y;
+            Vector2 needed = landscape
+                ? new Vector2(cards.x + m_Gap + details.x, Mathf.Max(cards.y, details.y))
+                : new Vector2(Mathf.Max(cards.x, details.x), cards.y + m_Gap + details.y);
+            float scale = Mathf.Min(1f, m_LaidOutSize.x / needed.x, (m_LaidOutSize.y - m_Top) / needed.y);
+
+            m_Cards.localScale = m_Details.localScale = new Vector3(scale, scale, 1f);
+            m_Cards.anchoredPosition = new Vector2(landscape ? (cards.x - needed.x) * 0.5f * scale : 0f, -m_Top);
+            m_Details.anchoredPosition = landscape
+                ? new Vector2((needed.x - details.x) * 0.5f * scale, -m_Top)
+                : new Vector2(0f, -m_Top - (cards.y + m_Gap) * scale);
         }
 
         // Only while open: the progression outlives the scene, and Unity calls no OnDestroy on a panel that was never open.
@@ -95,7 +130,8 @@ namespace Game.Runtime
             m_Progression.SaveIfNeeded();
             m_Progression.Changed -= Refresh;
             m_Progression.Changed += Refresh;
-            Layout(Screen.width >= Screen.height);
+            m_OpenedAt = Time.unscaledTime;
+            Layout();
             ShowGroup((int)UpgradeGroup.General);
         }
 
@@ -107,9 +143,8 @@ namespace Game.Runtime
 
         private void LateUpdate()
         {
-            bool landscape = Screen.width >= Screen.height;
-            if (landscape != m_Landscape)
-                Layout(landscape);
+            if (((RectTransform)transform).rect.size != m_LaidOutSize)
+                Layout();
         }
 
         private void Select(UpgradeDefinition upgrade)
@@ -164,12 +199,5 @@ namespace Game.Runtime
             }
         }
 
-        private void Layout(bool landscape)
-        {
-            m_Landscape = landscape;
-            float x = landscape ? (m_Gap + m_Details.rect.width) * 0.5f : 0f;
-            m_Cards.anchoredPosition = new Vector2(-x, -m_Top);
-            m_Details.anchoredPosition = new Vector2(x, landscape ? -m_Top : -(m_Top + m_Cards.rect.height + m_Gap));
-        }
     }
 }
