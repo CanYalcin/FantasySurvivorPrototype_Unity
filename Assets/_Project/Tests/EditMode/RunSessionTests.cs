@@ -347,6 +347,43 @@ namespace Game.Tests
         }
 
         [Test]
+        public void OrdinaryEnemiesDropAtMostOneHealthPickupPerInterval()
+        {
+            SetRewards(0f, 0, 1f);
+            for (int i = 0; i < 3; i++)
+                KillOneFarAway();
+            Assert.That(HealthPickups(), Is.EqualTo(1));
+
+            m_Session.SkipTime(29f);
+            KillOneFarAway();
+            Assert.That(HealthPickups(), Is.EqualTo(1));
+
+            m_Session.SkipTime(1f);
+            KillOneFarAway();
+            Assert.That(HealthPickups(), Is.EqualTo(2));
+        }
+
+        private int HealthPickups()
+        {
+            int health = 0;
+            foreach (Pickup pickup in m_Pickups.ActivePickups)
+                if (pickup.Kind == PickupKind.Health)
+                    health++;
+            return health;
+        }
+
+        [Test]
+        public void BossesDropTheirHealthPickupInsideTheInterval()
+        {
+            SetRewards(0f, 0, 1f);
+            KillOneFarAway();
+            TestAttack.Set(m_EnemyDefinition, ("m_Role", (int)EnemyRole.MiniBoss));
+            KillOneFarAway();
+
+            Assert.That(HealthPickups(), Is.EqualTo(2));
+        }
+
+        [Test]
         public void HealthDropChanceOneDropsAHealthPickup()
         {
             SetRewards(0f, 0, 1f);

@@ -10,6 +10,9 @@ namespace Game.Core
     [Serializable]
     public sealed class StageBossSettings
     {
+        [Tooltip("Between the last level-up before the fight and the boss's arrival. All XP on the ground is collected before.")]
+        [Min(0f)] public float CalmSeconds = 1.5f;
+
         [Min(1f)] public float RingRadius = 20f;
 
         [Tooltip("Burnt when the ring rises, however near they are.")]

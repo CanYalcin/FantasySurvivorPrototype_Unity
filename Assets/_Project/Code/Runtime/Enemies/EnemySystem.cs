@@ -94,6 +94,7 @@ namespace Game.Runtime
             }
 
             enemy.DamageTakenMultiplier = definition.Role != EnemyRole.Ordinary || enemy.IsElite ? StrongEnemyDamageMultiplier : 1f;
+            enemy.AwaitsView = false;
             enemy.SpawnSerial = ++m_SpawnCount;
             if (enemy.IsElite)
             {

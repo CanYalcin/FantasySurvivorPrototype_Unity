@@ -64,6 +64,33 @@ namespace Game.Tests
         }
 
         [Test]
+        public void PullingAllXpBringsItWithinTwoSecondsToAMovingPlayer()
+        {
+            PickupSystem system = CreateSystem();
+            system.Spawn(1, new Vector2(6f, 0f));
+            system.Spawn(20, new Vector2(-140f, 90f));
+            Pickup health = system.SpawnHealth(new Vector2(0f, 20f));
+
+            system.PullAllXp(Vector2.zero);
+            Pickup late = system.Spawn(5, new Vector2(0f, -30f)); // dropped afterwards
+            Assert.That(system.IsPullingAll, Is.True);
+
+            Vector2 player = Vector2.zero;
+            int collected = 0;
+            for (int i = 0; i < 122; i++)
+            {
+                player += new Vector2(5f * k_Frame, 0f);
+                collected += Tick(system, player);
+            }
+
+            Assert.That(collected, Is.EqualTo(21));
+            Assert.That(system.IsPullingAll, Is.False);
+            Assert.That(system.ActiveCount, Is.EqualTo(2));
+            Assert.That(health.Position, Is.EqualTo(new Vector2(0f, 20f)));
+            Assert.That(late.Position, Is.EqualTo(new Vector2(0f, -30f)));
+        }
+
+        [Test]
         public void ZeroValueSpawnsNothing()
         {
             PickupSystem system = CreateSystem();

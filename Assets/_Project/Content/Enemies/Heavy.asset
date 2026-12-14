@@ -16,6 +16,10 @@ MonoBehaviour:
   m_MaxHealth: 60
   m_MoveSpeed: 1.6
   m_Behaviour: {fileID: 11400000, guid: 1cc6e8452649a5c4a8724aa7023a00a3, type: 2}
+  m_Role: 0
+  m_Prefab: {fileID: 0}
+  m_StunResistance: 1
+  m_SlowResistance: 1
   m_ContactDamage: 4
   m_ContactRange: 1.35
   m_ContactCooldown: 1
@@ -23,6 +27,6 @@ MonoBehaviour:
   m_XpReward: 4
   m_GoldChance: 0.3
   m_GoldAmount: 2
-  m_HealthDropChance: 0.01
+  m_HealthDropChance: 0.02
   m_Tint: {r: 0.45, g: 0.25, b: 0.6, a: 1}
   m_Scale: 1.3

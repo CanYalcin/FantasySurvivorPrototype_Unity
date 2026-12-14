@@ -19,12 +19,20 @@ namespace Game.Runtime
     {
         private const float k_SpawnMargin = 1f;
 
+        // The refill around a running player: most enemies ahead, the rest beside, spread along the edge (user decision).
+        private const float k_RunningSpeed = 1f;
+        private const float k_AheadShare = 0.7f;
+        private const float k_RefillGap = 1.5f;
+        private const int k_RefillAttempts = 8;
+
         private readonly SpawnSchedule m_Schedule;
         private readonly EnemySystem m_Enemies;
         private readonly StageWorld m_World;
         private readonly System.Random m_Random;
         private readonly Func<EnemyDefinition, int> m_CountLiving;
+        private readonly Vector2[] m_RecentRefills = new Vector2[k_RefillAttempts];
         private Vector2? m_LastPlayer;
+        private int m_RefillCount;
         private int m_NextSwarm;
         private int m_NextBoss;
         private float m_BossBreatherStart = float.NegativeInfinity;
@@ -49,6 +57,12 @@ namespace Game.Runtime
 
         /// <summary>While true the stage's refill and swarms wait; <see cref="StageBossEncounter"/> runs the crowd.</summary>
         internal bool IsEncounterActive { get; set; }
+
+        /// <summary>While true a due stage boss waits, and nothing refills; <see cref="StageBossEncounter"/> lets it come.</summary>
+        internal bool HoldsStageBoss { get; set; }
+
+        /// <summary>The stage boss is due but held.</summary>
+        public bool IsStageBossWaiting { get; private set; }
 
         /// <summary>The living-count target at the last tick, breathers included.</summary>
         public int Target { get; private set; }
@@ -81,11 +95,11 @@ namespace Game.Runtime
                 return;
 
             Cull(player, playerMove, view);
-            if (m_Schedule.TryTakeDueBoss(ref m_NextBoss, runTime, out BossEvent boss) && boss.Enemy != null)
-            {
-                Enemy arrived = SpawnBoss(boss.Enemy, view);
-                SpawnEscorts(boss.Escorts, view, arrived != null ? arrived.Position - view.center : Vector2.zero);
-            }
+            IsStageBossWaiting = HoldsStageBoss && m_Schedule.IsBossDue(m_NextBoss, runTime, EnemyRole.StageBoss);
+            if (IsStageBossWaiting)
+                return;
+
+            SpawnDueBoss(runTime, view);
 
             if (IsEncounterActive)
                 return;
@@ -93,7 +107,25 @@ namespace Game.Runtime
             if (m_Schedule.TryTakeDueSwarm(ref m_NextSwarm, runTime, out SwarmEvent swarm))
                 SpawnSwarm(swarm, player, view);
 
-            Refill(runTime, deltaTime, view);
+            bool running = playerMove.sqrMagnitude > k_RunningSpeed * k_RunningSpeed * deltaTime * deltaTime;
+            Refill(runTime, deltaTime, view, running ? playerMove : Vector2.zero);
+        }
+
+        /// <summary>Lets the held stage boss come now.</summary>
+        internal void ReleaseStageBoss(float runTime, Rect view)
+        {
+            HoldsStageBoss = false;
+            IsStageBossWaiting = false;
+            SpawnDueBoss(runTime, view);
+        }
+
+        private void SpawnDueBoss(float runTime, Rect view)
+        {
+            if (!m_Schedule.TryTakeDueBoss(ref m_NextBoss, runTime, out BossEvent boss) || boss.Enemy == null)
+                return;
+
+            Enemy arrived = SpawnBoss(boss.Enemy, view);
+            SpawnEscorts(boss.Escorts, view, arrived != null ? arrived.Position - view.center : Vector2.zero);
         }
 
         /// <summary>Spawns and tracks a boss just off-screen, at the current minute's strength. The schedule and the developer tools use it.</summary>
@@ -144,6 +176,8 @@ namespace Game.Runtime
 
         private void Cull(Vector2 player, Vector2 playerMove, Rect view)
         {
+            float margin = m_Schedule.Settings.DespawnMargin;
+            var kept = new Rect(view.xMin - margin, view.yMin - margin, view.width + 2f * margin, view.height + 2f * margin);
             float distance = m_Schedule.Settings.DespawnDistance;
             float distanceSqr = distance * distance;
             float relocation = m_Schedule.Settings.RelocationDistance;
@@ -154,7 +188,10 @@ namespace Game.Runtime
             {
                 Enemy enemy = active[i];
                 if (view.Contains(enemy.Position))
+                {
+                    enemy.AwaitsView = false;
                     continue;
+                }
 
                 float sqrDistance = (enemy.Position - player).sqrMagnitude;
                 if (enemy.Definition.Role != EnemyRole.Ordinary || enemy.IsElite)
@@ -164,7 +201,7 @@ namespace Game.Runtime
                     if (sqrDistance > relocationSqr)
                         enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random, playerMove, confined: true);
                 }
-                else if (sqrDistance > distanceSqr)
+                else if (enemy.AwaitsView ? sqrDistance > distanceSqr : !kept.Contains(enemy.Position))
                 {
                     m_Enemies.Despawn(enemy);
                 }
@@ -187,7 +224,7 @@ namespace Game.Runtime
         /// <summary>Living enemies without bosses and elites.</summary>
         internal int OrdinaryCount => m_Enemies.ActiveCount - Bosses.Living.Count - m_Enemies.EliteCount;
 
-        private void Refill(float runTime, float deltaTime, Rect view)
+        private void Refill(float runTime, float deltaTime, Rect view, Vector2 running)
         {
             SpawnSettings settings = m_Schedule.Settings;
             // At most one second's worth banked, so an idle stretch never turns into a flood.
@@ -198,9 +235,62 @@ namespace Game.Runtime
                 if (enemy == null)
                     break;
 
-                SpawnOrdinary(enemy, view);
+                Vector2 point = running == Vector2.zero
+                    ? m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random)
+                    : RefillPoint(running, enemy.CollisionRadius, view);
+                m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier);
                 m_Refill -= 1f;
             }
+        }
+
+        // Just outside the edge the player runs toward (along the stronger axis) or one of the two beside it, anywhere along
+        // it and apart from the last ones. Never behind: those would be outrun at once.
+        private Vector2 RefillPoint(Vector2 running, float radius, Rect view)
+        {
+            bool horizontal = Mathf.Abs(running.x) >= Mathf.Abs(running.y);
+            Vector2 ahead = horizontal ? new Vector2(Mathf.Sign(running.x), 0f) : new Vector2(0f, Mathf.Sign(running.y));
+            Vector2 half = view.size * 0.5f + Vector2.one * (k_SpawnMargin + radius);
+            Vector2 best = default;
+            float bestGap = -1f;
+            Vector2 side = RefillSide(ahead);
+            for (int i = 0; i < k_RefillAttempts && bestGap < k_RefillGap; i++)
+            {
+                // Along the edge within the view, so that a point beside is not also behind or ahead.
+                float along = (float)m_Random.NextDouble() - 0.5f;
+                Vector2 point = view.center + Vector2.Scale(side, half)
+                    + (side.x != 0f ? new Vector2(0f, along * view.height) : new Vector2(along * view.width, 0f));
+                if (!m_World.IsValidSpawn(point, radius))
+                {
+                    side = RefillSide(ahead); // an obstacle, or the map ends on that side
+                    continue;
+                }
+
+                float gap = GapToRecentRefills(point);
+                if (gap > bestGap)
+                {
+                    bestGap = gap;
+                    best = point;
+                }
+            }
+
+            if (bestGap < 0f) // the map ends there
+                best = m_World.FindSpawnPoint(view, k_SpawnMargin, radius, m_Random);
+            m_RecentRefills[m_RefillCount++ % m_RecentRefills.Length] = best;
+            return best;
+        }
+
+        private Vector2 RefillSide(Vector2 ahead)
+        {
+            double roll = m_Random.NextDouble();
+            return roll < k_AheadShare ? ahead : (roll < (1f + k_AheadShare) * 0.5f ? 1f : -1f) * new Vector2(ahead.y, ahead.x);
+        }
+
+        private float GapToRecentRefills(Vector2 point)
+        {
+            float sqr = float.MaxValue;
+            for (int i = 0; i < Mathf.Min(m_RefillCount, m_RecentRefills.Length); i++)
+                sqr = Mathf.Min(sqr, (m_RecentRefills[i] - point).sqrMagnitude);
+            return Mathf.Sqrt(sqr);
         }
 
         /// <summary>Spawns one enemy just off-screen at the minute's strength.</summary>
@@ -265,7 +355,9 @@ namespace Game.Runtime
                     return;
             }
 
-            m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier);
+            Enemy spawned = m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier);
+            if (spawned != null)
+                spawned.AwaitsView = true;
         }
 
         private bool IsUsable(Vector2 point, float radius, Rect view) => !view.Contains(point) && m_World.IsValidSpawn(point, radius);

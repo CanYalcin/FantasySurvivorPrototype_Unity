@@ -114,7 +114,7 @@ namespace Game.Tests
             for (int i = 0; i < 150; i++)
             {
                 float angle = i * 0.042f;
-                m_Enemies.Spawn(m_Chaser, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 13f);
+                m_Enemies.Spawn(m_Chaser, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 6f); // inside the cull margin
             }
 
             SpawnDirector director = Director(Settings());
@@ -184,17 +184,86 @@ namespace Game.Tests
         }
 
         [Test]
-        public void CullsDistantOffScreenEnemiesOnly()
+        // The view reaches 10 to the sides and 5 up and down; the margin is 2 on every side.
+        public void CullsEnemiesTwoUnitsPastTheScreenEdge()
         {
-            Enemy far = m_Enemies.Spawn(m_Chaser, new Vector2(30f, 0f));
             Enemy onScreen = m_Enemies.Spawn(m_Chaser, new Vector2(2f, 0f));
-            Enemy nearOffScreen = m_Enemies.Spawn(m_Chaser, new Vector2(0f, 15f));
+            Enemy[] kept = { m_Enemies.Spawn(m_Chaser, new Vector2(11.9f, 0f)), m_Enemies.Spawn(m_Chaser, new Vector2(0f, -6.9f)), m_Enemies.Spawn(m_Chaser, new Vector2(-11.9f, 6.9f)) };
+            Enemy[] culled = { m_Enemies.Spawn(m_Chaser, new Vector2(12.1f, 0f)), m_Enemies.Spawn(m_Chaser, new Vector2(0f, 7.1f)) };
 
             Director(Settings(swarms: false, table: new[] { 0 })).Tick(0f, 0.1f, Vector2.zero, View(Vector2.zero));
 
-            Assert.That(far.IsActive, Is.False);
             Assert.That(onScreen.IsActive, Is.True);
-            Assert.That(nearOffScreen.IsActive, Is.True);
+            Assert.That(System.Array.TrueForAll(kept, e => e.IsActive), Is.True);
+            Assert.That(System.Array.Exists(culled, e => e.IsActive), Is.False);
+        }
+
+        // A ring starts up to 7 units above and below a wide view.
+        [Test]
+        public void ASwarmIsNotCulledBeforeItWasOnScreen()
+        {
+            SpawnDirector director = Director(OnlySwarm(SwarmKind.Ring, 24));
+            TickFor(director, 0f, 1f, Vector2.zero);
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(24));
+
+            Enemy enemy = m_Enemies.ActiveEnemies[0];
+            enemy.Position = new Vector2(0f, 4f);
+            director.Tick(1.1f, 0.1f, Vector2.zero, View(Vector2.zero));
+            enemy.Position = new Vector2(0f, 8f);
+            director.Tick(1.2f, 0.1f, Vector2.zero, View(Vector2.zero));
+
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(23));
+        }
+
+        [TestCase(1f, 0.2f)]
+        [TestCase(-0.9f, -0.5f)]
+        [TestCase(0.3f, 1f)]
+        [TestCase(0.6f, -0.8f)]
+        public void ARunningPlayerMeetsNewEnemiesAheadAndAtTheSides(float x, float y)
+        {
+            SpawnDirector director = Director(Settings(swarms: false, table: new[] { 150 }));
+            Vector2 move = new Vector2(x, y).normalized * 5f;
+            Vector2 forward = Mathf.Abs(x) >= Mathf.Abs(y) ? new Vector2(Mathf.Sign(x), 0f) : new Vector2(0f, Mathf.Sign(y));
+            int ahead = 0, beside = 0, behind = 0;
+            Vector2 player = Vector2.zero;
+            director.Tick(0f, 0.1f, player, View(player));
+            m_Enemies.DespawnAll();
+            for (int i = 1; i <= 400; i++)
+            {
+                player = move * (i % 2 * 0.1f + i / 2 * 0.2f) * 0.5f; // stays on the map
+                director.Tick(1f, 0.1f, player, View(player));
+                Rect view = View(player);
+                foreach (Enemy enemy in new List<Enemy>(m_Enemies.ActiveEnemies))
+                {
+                    Vector2 out1 = new Vector2(Outside(enemy.Position.x, view.xMin, view.xMax), Outside(enemy.Position.y, view.yMin, view.yMax));
+                    Assert.That(out1, Is.Not.EqualTo(Vector2.zero), "on screen");
+                    float along = Vector2.Dot(out1, forward);
+                    if (along > 0f) ahead++;
+                    else if (along < 0f) behind++;
+                    else beside++;
+                    m_Enemies.Despawn(enemy);
+                }
+            }
+
+            Assert.That(behind, Is.Zero);
+            Assert.That(ahead / (float)(ahead + beside), Is.EqualTo(0.7f).Within(0.08f));
+        }
+
+        private static float Outside(float value, float min, float max) => value < min ? value - min : value > max ? value - max : 0f;
+
+        [Test]
+        public void NewEnemiesAheadAreSpreadOut()
+        {
+            SpawnDirector director = Director(Settings(swarms: false, table: new[] { 150 }));
+            director.Tick(0f, 0.1f, Vector2.zero, View(Vector2.zero));
+            m_Enemies.DespawnAll();
+
+            director.Tick(1f, 0.6f, new Vector2(3f, 0f), View(new Vector2(3f, 0f))); // six at once
+
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(6));
+            for (int i = 0; i < 6; i++)
+                for (int j = 0; j < i; j++)
+                    Assert.That(Vector2.Distance(m_Enemies.ActiveEnemies[i].Position, m_Enemies.ActiveEnemies[j].Position), Is.GreaterThan(1f)); // 1.5 where the edge has room
         }
 
         [Test]

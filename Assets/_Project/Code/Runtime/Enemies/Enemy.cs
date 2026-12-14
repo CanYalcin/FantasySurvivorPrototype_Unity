@@ -84,6 +84,9 @@ namespace Game.Runtime
         /// <summary>True while a despawn requested during the tick is waiting to be applied.</summary>
         internal bool IsDespawnPending { get; set; }
 
+        /// <summary>Set by the spawn director for swarm enemies until they were on screen; they start farther away.</summary>
+        internal bool AwaitsView { get; set; }
+
         /// <summary>Set by EnemySystem at every spawn; applies to every hit and burn tick.</summary>
         internal float DamageTakenMultiplier { get; set; } = 1f;
 

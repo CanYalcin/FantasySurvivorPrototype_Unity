@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// The stage boss fight (TECHNICAL_DESIGN.md, Section 7.5): raises the ring of fire, which burns most of the crowd, and
+    /// The stage boss fight (TECHNICAL_DESIGN.md, Section 7.5). Before it, all XP on the ground is collected, the level-ups
+    /// are chosen and a calm passes. Then it raises the ring of fire, which burns most of the crowd, and
     /// then keeps its own small crowd and waves instead of the stage's spawning, until the fight ends.
     /// </summary>
     /// <remarks>
@@ -27,6 +28,8 @@ namespace Game.Runtime
         private float m_Refill;
         private float m_NextWave;
         private int m_WaveCount;
+        private bool m_PulledXp;
+        private float m_CalmLeft;
 
         public StageBossEncounter(StageBossSettings settings, SpawnDirector director, EnemySystem enemies, StageWorld world, System.Random random)
         {
@@ -36,9 +39,31 @@ namespace Game.Runtime
             m_World = world ?? throw new ArgumentNullException(nameof(world));
             m_Random = random ?? throw new ArgumentNullException(nameof(random));
             m_Crowd = new SpawnSchedule(new SpawnSettings { Entries = settings.Entries });
+            m_Director.HoldsStageBoss = true;
         }
 
         public bool IsActive { get; private set; }
+
+        /// <summary>Runs the calm while the stage boss is due, and then lets it come. Level-ups pause the run, so they take no time.</summary>
+        public void TickCalm(float runTime, float deltaTime, Vector2 player, Rect view, PickupSystem pickups, RunState progress)
+        {
+            if (!m_Director.IsStageBossWaiting)
+                return;
+
+            if (!m_PulledXp)
+            {
+                m_PulledXp = true;
+                m_CalmLeft = m_Settings.CalmSeconds;
+                pickups.PullAllXp(player);
+            }
+
+            if (pickups.IsPullingAll || progress.PendingLevelUps > 0)
+                return;
+
+            m_CalmLeft -= deltaTime;
+            if (m_CalmLeft <= 0f)
+                m_Director.ReleaseStageBoss(runTime, view);
+        }
 
         public void Begin(Enemy boss, Vector2 player, Rect view)
         {

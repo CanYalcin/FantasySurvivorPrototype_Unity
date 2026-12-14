@@ -44,6 +44,11 @@ namespace Game.Core
         private int m_VictoryReward = 100;
 
         public int VictoryReward => m_VictoryReward;
+        [SerializeField, Min(0f)]
+        [Tooltip("Seconds after an ordinary enemy's health pickup in which no other ordinary enemy drops one. Value [Open].")]
+        private float m_HealthPickupInterval = 30f;
+
+        public float HealthPickupInterval => m_HealthPickupInterval;
         public float HealFraction => m_HealFraction;
         public float HealthPickupFraction => m_HealthPickupFraction;
         public int FallbackGold => m_FallbackGold;

@@ -93,6 +93,13 @@ namespace Game.Core
             return false;
         }
 
+        /// <summary>Whether the next boss has the role and its time has come.</summary>
+        public bool IsBossDue(int nextIndex, float runTime, EnemyRole role)
+        {
+            BossEvent[] bosses = m_Settings.Bosses;
+            return nextIndex < bosses.Length && bosses[nextIndex].TimeSeconds <= runTime && bosses[nextIndex].Enemy != null && bosses[nextIndex].Enemy.Role == role;
+        }
+
         /// <summary>
         /// An enemy from the entries active at <paramref name="runTime"/>, picked by weight; null if none is active. Entries
         /// that already reached their share of <paramref name="target"/>, counted by <paramref name="countLiving"/>, are left out,
