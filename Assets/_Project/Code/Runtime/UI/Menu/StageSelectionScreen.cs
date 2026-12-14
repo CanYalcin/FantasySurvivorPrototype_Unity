@@ -25,6 +25,10 @@ namespace Game.Runtime
         [Tooltip("Shown while the last save failed.")]
         private GameObject m_SaveFailed;
 
+        [SerializeField]
+        [Tooltip("The dot on the Upgrades button: something can be bought.")]
+        private GameObject m_UpgradeHint;
+
         private readonly List<StageCard> m_Cards = new List<StageCard>();
         private ProgressionService m_Progression;
         private Action<StageDefinition> m_OnPlay;
@@ -92,6 +96,7 @@ namespace Game.Runtime
         {
             m_Gold.SetText("{0}", m_Progression.Gold);
             m_SaveFailed.SetActive(m_Progression.HasUnsavedChanges);
+            m_UpgradeHint.SetActive(m_Progression.CanBuyAny);
             foreach (StageCard card in m_Cards)
                 card.ShowResult(m_Progression.ResultFor(card.Stage.Id));
         }

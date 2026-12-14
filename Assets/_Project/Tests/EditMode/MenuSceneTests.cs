@@ -32,7 +32,7 @@ namespace Game.Tests
         public void EveryButtonIsAtLeast48dpAndInsideTheSafeArea()
         {
             Button[] buttons = All<Button>();
-            Assert.That(buttons.Select(b => b.name), Is.SupersetOf(new[] { "Play", "Settings", "Back", "StageCard", "PlayStage", "Upgrades", "Shop" }));
+            Assert.That(buttons.Select(b => b.name), Is.SupersetOf(new[] { "Play", "Settings", "Back", "StageCard", "PlayStage", "Upgrades", "Shop", "General", "Warrior", "Skills", "UpgradeCard", "Buy" }));
 
             foreach (Button button in buttons)
             {
@@ -45,19 +45,25 @@ namespace Game.Tests
         [Test]
         public void ScreensThatDoNotExistYetHaveDisabledButtons()
         {
-            foreach (Button button in All<Button>().Where(b => b.name == "Settings" || b.name == "Upgrades" || b.name == "Shop"))
+            foreach (Button button in All<Button>().Where(b => b.name == "Settings" || b.name == "Skills" || b.name == "Shop"))
                 Assert.That(button.interactable, Is.False, button.name);
         }
 
         [TestCase("Play", "OpenStageSelection")]
+        [TestCase("Upgrades", "OpenUpgrades")]
+        [TestCase("General", "ShowGroup")]
+        [TestCase("Warrior", "ShowGroup")]
+        [TestCase("Buy", "Buy")]
         [TestCase("Back", "Back")]
         [TestCase("PlayStage", "Play")]
         public void ButtonsCallTheirMethod(string button, string method)
         {
-            Button.ButtonClickedEvent click = All<Button>().Single(b => b.name == button).onClick;
-
-            Assert.That(click.GetPersistentMethodName(0), Is.EqualTo(method));
-            Assert.That(click.GetPersistentTarget(0).GetType().GetMethod(method), Is.Not.Null);
+            foreach (Button found in All<Button>().Where(b => b.name == button))
+            {
+                Assert.That(found.interactable, Is.True);
+                Assert.That(found.onClick.GetPersistentMethodName(0), Is.EqualTo(method));
+                Assert.That(found.onClick.GetPersistentTarget(0).GetType().GetMethod(method), Is.Not.Null);
+            }
         }
 
         // The second tap of a double tap lands on the next screen.

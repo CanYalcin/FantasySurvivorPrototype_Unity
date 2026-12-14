@@ -12,9 +12,29 @@ victory.title	Victory	Zafer
 menu.title	Fantasy Survivor	
 menu.play	Play	
 menu.settings_soon	Settings – Soon	
-menu.upgrades_soon	Upgrades – Soon	
+menu.upgrades	Upgrades	
 menu.shop_soon	Shop – Soon	
 # Permanent upgrades
+upgrades.general	General	
+upgrades.warrior	Warrior	
+upgrades.skills_soon	Skills – Soon	
+upgrades.buy	Upgrade	
+upgrades.max	Max level	
+upgrades.level	Lv {0} / {1}	
+effect.max_health	+{0} max health	
+effect.max_health_percent	+{0} max health	
+effect.health_pickup_percent	Health pickups restore +{0} of max health	
+effect.regeneration	+{0} health per second	
+effect.regeneration_percent	+{0} health regen	
+effect.low_health_regeneration_percent	+{0} regen below 30% health	
+effect.defence	+{0} armor	
+effect.defence_percent	+{0} armor	
+effect.pickup_radius_percent	+{0} pickup range	
+effect.xp_percent	+{0} XP	
+effect.damage_percent	+{0} damage	
+effect.strong_enemy_damage_percent	+{0} damage to bosses and elites	
+effect.area_percent	+{0} area	
+effect.cooldown_percent	-{0} cooldowns	
 upgrade.max_health	Max Health	
 upgrade.health_regen	Health Regen	
 upgrade.armor	Armor	
