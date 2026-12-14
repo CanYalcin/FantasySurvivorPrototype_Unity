@@ -1,6 +1,6 @@
 # Upgrades Screen: General and Warrior — Design (Phase 5b)
 
-**Status:** Waiting for approval
+**Status:** Approved (2026-12-14)
 **Date:** 2026-12-14
 **Branch:** `feature/upgrades`
 **Phase:** Phase 5, second slice. 5a menus, wallet and save is done. Next: 5c skill upgrades, prices and difficulty.
@@ -22,13 +22,13 @@ Seeing all five levels of an upgrade, each with its own effect, is what makes th
 
 | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
 |---|---|---|---|---|---|
-| **Max health** (base 100) | +10 | +15 | Health pickups restore 20% instead of 15% | +25 | +10% |
-| **Regeneration** (base 0.5/s) | +0.25/s | +0.25/s | Doubled below 30% health | +0.5/s | +25% |
-| **Defence** (base 0) | +5 | +10 | +10 | +15 | +10% |
-| **Pickup radius** (base 1.5) | +15% | +15% | +5% XP | +20% | +10% XP |
-| **Damage** | +5% | +5% | +15% against bosses and elites | +10% | +10% |
-| **Hit area** | +3% | +4% | +5% | +6% | +7% |
-| **Haste** (shorter cooldowns) | 2% | 3% | 3% | 3% | 4% |
+| **Max Health** (base 100) | +10 | +15 | Health pickups restore 20% instead of 15% | +25 | +10% |
+| **Health Regen** (base 0.5/s) | +0.25/s | +0.25/s | Doubled below 30% health | +0.5/s | +25% |
+| **Armor** (base 0 defence) | +5 | +10 | +10 | +15 | +10% |
+| **Pickup Range** (base 1.5) | +10% | +10% | +5% XP | +10% | +10% XP |
+| **Damage** | +3% | +3% | +15% against bosses and elites | +6% | +8% |
+| **Area** | +2% | +3% | +3% | +3% | +4% |
+| **Attack Speed** (shorter cooldowns) | 1% | 2% | 2% | 2% | 3% |
 
 The first four are the **General** group and apply to every character. The last three are the **Warrior** group.
 
@@ -43,11 +43,11 @@ The initial 100 Gold and the victory reward of 100 are no longer placeholders wa
  ←        Upgrades              ● 243
  [ General ]  [ Warrior ]  [ Skills – Soon ]
 
- ┌────────┐┌────────┐   Defence         Lv 2
+ ┌────────┐┌────────┐   Armor           Lv 2
  │ Health ││ Regen. │   ✓ 1  +5 defence
  │ ■■□□□  ││ ■□□□□  │   ✓ 2  +10 defence
  ├────────┤├────────┤   ► 3  +10 defence
- │ Defence││ Pickup │     4  +15 defence
+ │ Armor  ││ Pickup │     4  +15 defence
  │ ■■□□□  ││ □□□□□  │     5  +10% defence
  └────────┘└────────┘   [ Upgrade  ● 175 ]
 ```
@@ -64,8 +64,10 @@ The initial 100 Gold and the victory reward of 100 are no longer placeholders wa
 ## 4. How the effects work
 
 - Upgrades apply at the start of a run and do not change during it.
-- **Flat amounts** raise the base value. **Percentages** are added to the percentages of the in-run passives, not multiplied with them: with Vitality +75% and the permanent +10%, max health is (100 + 50) × 1.85. One rule for every stat, and "+10%" always means the same amount.
-- Everything bought, without passives: max health 165, regeneration 1.88/s, defence 44 (about 31% less damage), pickup radius +50%, XP +15%, damage +30%, area +25%, cooldowns −15%.
+- **Groups multiply, bonuses within a group add** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + permanent %) × (1 + passives %)`. With Might +50% and the permanent +20%, damage is 1 × 1.5 × 1.2 = 180%. Cooldowns: `(1 − permanent %) × (1 − passives %)`. The skill upgrades of 5c will be a third group.
+  - Vampire Survivors adds every source into one pool; Diablo 4 and Path of Exile multiply groups. Groups keep a permanent upgrade worth buying however strong the build gets.
+  - Permanent percentages are therefore smaller than the passives' (damage 20% against Might's 50%), as the user suggested.
+- Everything bought, without passives: max health 165, regeneration 1.88/s, defence 44 (about 31% less damage), pickup radius +30%, XP +15%, damage +20%, area +15%, cooldowns −10%.
 - **Defence +10%** and **regeneration +25%** apply to the sum of the base and the flat amounts.
 - **Doubled regeneration** applies while health is below 30% of the maximum, the threshold of the red screen edge.
 - **Bosses and elites:** every damage the player deals to them is multiplied by 1.15, burn included. Burn ticks bypass `EnemySystem.ApplyDamage` today (`TECHNICAL_DESIGN.md`, Section 17); the bonus must reach them too.
@@ -75,7 +77,7 @@ The initial 100 Gold and the victory reward of 100 are no longer placeholders wa
 
 ## 5. The screen in detail
 
-- The Upgrades button on Stage Selection becomes active. Returning keeps the selected stage, as agreed in 5a.
+- The Upgrades button on Stage Selection becomes active. **A small dot on it** shows that at least one upgrade can be bought with the current Gold (approved by the user). Returning keeps the selected stage, as agreed in 5a.
 - The screen opens on the General tab with its first upgrade selected. The Skills tab is disabled and says "Soon".
 - A purchase takes effect at once on the screen: the Gold, the pips, the list and the next price. It is saved at once.
 - At level 5 the button says "Max level" and is disabled.
@@ -85,10 +87,10 @@ The initial 100 Gold and the victory reward of 100 are no longer placeholders wa
 ## 6. Calls I made (please check)
 
 - **No confirmation and no refund.** Selecting and buying are two separate taps, and no upgrade is a bad choice.
-- **Upgrade names:** Max Health, Regeneration, Defence, Pickup Radius, Damage, Hit Area, Haste. Existing icons are reused where they fit; regeneration and defence get placeholder icons.
+- **Upgrade names** (left to the builder by the user): Max Health, Health Regen, Armor, Pickup Range, Damage, Area, Attack Speed. None shares its name with an in-run passive, so "Haste" became Attack Speed. Existing icons are reused where they fit; regeneration and armor get placeholder icons.
 - **Level-up cards keep showing base values,** as they do with passives today.
 - **Developer tool:** "Max upgrades" in the General tab, to test the strongest character. Reset save clears the upgrades.
-- **Tremor and Haste:** with everything maxed, Tremor's cooldown falls to 1.4 s with a 0.8 s stun, so enemies near the player are stunned a little over half of the time (today at most 44%). This is checked with the difficulty in 5c.
+- **Tremor and cooldowns:** with everything maxed, Tremor's cooldown falls to 1.6 s with a 0.8 s stun, so enemies near the player are stunned about half of the time (today at most 44%). This is checked with the difficulty in 5c.
 - **An older build still loses what it does not know** when it opens a newer save. Only we install older builds; a rule for that comes with the released game.
 
 ## 7. Technical constraints
@@ -98,12 +100,12 @@ The initial 100 Gold and the victory reward of 100 are no longer placeholders wa
 - **Save:** the profile gains a list of upgrade ID and level. The version stays 1: a save without the list reads as nothing bought. Levels above the maximum are clamped when read; unknown IDs are kept.
 - IDs are stable and unique. The upgrades are listed in `ContentCatalog` in display order.
 - The group is a property of the upgrade, so later characters and the skill group only add values.
-- The cooldown multiplier may fall to 0.55. No lower limit is added; the code comment that assumes 0.7 is updated.
+- The cooldown multiplier may fall to 0.63 (0.9 × 0.7). No lower limit is added; the code comment that assumes 0.7 is updated.
 - Nothing allocates per frame.
 
 ## 8. Non-goals
 
-Skill upgrades, the Shop, refunds, a hint that something can be bought, sounds and effects on purchase, final art, and tuning of the stage's difficulty.
+Skill upgrades, the Shop, refunds, sounds and effects on purchase, final art, and tuning of the stage's difficulty.
 
 ## 9. Left to the builder
 
@@ -111,7 +113,7 @@ Layout, sizes and colours within the HUD rules (both orientations, safe area, to
 
 ## 10. Verification
 
-- **EditMode tests:** the totals for each effect kind; the combination with passives; buying with enough, exactly enough and too little Gold, and at the maximum; save and load with upgrades, with none, and with a level that is too high; the XP fractions; the doubled regeneration at the threshold; damage to ordinary enemies, elites and bosses; blades still hit Chasers and Runners that stand against the player with Expanse and Hit Area at the maximum (the Runner's margin is only 0.03 units); the shipped values match the table in Section 2; the screen's states.
+- **EditMode tests:** the totals for each effect kind; the combination with passives; buying with enough, exactly enough and too little Gold, and at the maximum; save and load with upgrades, with none, and with a level that is too high; the XP fractions; the doubled regeneration at the threshold; damage to ordinary enemies, elites and bosses; blades still hit Chasers and Runners that stand against the player with Expanse and Area at the maximum (the Runner's margin is about 0.06 units); the shipped values match the table in Section 2; the screen's states; the dot.
 - **Editor:** buying and the effect in a run, both orientations. A bot comparison of the boss fight with no upgrades and with all.
 - **Device:** readability of the screen, the feeling of the first purchases, the empty first second of a run from 5a.
 - The Tester profile compiles.
