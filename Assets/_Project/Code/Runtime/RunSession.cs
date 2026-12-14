@@ -21,6 +21,7 @@ namespace Game.Runtime
         private Rect m_View;
         private float m_VictorySecondsLeft;
         private bool m_BossFell;
+        private float m_XpFraction;
 
         /// <summary>From the last boss's death to the end of the run: the field is empty and nothing can hurt the player.</summary>
         public const float k_VictorySeconds = 1.5f;
@@ -95,6 +96,9 @@ namespace Game.Runtime
         /// <summary>The player's hit-area multiplier from passives (Expanse), passed to skills each tick.</summary>
         public float AreaMultiplier { get; set; } = 1f;
 
+        /// <summary>The permanent upgrades, for the effects that are not player stats (health pickups, XP).</summary>
+        public UpgradeTotals Upgrades { get; set; } = UpgradeTotals.None;
+
         /// <summary>Seconds of gameplay ticked in this run.</summary>
         public float RunTime { get; private set; }
 
@@ -147,10 +151,10 @@ namespace Game.Runtime
             Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier,
                 Projectiles, m_Random, CooldownMultiplier, AreaMultiplier), deltaTime);
             Projectiles?.Tick(Enemies, RunTime, deltaTime);
-            AddXp(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime, out int healthCollected));
+            AddXp(WithXpBonus(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime, out int healthCollected)));
             // Collected even at full health; the excess is wasted.
             if (healthCollected > 0)
-                PlayerHealth.Heal(PlayerHealth.Maximum * Progress.Economy.HealthPickupFraction * healthCollected);
+                PlayerHealth.Heal(PlayerHealth.Maximum * (Progress.Economy.HealthPickupFraction + Upgrades[UpgradeEffect.HealthPickupPercent]) * healthCollected);
             Enemies.RemoveDead(m_OnEnemyKilled);
             if (m_BossFell && HasWon())
                 BeginVictory();
@@ -190,6 +194,15 @@ namespace Game.Runtime
                 Events.RaiseLevelGained(level);
 
             return gained;
+        }
+
+        // Carries the fraction over, so a small bonus on pickups of 1 XP is not lost to rounding.
+        private int WithXpBonus(int amount)
+        {
+            m_XpFraction += amount * Upgrades[UpgradeEffect.XpPercent];
+            int extra = Mathf.FloorToInt(m_XpFraction + 1e-4f);
+            m_XpFraction -= extra;
+            return amount + extra;
         }
 
         public bool IsVictoryPending { get; private set; }

@@ -84,6 +84,9 @@ namespace Game.Runtime
         /// <summary>True while a despawn requested during the tick is waiting to be applied.</summary>
         internal bool IsDespawnPending { get; set; }
 
+        /// <summary>Set by EnemySystem at every spawn; applies to every hit and burn tick.</summary>
+        internal float DamageTakenMultiplier { get; set; } = 1f;
+
         /// <summary>How long the white hit flash lasts, in seconds of run time.</summary>
         internal const float k_HitFlashSeconds = 0.1f;
 
@@ -229,7 +232,7 @@ namespace Game.Runtime
         /// </summary>
         internal float TakeDamage(float damage, float runTime, bool flash = true)
         {
-            float taken = m_Health.ApplyDamage(damage, 0f);
+            float taken = m_Health.ApplyDamage(damage * DamageTakenMultiplier, 0f);
             if (taken > 0f && flash)
             {
                 m_FlashEndTime = runTime + k_HitFlashSeconds;

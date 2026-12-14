@@ -56,6 +56,50 @@ namespace Game.Tests
             Assert.That(m_Stats.PickupRadius, Is.EqualTo(1.5f));
         }
 
+        private static PlayerStats StatsWith(params (UpgradeEffect effect, float amount)[] levels)
+        {
+            UpgradeDefinition upgrade = UpgradeTests.Create("all", UpgradeGroup.General, levels);
+            var totals = new UpgradeTotals();
+            totals.Add(upgrade, levels.Length);
+            Object.DestroyImmediate(upgrade);
+            return new PlayerStats(100f, 5f, 1.5f, totals);
+        }
+
+        // Groups multiply, bonuses within a group add (phase 5b design, Section 4).
+        [Test]
+        public void PermanentAndPassiveBonusesMultiply()
+        {
+            PlayerStats stats = StatsWith((UpgradeEffect.MaxHealth, 50f), (UpgradeEffect.MaxHealthPercent, 0.1f),
+                (UpgradeEffect.DamagePercent, 0.2f), (UpgradeEffect.PickupRadiusPercent, 0.3f));
+            PlayerStats skills = StatsWith((UpgradeEffect.AreaPercent, 0.15f), (UpgradeEffect.CooldownPercent, 0.1f));
+            PassiveDefinition haste = CreatePassive(PassiveStat.Cooldown, 0.06f);
+            PassiveDefinition expanse = CreatePassive(PassiveStat.Area, 0.08f);
+
+            stats.SetPassiveLevel(m_Vitality, 5); // +100%
+            stats.SetPassiveLevel(m_Might, 5); // +50%
+            stats.SetPassiveLevel(m_Magnet, 5); // +50%
+            skills.SetPassiveLevel(haste, 5); // -30%
+            skills.SetPassiveLevel(expanse, 5); // +40%
+            Object.DestroyImmediate(haste);
+            Object.DestroyImmediate(expanse);
+
+            Assert.That(stats.MaxHealth, Is.EqualTo(150f * 1.1f * 2f).Within(1e-3f));
+            Assert.That(stats.DamageMultiplier, Is.EqualTo(1.8f).Within(1e-4f));
+            Assert.That(stats.PickupRadius, Is.EqualTo(1.5f * 1.3f * 1.5f).Within(1e-4f));
+            Assert.That(skills.CooldownMultiplier, Is.EqualTo(0.63f).Within(1e-4f));
+            Assert.That(skills.AreaMultiplier, Is.EqualTo(1.61f).Within(1e-4f));
+        }
+
+        [Test]
+        public void UpgradesAloneCountBeforeAnyPassive()
+        {
+            PlayerStats stats = StatsWith((UpgradeEffect.MaxHealth, 10f), (UpgradeEffect.DamagePercent, 0.03f));
+
+            Assert.That(stats.MaxHealth, Is.EqualTo(110f).Within(1e-3f));
+            Assert.That(stats.DamageMultiplier, Is.EqualTo(1.03f).Within(1e-4f));
+            Assert.That(stats.MoveSpeed, Is.EqualTo(5f));
+        }
+
         [Test]
         public void EachPassiveScalesItsStat()
         {
