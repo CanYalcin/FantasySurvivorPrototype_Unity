@@ -8,6 +8,9 @@ pause.abandon_confirm	Abandon
 pause.keep_playing	Keep Playing	
 defeat.title	Defeated	
 victory.title	Victory	Zafer
+# Stages
+stage.01	Stage 1	
+stage.02	Stage 2	
 # Results screen
 results.time	Time	
 results.enemies	Enemies defeated	

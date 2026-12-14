@@ -24,6 +24,11 @@ namespace Game.Core
         [Tooltip("The passives offered on level-up.")]
         private PassiveDefinition[] m_Passives = new PassiveDefinition[0];
 
+        [SerializeField]
+        [Tooltip("The stages of Stage Selection, in order.")]
+        private StageDefinition[] m_Stages = new StageDefinition[0];
+
+        public IReadOnlyList<StageDefinition> Stages => m_Stages;
         public IReadOnlyList<EnemyDefinition> Enemies => m_Enemies;
         public IReadOnlyList<SkillDefinition> Skills => m_Skills;
         public IReadOnlyList<PassiveDefinition> Passives => m_Passives;
