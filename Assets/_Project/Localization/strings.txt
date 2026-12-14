@@ -14,6 +14,14 @@ menu.play	Play
 menu.settings_soon	Settings – Soon	
 menu.upgrades_soon	Upgrades – Soon	
 menu.shop_soon	Shop – Soon	
+# Permanent upgrades
+upgrade.max_health	Max Health	
+upgrade.health_regen	Health Regen	
+upgrade.armor	Armor	
+upgrade.pickup_range	Pickup Range	
+upgrade.damage	Damage	
+upgrade.area	Area	
+upgrade.attack_speed	Attack Speed	
 # Stages
 stage.best	Best: {0}	
 stage.cleared	Cleared – {0}	
