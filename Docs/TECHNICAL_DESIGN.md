@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.5  
-**Last updated:** 2026-12-13  
+**Version:** 1.6  
+**Last updated:** 2026-12-14  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.21 and `PROTOTYPE_SCOPE.md` v0.21 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
@@ -86,7 +86,7 @@ Assets/
       Editor/        Game.Editor assembly
     Tests/
       EditMode/      Game.Tests assembly
-    Content/         ScriptableObject definitions (skills, passives, enemies, stages, shop, economy)
+    Content/         ScriptableObject definitions (skills, passives, enemies, stages, upgrades, economy)
     Localization/    Text table
     Prefabs/
     Scenes/          Menu, Stage
@@ -132,7 +132,7 @@ Application lifetime
     ContentCatalog (read-only asset reference held by AppRoot; not a service)
 
 Menu scene
-  MenuRoot ── ScreenNavigator: MainMenu · StageSelection · Shop · Settings
+  MenuRoot ── ScreenNavigator: MainMenu · StageSelection · Upgrades · Settings
 
 Stage scene (lives until leaving Results)
   StageRoot
@@ -141,7 +141,7 @@ Stage scene (lives until leaving Results)
     Player · CameraRig
     EnemySystem · ProjectileSystem · PickupSystem · SkillSystem · SpawnDirector
     LevelUpService
-    HUD · LevelUpScreen · PauseScreen · SettingsScreen · ResultsScreen · BackRouter
+    HUD · LevelUpScreen · PauseScreen · SettingsScreen · ResultsScreen
 ```
 
 ### Composition roots and dependency access
@@ -159,16 +159,16 @@ Stage scene (lives until leaving Results)
 
 1. A `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]` method instantiates the `AppRoot` prefab from `Resources` if no instance exists and marks it `DontDestroyOnLoad`. This runs before the first scene's `Awake`, regardless of which scene Play mode starts in.
    - The `AppRoot` prefab holds a serialized reference to the `ContentCatalog` asset. The catalog is therefore loaded with `AppRoot`, is available before any service is created, and stays loaded for the application lifetime. It is read-only content, not a service.
-2. `AppRoot.Awake` creates services in this order, passing the `ContentCatalog` to the services that need definitions (for example `ProgressionService` for shop products):
-   1. `SaveService` — loads the profile and settings files (Section 10).
+2. `AppRoot.Awake` creates services in this order, passing the `ContentCatalog` to the services that need definitions (for example `ProgressionService` for upgrades):
+   1. `SaveService` — reads and writes the profile file (phase 5a) and the settings file (phase 6; Section 10).
    2. `SettingsService` — applies settings, resolving the first-install language if needed.
    3. `LocalizationService` — loads the text table and selects the language.
-   4. `ProgressionService` — wraps the loaded profile (wallet and shop upgrades).
+   4. `ProgressionService` — owns the loaded profile (wallet and stage results in phase 5a, upgrades in 5b) and saves every change at once.
    5. `AudioService` — creates audio sources; volume values are applied to the Audio Mixer in `Start` or later rather than `Awake` (a known Unity behaviour to verify during implementation).
-   6. `SceneFlow` — scene loading and the stage launch request.
+   6. `SceneFlow` — loads the Menu and Stage scenes and carries the selected `StageDefinition`.
 3. Scene roots read services and the `ContentCatalog` reference from `App.Services` in their own `Awake` and wire their scene. They pass the specific definitions each system needs (for example the selected `StageDefinition` to `SpawnDirector`, and the skill and passive pools to `LevelUpService`) rather than giving every system the whole catalog.
 4. The first scene in the build is the Menu scene.
-5. Entering Play mode directly in the Stage scene (Editor only) uses a default `StageDefinition` because no launch request exists. This fallback is editor-only.
+5. Entering Play mode directly in the Stage scene (Editor only) uses the `StageDefinition` assigned in the scene because none was selected. This fallback is editor-only.
 6. The only static (`App.Services`) has an explicit reset hook, so the project remains correct if domain reload is disabled later.
 
 ### Patterns used and avoided
@@ -206,7 +206,7 @@ A larger class is acceptable when its responsibilities are cohesive. A separate 
 
 | Mechanism | Use when | Examples |
 |---|---|---|
-| Direct method call | A clear, single dependency | Shop screen → `ProgressionService.TryPurchase`; `RunController` → `ProgressionService.ApplySettlement` |
+| Direct method call | A clear, single dependency | Upgrades screen → `ProgressionService` purchase; `StageRoot` → `ProgressionService.ApplySettlement` |
 | Plain C# event on the owning object | An owner notifies a few listeners | `RunState.RunGoldChanged` → HUD; player health changed → HUD |
 | `RunEvents` | A gameplay moment that several unrelated systems react to | `EnemyKilled`, `PlayerDamaged`, `LevelGained`, `BossSpawned`, `RunEnded` |
 
@@ -225,7 +225,7 @@ Rules:
 
 ```
 Stage Selection → Play
-  SceneFlow loads the Stage scene (single mode) with a StageLaunchRequest (selected StageDefinition)
+  SceneFlow.StartRun(stage) keeps the selected StageDefinition and loads the Stage scene (single mode)
   StageRoot wires the scene and creates RunSession
   RunController: Starting → Playing ⇄ LevelUp
   EndRun(outcome)            ← victory, player death, or confirmed Abandon Run
@@ -249,7 +249,7 @@ Results → Continue
 
 - `RunSession.Summarize` copies the run's numbers into a `RunSummary` (Core) once the run has ended. Its `Gold` is the settled amount: Run Gold, plus `EconomyConfig.VictoryReward` (100) on victory. `RunSession.Kills` counts the player's kills; despawned and cleared enemies do not count.
 - `ResultsScreen` shows the summary. The build row is a second `SlotRowsView` on the run's `Loadout`, the one exception to the snapshot rule: the loadout cannot change after the run has ended.
-- Step 4 (wallet and save) arrives in phase 5 and adds `RunSummary.Gold` to the wallet. Until then Continue reloads the Stage scene.
+- Step 4 (phase 5a): `StageRoot` passes the summary to `ProgressionService.ApplySettlement`, which adds `RunSummary.Gold`, updates the stage's best result and saves, before the screen is shown. Continue returns to Stage Selection through `SceneFlow`.
 - Enemies, projectiles, shots and warnings stay frozen behind the screen on purpose: they show what killed the player.
 - `RunSession.Abandon` ends the run as a defeat, or as the victory it already is during the victory moment.
 
@@ -321,15 +321,15 @@ Every system reads positions written earlier in the same tick, so no system quer
 
 **Status:** [Open]
 
-**Phase 3a (implemented):** `PlayerStats` (Core) is deliberately minimal. Four explicit stats (max health, move speed, damage multiplier, pickup radius), each `base × (1 + Σ bonus × level)`, are recomputed when a passive level changes. The base values come from `PlayerHealth`, `PlayerMovement` and `PickupSettings`. It is not a modifier framework; shop upgrades join as a source in phase 5.
+**Phase 3a (implemented):** `PlayerStats` (Core) is deliberately minimal. Four explicit stats (max health, move speed, damage multiplier, pickup radius), each `base × (1 + Σ bonus × level)`, are recomputed when a passive level changes. The base values come from `PlayerHealth`, `PlayerMovement` and `PickupSettings`. It is not a modifier framework; permanent upgrades join as a source in phase 5b.
 
 **Phase 3b-2 (implemented):** two more multipliers: `CooldownMultiplier = 1 − Σ bonus` (Haste) and `AreaMultiplier = 1 + Σ bonus` (Expanse). Like the damage multiplier, they reach skills through `RunSession` and `SkillTickContext`, set by `StageRoot.ApplyStats`. Cards keep showing base values.
 
-The general stat model stays **intentionally undecided** until the actual player stats, passive effects, and shop upgrades are listed. Do not build a generalized formula or modifier framework before then.
+The general stat model stays **intentionally undecided** until the actual player stats, passive effects, and permanent upgrades are listed. Do not build a generalized formula or modifier framework before then.
 
 Constraints that already apply:
 
-- Stats are derived from three sources: base values, permanent shop upgrades (applied at run start), and in-run passive upgrades.
+- Stats are derived from three sources: base values, permanent upgrades (applied at run start), and in-run passive upgrades.
 - Derived values are recalculated from their sources when a source changes; they are never stored in ScriptableObject assets.
 - The maximum-health rule in Section 7.1 applies.
 
@@ -576,7 +576,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 ### Definitions versus runtime state
 
 - `StageDefinition` exists from phase 2 with `BossTime` (seconds until the stage boss; prototype 900); phase 4 adds the spawn schedule, bosses and play-area size.
-- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, `ShopProductDefinition`, `EconomyConfig` (starting Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
+- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, an upgrade definition (phase 5b), `EconomyConfig` (initial Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
 - Definition fields are private and serialized, exposed through read-only accessors.
 - **ScriptableObject assets are never modified at runtime.** In the Editor, changes made to an asset during Play mode are written to the asset file; in a build they are lost. Runtime state lives in components and plain C# objects.
 - Mutable state examples: `SkillInstance`, the Enemy component, `RunState`, the player profile (wallet and upgrade levels), settings values.
@@ -584,7 +584,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 ### Catalog and IDs
 
 - A `ContentCatalog` ScriptableObject asset references all definitions. It is provided through a serialized reference on the `AppRoot` prefab and passed through the composition roots (Section 4); it is not a separate service and is not modified at runtime.
-- Where lookup by stable string ID is needed (for example matching saved shop upgrade IDs to `ShopProductDefinition` assets), the consuming service builds its own read-only lookup from the catalog during initialization. No cache is stored in the asset.
+- Where lookup by stable string ID is needed (for example matching saved upgrade IDs to their definitions), the consuming service builds its own read-only lookup from the catalog during initialization. No cache is stored in the asset.
 - Save data refers to content only by stable ID, so renaming assets does not break saves.
 - EditMode tests verify that IDs are unique and that every text key referenced by definitions exists in the text table.
 - No custom editor tooling is required; the default Inspector is sufficient.
@@ -666,18 +666,19 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
-- Implemented in phase 5, next to the shop (moved from phase 4 on 2026-12-13).
+- `profile.json` is implemented in phase 5a; `settings.json` follows with the settings in phase 6.
 - Persistence is local only. No backend, remote database, accounts, cloud saves, or online services. Builds from different clones use independent local saves.
 - Two JSON files in `Application.persistentDataPath`, each containing a schema version:
-  - `profile.json` — Gold balance and purchased shop upgrade levels (by stable product ID), plus any minimal progression data the shop requires.
+  - `profile.json` — Gold balance and the best result per stage ID (phase 5a); purchased upgrade levels by stable ID (phase 5b). Fields added later read as their defaults, so they need no new version.
   - `settings.json` — language and the master, music, and sound effects volumes.
 - Serialization uses `JsonUtility` with plain classes and lists (it does not support dictionaries or top-level collections) ([JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)).
-- **Writing:** write to a temporary file, keep the previous file as `.bak`, then replace the main file. **[Open]** Exact file operations, verified on the Android device.
-- **Loading:** read and parse the main file, migrate older schema versions, then validate (clamp negative Gold, clamp levels to the product maximum, drop unknown IDs).
-- **Recovery:** if the main file fails, use the backup. If both fail, create a fresh profile with the initial starting Gold (or default settings with first-install language detection). No warning or recovery UI in the prototype.
+- **Writing:** write `profile.json.tmp` and flush it to the disk, delete the old `profile.json.bak`, rename the main file to it, then rename the temporary file to the main one. At every moment the main file or the backup is whole.
+- **Loading:** read and parse the main file, migrate older schema versions, then validate (clamp negative Gold, drop empty and duplicate IDs). Unknown IDs are kept, so a build without that stage does not delete its result. There is nothing to migrate yet: version 1 is the first.
+- **Recovery:** if the main file is missing or broken, use the backup. A broken main file is deleted, so the next save cannot turn it into the backup. If both fail, create a fresh profile with the initial starting Gold (or default settings with first-install language detection). No recovery UI in the prototype.
+- **A save that fails** (for example a full phone) does not stop the game: the changes stay in memory, `ProgressionService.HasUnsavedChanges` shows a text on Results and Stage Selection, and the save is tried again when the menu loads, at the next change and when the application goes to the background.
 - **Fresh profile:** created when no profile exists; it receives the player-facing initial wallet balance from `EconomyConfig`.
 - **When to save:** the profile immediately after a purchase or settlement; settings when the Settings screen closes; any unsaved data when the application enters the background.
-- **Developer save reset** (development tools only): deletes both files and re-runs fresh-install initialization, restoring the initial Gold, no upgrades, and default language and volume settings.
+- **Developer save reset** (development tools only): starts over with a fresh profile and opens the Main Menu. The settings join it in phase 6.
 - No active run state is saved. If the application is terminated during a run, that run's Run Gold is lost; settlement already completed before Results is unaffected.
 - No anti-tamper protection (offline, single-player).
 
@@ -685,20 +686,18 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
-- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (the stage entry with Play, access to the Shop, back to the Main Menu), Shop, and Settings.
-- **Stage scene:** HUD, LevelUpScreen, PauseScreen (Resume, Settings, Abandon Run with confirmation), SettingsScreen, and ResultsScreen. A `BackRouter` sends the back action to the topmost screen.
+- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (a `StageCard` per stage in the `ContentCatalog`, Play, the wallet, access to Upgrades, back to the Main Menu), Upgrades (phase 5b), and Settings (phase 6). Buttons for screens that do not exist yet are disabled and say "Soon".
+- **Stage scene:** HUD, LevelUpScreen, PauseScreen (Resume, Settings, Abandon Run with confirmation), SettingsScreen, and ResultsScreen.
 - Navigation and back-action behaviour follow `PROTOTYPE_SCOPE.md`:
-  - Stage Selection → Main Menu; Shop → Stage Selection; Settings → the screen it was opened from; pause menu → resume; level-up → no effect.
+  - Main Menu → the application goes to the background (`moveTaskToBack`); Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → the screen it was opened from; pause menu → resume; level-up → no effect.
   - Active gameplay without the pause menu → opens the pause menu.
   - Results → Continue → Stage Selection.
   - Abandon Run confirmation (and any future confirmation dialog) → cancel.
-- Each screen decides how it handles the back action; the router only delivers it to the topmost screen.
 - Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
 - Abandon Run, once confirmed, calls `RunSession.Abandon`.
-- The `BackRouter` arrives with the menus in phase 5. Until then `StageRoot` routes the back action: Results, then the abandon confirmation, then the pause menu.
-- Only screens with meaningful logic (Shop, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
-- **[Open]** Back-action behaviour on the Main Menu.
-- **[Open]** Verify that the back action, including predictive back gestures on Android 13 and later, reaches the Input System on the test device.
+- **Back action routing:** `MenuRoot` asks the navigator; `StageRoot` asks Results, then the abandon confirmation, then the pause menu. A separate router class was planned and is not needed.
+- Only screens with meaningful logic (Upgrades, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
+- The Android back action reaches the Input System as Escape on the test device (Android 11). **[Open]** Predictive back on Android 13 and later; `androidPredictiveBackSupport` is off.
 
 ## 12. Localization, audio, and settings
 
@@ -790,7 +789,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 **Status:** [Agreed]
 
 - All developer tools live in `Game.DevTools`, which compiles only when `GAME_DEVTOOLS` is defined. Runtime code never references developer tools.
-- Planned tools: frame-rate and entity-count overlay, skip to a stage minute, spawn a boss, grant XP or levels, set or override the Gold balance, save reset (Section 10), orientation switch. Tools are added when needed, not all at once.
+- Planned tools: frame-rate and entity-count overlay, skip to a stage minute, spawn a boss, grant XP or levels, +100 Gold and save reset (General tab, phase 5a), orientation switch. Tools are added when needed, not all at once.
 - Two Android Build Profiles:
 
 | Profile | Development Build | `GAME_DEVTOOLS` | Use |
@@ -817,7 +816,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 2b | **Play area and obstacles:** play-area bounds in `StageDefinition`, player clamping, static circle obstacles with push-out and slide, spawn-position validation | 2 | A bounded stage with obstacles | EditMode geometry tests; enemies slide around obstacles in a crowded scene without visible sticking |
 | 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, three evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, Results with the settled Gold, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests |
-| 5 | **Front end and shop:** `SaveService` and `ProgressionService` with the wallet, Main Menu, Stage Selection, Shop, navigation and back routing, Results → Stage Selection, shop upgrades applied at run start | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
+| 5 | **Front end and upgrades:** 5a `SaveService` and `ProgressionService` with the wallet and stage results, Main Menu, Stage Selection, navigation, Results → Stage Selection; 5b Upgrades screen with the general and warrior groups, applied at run start; 5c skill upgrades, prices and difficulty | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
 | 7 | **Feel and performance:** effects and feedback, HUD readability, demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
 | 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
@@ -831,9 +830,7 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 | Item | When | Notes |
 |---|---|---|
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
-| Focus-loss behaviour | Phase 1–2 | Log events on the device before deciding |
-| Back action on unlisted screens; predictive back on Android 13+ | Phase 5 | Verify on the device |
-| Safe save-file replacement on Android | Phase 5 | Verify file operations on the device |
+| Predictive back on Android 13+ | When a phone with Android 13 or later is available | Off in the project settings; the ordinary back action works |
 | Audio Mixer values applied in `Start` | Phase 6 | Verify |
 | Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
 | Git LFS | When real assets arrive | Not needed for placeholders |
@@ -931,7 +928,9 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Landing strike plus contact | Stage boss 4c-2 (ruling, accepted in the user's test) | Balancing | Staying on the teleport marker costs the strike and the boss's touch in the same moment |
 | Lava around a player who stands still | Stage boss 4c-2 (ruling) | User's test | About five pools fit near one spot, so nine are reached only when the player moves (accepted in the user's test). Lava refuses to start when there is no room |
 | Primed exploder under a stun | Stage boss 4c-2 (ruling) | If it is noticed | A stunned exploder stays visible until the stun ends, up to 0.8 s after its blast |
-| Results screen does not yet ask for another run | Run end 4d (user's test) | Art pass (phase 7), and when the shop gives Gold a use (phase 5) | The contents are accepted; the user finds that the plain screen hardly makes them want another run and will judge it again after the visual design |
+| Stage 2 is a copy of Stage 1 | Menus 5a (user request, for testing) | Before sharing a tester build | Decide whether testers see it; removing it is one entry in the `ContentCatalog` |
+| A missed retry of a failed save | Menus 5a (ruling) | If saving fails in practice | The retry runs when the Menu scene loads, not each time the Stage Selection panel opens |
+| Results screen does not yet ask for another run | Run end 4d (user's test) | Art pass (phase 7), and when the upgrades give Gold a use (phase 5b) | The contents are accepted; the user finds that the plain screen hardly makes them want another run and will judge it again after the visual design |
 | Damage per skill on the Results screen | Run end 4d (user request) | Balancing (phase 7) | Show the damage each skill dealt in the run. The user wants it as a detail for players, and it gives us numbers to balance skills with. Every hit must then know its skill, including projectiles, explosions and burn |
 | Elite values | Stage boss 4c-2 (ruling) | Balancing | Size, rewards and the 10:00 escorts are starting values; the marker has a dark gap so that it shows on the yellow Charger |
 | More bosses | Stage boss 4c-2 (user plan: about 20 mini-bosses and 10 stage bosses after the prototype) | When a boss needs a second health threshold, conditions or attack combos | `BossBehaviour` deliberately has one threshold and no editor; extend it when a real boss needs it |
@@ -951,7 +950,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 
 | Item | Notes |
 |---|---|
-| StatBlock model | After stats, passives, and shop upgrades are listed (Section 7.2) |
+| StatBlock model | After stats, passives, and permanent upgrades are listed (Section 7.2) |
 | Skill, status and evolved-form values | Design documents mark these [Open] |
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |

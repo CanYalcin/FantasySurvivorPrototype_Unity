@@ -428,7 +428,6 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
   - the **Gold** earned, the victory reward included, as one number;
   - the **build**: skills and passives with their levels.
 - The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
-- Until Stage Selection exists (phase 5), Continue starts a new run.
 - "New best!" when the run beat the stage's best result (Section 5.12, phase 5a).
 - **[Deferred]** The damage each skill dealt (wanted; judged in the balancing phase).
 - Expose enough debug information during development to evaluate enemy counts, spawn pacing, XP flow, damage, health drops, Gold flow, and frame performance.

@@ -246,7 +246,6 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - the **Gold** earned, the victory reward included, as one number;
   - the **build**: skills and passives with their levels.
 - The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
-- Until Stage Selection exists (phase 5), Continue starts a new run.
 - The stage-selection screen should be structured so more stages can be added later. Further stages, stage unlock/progression systems, and a complex world map are not part of the prototype.
 - Back action (system/device back):
   - Main Menu → the application goes to the background, as Android users expect (decided 2026-12-14).

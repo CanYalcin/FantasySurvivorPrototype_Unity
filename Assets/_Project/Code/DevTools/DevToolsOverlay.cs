@@ -81,6 +81,8 @@ namespace Game.DevTools
         private static readonly GUIContent s_AddXpLabel = new GUIContent("+XP 10");
         private static readonly GUIContent s_SpawnPickupsLabel = new GUIContent("Spawn 50 pickups");
         private static readonly GUIContent s_AddLevelLabel = new GUIContent("+1 Level");
+        private static readonly GUIContent s_AddGoldLabel = new GUIContent("+100 Gold");
+        private static readonly GUIContent s_ResetSaveLabel = new GUIContent("Reset save");
         private static readonly GUIContent s_WidestLoadout = new GUIContent("basic_attack 5 · swiftness 5 · vitality 5");
         private static readonly GUIContent[] s_TabLabels =
         {
@@ -250,6 +252,7 @@ namespace Game.DevTools
 
         private Action m_SpawnTank;
         private Action[] m_SpawnType;
+        private Action m_AddGold, m_ResetSave;
         private Action m_Close, m_Restart, m_Spawn, m_Clear, m_Hurt, m_Heal, m_ToggleInvulnerable, m_AddXp, m_AddLevel, m_SpawnPickups;
         private Action[] m_SelectTab;
         private Action[] m_SelectOrientation;
@@ -258,6 +261,12 @@ namespace Game.DevTools
         {
             m_Close = () => m_IsExpanded = false;
             m_Restart = RestartRun;
+            m_AddGold = () => App.Services.Progression.AddGold(100);
+            m_ResetSave = () =>
+            {
+                App.Services.Progression.StartOver();
+                App.Services.SceneFlow.Restart();
+            };
             m_Spawn = () => SpawnTestEnemy();
             m_SpawnTank = () => SpawnTestEnemy(k_TankHealthMultiplier);
             m_SpawnType = new Action[s_TypeIds.Length];
@@ -596,6 +605,10 @@ namespace Game.DevTools
                 bottom = Mathf.Min(bottom, s_Corners[0].y);
                 y = Mathf.Max(y, Screen.height - bottom + k_Margin);
             }
+            else
+            {
+                y += m_CloseSize + k_Margin; // below the menu's Gold
+            }
 
             if (!m_IsExpanded)
             {
@@ -633,6 +646,8 @@ namespace Game.DevTools
                     y += m_RowHeight + k_Margin;
                     cursor = x;
                     Button(Place(ref cursor, y, s_RestartLabel), s_RestartLabel, m_Restart, m_Style);
+                    Button(Place(ref cursor, y, s_AddGoldLabel), s_AddGoldLabel, m_AddGold, m_Style);
+                    Button(Place(ref cursor, y, s_ResetSaveLabel), s_ResetSaveLabel, m_ResetSave, m_Style);
                     break;
                 case 1:
                     Label(Place(ref cursor, y, s_WidestHealth), m_HealthReading);

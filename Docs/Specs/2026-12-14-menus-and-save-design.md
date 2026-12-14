@@ -1,6 +1,6 @@
 # Menus, Wallet and Save — Design (Phase 5a)
 
-**Status:** Approved (2026-12-14)
+**Status:** Approved (2026-12-14); implemented
 **Date:** 2026-12-14
 **Branch:** `feature/menus-and-save`
 **Phase:** Phase 5, first slice. Next: 5b Upgrades screen (general and warrior groups), 5c skill upgrades and tuning.
