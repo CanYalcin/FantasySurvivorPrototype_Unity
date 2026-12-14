@@ -20,4 +20,3 @@ MonoBehaviour:
   m_HealthPickupFraction: 0.15
   m_HealthPickupInterval: 30
   m_InitialGold: 100
-  m_VictoryReward: 100

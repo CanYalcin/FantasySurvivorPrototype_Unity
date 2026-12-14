@@ -43,9 +43,20 @@ namespace Game.Core
         [Tooltip("The ring and the crowd of the stage boss fight.")]
         private StageBossSettings m_StageBoss = StageBossSettings.Default;
 
+        [Header("Difficulty")]
+        [SerializeField, Min(0)]
+        [Tooltip("Gold added to the run's Gold when the run is won. Value [Open].")]
+        private int m_VictoryReward = 100;
+
+        [SerializeField]
+        [Tooltip("Marks the stage's card red. Its strength comes from the spawn schedule's health and damage tables.")]
+        private bool m_IsHard;
+
         public string Id => m_Id;
         public string NameKey => m_NameKey;
         public float BossTime => m_BossTime;
+        public int VictoryReward => m_VictoryReward;
+        public bool IsHard => m_IsHard;
         public StageBossSettings StageBoss => m_StageBoss;
         public SpawnSettings Spawning => m_Spawning;
         public Vector2 PlayAreaSize => m_PlayAreaSize;

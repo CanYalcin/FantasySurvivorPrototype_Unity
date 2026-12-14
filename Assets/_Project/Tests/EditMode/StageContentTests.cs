@@ -70,6 +70,16 @@ namespace Game.Tests
             Assert.That(stage.Spawning.Swarms.Min(s => s.TimeSeconds), Is.GreaterThan(1f));
         }
 
+        [TestCase("Stage01", 100, false)]
+        [TestCase("Stage02", 300, true)]
+        public void RewardAndDifficulty(string name, int reward, bool hard)
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"Assets/_Project/Content/Stages/{name}.asset");
+
+            Assert.That(stage.VictoryReward, Is.EqualTo(reward));
+            Assert.That(stage.IsHard, Is.EqualTo(hard));
+        }
+
         // With one drop per 30 s at most, the doubled chance gives about the same rate in every minute (phase 5c).
         [TestCase("Chaser", 0.01f)]
         [TestCase("Charger", 0.01f)]

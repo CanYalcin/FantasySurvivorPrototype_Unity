@@ -990,3 +990,5 @@ MonoBehaviour:
       Count: 24
       Enemy: {fileID: 11400000, guid: 24246439639335443882c5adf335986b, type: 2}
     SkipWaveAbove: 40
+  m_VictoryReward: 300
+  m_IsHard: 1

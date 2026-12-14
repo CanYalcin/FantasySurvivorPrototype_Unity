@@ -110,9 +110,9 @@ namespace Game.Runtime
         public int Kills { get; private set; }
 
         /// <summary>The run's numbers for the Results screen; final once the run has ended.</summary>
-        public RunSummary Summarize(float bossTime)
+        public RunSummary Summarize(float bossTime, int victoryReward)
         {
-            return new RunSummary(Controller.Outcome == RunOutcome.Victory, RunTime, bossTime, Kills, Progress.RunGold, Progress.Economy.VictoryReward);
+            return new RunSummary(Controller.Outcome == RunOutcome.Victory, RunTime, bossTime, Kills, Progress.RunGold, victoryReward);
         }
 
         /// <summary>Ends the run as a defeat, except in the victory moment: that run is already won.</summary>

@@ -72,6 +72,28 @@ namespace Game.Tests
         }
 
         [Test]
+        public void TheSkillsTabShowsTheSixSkills()
+        {
+            m_Screen.ShowGroup((int)UpgradeGroup.Skill);
+
+            Assert.That(Cards.Select(c => c.Upgrade.Id), Is.EqualTo(new[] { "skill_sword_swing", "skill_fireball", "skill_icicle_shard", "skill_gale_blade", "skill_tremor", "skill_orbiting_blades" }));
+            Assert.That(Text("DetailName"), Is.EqualTo("Sword Swing"));
+        }
+
+        [Test]
+        public void EveryNameFitsItsCard([Values] UpgradeGroup group)
+        {
+            m_Screen.ShowGroup((int)group);
+
+            foreach (TMP_Text title in Cards.Select(c => c.GetComponentsInChildren<TMP_Text>().Single(t => t.name == "CardTitle")))
+            {
+                title.ForceMeshUpdate();
+                float card = ((RectTransform)title.transform.parent).rect.width;
+                Assert.That(title.rectTransform.anchoredPosition.x + title.textBounds.max.x, Is.LessThanOrEqualTo(card), title.text);
+            }
+        }
+
+        [Test]
         public void TheLevelsShowBoughtNextAndLater()
         {
             Select("armor");
@@ -120,32 +142,35 @@ namespace Game.Tests
         }
 
         // Safe areas, in canvas units: 20:9, 16:9 and 4:3, landscape and portrait.
-        [TestCase(2300f, 992f)]
-        [TestCase(1832f, 992f)]
-        [TestCase(1352f, 992f)]
-        [TestCase(992f, 2300f)]
-        [TestCase(992f, 1832f)]
-        [TestCase(992f, 1352f)]
-        public void CardsAndDetailsStayOnTheScreen(float width, float height)
+        [Test]
+        public void CardsAndDetailsStayOnTheScreen(
+            [Values(2300f, 1832f, 1352f)] float longSide, [Values] bool portrait, [Values] UpgradeGroup group)
         {
+            float width = portrait ? 992f : longSide, height = portrait ? longSide : 992f;
             var root = (RectTransform)m_Screen.transform;
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
             root.sizeDelta = new Vector2(width, height);
 
-            m_Screen.Layout();
+            m_Screen.ShowGroup((int)group);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(Part<RectTransform>("Cards"));
 
-            Rect Area(string name)
+            Rect Area(RectTransform part)
             {
-                RectTransform part = Part<RectTransform>(name);
                 Vector2 min = root.InverseTransformPoint(part.TransformPoint(part.rect.min));
                 Vector2 max = root.InverseTransformPoint(part.TransformPoint(part.rect.max));
                 return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
             }
 
-            Rect screen = root.rect, cards = Area("Cards"), details = Area("Details");
+            Rect screen = root.rect, cards = Area(Part<RectTransform>("Cards")), details = Area(Part<RectTransform>("Details"));
             foreach (Rect part in new[] { cards, details })
                 Assert.That(part.xMin >= screen.xMin - 0.1f && part.xMax <= screen.xMax + 0.1f && part.yMin >= screen.yMin - 0.1f, Is.True, part.ToString());
             Assert.That(cards.Overlaps(details), Is.False);
+            foreach (UpgradeCard card in Cards)
+            {
+                Rect area = Area((RectTransform)card.transform);
+                Assert.That(area.yMin, Is.GreaterThanOrEqualTo(cards.yMin - 0.1f), card.Upgrade.Id);
+                Assert.That(area.yMax, Is.LessThanOrEqualTo(cards.yMax + 0.1f), card.Upgrade.Id);
+            }
         }
 
         [Test]

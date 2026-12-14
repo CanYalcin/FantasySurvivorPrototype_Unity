@@ -43,7 +43,7 @@ namespace Game.Tests
             m_Created.Add(m_Root);
             var card = Child("Card").AddComponent<StageCard>();
             TestAttack.Set(card, ("m_Button", card.gameObject.AddComponent<Button>()), ("m_Selected", Child("Selected", card.transform)),
-                ("m_Title", Child("Name", card.transform).AddComponent<TextMeshProUGUI>()), ("m_Result", Child("Result", card.transform).AddComponent<TextMeshProUGUI>()));
+                ("m_Title", Child("Name", card.transform).AddComponent<TextMeshProUGUI>()), ("m_Result", Child("Result", card.transform).AddComponent<TextMeshProUGUI>()), ("m_Hard", Child("Hard", card.transform)));
             m_Play = Child("Play").AddComponent<Button>();
             m_Gold = Child("Gold").AddComponent<TextMeshProUGUI>();
             m_SaveFailed = Child("Save Failed");
@@ -150,6 +150,17 @@ namespace Game.Tests
 
             m_Progression.ApplySettlement("stage01", new RunSummary(true, 968f, 900f, 0, 0, 0));
             Assert.That(cards[0].ResultText, Is.EqualTo("Cleared – 16:08"));
+        }
+
+        [Test]
+        public void OnlyAHardStageIsMarked()
+        {
+            TestAttack.Set(m_Stages[1], ("m_IsHard", true));
+
+            StageCard[] cards = Open();
+
+            Assert.That(cards[0].IsHard, Is.False);
+            Assert.That(cards[1].IsHard, Is.True);
         }
 
         [Test]

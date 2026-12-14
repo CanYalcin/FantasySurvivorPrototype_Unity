@@ -130,7 +130,7 @@ namespace Game.Tests
             m_Session.Tick(0.016f, s_View);
 
             Assert.That(m_Session.Kills, Is.EqualTo(2));
-            Assert.That(m_Session.Summarize(900f).Kills, Is.EqualTo(2));
+            Assert.That(m_Session.Summarize(900f, 100).Kills, Is.EqualTo(2));
         }
 
         [Test]
@@ -142,7 +142,7 @@ namespace Game.Tests
 
             Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
             Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Defeat));
-            Assert.That(m_Session.Summarize(900f).Gold, Is.EqualTo(7));
+            Assert.That(m_Session.Summarize(900f, 100).Gold, Is.EqualTo(7));
         }
 
         [Test]

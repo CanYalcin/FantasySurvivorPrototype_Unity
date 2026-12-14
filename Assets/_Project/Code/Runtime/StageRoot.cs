@@ -246,7 +246,7 @@ namespace Game.Runtime
             Run.Controller.Ended += _ =>
             {
                 Pause.Add(PauseReason.RunEnded);
-                RunSummary summary = Run.Summarize(m_Stage.BossTime);
+                RunSummary summary = Run.Summarize(m_Stage.BossTime, m_Stage.VictoryReward);
                 bool newBest = services.Progression.ApplySettlement(m_Stage.Id, summary); // saved before the player sees it
                 m_ResultsScreen.Show(summary, newBest, services.Progression.HasUnsavedChanges);
             };

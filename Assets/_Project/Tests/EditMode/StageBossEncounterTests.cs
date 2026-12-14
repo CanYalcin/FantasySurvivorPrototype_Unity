@@ -400,8 +400,7 @@ namespace Game.Tests
             m_Session.Abandon();
 
             Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Victory));
-            Assert.That(m_Economy.VictoryReward, Is.EqualTo(100));
-            Assert.That(m_Session.Summarize(900f).Gold, Is.EqualTo(m_Session.Progress.RunGold + 100));
+            Assert.That(m_Session.Summarize(900f, 300).Gold, Is.EqualTo(m_Session.Progress.RunGold + 300));
         }
 
         [Test]

@@ -63,6 +63,7 @@ upgrade.attack_speed	Attack Speed
 # Stages
 stage.best	Best: {0}	
 stage.cleared	Cleared – {0}	
+stage.hard	Hard	
 stage.01	Stage 1	
 stage.02	Stage 2	
 # Results screen

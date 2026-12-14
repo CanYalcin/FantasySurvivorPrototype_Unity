@@ -40,7 +40,7 @@ namespace Game.Runtime
         [SerializeField] private TMP_Text m_Price;
 
         [Header("Layout")]
-        [SerializeField, Tooltip("Anchored to the top centre.")] private RectTransform m_Cards;
+        [SerializeField, Tooltip("Anchored to the top centre.")] private GridLayoutGroup m_Grid;
         [SerializeField, Tooltip("Anchored to the top centre.")] private RectTransform m_Details;
         [SerializeField] private float m_Top = 320f;
         [SerializeField] private float m_Gap = 36f;
@@ -72,13 +72,22 @@ namespace Game.Runtime
         public void ShowGroup(int group)
         {
             UpgradeDefinition first = null;
+            int count = 0;
             foreach (UpgradeCard card in m_AllCards)
             {
                 bool shown = (int)card.Upgrade.Group == group;
                 card.gameObject.SetActive(shown);
-                if (shown && first == null)
+                if (!shown)
+                    continue;
+                if (first == null)
                     first = card.Upgrade;
+                count++;
             }
+
+            int rows = (count + m_Grid.constraintCount - 1) / m_Grid.constraintCount;
+            var cards = (RectTransform)m_Grid.transform;
+            cards.sizeDelta = new Vector2(cards.sizeDelta.x, rows * (m_Grid.cellSize.y + m_Grid.spacing.y) - m_Grid.spacing.y);
+            Layout();
 
             for (int i = 0; i < m_TabMarks.Length; i++)
                 m_TabMarks[i].SetActive(i == group);
@@ -106,7 +115,8 @@ namespace Game.Runtime
         public void Layout()
         {
             m_LaidOutSize = ((RectTransform)transform).rect.size;
-            Vector2 cards = m_Cards.rect.size;
+            var grid = (RectTransform)m_Grid.transform;
+            Vector2 cards = grid.rect.size;
             Vector2 details = m_Details.rect.size;
             bool landscape = m_LaidOutSize.x >= m_LaidOutSize.y;
             Vector2 needed = landscape
@@ -114,8 +124,8 @@ namespace Game.Runtime
                 : new Vector2(Mathf.Max(cards.x, details.x), cards.y + m_Gap + details.y);
             float scale = Mathf.Min(1f, m_LaidOutSize.x / needed.x, (m_LaidOutSize.y - m_Top) / needed.y);
 
-            m_Cards.localScale = m_Details.localScale = new Vector3(scale, scale, 1f);
-            m_Cards.anchoredPosition = new Vector2(landscape ? (cards.x - needed.x) * 0.5f * scale : 0f, -m_Top);
+            grid.localScale = m_Details.localScale = new Vector3(scale, scale, 1f);
+            grid.anchoredPosition = new Vector2(landscape ? (cards.x - needed.x) * 0.5f * scale : 0f, -m_Top);
             m_Details.anchoredPosition = landscape
                 ? new Vector2((needed.x - details.x) * 0.5f * scale, -m_Top)
                 : new Vector2(0f, -m_Top - (cards.y + m_Gap) * scale);
@@ -131,7 +141,6 @@ namespace Game.Runtime
             m_Progression.Changed -= Refresh;
             m_Progression.Changed += Refresh;
             m_OpenedAt = Time.unscaledTime;
-            Layout();
             ShowGroup((int)UpgradeGroup.General);
         }
 
