@@ -8,7 +8,15 @@ pause.abandon_confirm	Abandon
 pause.keep_playing	Keep Playing	
 defeat.title	Defeated	
 victory.title	Victory	Zafer
+# Menus
+menu.title	Fantasy Survivor	
+menu.play	Play	
+menu.settings_soon	Settings – Soon	
+menu.upgrades_soon	Upgrades – Soon	
+menu.shop_soon	Shop – Soon	
 # Stages
+stage.best	Best: {0}	
+stage.cleared	Cleared – {0}	
 stage.01	Stage 1	
 stage.02	Stage 2	
 # Results screen

@@ -30,6 +30,7 @@ namespace Game.Tests
                     case int number when property.propertyType == SerializedPropertyType.Enum: property.enumValueIndex = number; break;
                     case int number: property.intValue = number; break;
                     case float number: property.floatValue = number; break;
+                    case string text: property.stringValue = text; break;
                     case bool flag: property.boolValue = flag; break;
                     case Object reference: property.objectReferenceValue = reference; break;
                     case Vector2[] points:

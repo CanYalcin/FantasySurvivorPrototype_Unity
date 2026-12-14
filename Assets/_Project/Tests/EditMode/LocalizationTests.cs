@@ -19,7 +19,8 @@ namespace Game.Tests
         private static readonly string[] s_RequiredKeys =
         {
             "pause.title", "pause.resume", "pause.abandon", "pause.abandon_question", "pause.abandon_confirm",
-            "pause.keep_playing", "defeat.title", "victory.title", "results.time", "results.enemies",
+            "pause.keep_playing", "menu.title", "menu.play",
+            "menu.settings_soon", "menu.upgrades_soon", "menu.shop_soon", "stage.best", "stage.cleared", "defeat.title", "victory.title", "results.time", "results.enemies",
             "results.gold", "results.continue", "results.new_best", "save.failed", "levelup.title", "levelup.new", "levelup.level_change",
             "levelup.reroll", "levelup.heal", "levelup.gold", "hud.gold", "stat.damage", "stat.cooldown", "stat.reach",
             "stat.angle", "stat.max_health", "stat.move_speed", "stat.might", "stat.pickup_radius", "stat.heal",
