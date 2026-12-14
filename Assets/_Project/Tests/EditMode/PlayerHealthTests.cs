@@ -1,3 +1,4 @@
+using Game.Core;
 using Game.Runtime;
 using NUnit.Framework;
 using UnityEditor;
@@ -92,6 +93,51 @@ namespace Game.Tests
 
             Assert.That(m_Health.Current, Is.EqualTo(91f).Within(1e-4f));
             Assert.That(m_Changed, Is.EqualTo(changed + 1));
+        }
+
+        private static UpgradeTotals Totals(params (UpgradeEffect effect, float amount)[] levels)
+        {
+            UpgradeDefinition upgrade = UpgradeTests.Create("all", UpgradeGroup.General, levels);
+            var totals = new UpgradeTotals();
+            totals.Add(upgrade, levels.Length);
+            Object.DestroyImmediate(upgrade);
+            return totals;
+        }
+
+        [Test]
+        public void UpgradesRaiseRegenerationAndDefence()
+        {
+            m_Health.ApplyUpgrades(Totals((UpgradeEffect.Regeneration, 1f), (UpgradeEffect.RegenerationPercent, 0.25f),
+                (UpgradeEffect.Defence, 40f), (UpgradeEffect.DefencePercent, 0.1f)));
+
+            m_Health.TakeDamage(50f);
+            Assert.That(m_LastDamage, Is.EqualTo(50f / 1.44f).Within(1e-3f));
+
+            float before = m_Health.Current;
+            m_Health.Tick(2f);
+            Assert.That(m_Health.Current - before, Is.EqualTo(3.75f).Within(1e-3f));
+        }
+
+        [Test]
+        public void RegenerationDoublesBelowThirtyPercentOnly()
+        {
+            m_Health.ApplyUpgrades(Totals((UpgradeEffect.LowHealthRegenerationPercent, 1f)));
+
+            m_Health.TakeDamage(70f);
+            m_Health.Tick(1f);
+            Assert.That(m_Health.Current, Is.EqualTo(30.5f).Within(1e-3f)); // exactly 30% is not low
+
+            m_Health.TakeDamage(10.5f);
+            m_Health.Tick(1f);
+            Assert.That(m_Health.Current, Is.EqualTo(21f).Within(1e-3f));
+        }
+
+        [Test]
+        public void ARunStartsWithTheFullRaisedHealth()
+        {
+            m_Health.SetMaximum(new PlayerStats(m_Health.BaseMaximum, 5f, 1.5f, Totals((UpgradeEffect.MaxHealth, 50f), (UpgradeEffect.MaxHealthPercent, 0.1f))).MaxHealth);
+
+            Assert.That((m_Health.Current, m_Health.Maximum), Is.EqualTo((165f, 165f)));
         }
 
         [Test]

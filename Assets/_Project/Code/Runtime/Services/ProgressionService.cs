@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 
 namespace Game.Runtime
 {
     /// <summary>
-    /// Owns the player's profile: the wallet and the best results (TECHNICAL_DESIGN.md, Sections 6 and 10). The only
-    /// class that changes the profile, and it saves every change at once.
+    /// Owns the player's profile: the wallet, the best results and the bought upgrades (TECHNICAL_DESIGN.md, Sections 6
+    /// and 10). The only class that changes the profile, and it saves every change at once.
     /// </summary>
     public sealed class ProgressionService
     {
@@ -14,8 +15,10 @@ namespace Game.Runtime
         private ProfileData m_Profile;
 
         /// <param name="initialGold">The wallet of a new player.</param>
-        public ProgressionService(SaveService save, int initialGold)
+        /// <param name="upgrades">Every upgrade that is sold, in display order.</param>
+        public ProgressionService(SaveService save, int initialGold, IReadOnlyList<UpgradeDefinition> upgrades = null)
         {
+            Upgrades = upgrades ?? Array.Empty<UpgradeDefinition>();
             m_Save = save ?? throw new ArgumentNullException(nameof(save));
             m_InitialGold = initialGold;
             m_Profile = save.LoadProfile();
@@ -24,6 +27,20 @@ namespace Game.Runtime
         }
 
         public int Gold => m_Profile.Gold;
+
+        public IReadOnlyList<UpgradeDefinition> Upgrades { get; }
+
+        /// <summary>True while at least one upgrade can be bought with the current Gold.</summary>
+        public bool CanBuyAny
+        {
+            get
+            {
+                for (int i = 0; i < Upgrades.Count; i++)
+                    if (CanBuy(Upgrades[i]))
+                        return true;
+                return false;
+            }
+        }
 
         /// <summary>True while the last save failed; the changes are only in memory.</summary>
         public bool HasUnsavedChanges { get; private set; }
@@ -43,6 +60,43 @@ namespace Game.Runtime
             return newBest;
         }
 
+        /// <summary>The bought level, never above the upgrade's maximum.</summary>
+        public int LevelOf(UpgradeDefinition upgrade) => Math.Min(m_Profile.UpgradeLevel(upgrade.Id), upgrade.Levels.Count);
+
+        public bool IsMaxed(UpgradeDefinition upgrade) => LevelOf(upgrade) >= upgrade.Levels.Count;
+
+        public bool CanBuy(UpgradeDefinition upgrade) => !IsMaxed(upgrade) && Gold >= upgrade.Levels[LevelOf(upgrade)].Price;
+
+        /// <summary>Buys the next level. Returns false, changing nothing, without enough Gold or at the maximum.</summary>
+        public bool TryBuy(UpgradeDefinition upgrade)
+        {
+            if (!CanBuy(upgrade))
+                return false;
+
+            int level = LevelOf(upgrade);
+            m_Profile.Gold -= upgrade.Levels[level].Price;
+            m_Profile.SetUpgradeLevel(upgrade.Id, level + 1);
+            Commit();
+            return true;
+        }
+
+        /// <summary>What the bought upgrades give a run that starts now.</summary>
+        public UpgradeTotals Totals()
+        {
+            var totals = new UpgradeTotals();
+            foreach (UpgradeDefinition upgrade in Upgrades)
+                totals.Add(upgrade, LevelOf(upgrade));
+            return totals;
+        }
+
+        /// <summary>Every upgrade at its maximum, for free (developer tools).</summary>
+        public void MaxUpgrades()
+        {
+            foreach (UpgradeDefinition upgrade in Upgrades)
+                m_Profile.SetUpgradeLevel(upgrade.Id, upgrade.Levels.Count);
+            Commit();
+        }
+
         public void AddGold(int amount)
         {
             m_Profile.Gold += Math.Max(0, amount);
@@ -56,7 +110,7 @@ namespace Game.Runtime
                 Commit();
         }
 
-        /// <summary>A new player's profile: no results and the initial Gold (first start, developer reset).</summary>
+        /// <summary>A new player's profile: no results, no upgrades and the initial Gold (first start, developer reset).</summary>
         public void StartOver()
         {
             m_Profile = ProfileData.Fresh(m_InitialGold);

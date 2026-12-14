@@ -157,7 +157,7 @@ namespace Game.Runtime
         /// <summary>The run's level-up flow; null if the scene is not wired correctly.</summary>
         public LevelUpFlow LevelUp { get; private set; }
 
-        /// <summary>The player's stats, fed by passives.</summary>
+        /// <summary>The player's stats, fed by the permanent upgrades and the run's passives.</summary>
         public PlayerStats Stats { get; private set; }
 
         private void Awake()
@@ -224,8 +224,13 @@ namespace Game.Runtime
             m_PauseButton.Initialize(Pause, Run.Controller);
             m_PauseScreen.Initialize(Pause, localization, Run.Abandon);
 
-            Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius);
+            UpgradeTotals upgrades = services.Progression.Totals();
+            m_PlayerHealth.ApplyUpgrades(upgrades);
+            Run.Upgrades = upgrades;
+            enemies.StrongEnemyDamageMultiplier = 1f + upgrades[UpgradeEffect.StrongEnemyDamagePercent];
+            Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius, upgrades);
             Stats.Changed += ApplyStats;
+            ApplyStats();
             LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, App.Services.ContentCatalog.Skills, App.Services.ContentCatalog.Passives, m_Economy,
                 System.Environment.TickCount);
             m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);

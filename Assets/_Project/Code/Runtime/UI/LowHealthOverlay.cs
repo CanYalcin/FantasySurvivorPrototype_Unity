@@ -14,7 +14,6 @@ namespace Game.Runtime
     [DisallowMultipleComponent]
     public sealed class LowHealthOverlay : MonoBehaviour
     {
-        private const float k_Threshold = 0.3f;
         private const int k_TextureSize = 64;
         private const float k_EdgeAlpha = 0.15f; // low because UI blends in linear colour space, which makes the tint look stronger
         private const float k_FadeStart = 0.75f; // fraction of the half-size where the tint begins
@@ -61,7 +60,7 @@ namespace Game.Runtime
         {
             // The cast rounds to float; without it the runtime may compare at higher precision, and exactly 30% would
             // count as below the threshold.
-            bool show = (float)(current / maximum) < k_Threshold;
+            bool show = (float)(current / maximum) < PlayerHealth.k_LowHealth;
             if (m_Overlay != null && m_Overlay.enabled != show)
                 m_Overlay.enabled = show;
         }

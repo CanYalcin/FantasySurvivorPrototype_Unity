@@ -37,3 +37,11 @@ MonoBehaviour:
   m_Stages:
   - {fileID: 11400000, guid: f52451a0e84b1f54b8dbe529f6ba9449, type: 2}
   - {fileID: 11400000, guid: f3d1b81d96f91bc4a9d9556b71592f79, type: 2}
+  m_Upgrades:
+  - {fileID: 11400000, guid: db246a6de3738ff44904939ac1195435, type: 2}
+  - {fileID: 11400000, guid: 272f4f307bbd88e41b91a04968e343b1, type: 2}
+  - {fileID: 11400000, guid: bcffb12cad800104bae13815ee89b88f, type: 2}
+  - {fileID: 11400000, guid: b003634e94edd1e4ea5e3ffc8d2d074b, type: 2}
+  - {fileID: 11400000, guid: 823afa135afbe694cba45959ae7ee92d, type: 2}
+  - {fileID: 11400000, guid: 55bc43f562606f5418de1778c7af98f8, type: 2}
+  - {fileID: 11400000, guid: a96c0c82067ed8846a24fc002a87428e, type: 2}

@@ -28,6 +28,10 @@ namespace Game.Runtime
         [Tooltip("Damage reduction: 100 defence halves incoming damage. Prototype value.")]
         private float m_Defence;
 
+        /// <summary>Health below this fraction of the maximum counts as low: the red screen edge and the doubled regeneration.</summary>
+        public const float k_LowHealth = 0.3f;
+
+        private UpgradeTotals m_Upgrades = UpgradeTotals.None;
         private Health m_HealthPool;
 
         // Created on first use, so StageRoot can wire listeners in its Awake whatever the Awake order is.
@@ -62,10 +66,16 @@ namespace Game.Runtime
         /// <summary>The configured base maximum health, before passives.</summary>
         public float BaseMaximum => m_MaxHealth;
 
+        /// <summary>Sets the permanent upgrades' share of regeneration and defence, at the start of a run.</summary>
+        public void ApplyUpgrades(UpgradeTotals upgrades) => m_Upgrades = upgrades;
+
         /// <summary>Regenerates health. Called by RunSession after player movement.</summary>
         public void Tick(float deltaTime)
         {
-            if (Pool.Regenerate(m_RegenerationPerSecond, deltaTime) > 0f)
+            float rate = m_Upgrades.Apply(m_RegenerationPerSecond, UpgradeEffect.Regeneration, UpgradeEffect.RegenerationPercent);
+            if ((float)(Pool.Current / Pool.Maximum) < k_LowHealth) // the cast makes exactly 30% compare equal
+                rate *= 1f + m_Upgrades[UpgradeEffect.LowHealthRegenerationPercent];
+            if (Pool.Regenerate(rate, deltaTime) > 0f)
                 HealthChanged?.Invoke(Pool.Current, Pool.Maximum);
         }
 
@@ -75,7 +85,7 @@ namespace Game.Runtime
             if (IsInvulnerable)
                 return 0f;
 
-            float taken = Pool.ApplyDamage(baseDamage, m_Defence);
+            float taken = Pool.ApplyDamage(baseDamage, m_Upgrades.Apply(m_Defence, UpgradeEffect.Defence, UpgradeEffect.DefencePercent));
             if (taken <= 0f)
                 return 0f;
 

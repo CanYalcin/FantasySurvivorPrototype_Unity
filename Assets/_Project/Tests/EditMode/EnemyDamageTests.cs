@@ -54,6 +54,28 @@ namespace Game.Tests
             Object.DestroyImmediate(m_Behaviour);
         }
 
+        [TestCase(EnemyRole.Ordinary, false, 10f)]
+        [TestCase(EnemyRole.Ordinary, true, 11.5f)]
+        [TestCase(EnemyRole.MiniBoss, false, 11.5f)]
+        [TestCase(EnemyRole.StageBoss, false, 11.5f)]
+        public void TheStrongEnemyBonusReachesBossesAndElitesOnly(EnemyRole role, bool elite, float expected)
+        {
+            TestAttack.Set(m_Definition, ("m_Role", (int)role), ("m_MaxHealth", 1000f), ("m_ContactDamage", 0f));
+            var elites = ScriptableObject.CreateInstance<EliteSettings>();
+            var system = new EnemySystem(m_Root.GetComponentInChildren<Enemy>(true), m_Root.transform, elites) { StrongEnemyDamageMultiplier = 1.15f };
+            Enemy enemy = system.Spawn(m_Definition, new Vector2(5f, 0f), elite: elite);
+            float full = enemy.CurrentHealth;
+
+            Assert.That(system.ApplyDamage(enemy, 10f, 0f), Is.EqualTo(expected).Within(1e-3f));
+
+            // Burn ticks take another path: 10 per second for one second.
+            system.ApplyBurn(enemy, 10f, 1f, 0f);
+            for (int i = 1; i <= 80; i++)
+                system.Tick(new EnemyTickContext(Vector2.zero, system.ActiveEnemies, m_Player, i * k_Frame), k_Frame);
+            Assert.That(full - enemy.CurrentHealth, Is.EqualTo(2f * expected).Within(1e-2f));
+            Object.DestroyImmediate(elites);
+        }
+
         private Enemy Spawn(float x = 5f) => m_System.Spawn(m_Definition, new Vector2(x, 0f));
 
         private void Tick(float runTime)

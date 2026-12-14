@@ -4,21 +4,26 @@ using System.Collections.Generic;
 namespace Game.Core
 {
     /// <summary>
-    /// The player's derived stats: base values scaled by passive levels (TECHNICAL_DESIGN.md, Section 7.2).
+    /// The player's derived stats: base values raised by the permanent upgrades and scaled by the run's passives
+    /// (TECHNICAL_DESIGN.md, Section 7.2).
     /// </summary>
     /// <remarks>
-    /// Deliberately minimal, not a modifier framework: four explicit stats, each <c>base × (1 + Σ bonus × level)</c>,
-    /// recomputed when a passive level changes. Shop upgrades join as a source in phase 5.
+    /// Deliberately minimal, not a modifier framework: explicit stats, each
+    /// <c>(base + flat) × (1 + permanent %) × (1 + Σ passive bonus × level)</c>, recomputed when a passive level changes.
+    /// Bonuses within a group add; the groups multiply. The upgrades do not change during a run.
     /// </remarks>
     public sealed class PlayerStats
     {
         private readonly float m_BaseMaxHealth;
         private readonly float m_BaseMoveSpeed;
         private readonly float m_BasePickupRadius;
+        private readonly UpgradeTotals m_Upgrades;
         private readonly Dictionary<PassiveDefinition, int> m_Levels = new Dictionary<PassiveDefinition, int>();
 
-        public PlayerStats(float baseMaxHealth, float baseMoveSpeed, float basePickupRadius)
+        /// <param name="upgrades">The permanent upgrades; null for none.</param>
+        public PlayerStats(float baseMaxHealth, float baseMoveSpeed, float basePickupRadius, UpgradeTotals upgrades = null)
         {
+            m_Upgrades = upgrades ?? UpgradeTotals.None;
             m_BaseMaxHealth = baseMaxHealth;
             m_BaseMoveSpeed = baseMoveSpeed;
             m_BasePickupRadius = basePickupRadius;
@@ -29,10 +34,10 @@ namespace Game.Core
         public float MoveSpeed { get; private set; }
         public float DamageMultiplier { get; private set; }
 
-        /// <summary>What skills multiply their cooldowns by (Haste): 1 minus the bonus.</summary>
+        /// <summary>What skills multiply their cooldowns by (Haste, Attack Speed).</summary>
         public float CooldownMultiplier { get; private set; }
 
-        /// <summary>What skills multiply their hit areas by (Expanse); never targeting or shot ranges.</summary>
+        /// <summary>What skills multiply their hit areas by (Expanse, Area); never targeting or shot ranges.</summary>
         public float AreaMultiplier { get; private set; }
         public float PickupRadius { get; private set; }
 
@@ -66,13 +71,13 @@ namespace Game.Core
                 }
             }
 
-            MaxHealth = m_BaseMaxHealth * (1f + health);
+            MaxHealth = m_Upgrades.Apply(m_BaseMaxHealth, UpgradeEffect.MaxHealth, UpgradeEffect.MaxHealthPercent) * (1f + health);
             MoveSpeed = m_BaseMoveSpeed * (1f + speed);
-            DamageMultiplier = 1f + damage;
-            // shortcut: no floor below 0.7 is reachable with one Haste at level 5; clamp if cooldown sources stack.
-            CooldownMultiplier = 1f - cooldown;
-            AreaMultiplier = 1f + area;
-            PickupRadius = m_BasePickupRadius * (1f + radius);
+            DamageMultiplier = (1f + m_Upgrades[UpgradeEffect.DamagePercent]) * (1f + damage);
+            // shortcut: 0.63 is the lowest with Haste and Attack Speed at their maximum; clamp if more sources come.
+            CooldownMultiplier = (1f - m_Upgrades[UpgradeEffect.CooldownPercent]) * (1f - cooldown);
+            AreaMultiplier = (1f + m_Upgrades[UpgradeEffect.AreaPercent]) * (1f + area);
+            PickupRadius = m_BasePickupRadius * (1f + m_Upgrades[UpgradeEffect.PickupRadiusPercent]) * (1f + radius);
         }
     }
 }

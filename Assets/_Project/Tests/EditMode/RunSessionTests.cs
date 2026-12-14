@@ -301,6 +301,51 @@ namespace Game.Tests
             Assert.That(m_Session.Progress.RunGold, Is.Zero);
         }
 
+        private static UpgradeTotals Totals(UpgradeEffect effect, float amount)
+        {
+            UpgradeDefinition upgrade = UpgradeTests.Create("one", UpgradeGroup.General, (effect, amount));
+            var totals = new UpgradeTotals();
+            totals.Add(upgrade, 1);
+            Object.DestroyImmediate(upgrade);
+            return totals;
+        }
+
+        [Test]
+        public void HealthPickupsRestoreMoreWithTheUpgrade()
+        {
+            m_Session.Upgrades = Totals(UpgradeEffect.HealthPickupPercent, 0.05f);
+            m_Health.TakeDamage(50f);
+            m_Pickups.SpawnHealth(Vector2.zero);
+
+            m_Session.Tick(0.016f, s_View);
+
+            Assert.That(m_Health.Current, Is.EqualTo(70f).Within(0.02f));
+        }
+
+        [Test]
+        public void TheXpBonusCountsForSmallPickups()
+        {
+            m_Session.Upgrades = Totals(UpgradeEffect.XpPercent, 0.05f);
+            int total = 0;
+            m_Session.Progress.XpChanged += () => total = TotalXp(m_Session.Progress);
+
+            for (int i = 0; i < 20; i++)
+            {
+                m_Pickups.Spawn(1, Vector2.zero);
+                m_Session.Tick(0.016f, s_View);
+            }
+
+            Assert.That(total, Is.EqualTo(21));
+        }
+
+        private int TotalXp(RunState progress)
+        {
+            int total = progress.Xp;
+            for (int level = 1; level < progress.Level; level++)
+                total += m_Economy.XpToNextLevel(level);
+            return total;
+        }
+
         [Test]
         public void HealthDropChanceOneDropsAHealthPickup()
         {

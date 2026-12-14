@@ -67,6 +67,9 @@ namespace Game.Runtime
             }
         }
 
+        /// <summary>The damage multiplier for bosses and elites spawned from now on (permanent upgrade).</summary>
+        public float StrongEnemyDamageMultiplier { get; set; } = 1f;
+
         /// <summary>
         /// Spawns an enemy of the given definition at a world position, its maximum health scaled by
         /// <paramref name="healthMultiplier"/> and its contact damage by <paramref name="damageMultiplier"/> (strength
@@ -90,6 +93,7 @@ namespace Game.Runtime
                 return null;
             }
 
+            enemy.DamageTakenMultiplier = definition.Role != EnemyRole.Ordinary || enemy.IsElite ? StrongEnemyDamageMultiplier : 1f;
             enemy.SpawnSerial = ++m_SpawnCount;
             if (enemy.IsElite)
             {

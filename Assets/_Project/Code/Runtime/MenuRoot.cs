@@ -20,6 +20,9 @@ namespace Game.Runtime
         [SerializeField]
         private StageSelectionScreen m_StageSelection;
 
+        [SerializeField]
+        private UpgradesScreen m_Upgrades;
+
         private ScreenNavigator m_Navigator;
 
         private void Awake()
@@ -27,7 +30,7 @@ namespace Game.Runtime
             // Fails fast with App's error message if the application bootstrap did not complete.
             AppServices services = App.Services;
 
-            if (m_MainMenu == null || m_StageSelection == null)
+            if (m_MainMenu == null || m_StageSelection == null || m_Upgrades == null)
             {
                 Debug.LogError("[MenuRoot] A screen reference is not assigned.", this);
                 enabled = false;
@@ -40,6 +43,8 @@ namespace Game.Runtime
             SceneFlow flow = services.SceneFlow;
             m_StageSelection.gameObject.SetActive(false);
             m_StageSelection.Initialize(services.ContentCatalog.Stages, services.Progression, services.Localization, flow.StartRun);
+            m_Upgrades.gameObject.SetActive(false);
+            m_Upgrades.Initialize(services.Progression, services.Localization);
             m_Navigator = new ScreenNavigator(m_MainMenu);
             if (flow.OpensStageSelection)
                 OpenStageSelection();
@@ -51,6 +56,9 @@ namespace Game.Runtime
             m_StageSelection.ClearSelection();
             m_Navigator.Open(m_StageSelection.gameObject);
         }
+
+        /// <summary>Called by Stage Selection's Upgrades button; coming back keeps the selected stage.</summary>
+        public void OpenUpgrades() => m_Navigator.Open(m_Upgrades.gameObject);
 
         /// <summary>Called by a screen's back button and the back action.</summary>
         public void Back()

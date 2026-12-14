@@ -83,6 +83,7 @@ namespace Game.DevTools
         private static readonly GUIContent s_AddLevelLabel = new GUIContent("+1 Level");
         private static readonly GUIContent s_AddGoldLabel = new GUIContent("+100 Gold");
         private static readonly GUIContent s_ResetSaveLabel = new GUIContent("Reset save");
+        private static readonly GUIContent s_MaxUpgradesLabel = new GUIContent("Max upgrades");
         private static readonly GUIContent s_WidestLoadout = new GUIContent("basic_attack 5 · swiftness 5 · vitality 5");
         private static readonly GUIContent[] s_TabLabels =
         {
@@ -252,7 +253,7 @@ namespace Game.DevTools
 
         private Action m_SpawnTank;
         private Action[] m_SpawnType;
-        private Action m_AddGold, m_ResetSave;
+        private Action m_AddGold, m_ResetSave, m_MaxUpgrades;
         private Action m_Close, m_Restart, m_Spawn, m_Clear, m_Hurt, m_Heal, m_ToggleInvulnerable, m_AddXp, m_AddLevel, m_SpawnPickups;
         private Action[] m_SelectTab;
         private Action[] m_SelectOrientation;
@@ -262,6 +263,7 @@ namespace Game.DevTools
             m_Close = () => m_IsExpanded = false;
             m_Restart = RestartRun;
             m_AddGold = () => App.Services.Progression.AddGold(100);
+            m_MaxUpgrades = () => App.Services.Progression.MaxUpgrades(); // counts from the next run
             m_ResetSave = () =>
             {
                 App.Services.Progression.StartOver();
@@ -647,6 +649,9 @@ namespace Game.DevTools
                     cursor = x;
                     Button(Place(ref cursor, y, s_RestartLabel), s_RestartLabel, m_Restart, m_Style);
                     Button(Place(ref cursor, y, s_AddGoldLabel), s_AddGoldLabel, m_AddGold, m_Style);
+                    y += m_RowHeight + k_Margin;
+                    cursor = x;
+                    Button(Place(ref cursor, y, s_MaxUpgradesLabel), s_MaxUpgradesLabel, m_MaxUpgrades, m_Style);
                     Button(Place(ref cursor, y, s_ResetSaveLabel), s_ResetSaveLabel, m_ResetSave, m_Style);
                     break;
                 case 1:

@@ -114,6 +114,51 @@ namespace Game.Tests
         }
 
         [Test]
+        public void UpgradeLevelsSurviveTheRoundTrip()
+        {
+            ProfileData profile = ProfileData.Fresh(0);
+            Assert.That(profile.UpgradeLevel("armor"), Is.Zero);
+            profile.SetUpgradeLevel("armor", 1);
+            profile.SetUpgradeLevel("armor", 2);
+            profile.SetUpgradeLevel("damage", 5);
+
+            ProfileData loaded = ProfileData.Parse(profile.ToJson());
+
+            Assert.That(loaded.UpgradeLevel("armor"), Is.EqualTo(2));
+            Assert.That(loaded.UpgradeLevel("damage"), Is.EqualTo(5));
+            Assert.That(loaded.Upgrades.Count, Is.EqualTo(2));
+        }
+
+        // What a build of phase 5a wrote.
+        [Test]
+        public void AProfileWithoutUpgradesReadsAsNothingBought()
+        {
+            ProfileData loaded = ProfileData.Parse("{ \"Version\": 1, \"Gold\": 120, \"Stages\": [ { \"StageId\": \"stage02\", \"BestSeconds\": 502, \"FastestVictorySeconds\": 0 } ] }");
+
+            Assert.That(loaded.Gold, Is.EqualTo(120));
+            Assert.That(loaded.ResultFor("stage02").BestSeconds, Is.EqualTo(502));
+            Assert.That(loaded.UpgradeLevel("armor"), Is.Zero);
+            loaded.SetUpgradeLevel("armor", 1);
+            Assert.That(loaded.UpgradeLevel("armor"), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ParseRepairsUpgrades()
+        {
+            ProfileData profile = ProfileData.Fresh(0);
+            profile.SetUpgradeLevel("", 1);
+            profile.SetUpgradeLevel("armor", -3);
+            profile.SetUpgradeLevel("from-a-later-build", 2);
+            profile.Upgrades.Add(new UpgradeRecord { UpgradeId = "from-a-later-build", Level = 4 });
+
+            ProfileData loaded = ProfileData.Parse(profile.ToJson());
+
+            Assert.That(loaded.UpgradeLevel("armor"), Is.Zero);
+            Assert.That(loaded.UpgradeLevel("from-a-later-build"), Is.EqualTo(2));
+            Assert.That(loaded.Upgrades.Select(u => u.UpgradeId), Is.EqualTo(new[] { "armor", "from-a-later-build" }));
+        }
+
+        [Test]
         public void ShippedStagesHaveUniqueIdsAndNames()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalog>("Assets/_Project/Content/ContentCatalog.asset");

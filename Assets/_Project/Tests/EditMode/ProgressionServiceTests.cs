@@ -13,12 +13,16 @@ namespace Game.Tests
     {
         private string m_Folder;
         private ProgressionService m_Progression;
+        private UpgradeDefinition m_Armor;
+        private UpgradeDefinition m_Damage;
 
         [SetUp]
         public void SetUp()
         {
             m_Folder = Path.Combine(Path.GetTempPath(), "save-test-" + System.Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(m_Folder);
+            m_Armor = UpgradeTests.Create("armor", UpgradeGroup.General, (UpgradeEffect.Defence, 5f), (UpgradeEffect.Defence, 10f));
+            m_Damage = UpgradeTests.Create("damage", UpgradeGroup.Warrior, (UpgradeEffect.DamagePercent, 0.03f));
             m_Progression = Restarted();
         }
 
@@ -26,10 +30,12 @@ namespace Game.Tests
         public void TearDown()
         {
             Directory.Delete(m_Folder, true);
+            Object.DestroyImmediate(m_Armor);
+            Object.DestroyImmediate(m_Damage);
         }
 
         /// <summary>What the game has after closing and starting again.</summary>
-        private ProgressionService Restarted() => new ProgressionService(new SaveService(m_Folder), 100);
+        private ProgressionService Restarted() => new ProgressionService(new SaveService(m_Folder), 100, new[] { m_Armor, m_Damage });
 
         private static RunSummary Run(bool won, float seconds, int runGold) => new RunSummary(won, seconds, 900f, 10, runGold, 100);
 
@@ -81,6 +87,86 @@ namespace Game.Tests
             m_Progression.SaveIfNeeded();
             Assert.That(m_Progression.HasUnsavedChanges, Is.False);
             Assert.That(Restarted().Gold, Is.EqualTo(120));
+        }
+
+        // Level 1 costs 50, level 2 costs 100.
+        [Test]
+        public void BuyingTakesTheGoldRaisesTheLevelAndSaves()
+        {
+            int changes = 0;
+            m_Progression.Changed += () => changes++;
+
+            Assert.That(m_Progression.TryBuy(m_Armor), Is.True);
+
+            Assert.That((m_Progression.Gold, m_Progression.LevelOf(m_Armor), changes), Is.EqualTo((50, 1, 1)));
+            ProgressionService restarted = Restarted();
+            Assert.That((restarted.Gold, restarted.LevelOf(m_Armor)), Is.EqualTo((50, 1)));
+            Assert.That(restarted.Totals()[UpgradeEffect.Defence], Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void BuyingNeedsTheFullPrice()
+        {
+            m_Progression.AddGold(50); // 150: exactly levels 1 and 2
+
+            Assert.That(m_Progression.TryBuy(m_Armor), Is.True);
+            Assert.That(m_Progression.TryBuy(m_Armor), Is.True);
+            Assert.That(m_Progression.Gold, Is.Zero);
+
+            Assert.That(m_Progression.TryBuy(m_Damage), Is.False);
+            Assert.That((m_Progression.Gold, m_Progression.LevelOf(m_Damage)), Is.EqualTo((0, 0)));
+        }
+
+        [Test]
+        public void NothingIsSoldAboveTheMaximum()
+        {
+            m_Progression.AddGold(1000);
+            Assert.That(m_Progression.TryBuy(m_Damage), Is.True);
+            int gold = m_Progression.Gold;
+
+            Assert.That(m_Progression.IsMaxed(m_Damage), Is.True);
+            Assert.That(m_Progression.CanBuy(m_Damage), Is.False);
+            Assert.That(m_Progression.TryBuy(m_Damage), Is.False);
+            Assert.That(m_Progression.Gold, Is.EqualTo(gold));
+        }
+
+        [Test]
+        public void ASavedLevelAboveTheMaximumCountsAsTheMaximum()
+        {
+            ProfileData profile = ProfileData.Fresh(5000);
+            profile.SetUpgradeLevel("armor", 9);
+            new SaveService(m_Folder).SaveProfile(profile);
+
+            ProgressionService loaded = Restarted();
+
+            Assert.That(loaded.LevelOf(m_Armor), Is.EqualTo(2));
+            Assert.That(loaded.TryBuy(m_Armor), Is.False);
+            Assert.That(loaded.Totals()[UpgradeEffect.Defence], Is.EqualTo(15f));
+        }
+
+        [Test]
+        public void CanBuyAnyFollowsTheGoldAndTheLevels()
+        {
+            Assert.That(m_Progression.CanBuyAny, Is.True); // 100 Gold
+            m_Progression.TryBuy(m_Armor);
+            Assert.That(m_Progression.CanBuyAny, Is.True); // 50 left, Damage costs 50
+            m_Progression.TryBuy(m_Damage);
+            Assert.That(m_Progression.CanBuyAny, Is.False);
+
+            m_Progression.AddGold(1000);
+            m_Progression.TryBuy(m_Armor);
+            Assert.That(m_Progression.CanBuyAny, Is.False); // everything is at its maximum
+        }
+
+        [Test]
+        public void StartOverForgetsTheUpgrades()
+        {
+            m_Progression.MaxUpgrades();
+            Assert.That(m_Progression.IsMaxed(m_Armor) && m_Progression.IsMaxed(m_Damage), Is.True);
+
+            m_Progression.StartOver();
+
+            Assert.That(m_Progression.LevelOf(m_Armor) + m_Progression.LevelOf(m_Damage), Is.Zero);
         }
 
         [Test]

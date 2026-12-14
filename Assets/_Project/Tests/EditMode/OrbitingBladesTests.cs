@@ -199,6 +199,23 @@ namespace Game.Tests
             Assert.That(hugging.CurrentHealth, Is.LessThan(100f));
         }
 
+        // Expanse at level 5 times the permanent Area upgrade at its maximum (phase 5b): 1.4 × 1.15.
+        [TestCase(1, 0.35f)]
+        [TestCase(1, 0.4f)]
+        [TestCase(5, 0.35f)]
+        [TestCase(5, 0.4f)]
+        public void BladesReachRunnersAndChasersAtTheLargestArea(int level, float collisionRadius)
+        {
+            TestAttack.Set(m_EnemyDefinition, ("m_CollisionRadius", collisionRadius));
+            Enemy hugging = Spawn(1f);
+            m_Instance.Level = level;
+            m_Area = 1.61f;
+            Tick(0f);
+            TickRange(0f, 2f);
+
+            Assert.That(hugging.CurrentHealth, Is.LessThan(100f));
+        }
+
         [Test]
         public void LevelFiveGrowsOrbitAndBladesTogether()
         {

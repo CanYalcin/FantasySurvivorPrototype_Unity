@@ -26,13 +26,16 @@ namespace Game.Tests
         private Button m_Play;
         private TMP_Text m_Gold;
         private GameObject m_SaveFailed;
+        private GameObject m_UpgradeHint;
 
         [SetUp]
         public void SetUp()
         {
             m_Folder = Path.Combine(Path.GetTempPath(), "save-test-" + System.Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(m_Folder);
-            m_Progression = new ProgressionService(new SaveService(m_Folder), 100);
+            UpgradeDefinition upgrade = UpgradeTests.Create("armor", UpgradeGroup.General, (UpgradeEffect.Defence, 5f), (UpgradeEffect.Defence, 10f));
+            m_Created.Add(upgrade);
+            m_Progression = new ProgressionService(new SaveService(m_Folder), 100, new[] { upgrade });
             m_Played.Clear();
             m_Stages = new[] { Stage("stage01", "stage.01"), Stage("stage02", "stage.02") };
 
@@ -44,8 +47,9 @@ namespace Game.Tests
             m_Play = Child("Play").AddComponent<Button>();
             m_Gold = Child("Gold").AddComponent<TextMeshProUGUI>();
             m_SaveFailed = Child("Save Failed");
+            m_UpgradeHint = Child("Upgrade Hint");
             m_Screen = Child("Screen").AddComponent<StageSelectionScreen>();
-            TestAttack.Set(m_Screen, ("m_CardTemplate", card), ("m_PlayButton", m_Play), ("m_Gold", m_Gold), ("m_SaveFailed", m_SaveFailed));
+            TestAttack.Set(m_Screen, ("m_CardTemplate", card), ("m_PlayButton", m_Play), ("m_Gold", m_Gold), ("m_SaveFailed", m_SaveFailed), ("m_UpgradeHint", m_UpgradeHint));
         }
 
         [TearDown]
@@ -157,6 +161,17 @@ namespace Game.Tests
             m_Progression.AddGold(43);
 
             Assert.That(m_Gold.text, Is.EqualTo("143"));
+        }
+
+        [Test]
+        public void TheDotShowsThatSomethingCanBeBought()
+        {
+            Open();
+            Assert.That(m_UpgradeHint.activeSelf, Is.True); // 100 Gold, level 1 costs 50
+
+            m_Progression.TryBuy(m_Progression.Upgrades[0]);
+
+            Assert.That(m_UpgradeHint.activeSelf, Is.False); // 50 Gold, level 2 costs 100
         }
 
         // Unity never calls OnDestroy on a panel that was never open, so it must not listen before it is.
