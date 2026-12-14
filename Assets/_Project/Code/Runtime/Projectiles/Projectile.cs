@@ -15,7 +15,7 @@ namespace Game.Runtime
         private SpriteRenderer m_Renderer;
 
         private const float k_ReturnDamage = 0.5f;
-        private const float k_ReturnAlpha = 0.45f;
+        private const float k_ReturnSpeed = 1.6f;
         private const float k_ReturnHitInterval = 0.4f;
         private const float k_LongestReturn = 3f;
         private const float k_HomeDistance = 0.3f;
@@ -72,7 +72,7 @@ namespace Game.Runtime
             Position = spec.Position;
         }
 
-        /// <summary>Starts the way back: fainter, half the damage, any number of hits.</summary>
+        /// <summary>Starts the way back: faster, half the damage, any number of hits.</summary>
         internal void TurnBack()
         {
             IsReturning = true;
@@ -83,9 +83,7 @@ namespace Game.Runtime
             m_Spec.Damage *= k_ReturnDamage;
             m_Spec.MaxHits = int.MaxValue;
             m_Spec.Range = float.PositiveInfinity;
-            m_Spec.Color.a *= k_ReturnAlpha;
-            if (m_Renderer != null)
-                m_Renderer.color = m_Spec.Color;
+            m_Spec.Velocity *= k_ReturnSpeed;
         }
 
         /// <summary>Aims at the player, wherever they are now. Returns false once it has arrived, or has followed for too long.</summary>

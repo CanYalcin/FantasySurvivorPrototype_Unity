@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace Game.Tests
 {
-    /// <summary>Tremor's ring: thin, and its rim is the pulse's reach (TECHNICAL_DESIGN.md, Section 7.6).</summary>
+    /// <summary>Tremor's ring: hollow, and its rim is the pulse's reach (TECHNICAL_DESIGN.md, Section 7.6).</summary>
     public sealed class PulseRingViewTests
     {
         [Test]
-        public void TheRingIsThinAndOneUnitWide()
+        public void TheRingIsHollowAndItsRimIsOneUnitAway()
         {
             var mesh = new Mesh();
             try
@@ -23,7 +23,7 @@ namespace Game.Tests
                 }
 
                 Assert.That(farthest, Is.EqualTo(1f).Within(1e-4f));
-                Assert.That(nearest, Is.InRange(0.9f, 0.97f));
+                Assert.That(nearest, Is.InRange(0.85f, 0.95f));
                 Assert.That(mesh.triangles.Length, Is.GreaterThan(0));
             }
             finally

@@ -15,7 +15,6 @@ namespace Game.Runtime
 
         [SerializeField] private Sprite m_Sprite;
         [SerializeField] private Color m_Color = new Color(0.85f, 0.88f, 0.95f);
-        [SerializeField, Range(0f, 1f), Tooltip("Opacity of the outer ring, which crosses much of the screen.")] private float m_OuterAlpha = 0.5f;
         [SerializeField, Tooltip("Above enemies and projectiles, below the health bar.")] private int m_SortingOrder = 1;
         [SerializeField, Tooltip("World size of every blade sprite; it grows only with the permanent upgrade.")] private float m_Diameter = 0.6f;
         [SerializeField, Tooltip("How fast each blade spins on itself.")] private float m_SpinDegreesPerSecond = 720f;
@@ -39,7 +38,7 @@ namespace Game.Runtime
                 blade.transform.SetParent(transform, false);
                 SpriteRenderer renderer = blade.AddComponent<SpriteRenderer>();
                 renderer.sprite = m_Sprite;
-                renderer.color = i < k_MaxBlades ? m_Color : new Color(m_Color.r, m_Color.g, m_Color.b, m_Color.a * m_OuterAlpha);
+                renderer.color = m_Color;
                 renderer.sortingOrder = m_SortingOrder;
                 renderer.enabled = false;
                 m_Blades[i] = blade.transform;

@@ -119,7 +119,7 @@ namespace Game.Tests
 
             for (int i = 0; i < 90; i++)
                 session.Tick(0.016f, s_View);
-            Assert.That(onTheWayBack.CurrentHealth, Is.EqualTo(9f));
+            Assert.That(onTheWayBack.CurrentHealth, Is.EqualTo(9.5f)); // half of 1
             Assert.That(projectiles.ActiveCount, Is.Zero);
             Assert.That(effects.PitCount, Is.Zero);
         }

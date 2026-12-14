@@ -25,7 +25,7 @@ namespace Game.Runtime
         }
 
         [SerializeField, Min(0f), Tooltip("Seconds the pulse visual shows.")]
-        private float m_VisualSeconds = 0.3f;
+        private float m_VisualSeconds = 0.4f;
 
         [Header("Aftershock (permanent upgrade)")]
         [SerializeField, Min(0f), Tooltip("Seconds after the pulse.")] private float m_AftershockDelay = 0.4f;

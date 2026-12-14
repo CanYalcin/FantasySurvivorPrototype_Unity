@@ -3,21 +3,20 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Tremor's pulse: a thin ring that runs outward to the pulse's reach and fades (TECHNICAL_DESIGN.md, Section 7.6).
+    /// Tremor's pulse: a ring that runs outward to the pulse's reach (TECHNICAL_DESIGN.md, Section 7.6).
     /// At full strength the pulse covers the screen more than once a second, and a filled disc of that size looked like
-    /// a flash (the user's test of 5d).
+    /// a flash (the user's test of 5d). It stays below the enemies, so it is thick and opaque.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class PulseRingView : MonoBehaviour, ISkillView
     {
         private const int k_Segments = 64;
-        private const float k_InnerShare = 0.94f;
+        private const float k_InnerShare = 0.86f;
         private const float k_StartShare = 0.25f;
 
-        [SerializeField] private Color m_Color = new Color(0.8f, 0.55f, 0.3f, 0.45f);
+        [SerializeField] private Color m_Color = new Color(0.55f, 0.27f, 0.08f); // linear colour space
 
-        private readonly Color[] m_Colors = new Color[k_Segments * 2];
         private SkillInstance m_Skill;
         private MeshRenderer m_Renderer;
         private Mesh m_Mesh;
@@ -64,8 +63,10 @@ namespace Game.Runtime
             m_Renderer = GetComponent<MeshRenderer>();
             m_Renderer.enabled = false;
             m_Mesh = new Mesh { name = "Pulse Ring" };
-            m_Mesh.MarkDynamic();
             BuildRing(m_Mesh);
+            var colors = new Color[m_Mesh.vertexCount];
+            System.Array.Fill(colors, m_Color);
+            m_Mesh.colors = colors;
             GetComponent<MeshFilter>().sharedMesh = m_Mesh;
             enabled = false;
         }
@@ -101,13 +102,10 @@ namespace Game.Runtime
             enabled = false;
         }
 
-        // Rewrites the cached vertex colours in place, so fading allocates nothing.
         private void Draw(float progress)
         {
             float size = m_Reach * Mathf.Lerp(k_StartShare, 1f, progress);
             transform.localScale = new Vector3(size, size, 1f);
-            System.Array.Fill(m_Colors, new Color(m_Color.r, m_Color.g, m_Color.b, m_Color.a * (1f - 0.7f * progress)));
-            m_Mesh.colors = m_Colors;
         }
     }
 }

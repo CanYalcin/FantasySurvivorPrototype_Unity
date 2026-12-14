@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65e0970cc422c3a4b857c74c714d7193, type: 3}
   m_Name: TremorBehaviour
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TremorBehaviour
-  m_VisualSeconds: 0.3
+  m_VisualSeconds: 0.4
+  m_AftershockDelay: 0.4
+  m_AftershockReach: 1.5
+  m_AftershockDamage: 0.5
   m_Levels:
   - Damage: 8
     Cooldown: 3

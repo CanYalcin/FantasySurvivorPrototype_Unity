@@ -116,14 +116,14 @@ namespace Game.Tests
 
         // The user's test of 5d: a blade that flew back to where the player had been looked wrong.
         [Test]
-        public void AReturningBladeFollowsTheMovingPlayerAndIsFainter()
+        public void AReturningBladeFollowsTheMovingPlayerAndIsFaster()
         {
             m_Projectiles.Spawn(Blade());
             Run(0.55f); // turned at 5 units
-            Assert.That(m_Projectiles.ActiveProjectiles[0].Spec.Color.a, Is.LessThan(0.6f));
+            Assert.That(m_Projectiles.ActiveProjectiles[0].Spec.Velocity.magnitude, Is.EqualTo(16f).Within(1e-3f));
 
             m_PlayerPosition = new Vector2(0f, -6f);
-            Run(0.2f);
+            Run(0.1f);
             Projectile blade = m_Projectiles.ActiveProjectiles[0];
             Assert.That(Vector2.Angle(blade.Spec.Velocity, m_PlayerPosition - blade.Position), Is.LessThan(5f));
 

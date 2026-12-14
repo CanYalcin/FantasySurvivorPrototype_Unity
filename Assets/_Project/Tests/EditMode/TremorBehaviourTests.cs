@@ -96,7 +96,7 @@ namespace Game.Tests
             Assert.That(m_Pulses.Count, Is.EqualTo(1));
             Assert.That(m_Pulses[0].reach, Is.EqualTo(2.1f));
             Assert.That(m_Pulses[0].angle, Is.EqualTo(360f));
-            Assert.That(m_Pulses[0].seconds, Is.EqualTo(0.3f).Within(1e-5f));
+            Assert.That(m_Pulses[0].seconds, Is.EqualTo(0.4f).Within(1e-5f));
         }
 
         [Test]
