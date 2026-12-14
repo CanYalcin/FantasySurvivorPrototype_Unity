@@ -59,6 +59,9 @@ namespace Game.Core
             damage = ForMinute(m_Settings.DamagePerMinute, runTime);
         }
 
+        /// <summary>The extra damage multiplier of refilled and swarm enemies in this minute.</summary>
+        public float CrowdDamage(float runTime) => ForMinute(m_Settings.CrowdDamagePerMinute, runTime);
+
         private static float ForMinute(float[] table, float runTime) =>
             table.Length == 0 ? 1f : table[Mathf.Clamp(Mathf.FloorToInt(runTime / 60f), 0, table.Length - 1)];
 
@@ -91,6 +94,13 @@ namespace Game.Core
 
             boss = default;
             return false;
+        }
+
+        /// <summary>Whether the next boss has the role and its time has come.</summary>
+        public bool IsBossDue(int nextIndex, float runTime, EnemyRole role)
+        {
+            BossEvent[] bosses = m_Settings.Bosses;
+            return nextIndex < bosses.Length && bosses[nextIndex].TimeSeconds <= runTime && bosses[nextIndex].Enemy != null && bosses[nextIndex].Enemy.Role == role;
         }
 
         /// <summary>

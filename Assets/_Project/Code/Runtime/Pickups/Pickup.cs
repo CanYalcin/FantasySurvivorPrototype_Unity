@@ -48,6 +48,9 @@ namespace Game.Runtime
         /// <summary>Current speed while pulled, in units per second.</summary>
         internal float Speed { get; set; }
 
+        /// <summary>Seconds until a pickup of <see cref="PickupSystem.PullAllXp"/> is at the player; 0 for any other.</summary>
+        internal float ArrivesIn { get; set; }
+
         public int Value { get; private set; }
         public PickupKind Kind { get; private set; }
         public bool IsPulled { get; internal set; }
@@ -72,6 +75,7 @@ namespace Game.Runtime
 
             IsPulled = false;
             Speed = 0f;
+            ArrivesIn = 0f;
             Kind = PickupKind.Xp;
             SetValue(value);
             Position = position;

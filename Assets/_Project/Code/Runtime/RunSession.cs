@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses)
     /// and then the enemies' shots and ground hazards (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
-    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills), 8. run checks (victory, defeat). Nothing simulates once the run has ended.
+    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills, and the calm before the stage boss and its fight advance), 8. run checks (victory, defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {
@@ -22,6 +22,7 @@ namespace Game.Runtime
         private float m_VictorySecondsLeft;
         private bool m_BossFell;
         private float m_XpFraction;
+        private float m_NextHealthDrop;
 
         /// <summary>From the last boss's death to the end of the run: the field is empty and nothing can hurt the player.</summary>
         public const float k_VictorySeconds = 1.5f;
@@ -170,6 +171,7 @@ namespace Game.Runtime
 
             // After the kills, so the refill sees this frame's deaths; the cull is the step 8 distance check.
             Spawner?.Tick(RunTime, deltaTime, playerPosition, visibleWorldArea);
+            Encounter?.TickCalm(RunTime, deltaTime, playerPosition, visibleWorldArea, Pickups, Progress);
             Encounter?.Tick(deltaTime, playerPosition, visibleWorldArea);
 
             if (PlayerHealth.IsDead)
@@ -251,8 +253,14 @@ namespace Game.Runtime
             bool givesGold = definition.Role != EnemyRole.Ordinary || Encounter == null || !Encounter.IsActive;
             if (givesGold && enemy.GoldAmount > 0 && m_Random.NextDouble() < enemy.GoldChance)
                 Progress.AddRunGold(enemy.GoldAmount);
-            if (m_Random.NextDouble() < enemy.HealthDropChance)
+            // Kills per minute grow during a run; without the interval the late minutes would overflow with health.
+            bool isOrdinary = definition.Role == EnemyRole.Ordinary && !enemy.IsElite;
+            if ((!isOrdinary || RunTime >= m_NextHealthDrop) && m_Random.NextDouble() < enemy.HealthDropChance)
+            {
                 Pickups.SpawnHealth(enemy.Position);
+                if (isOrdinary)
+                    m_NextHealthDrop = RunTime + Progress.Economy.HealthPickupInterval;
+            }
         }
     }
 }

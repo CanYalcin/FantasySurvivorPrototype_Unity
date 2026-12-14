@@ -843,7 +843,7 @@ MonoBehaviour:
       FromSeconds: 180
       ToSeconds: Infinity
       Weight: 1.5
-      MaxShare: 0
+      MaxShare: 0.06
       NotDuringBosses: 0
     - Enemy: {fileID: 11400000, guid: 0ff32e60c32e2a64a9654b7d0b2b4f28, type: 2}
       FromSeconds: 300
@@ -939,8 +939,26 @@ MonoBehaviour:
     - 1.48
     - 1.51
     - 1.6
+    CrowdDamagePerMinute:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1.05
+    - 1.05
+    - 1.1
+    - 1.1
+    - 1.1
+    - 1.15
+    - 1.2
+    - 1.2
+    - 1.2
+    DespawnMargin: 2
     DespawnDistance: 18
   m_StageBoss:
+    CalmSeconds: 1.5
     RingRadius: 20
     BurnAlways:
     - {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}

@@ -97,7 +97,13 @@ namespace Game.Core
         [Tooltip("Contact-damage multiplier for enemies spawned during each minute; the last value holds after the table ends.")]
         public float[] DamagePerMinute = new float[0];
 
-        [Tooltip("Off-screen ordinary enemies farther than this from the player are removed without rewards.")]
+        [Tooltip("On top of the table above, for refilled and swarm enemies only: not for bosses, their escorts or the stage boss fight.")]
+        public float[] CrowdDamagePerMinute = new float[0];
+
+        [Tooltip("Ordinary enemies this far outside the screen's edge are removed without rewards; keep it above the spawn margin (1 plus the enemy's radius).")]
+        [Min(1f)] public float DespawnMargin = 2f;
+
+        [Tooltip("Swarm enemies that were not on screen yet, and all during the stage boss fight, are removed only farther than this from the player.")]
         [Min(1f)] public float DespawnDistance = 18f;
 
         /// <summary>The prototype stage's starting values; enemy references are filled in by the stage asset.</summary>

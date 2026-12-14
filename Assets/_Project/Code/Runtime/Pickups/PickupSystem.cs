@@ -20,6 +20,7 @@ namespace Game.Runtime
     {
         private const int k_DefaultPoolCapacity = 128;
         private const int k_MaxPoolSize = 1024;
+        private const float k_PullAllSeconds = 2f;
 
         // The on-screen test uses pickup centres; this margin covers the largest pickup sprite, so a pickup that is
         // partly visible at the screen edge never merges away in view.
@@ -81,6 +82,24 @@ namespace Game.Runtime
             return pickup;
         }
 
+        /// <summary>XP pickups of <see cref="PullAllXp"/> are still on their way.</summary>
+        public bool IsPullingAll { get; private set; }
+
+        /// <summary>Sends every XP pickup on the ground to the player, wherever it is; it arrives within two seconds. Later drops stay.</summary>
+        public void PullAllXp(Vector2 player)
+        {
+            for (int i = 0; i < m_Active.Count; i++)
+            {
+                Pickup pickup = m_Active[i];
+                if (pickup.Kind != PickupKind.Xp)
+                    continue;
+
+                pickup.IsPulled = true;
+                pickup.ArrivesIn = Mathf.Clamp((pickup.Position - player).magnitude / m_Settings.MaxSpeed, 0.1f, k_PullAllSeconds);
+                IsPullingAll = true;
+            }
+        }
+
         public void DespawnAll()
         {
             for (int i = m_Active.Count - 1; i >= 0; i--)
@@ -98,6 +117,7 @@ namespace Game.Runtime
             float pickupRadiusSqr = m_PickupRadius * m_PickupRadius;
             float collectRadiusSqr = m_Settings.CollectRadius * m_Settings.CollectRadius;
             int collected = 0;
+            bool pullingAll = false;
 
             // Backwards, so the swap-remove only moves pickups that were already ticked.
             for (int i = m_Active.Count - 1; i >= 0; i--)
@@ -112,7 +132,16 @@ namespace Game.Runtime
                     pickup.Speed = m_Settings.StartSpeed;
                 }
 
-                if (pickup.IsPulled && sqrDistance > 0f)
+                if (pickup.ArrivesIn > 0f)
+                {
+                    // The remaining way in the remaining time, so it also reaches a player who runs away.
+                    pickup.Position += offset * Mathf.Min(1f, deltaTime / pickup.ArrivesIn);
+                    pickup.ArrivesIn -= deltaTime;
+                    if (pickup.ArrivesIn <= 0f)
+                        pickup.Position = player;
+                    sqrDistance = (player - pickup.Position).sqrMagnitude;
+                }
+                else if (pickup.IsPulled && sqrDistance > 0f)
                 {
                     pickup.Speed = Mathf.Min(pickup.Speed + m_Settings.Acceleration * deltaTime, m_Settings.MaxSpeed);
                     float distance = Mathf.Sqrt(sqrDistance);
@@ -129,7 +158,13 @@ namespace Game.Runtime
                         collected += pickup.Value;
                     RemoveAndRelease(pickup);
                 }
+                else if (pickup.ArrivesIn > 0f)
+                {
+                    pullingAll = true;
+                }
             }
+
+            IsPullingAll = pullingAll;
 
             if (m_Active.Count > m_Settings.SoftCap)
                 Merge(context);

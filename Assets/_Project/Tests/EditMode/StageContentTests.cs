@@ -26,7 +26,7 @@ namespace Game.Tests
 
             AssertEntry(spawning, "chaser", 1f, 6f);
             AssertEntry(spawning, "ranged", 90f, 1f, 0.2f);
-            AssertEntry(spawning, "charger", 180f, 1.5f);
+            AssertEntry(spawning, "charger", 180f, 1.5f, 0.06f);
             AssertEntry(spawning, "heavy", 300f, 1f);
             AssertEntry(spawning, "exploder", 360f, 0.5f, 0.03f);
             Assert.That(spawning.Entries.Length, Is.EqualTo(5));
@@ -68,6 +68,19 @@ namespace Game.Tests
 
             Assert.That(stage.Spawning.Entries.Min(e => e.FromSeconds), Is.EqualTo(1f));
             Assert.That(stage.Spawning.Swarms.Min(s => s.TimeSeconds), Is.GreaterThan(1f));
+        }
+
+        // With one drop per 30 s at most, the doubled chance gives about the same rate in every minute (phase 5c).
+        [TestCase("Chaser", 0.01f)]
+        [TestCase("Charger", 0.01f)]
+        [TestCase("Ranged", 0.01f)]
+        [TestCase("Exploder", 0.01f)]
+        [TestCase("Heavy", 0.02f)]
+        [TestCase("Runner", 0.005f)]
+        public void OrdinaryHealthDropChances(string name, float chance)
+        {
+            Assert.That(AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_Project/Content/Enemies/{name}.asset").HealthDropChance, Is.EqualTo(chance));
+            Assert.That(AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Project/Content/EconomyConfig.asset").HealthPickupInterval, Is.EqualTo(30f));
         }
 
         [Test]

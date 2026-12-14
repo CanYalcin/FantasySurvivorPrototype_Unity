@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.7  
+**Version:** 1.8  
 **Last updated:** 2026-12-14  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.22 and `PROTOTYPE_SCOPE.md` v0.22 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.23 and `PROTOTYPE_SCOPE.md` v0.23 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -432,7 +432,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - `BossTracker` tracks spawned and defeated bosses. Victory requires defeating every spawned mini-boss and the stage boss. There is no automatic victory or failure at 15:00.
 - Once the stage boss has spawned, ordinary enemy kills add no Run Gold; mini-boss and stage boss rewards are unaffected. The Gold fallback is unchanged; a DevTools long-farming test during balancing checks that its slowing gain stays insignificant.
 - **Distant entities** (checked in tick step 8 with squared distances and the camera's visible bounds):
-  - An ordinary enemy that is off-screen and beyond the despawn distance is despawned through the normal deferred removal. No XP, Gold, drop, death effect, or `EnemyKilled` event is produced. `SpawnDirector` refills the freed population from the spawn entries active at the current time.
+  - An ordinary enemy more than `DespawnMargin` (2) outside the view is despawned through the normal deferred removal. No XP, Gold, drop, death effect, or `EnemyKilled` event is produced. `SpawnDirector` refills the freed population from the spawn entries active at the current time.
   - A mini-boss or stage boss that is off-screen and beyond the relocation distance is moved to an off-screen spawn position near the player, inside the play area. Its Enemy state (health, behaviour state) is kept.
   - The HUD's off-screen boss arrows read the living bosses from `BossTracker`.
 - **Phase 4a (implemented):**
@@ -454,6 +454,12 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - `BossEvent.Escorts` lists the elites that arrive with a boss. Elites are relocated instead of culled and do not count toward the target.
   - `SpawnEntry.NotDuringBosses` pauses an entry while a boss lives (exploders).
   - Ordinary enemies and elites give no Gold while the encounter is active.
+- **Phase 5c (implemented):**
+  - **Refill around a running player** (faster than 1 unit/s): the side of the view along the stronger axis of the movement with a 70% chance, else one of the two beside it; a random point along that edge. Along the view's short axis the chance is 40%, the middle fifth of the edge ahead stays empty, and the sides are used only in their front half. The point lies at least 1.5 units from the last eight where there is room. Standing players keep the random direction.
+  - **Culling** measures from the view's edge. Swarm enemies (`Enemy.AwaitsView`) keep the old limit, `DespawnDistance` (18) from the player, until they were on screen, and so does everyone during the stage boss fight.
+  - **Calm before the stage boss:** `StageBossEncounter` makes the director hold a due stage boss. `TickCalm` pulls the XP, waits until it arrived and no level-up is pending, then for `StageBossSettings.CalmSeconds` (1.5), and releases the boss. The director neither refills nor sends swarms meanwhile. A boss from the developer tools skips it.
+  - `SpawnSettings.CrowdDamagePerMinute` multiplies the damage of refilled and swarm enemies only, so the late minutes can be tuned without the bosses.
+  - Stage01 limits chargers to 0.06 of the target.
 - **[Open]** Spawn rates, the enemy population cap, boss stats, and the despawn and relocation distances (set during balancing).
 
 ### 7.6 Skills, passives, and evolution
@@ -532,8 +538,9 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - **[Open]** Cap (set from device profiling), merge distance, and merge radius. Starting values: cap 300, merge distance 10 units, merge radius 1.5 units, at most 4 merges and 16 examined pickups per frame.
 - **Implemented behaviour (phase 2):** each enemy killed in step 7 drops one pickup worth its definition's XP reward (Chaser 1; 0 drops nothing) and raises `RunEvents.EnemyKilled`. A pickup inside the pickup radius flies to the player, accelerating from the player's speed to a maximum above it, and keeps flying once pulled. All XP goes through `RunSession.AddXp`, which raises `RunEvents.LevelGained` once per level gained. Starting values, **[Open]**: pickup radius 1.5, collect radius 0.3, pull speed 5 → 12 units/s at 20 units/s². The pickup radius is a `StageRoot` setting until StatBlock exists. The pull's maximum speed (12) stays above the player's speed: player speed bonuses are planned at no more than +20–40% (about 6–7 units/s; user, 2026-12-09).
 - `RunState` (Core) holds the level, XP within the level, and pending level-ups; until the phase 3 level-up interface exists, gained levels only accumulate there. The run lifecycle enum is `RunPhase` (Playing, Ended) on `RunController`.
-- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; current curve: `5 + 3 × (level − 1) + 0.2 × (level − 1)²` XP per level, rounded. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
+- The XP curve is evaluated from configuration in `EconomyConfig`. **[Open]** XP curve and values; current curve: `5 + 3 × (level − 1) + 0.25 × (level − 1)²` XP per level, rounded. Level expectations from the design documents (approximately Level 33–35 at baseline, approximately Level 40 with bonuses, no cap) are balancing targets, not code limits.
 - **Health pickups (phase 4a):** `PickupSystem` has a pickup kind. Health pickups are pulled like XP but never merge and give no XP; each one collected heals `EconomyConfig.HealthPickupFraction` (15%) of maximum health, wasted at full health.
+- **Phase 5c:** `PickupSystem.PullAllXp` sends every XP pickup on the ground to the player: the remaining way in the remaining time, 2 s at most, so it also reaches a running player. Later drops stay. It is the base for the deferred magnet item. An ordinary enemy drops no health pickup for `EconomyConfig.HealthPickupInterval` (30 s) after the last one.
 - `ProjectileSystem` owns pooled projectiles, their movement, range, piercing state, hit detection (Section 9.2) and the burn rolls (its own `System.Random`; each hit and each explosion victim rolls independently). It is ticked in step 5. Projectiles ignore obstacles.
 
 ### 7.9 Run Gold and HUD
@@ -938,10 +945,8 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Primed exploder under a stun | Stage boss 4c-2 (ruling) | If it is noticed | A stunned exploder stays visible until the stun ends, up to 0.8 s after its blast |
 | No test covers the hand-over of the upgrades in `StageRoot` | Upgrades 5b (review, deferred minor) | Next edit of `StageRoot.Awake` | `ApplyStats()` at the start, `Run.Upgrades` and the strong-enemy multiplier are tested in their own classes and were checked in play mode; `StageRoot` itself needs the application context and a wired scene |
 | Full runs by the user | User's device test of 5b | Pacing and difficulty, phase 5 | Won both. **Without upgrades:** 16:34, 7,138 enemies, 1,081 run Gold; three skills evolved and five items at level 5 at about 13:00, without Magnet. **With every upgrade:** 15:40, 7,706 enemies, 1,456 run Gold; the same build at about 10:00; the first 2–3 minutes are far too easy. The Gold is close to the farming bot's, not half of it as the 5b design assumed, so all seven upgrades take about 6 runs, not 10 |
-| Too many chargers at once | User's device test of 5b | Pacing, phase 5 | They have no limit today (`MaxShare` 0), and the late minutes feel less fun for it |
-| Running away leaves the screen empty | User's device test of 5b | Pacing, phase 5 | Ordinary enemies are removed 18 units from the player. In landscape that is 7 units past the side edges but 13 past the top and bottom, and the refill comes from a random side. Measure from the screen's edge and refill ahead of a running player; rings spawn far above and below the view and must not be removed before they were seen |
-| Leftover XP at a boss | User's idea, device test of 5b | Pacing, phase 5 | Pull every XP pickup to the player around a boss fight. It is also the base for the deferred magnet item. It speeds the build up, so the XP curve must follow |
-| Too many health pickups late in the run | User's device test of 5b | Pacing, phase 5 | The chance is per kill (0.5%) and kills per minute grow, so the last 3–4 minutes are easier than the 5–6 before them |
+| Pacing after 5c | Pacing 5c (measured) | User's test; difficulty in 5d | A play-mode bot that plays about like the user, four runs without upgrades: health lost per second rises evenly from 4 at 5:00 over 13 at 10:00 to 19 at 15:00; at most 6 chargers (23 before); level 41 at 15:00 with about 1,100 XP on the ground, so the calm completes the build; 1,010 Gold. Running in one direction shows 18–29 enemies (10–16 before). Enemies that touch a runner less than 0.8 s after they came into view: 17–26 per minute along the long axis, 12–16 along the short one (97 before the correction from the user's test). Without upgrades the user died at about 13:00 and finds the difficulty, the health pickups and the calm right |
+| Running along the short axis may now be too safe | Pacing 5c (measured) | User's test with the 5d build | A bot that reacts at once and steers around what is ahead loses 0.5 health per second there against 4–7 along the long axis. If it becomes the best way to flee, raise `k_AheadShareShortAxis` (0.4) in `SpawnDirector` |
 | Stage 2 as a hard stage | User's idea, device test of 5b | Difficulty, after the skill upgrades | Tune Stage 2 so that it needs the permanent upgrades. It then is no longer a plain copy |
 | Strength with every upgrade | Upgrades 5b (measured) | Difficulty and prices, 5c | The 15:00 boss at level 38, play-mode bot, four fights each. Without upgrades: 50–64 s (average 55), 15 health lost per second. With all seven at level 5: 27–60 s (average 42), 9 per second. The designed length is 60–90 s |
 | Tremor with the shortest cooldown | Upgrades 5b (design) | Difficulty, 5c | With Haste and Attack Speed at their maximum, Tremor pulses every 1.6 s and stuns for 0.8 s: nearby enemies are stunned about half of the time (44% without the upgrade) |

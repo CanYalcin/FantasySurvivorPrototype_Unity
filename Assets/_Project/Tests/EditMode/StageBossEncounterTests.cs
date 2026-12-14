@@ -21,6 +21,7 @@ namespace Game.Tests
         private StageWorld m_World;
         private SpawnDirector m_Director;
         private StageBossEncounter m_Encounter;
+        private StageBossSettings m_Settings;
         private RunSession m_Session;
         private PlayerHealth m_Health;
         private EnemyProjectileSystem m_Shots;
@@ -57,6 +58,8 @@ namespace Game.Tests
             m_Director = new SpawnDirector(spawning, m_Enemies, m_World, new System.Random(1));
 
             StageBossSettings settings = StageBossSettings.Default;
+            settings.CalmSeconds = 0f; // the calm has its own tests below
+            m_Settings = settings;
             settings.Entries[0].Enemy = m_Chaser;
             settings.Waves[0].Enemy = m_Chaser;
             settings.Waves[1].Enemy = m_Runner;
@@ -145,8 +148,8 @@ namespace Game.Tests
         [Test]
         public void CrowdIsBurntDownToTheNearestTwenty()
         {
-            List<Enemy> near = Place(m_Chaser, 20, 8f);
-            Place(m_Chaser, 40, 15f);
+            List<Enemy> near = Place(m_Chaser, 20, 4f);
+            Place(m_Chaser, 40, 6.5f);
             Place(m_Ranged, 10, 6f);
             Place(m_Exploder, 3, 5f);
 
@@ -257,6 +260,107 @@ namespace Game.Tests
             Run(2f);
             Assert.That(m_World.Arena, Is.Null);
             Assert.That(Count(m_Ranged), Is.GreaterThan(5));
+        }
+
+        // 15:00: the XP flies in, the level-ups are chosen, a moment passes, then the boss comes.
+        [Test]
+        public void TheBossWaitsForTheXpTheLevelUpsAndTheCalm()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            m_Session.Pickups.Spawn(5, new Vector2(60f, 0f)); // exactly one level
+            m_Session.Pickups.SpawnHealth(new Vector2(0f, 30f));
+            Enemy living = Place(m_Chaser, 1, 6f)[0];
+
+            Run(1f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty);
+            Assert.That(m_Enemies.ActiveCount, Is.EqualTo(1)); // no refill, and the living one stays
+            Assert.That(living.IsActive, Is.True);
+
+            Run(1.2f);
+            Assert.That(m_Session.Progress.PendingLevelUps, Is.EqualTo(1));
+            Run(3f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty); // the level-up is still open
+
+            m_Session.Progress.ConsumeLevelUp();
+            Run(1.3f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty);
+            Run(0.4f);
+            Assert.That(m_Director.Bosses.Living.Count, Is.EqualTo(1));
+            Assert.That(m_Encounter.IsActive, Is.True);
+            Assert.That(m_Session.Pickups.ActiveCount, Is.EqualTo(1)); // the health pickup
+        }
+
+        [Test]
+        public void XpDroppedDuringTheCalmStays()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            Run(0.5f);
+            m_Session.Pickups.Spawn(5, new Vector2(60f, 0f));
+
+            Run(1.5f);
+
+            Assert.That(m_Director.Bosses.Living.Count, Is.EqualTo(1));
+            Assert.That(m_Session.Pickups.ActivePickups[0].Position, Is.EqualTo(new Vector2(60f, 0f)));
+        }
+
+        [Test]
+        public void AMiniBossComesWithoutACalm()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            SpawnSettings spawning = SpawnSettings.Default;
+            spawning.Entries[0].Enemy = m_Chaser;
+            spawning.Swarms = new SwarmEvent[0];
+            spawning.Bosses = new[] { new BossEvent { TimeSeconds = 0f, Enemy = m_MiniBoss } };
+            var director = new SpawnDirector(spawning, m_Enemies, m_World, new System.Random(1));
+            _ = new StageBossEncounter(m_Settings, director, m_Enemies, m_World, new System.Random(1));
+
+            director.Tick(0f, k_Step, Vector2.zero, View());
+
+            Assert.That(director.Bosses.Living.Count, Is.EqualTo(1));
+        }
+
+        // The ring keeps its own crowd; running must not empty it.
+        [Test]
+        public void EnemiesStayDuringTheFightWhenTheyLeaveTheScreen()
+        {
+            ArriveAndGetBoss();
+            Enemy enemy = Place(m_Chaser, 1, 4f)[0];
+            enemy.Position = m_Movement.Position + new Vector2(0f, 4f);
+            Run(0.1f);
+            enemy.Position = m_Movement.Position + new Vector2(0f, 9f); // 4 above the view
+
+            Run(0.1f);
+
+            Assert.That(enemy.IsActive, Is.True);
+        }
+
+        [Test]
+        public void ALevelUpDuringTheCalmStartsItAgain()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            Run(1.3f);
+            m_Session.Progress.AddXp(m_Economy.XpToNextLevel(1));
+            Run(0.5f);
+            m_Session.Progress.ConsumeLevelUp();
+
+            Run(1.3f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty);
+            Run(0.4f);
+            Assert.That(m_Director.Bosses.Living.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SpawningSwitchedOffHoldsTheBossInTheCalm()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            Run(0.5f);
+            m_Director.Enabled = false;
+            Run(3f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty);
+
+            m_Director.Enabled = true;
+            Run(2f);
+            Assert.That(m_Director.Bosses.Living.Count, Is.EqualTo(1));
         }
 
         private Enemy ArriveAndGetBoss()
