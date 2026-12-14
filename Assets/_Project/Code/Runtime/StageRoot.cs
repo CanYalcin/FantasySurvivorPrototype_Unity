@@ -1,6 +1,7 @@
 using Game.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Game.Runtime
 {
@@ -71,8 +72,8 @@ namespace Game.Runtime
         [SerializeField]
         private LowHealthOverlay m_LowHealthOverlay;
 
-        [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("m_DefeatOverlay")]
-        private RunEndOverlay m_RunEndOverlay;
+        [SerializeField]
+        private ResultsScreen m_ResultsScreen;
 
         [SerializeField]
         private MeleeArcView m_MeleeArcView;
@@ -167,7 +168,7 @@ namespace Game.Runtime
 
             if (m_Player == null || m_Camera == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
-                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_RunEndOverlay == null ||
+                m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_ResultsScreen == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_ArenaRingView == null || m_LevelUpScreen == null ||
                 m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
@@ -213,7 +214,6 @@ namespace Game.Runtime
             m_XpBar.Initialize(Run.Progress);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
             LocalizationService localization = App.Services.Localization;
-            m_RunEndOverlay.Initialize(Run.Controller, localization);
             m_MeleeArcView.Initialize(basicAttack);
 
             Pause = new PauseController();
@@ -221,7 +221,7 @@ namespace Game.Runtime
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
             m_BossArrows.Initialize(Run.Spawner.Bosses, m_Camera);
             m_PauseButton.Initialize(Pause, Run.Controller);
-            m_PauseScreen.Initialize(Pause, localization);
+            m_PauseScreen.Initialize(Pause, localization, Run.Abandon);
 
             Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius);
             Stats.Changed += ApplyStats;
@@ -230,6 +230,12 @@ namespace Game.Runtime
             m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);
             m_RunGoldCounter.Initialize(Run.Progress);
             m_SlotRows.Initialize(LevelUp.Loadout);
+            m_ResultsScreen.Initialize(LevelUp.Loadout, StartNewRun, localization);
+            Run.Controller.Ended += _ =>
+            {
+                Pause.Add(PauseReason.RunEnded);
+                m_ResultsScreen.Show(Run.Summarize(m_Stage.BossTime));
+            };
         }
 
         private void Update()
@@ -238,8 +244,13 @@ namespace Game.Runtime
 
             // The Android back action arrives as Escape; it is read while paused too, because input is not gameplay.
             Keyboard keyboard = Keyboard.current;
-            if (playing && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-                Pause.HandleBack();
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (!playing)
+                    m_ResultsScreen.Continue();
+                else if (!m_PauseScreen.HandleBack())
+                    Pause.HandleBack();
+            }
 
             // RunSession stops simulating once the run has ended.
             if (!Pause.IsPaused)
@@ -248,6 +259,9 @@ namespace Game.Runtime
             // After the run checks, so a run end takes precedence over a level-up earned in the same frame.
             LevelUp.Tick();
         }
+
+        // shortcut: Continue starts a new run, until phase 5 adds Stage Selection to return to
+        private void StartNewRun() => SceneManager.LoadScene(gameObject.scene.buildIndex);
 
         private void OnApplicationPause(bool paused)
         {

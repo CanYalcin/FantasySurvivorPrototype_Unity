@@ -12,10 +12,10 @@ namespace Game.Runtime
     /// </remarks>
     public sealed class PauseController
     {
-        private readonly bool[] m_Active = new bool[3];
+        private int m_Reasons; // one bit per PauseReason
         private bool m_ShowMenuOnReturn;
 
-        public bool IsPaused => m_Active[0] || m_Active[1] || m_Active[2];
+        public bool IsPaused => m_Reasons != 0;
 
         /// <summary>Raised only when <see cref="IsPaused"/> changes.</summary>
         public event Action<bool> PausedChanged;
@@ -23,7 +23,7 @@ namespace Game.Runtime
         /// <summary>Raised whenever the set of reasons changes, for views that show one reason.</summary>
         public event Action Changed;
 
-        public bool Has(PauseReason reason) => m_Active[(int)reason];
+        public bool Has(PauseReason reason) => (m_Reasons & (1 << (int)reason)) != 0;
 
         public void Add(PauseReason reason) => Set(reason, true);
 
@@ -68,11 +68,11 @@ namespace Game.Runtime
 
         private void Set(PauseReason reason, bool active)
         {
-            if (m_Active[(int)reason] == active)
+            if (Has(reason) == active)
                 return;
 
             bool wasPaused = IsPaused;
-            m_Active[(int)reason] = active;
+            m_Reasons ^= 1 << (int)reason;
             Changed?.Invoke();
             if (IsPaused != wasPaused)
                 PausedChanged?.Invoke(IsPaused);

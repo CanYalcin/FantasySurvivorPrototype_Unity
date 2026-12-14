@@ -119,6 +119,33 @@ namespace Game.Tests
         }
 
         [Test]
+        public void KillsCountOnlyDefeatedEnemies()
+        {
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(1f, 0f));
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(1f, 0.3f));
+            m_Enemies.Spawn(m_EnemyDefinition, new Vector2(50f, 0f));
+
+            m_Session.Tick(0.016f, s_View);
+            m_Enemies.DespawnAll();
+            m_Session.Tick(0.016f, s_View);
+
+            Assert.That(m_Session.Kills, Is.EqualTo(2));
+            Assert.That(m_Session.Summarize(900f).Kills, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void AbandonIsADefeatWithoutTheReward()
+        {
+            m_Session.Progress.AddRunGold(7);
+
+            m_Session.Abandon();
+
+            Assert.That(m_Session.Controller.Phase, Is.EqualTo(RunPhase.Ended));
+            Assert.That(m_Session.Controller.Outcome, Is.EqualTo(RunOutcome.Defeat));
+            Assert.That(m_Session.Summarize(900f).Gold, Is.EqualTo(7));
+        }
+
+        [Test]
         public void KillsDropPickupsAndRaiseEnemyKilled()
         {
             m_Enemies.Spawn(m_EnemyDefinition, new Vector2(1f, 0f)); // default XP reward 1

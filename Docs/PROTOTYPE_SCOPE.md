@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.19  
+**Version:** 0.20  
 **Last updated:** 2026-12-13  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -421,8 +421,15 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 - Show a simple end-of-run Results screen after both victory and defeat (including Abandon Run). It is not the final commercial results screen.
 - Continuing from Results returns to Stage Selection.
-- **[Working Proposal]** The Results screen shows the run Gold earned and, on victory, the completion reward added to the wallet.
-- **[Open]** Other Results contents. Candidates include elapsed time, player level, enemies defeated, bosses defeated, and skills acquired.
+- The Results screen shows (decided 2026-12-13 in phase 4d):
+  - the outcome;
+  - the **time** played, the boss fight included. A defeat before the stage boss time shows it against that goal, such as `12:42 / 15:00`, because the HUD timer counts down and never tells how long the player lasted;
+  - the **enemies defeated**, counting only the player's kills;
+  - the **Gold** earned, the victory reward included, as one number;
+  - the **build**: skills and passives with their levels.
+- The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
+- Until Stage Selection exists (phase 5), Continue starts a new run.
+- **[Deferred]** A best-time record (needs the local save, phase 5) and the damage each skill dealt (wanted; judged in the balancing phase).
 - Expose enough debug information during development to evaluate enemy counts, spawn pacing, XP flow, damage, health drops, Gold flow, and frame performance.
 
 ### 5.10 Pause menu and abandoning a run
@@ -439,6 +446,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 - Using the back action while the pause menu is open resumes gameplay.
 - Selecting Abandon Run shows a confirmation dialog.
 - If confirmed, the run follows the normal defeat flow and shows the same defeat/results experience as when the player's health reaches zero. It does not grant the victory reward.
+- Abandoning in the short moment after the last boss fell still counts as a victory.
 - Abandoning does not return directly to the main menu and does not bypass the Results screen.
 - Use a clear, natural label such as "Abandon Run". The exact localized wording is chosen during UI implementation.
 
@@ -546,7 +554,8 @@ This is a limited, functional prototype shop, not the complete commercial game's
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.
 
 - A development-only debug utility may set or override the Gold balance to test shop purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
-- **[Open]** The initial wallet amount, fallback Gold amount, victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
+- The victory reward is 100 Gold, a placeholder until the shop has prices.
+- **[Open]** The initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 #### Gold presentation during a run
 
@@ -563,6 +572,7 @@ This is a limited, functional prototype shop, not the complete commercial game's
 - On defeat or abandonment, the player receives only the run Gold accumulated up to that point.
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
+- The wallet and the local save arrive with the shop in phase 5; until then a run's Gold is shown on the Results screen and not kept.
 
 ### 5.14 Local persistence
 
@@ -913,6 +923,8 @@ Completion of these criteria triggers a review and a separate decision about the
 59. **Mini-boss (phase 4c-1):** phase 4c is split: 4c-1 is the mini-boss and everything every boss needs; 4c-2 is the stage boss, elites as bodyguards, the exploder and victory. The boss rules and the mini-boss are in Section 5.7; the breather now follows a boss kill instead of the clock; area hits reach the enemy's edge.
 60. **Stage boss, elites, exploder and victory (phase 4c-2):** the fire boss in its ring at 15:00, its thinned crowd and waves, elite escorts at 10:00 and 15:00, the exploder in the normal run, and the victory moment (Sections 5.7 and 5.8). Bosses are built from a list of attack assets, because many more are planned after the prototype.
 
+61. **Run end (phase 4d):** the Results screen (Section 5.9), Abandon Run with a confirmation (Section 5.10) and a placeholder victory reward of 100 Gold. The wallet and the local save move from phase 4 to phase 5, next to the shop.
+
 ### Working Proposals to validate through playtesting or review
 
 1. The 15-minute standard stage and 5/10/15-minute boss schedule produce satisfying pacing.
@@ -920,7 +932,7 @@ Completion of these criteria triggers a review and a separate decision about the
 3. The selected target-selection patterns provide enough variety for the prototype.
 4. Health regeneration and health-pickup frequency create fair survival pressure.
 5. The baseline expectation of approximately Level 33–35 leaves enough room for meaningful build choices throughout the stage.
-6. The Results screen shows the run Gold earned and, on victory, the completion reward.
+6. The Results screen (Section 5.9) makes the player want another run.
 
 ---
 

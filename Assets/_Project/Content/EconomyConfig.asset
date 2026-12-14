@@ -18,3 +18,4 @@ MonoBehaviour:
   m_HealFraction: 0.2
   m_FallbackGold: 25
   m_HealthPickupFraction: 0.15
+  m_VictoryReward: 100

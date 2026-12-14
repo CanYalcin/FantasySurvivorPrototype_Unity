@@ -98,6 +98,18 @@ namespace Game.Runtime
         /// <summary>Seconds of gameplay ticked in this run.</summary>
         public float RunTime { get; private set; }
 
+        /// <summary>Enemies the player defeated; despawned and cleared enemies do not count.</summary>
+        public int Kills { get; private set; }
+
+        /// <summary>The run's numbers for the Results screen; final once the run has ended.</summary>
+        public RunSummary Summarize(float bossTime)
+        {
+            return new RunSummary(Controller.Outcome == RunOutcome.Victory, RunTime, bossTime, Kills, Progress.RunGold, Progress.Economy.VictoryReward);
+        }
+
+        /// <summary>Ends the run as a defeat, except in the victory moment: that run is already won.</summary>
+        public void Abandon() => Controller.EndRun(IsVictoryPending ? RunOutcome.Victory : RunOutcome.Defeat);
+
         /// <param name="visibleWorldArea">The camera's visible area in world units, for pickup merging.</param>
         public void Tick(float deltaTime, Rect visibleWorldArea)
         {
@@ -211,6 +223,7 @@ namespace Game.Runtime
 
         private void OnEnemyKilled(Enemy enemy)
         {
+            Kills++;
             EnemyDefinition definition = enemy.Definition;
             Events.RaiseEnemyKilled(definition, enemy.Position);
             if (definition.Role != EnemyRole.Ordinary)

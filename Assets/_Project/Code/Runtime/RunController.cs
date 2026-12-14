@@ -19,8 +19,8 @@ namespace Game.Runtime
     /// through <see cref="EndRun"/>, which takes effect exactly once.
     /// </summary>
     /// <remarks>
-    /// Minimal for now: Playing and Ended only. Starting, the level-up state, Gold settlement and the Results screen
-    /// are added in later phases.
+    /// Playing and Ended only; pauses and level-ups are pause reasons. Adding the settled Gold to the wallet arrives in
+    /// phase 5.
     /// </remarks>
     public sealed class RunController
     {

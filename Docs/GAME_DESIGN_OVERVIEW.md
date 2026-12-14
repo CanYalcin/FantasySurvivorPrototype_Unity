@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.19  
+**Version:** 0.20  
 **Last updated:** 2026-12-13  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -236,6 +236,14 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - Navigation back to the Main Menu.
 - The Shop is opened from Stage Selection, not the Main Menu. Returning from the Shop leads back to Stage Selection.
 - After victory or defeat, the Results screen is displayed. Continuing from Results returns to Stage Selection.
+- The Results screen shows (decided 2026-12-13 in phase 4d):
+  - the outcome;
+  - the **time** played, the boss fight included. A defeat before the stage boss time shows it against that goal, such as `12:42 / 15:00`, because the HUD timer counts down and never tells how long the player lasted;
+  - the **enemies defeated**, counting only the player's kills;
+  - the **Gold** earned, the victory reward included, as one number;
+  - the **build**: skills and passives with their levels.
+- The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
+- Until Stage Selection exists (phase 5), Continue starts a new run.
 - The stage-selection screen should be structured so more stages can be added later. Multiple stages, stage unlock/progression systems, placeholder levels, and a complex world map are not part of the prototype.
 - Back action (system/device back):
   - Stage Selection → Main Menu.
@@ -287,6 +295,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - The pause menu contains **Resume**, **Settings**, and **Abandon Run**. Restart Run is not a required option.
 - Using the back action while the pause menu is open resumes gameplay.
 - Selecting Abandon Run shows a confirmation dialog. If confirmed, the run follows the normal defeat flow and shows the same defeat/results experience as when the player's health reaches zero. It does not bypass the results screen or return directly to the main menu.
+- Abandoning in the short moment after the last boss fell still counts as the victory it already is.
 - The exact localized wording is chosen during UI implementation.
 
 ### Settings, audio, and localization
@@ -594,7 +603,8 @@ Settlement:
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
-- **[Open]** The initial wallet amount, fallback Gold amount, victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
+- The victory reward is 100 Gold, a placeholder until the shop has prices (phase 4d).
+- **[Open]** The initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 ### Full-game permanent progression
 
