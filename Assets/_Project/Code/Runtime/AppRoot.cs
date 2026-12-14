@@ -81,7 +81,8 @@ namespace Game.Runtime
             // Application services are created here, in the agreed order, as they are implemented (Section 4).
             var save = new SaveService(Application.persistentDataPath);
             var localization = new LocalizationService(LocalizationTable.Parse(m_StringTable.text));
-            m_Services = new AppServices(m_ContentCatalog, localization, new ProgressionService(save, m_Economy.InitialGold), new SceneFlow());
+            var progression = new ProgressionService(save, m_Economy.InitialGold, m_ContentCatalog.Upgrades);
+            m_Services = new AppServices(m_ContentCatalog, localization, progression, new SceneFlow());
             App.Initialize(m_Services);
         }
 
