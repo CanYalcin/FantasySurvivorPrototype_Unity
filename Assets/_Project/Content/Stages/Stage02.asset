@@ -828,7 +828,7 @@ MonoBehaviour:
   m_Spawning:
     Entries:
     - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
-      FromSeconds: 0
+      FromSeconds: 1
       ToSeconds: Infinity
       Weight: 6
       MaxShare: 0

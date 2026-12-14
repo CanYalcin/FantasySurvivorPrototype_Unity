@@ -72,9 +72,9 @@ namespace Game.Tests
             return child;
         }
 
-        private StageCard[] Open(StageDefinition selected = null)
+        private StageCard[] Open()
         {
-            m_Screen.Initialize(m_Stages, m_Progression, new LocalizationService(LocalizationTable.Parse(k_Strings)), selected, m_Played.Add);
+            m_Screen.Initialize(m_Stages, m_Progression, new LocalizationService(LocalizationTable.Parse(k_Strings)), m_Played.Add);
             return m_Root.GetComponentsInChildren<StageCard>(false);
         }
 
@@ -114,18 +114,21 @@ namespace Game.Tests
         }
 
         [Test]
-        public void TheLastPlayedStageStaysSelected()
+        public void EnteringTheScreenAgainClearsTheSelection()
         {
-            StageCard[] cards = Open(selected: m_Stages[0]);
+            StageCard[] cards = Open();
+            cards[0].GetComponent<Button>().onClick.Invoke();
 
-            Assert.That(cards[0].IsSelected, Is.True);
-            Assert.That(m_Play.interactable, Is.True);
+            m_Screen.ClearSelection();
+
+            Assert.That(cards[0].IsSelected, Is.False);
+            Assert.That(m_Play.interactable, Is.False);
         }
 
         [Test]
         public void PlayStartsOneRun()
         {
-            Open(selected: m_Stages[0]);
+            Open()[0].GetComponent<Button>().onClick.Invoke();
 
             m_Screen.Play();
             m_Screen.Play();

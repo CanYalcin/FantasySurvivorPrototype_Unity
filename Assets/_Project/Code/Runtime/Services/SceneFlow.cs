@@ -12,7 +12,7 @@ namespace Game.Runtime
         private const string k_MenuScene = "Menu";
         private const string k_StageScene = "Stage";
 
-        /// <summary>The stage to play, and after a run the stage just played; null until one was chosen.</summary>
+        /// <summary>The stage to play; null until one was chosen.</summary>
         public StageDefinition SelectedStage { get; private set; }
 
         /// <summary>True when the menu was entered from a run, so it opens at Stage Selection.</summary>

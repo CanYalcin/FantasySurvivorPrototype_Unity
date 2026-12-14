@@ -231,7 +231,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - A functional main menu with exactly two buttons: **Play** and **Settings**. A game title/logo may be displayed. There is no Upgrades or Shop button on the main menu.
 - No How to Play screen. No Exit button is required for the Android prototype.
 - **Play** opens a Stage Selection / Level Map screen containing:
-  - The playable stages as cards. Selecting one enables a Play button, which starts it. The prototype has one real stage and a copy of it as Stage 2, for testing the selection and the results per stage (2026-12-14).
+  - The playable stages as cards. Selecting one enables a Play button, which starts it. The prototype has one real stage and a copy of it as Stage 2, for testing the selection and the results per stage (2026-12-14). Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades keeps the selection.
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory (decided 2026-12-14). Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -245,7 +245,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - the **enemies defeated**, counting only the player's kills;
   - the **Gold** earned, the victory reward included, as one number;
   - the **build**: skills and passives with their levels.
-- The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
+- The frozen battle stays visible behind it. Its button says "Back to Stages", because "Continue" after a defeat reads as if the run went on (user, 2026-12-14). The button and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
 - The stage-selection screen should be structured so more stages can be added later. Further stages, stage unlock/progression systems, and a complex world map are not part of the prototype.
 - Back action (system/device back):
   - Main Menu → the application goes to the background, as Android users expect (decided 2026-12-14).
@@ -542,7 +542,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   - **Swarms:** a ring around the player at 2:00, 6:00 and 11:00 (sizes in the swarm assignment below), and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
   - **Breathers:** the target is halved for 12 s after each swarm and after each boss kill. The boss is the peak of the tension, so the rest comes after it, not when it arrives (decided 2026-12-11).
   - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%.
-  - **Enemy mix** (phase 4b): Chasers all run (weight 6), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
+  - **Enemy mix** (phase 4b): Chasers from 0:01 (weight 6; the first second is empty so that the finger gets from Play to the joystick, user's test, 2026-12-14), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
   - **Elites** escort the second mini-boss and the stage boss (see the enemy content section).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.

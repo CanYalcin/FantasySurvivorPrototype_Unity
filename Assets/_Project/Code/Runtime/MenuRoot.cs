@@ -39,14 +39,18 @@ namespace Game.Runtime
 
             SceneFlow flow = services.SceneFlow;
             m_StageSelection.gameObject.SetActive(false);
-            m_StageSelection.Initialize(services.ContentCatalog.Stages, services.Progression, services.Localization, flow.SelectedStage, flow.StartRun);
+            m_StageSelection.Initialize(services.ContentCatalog.Stages, services.Progression, services.Localization, flow.StartRun);
             m_Navigator = new ScreenNavigator(m_MainMenu);
             if (flow.OpensStageSelection)
                 OpenStageSelection();
         }
 
         /// <summary>Called by the Main Menu's Play button.</summary>
-        public void OpenStageSelection() => m_Navigator.Open(m_StageSelection.gameObject);
+        public void OpenStageSelection()
+        {
+            m_StageSelection.ClearSelection();
+            m_Navigator.Open(m_StageSelection.gameObject);
+        }
 
         /// <summary>Called by a screen's back button and the back action.</summary>
         public void Back()

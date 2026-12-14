@@ -23,7 +23,7 @@ stage.02	Stage 2
 results.time	Time	
 results.enemies	Enemies defeated	
 results.gold	Gold	
-results.continue	Continue	
+results.continue	Back to Stages	
 results.new_best	New best!	
 save.failed	Progress could not be saved. Your phone's storage may be full.	
 # Level-up screen

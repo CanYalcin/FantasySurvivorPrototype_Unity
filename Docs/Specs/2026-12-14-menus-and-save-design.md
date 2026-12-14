@@ -62,7 +62,7 @@ Main Menu ──► Stage Selection ──► run ──► Results
 2. The Main Menu opens.
 
 **Stage Selection**
-- It shows the wallet, a card per stage and Play. Play is disabled until a stage is selected. After a run, the stage just played is still selected, so playing again takes one tap.
+- It shows the wallet, a card per stage and Play. Play is disabled until a stage is selected. Nothing is selected when the player arrives from a run or the Main Menu; returning from Upgrades or the Shop will keep the selection (changed after the user's test).
 - A card shows no result line before the first run.
 
 **When a run ends**

@@ -30,9 +30,8 @@ namespace Game.Runtime
         private Action<StageDefinition> m_OnPlay;
         private StageDefinition m_Selected;
 
-        /// <param name="selected">The stage selected from the start; null for none.</param>
         public void Initialize(IReadOnlyList<StageDefinition> stages, ProgressionService progression, LocalizationService localization,
-            StageDefinition selected, Action<StageDefinition> play)
+            Action<StageDefinition> play)
         {
             m_Progression = progression;
             m_OnPlay = play;
@@ -45,10 +44,13 @@ namespace Game.Runtime
             }
 
             m_CardTemplate.gameObject.SetActive(false);
-            Select(selected);
+            ClearSelection();
             if (gameObject.activeInHierarchy)
                 OnEnable();
         }
+
+        /// <summary>For every entry from the Main Menu or a run; returning from a screen opened here keeps the selection.</summary>
+        public void ClearSelection() => Select(null);
 
         /// <summary>Called by the Play button's click event. Works once, because the scene changes after it.</summary>
         public void Play()
