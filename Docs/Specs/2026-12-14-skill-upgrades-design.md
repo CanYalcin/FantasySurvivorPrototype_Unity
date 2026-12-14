@@ -1,6 +1,6 @@
 # Skill Upgrades and the Hard Stage — Design (Phase 5d)
 
-**Status:** Waiting for approval
+**Status:** Approved (2026-12-14)
 **Date:** 2026-12-14
 **Branch:** `feature/skill-upgrades`
 **Phase:** Phase 5, last slice. 5a menus and save, 5b general and warrior upgrades and 5c pacing are done. Next: phase 6 (settings, audio, Turkish).
@@ -34,7 +34,7 @@ Stage 2 becomes the wall these upgrades are for: "I could not pass it, I grew st
 - A hit inside a living pit renews that pit instead of making another one.
 - At most 8 pits; the oldest goes first. They deal no damage.
 
-**Changed after the design check (proposed, 2026-12-14).** The first version gave Orbiting Blades one more blade, Gale Blade 25% wider blades and Tremor a slow after the stun. The check against the code showed that a player would hardly notice them:
+**Changed after the design check (approved by the user, 2026-12-14).** The first version gave Orbiting Blades one more blade, Gale Blade 25% wider blades and Tremor a slow after the stun. The check against the code showed that a player would hardly notice them:
 - All blades together hit an enemy at most once per 0.5 s, and four blades already reach that. A fifth adds nothing in a finished build; neither does a faster spin, and a shorter rest ends at skill level 5.
 - The wider blade adds about 14% to its path. The slow after Tremor changes only movement, and bosses are never stunned.
 
