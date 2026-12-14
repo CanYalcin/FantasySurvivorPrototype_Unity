@@ -231,7 +231,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - A functional main menu with exactly two buttons: **Play** and **Settings**. A game title/logo may be displayed. There is no Upgrades or Shop button on the main menu.
 - No How to Play screen. No Exit button is required for the Android prototype.
 - **Play** opens a Stage Selection / Level Map screen containing:
-  - The single playable prototype stage, shown as a card, and a Play button that starts it. With one stage it is always selected; choosing a stage first returns with more stages (2026-12-14).
+  - The playable stages as cards. Selecting one enables a Play button, which starts it. The prototype has one real stage and a copy of it as Stage 2, for testing the selection and the results per stage (2026-12-14).
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory (decided 2026-12-14). Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -247,7 +247,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - the **build**: skills and passives with their levels.
 - The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
 - Until Stage Selection exists (phase 5), Continue starts a new run.
-- The stage-selection screen should be structured so more stages can be added later. Multiple stages, stage unlock/progression systems, placeholder levels, and a complex world map are not part of the prototype.
+- The stage-selection screen should be structured so more stages can be added later. Further stages, stage unlock/progression systems, and a complex world map are not part of the prototype.
 - Back action (system/device back):
   - Main Menu → the application goes to the background, as Android users expect (decided 2026-12-14).
   - Stage Selection → Main Menu.

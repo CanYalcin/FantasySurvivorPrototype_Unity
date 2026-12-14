@@ -138,7 +138,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 2. Optionally open Settings.
 3. Press **Play** to open the Stage Selection / Level Map screen.
 4. Optionally open Upgrades from Stage Selection to buy permanent upgrades with Gold, then return to Stage Selection.
-5. Press Play to start the run in the single available stage.
+5. Select a stage, which enables the Play button; press it to start the run.
 6. Play the run (gameplay loop below).
 7. When the run ends in victory or defeat (including a confirmed Abandon Run), the accumulated run Gold — plus the victory reward on victory — is added to the persistent wallet, and the Results screen is shown.
 8. Continue from Results to return to Stage Selection.
@@ -501,14 +501,14 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 - Pressing **Play** on the main menu opens a Stage Selection / Level Map screen.
 - The screen contains:
-  - The single playable prototype stage, shown as a card, and a **Play** button that starts it. With one stage it is always selected.
+  - The playable stages as cards. Selecting one enables a **Play** button; pressing it starts the stage. The prototype has one real stage and a copy of it as Stage 2, for testing the selection and the results per stage (2026-12-14).
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory. Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
   - Navigation back to the Main Menu.
 - A button whose screen does not exist yet is shown disabled.
 - The screen structure should be suitable for adding more stages later.
-- Do not implement multiple stages, stage unlock/progression systems, unnecessary placeholder levels, or a complex world map.
+- Do not implement further stages, stage unlock/progression systems, or a complex world map.
 
 #### Navigation rules
 
@@ -770,7 +770,7 @@ The prototype can be considered complete when:
 **Front end and navigation**
 
 1. The main menu shows Play and Settings (with an optional title/logo).
-2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to Upgrades, and navigation back to the Main Menu; Play starts the run.
+2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables a Play button that starts the run.
 3. The player can play the reference stage and reach either victory or defeat, followed by the Results screen; continuing from Results returns to Stage Selection.
 4. The agreed back-action rules work: Main Menu → background, Stage Selection → Main Menu, Upgrades → Stage Selection, Settings → originating screen, pause menu → resume, gameplay → pause menu, Results → Continue, Abandon Run confirmation → cancel, and the level-up interface cannot be dismissed.
 
@@ -890,7 +890,7 @@ Completion of these criteria triggers a review and a separate decision about the
 22. **XP pickup radius:** a base pickup radius exists, and at least one passive increases it through its levels.
 23. **Play area:** each stage has its own bounded play area (crossing it takes roughly 40–120 seconds), supporting the premise of travelling through the regions of the world; small static obstacles that the player and enemies slide along; no enemy pathfinding; projectiles pass over obstacles.
 24. **Main menu:** Play and Settings only; a title/logo may be displayed; no How to Play screen; no Exit button required.
-25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; Play starts the single stage; structure allows more stages later without implementing them.
+25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables Play; structure allows more stages later without implementing them.
 26. **Navigation:** Upgrades returns to Stage Selection; Results continue to Stage Selection; Settings returns to the originating screen.
 27. **Back action:** Main Menu → background; Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → originating screen; pause menu → resume; gameplay → pause menu; Results → Continue; confirmation dialogs → cancel; level-up interface cannot be dismissed.
 28. **Pause menu:** manual pause with Resume, Settings, and Abandon Run; Restart Run is not required; automatic pause on backgrounding remains.

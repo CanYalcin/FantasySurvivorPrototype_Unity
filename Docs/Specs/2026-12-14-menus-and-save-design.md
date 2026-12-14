@@ -1,6 +1,6 @@
 # Menus, Wallet and Save — Design (Phase 5a)
 
-**Status:** Waiting for approval
+**Status:** Approved (2026-12-14)
 **Date:** 2026-12-14
 **Branch:** `feature/menus-and-save`
 **Phase:** Phase 5, first slice. Next: 5b Upgrades screen (general and warrior groups), 5c skill upgrades and tuning.
@@ -35,6 +35,7 @@ Main Menu ──► Stage Selection ──► run ──► Results
 └────────────────────┘   └────────────────────────────┘
 ```
 
+- **Selecting a stage enables Play**, as the design documents say. There are two cards: Stage 1, and Stage 2, a copy of it that lets the user test selection and results per stage. (The sketch shows one.)
 - **All menus are panels in one scene.** Only menu ↔ run loads a scene.
 - **Gold** earned in a run goes to the wallet on victory, defeat and Abandon Run, before the Results screen appears. It survives closing the game.
 - **Best result per stage:** until the first victory, the longest time survived. After it, "Cleared" and the fastest victory. Beating it shows "New best!" on the Results screen.
@@ -61,8 +62,8 @@ Main Menu ──► Stage Selection ──► run ──► Results
 2. The Main Menu opens.
 
 **Stage Selection**
-- It shows the wallet, the stage card and Play. With one stage, the card is always selected and Play is always active; a node to select first would be an empty step.
-- The card shows no result line before the first run.
+- It shows the wallet, a card per stage and Play. Play is disabled until a stage is selected. After a run, the stage just played is still selected, so playing again takes one tap.
+- A card shows no result line before the first run.
 
 **When a run ends**
 1. The run's numbers are settled as in 4d.
@@ -75,33 +76,31 @@ Main Menu ──► Stage Selection ──► run ──► Results
 - The first victory always counts; later ones only if they are faster.
 - Times are whole seconds, the same ones the Results screen shows.
 
-**When saving fails** (for example a full disk): the game goes on with the values in memory and tries again at the next save and when the app goes to the background. The player sees no message.
+**When saving fails** (for example a full phone): the user asked for the common practice, which is to tell the player without stopping them. The game goes on with the values in memory and tries again when Stage Selection opens, at the next save and when the app goes to the background. While anything is unsaved, the Results screen and Stage Selection show "Progress could not be saved. Your phone's storage may be full." The text does not claim a full phone as a fact, because other write errors look the same.
 
 ## 5. Calls I made (please check)
 
-- **Play is always active; the stage does not have to be selected first.** The design documents said that selecting the stage enables Play. With one stage that is an extra tap for nothing. Approving this design changes that rule; with more stages the selection returns.
-- **No stage unlocks and no second stage.** The save stores results per stage ID, so more stages need no new format.
+- **No stage unlocks.** Stage 2 is a copy of the stage asset, not a new scene or new content, and is open from the start. Decide before sharing a tester build whether it stays.
 - **A run cut off by closing the app earns nothing.** Already agreed; Gold is settled only when a run ends.
 - **The pause menu does not get a "Main Menu" button.** Abandon Run → Results → Stage Selection is the way out.
 - **Stage 1 and the game title are placeholder texts** ("Stage 1", "Fantasy Survivor"), through text keys. English only until phase 6.
 - **Developer tools:** +100 Gold and Reset Save, in the Dev build only. Reset Save returns to the Main Menu with a fresh profile.
 - **The pause menu stays as it is.** Its Settings button arrives in phase 6; a "Soon" button during a run would only be in the way.
-- **No launch request for the run.** `TECHNICAL_DESIGN.md` planned to pass the selected stage to the Stage scene. With one stage, the scene keeps its own reference; the request comes with the second stage.
 - **No separate router class for the back action.** `TECHNICAL_DESIGN.md` planned a `BackRouter`; the menu needs one line and the stage already has three. The document is corrected.
 
 ## 6. Technical constraints
 
 - **Core:** the profile data, the best-result rule and the validation of a loaded profile (negative Gold becomes 0, empty or duplicate stage IDs are dropped, unknown ones are kept so a build without that stage does not delete its result). Pure and tested.
-- **Runtime:** `SaveService` reads and writes the file; `ProgressionService` owns the profile and is the only one to change it; `SceneFlow` loads the scenes and remembers that the menu should open at Stage Selection. They are created by `AppRoot` in the agreed order and reach screens only through the roots.
+- **Runtime:** `SaveService` reads and writes the file; `ProgressionService` owns the profile and is the only one to change it; `SceneFlow` loads the scenes and remembers the selected stage and that the menu should open at Stage Selection. They are created by `AppRoot` in the agreed order and reach screens only through the roots.
 - **File:** `profile.json` in `Application.persistentDataPath`, with a version number. Order of a write: temporary file, flushed to disk; then the old file becomes `profile.json.bak` and the temporary one takes its place.
 - A missing main file counts as a broken one: a crash between the two steps leaves only the backup and the temporary file.
 - A broken main file must never become the backup.
 - `StageDefinition` gets a stable ID and a name text key.
-- The Stage scene still starts on its own in the Editor.
+- `ContentCatalog` lists the stages. The Stage scene plays the selected one; started on its own in the Editor, it plays the stage assigned in the scene.
 
 ## 7. Non-goals
 
-Upgrades, prices, settings, audio, Turkish texts, a settings file, real art, animated transitions, a second stage, cloud save, and protection against edited save files.
+Upgrades, prices, settings, audio, Turkish texts, a settings file, real art, animated transitions, a really different second stage, cloud save, and protection against edited save files.
 
 ## 8. Left to the builder
 
