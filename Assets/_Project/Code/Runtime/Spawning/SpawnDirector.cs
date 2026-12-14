@@ -20,8 +20,12 @@ namespace Game.Runtime
         private const float k_SpawnMargin = 1f;
 
         // The refill around a running player: most enemies ahead, the rest beside, spread along the edge (user decision).
+        // Along the view's short axis an enemy ahead comes into view only about half a second before it touches the player,
+        // so fewer come from there, and none from the middle of that edge.
         private const float k_RunningSpeed = 1f;
         private const float k_AheadShare = 0.7f;
+        private const float k_AheadShareShortAxis = 0.4f;
+        private const float k_ShortAxisClearMiddle = 0.2f;
         private const float k_RefillGap = 1.5f;
         private const int k_RefillAttempts = 8;
 
@@ -254,16 +258,22 @@ namespace Game.Runtime
             Vector2 half = view.size * 0.5f + Vector2.one * (k_SpawnMargin + radius);
             Vector2 best = default;
             float bestGap = -1f;
-            Vector2 side = RefillSide(ahead);
+            bool shortAxis = horizontal ? view.width < view.height : view.height < view.width;
+            float aheadShare = shortAxis ? k_AheadShareShortAxis : k_AheadShare;
+            Vector2 side = RefillSide(ahead, aheadShare);
             for (int i = 0; i < k_RefillAttempts && bestGap < k_RefillGap; i++)
             {
                 // Along the edge within the view, so that a point beside is not also behind or ahead.
                 float along = (float)m_Random.NextDouble() - 0.5f;
+                if (shortAxis)
+                    along = side == ahead
+                        ? Mathf.Sign(along) * Mathf.Lerp(k_ShortAxisClearMiddle * 0.5f, 0.5f, Mathf.Abs(along) * 2f)
+                        : Mathf.Abs(along) * (ahead.x + ahead.y); // the front half
                 Vector2 point = view.center + Vector2.Scale(side, half)
                     + (side.x != 0f ? new Vector2(0f, along * view.height) : new Vector2(along * view.width, 0f));
                 if (!m_World.IsValidSpawn(point, radius))
                 {
-                    side = RefillSide(ahead); // an obstacle, or the map ends on that side
+                    side = RefillSide(ahead, aheadShare); // an obstacle, or the map ends on that side
                     continue;
                 }
 
@@ -281,10 +291,10 @@ namespace Game.Runtime
             return best;
         }
 
-        private Vector2 RefillSide(Vector2 ahead)
+        private Vector2 RefillSide(Vector2 ahead, float aheadShare)
         {
             double roll = m_Random.NextDouble();
-            return roll < k_AheadShare ? ahead : (roll < (1f + k_AheadShare) * 0.5f ? 1f : -1f) * new Vector2(ahead.y, ahead.x);
+            return roll < aheadShare ? ahead : (roll < (1f + aheadShare) * 0.5f ? 1f : -1f) * new Vector2(ahead.y, ahead.x);
         }
 
         private float GapToRecentRefills(Vector2 point)

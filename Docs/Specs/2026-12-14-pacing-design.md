@@ -26,6 +26,7 @@ A play-mode bot that fights, dodges and walks to pickups plays much like the use
    - An ordinary enemy is removed 2 units outside the screen's edge instead of 18 units from the player.
    - While the player runs, about 70% of the new enemies come from the side they run toward and 30% from the two sides next to it; none from behind. The side follows the stronger axis of the movement. While the player stands, they come from everywhere, as today.
    - They are spread along the whole edge, not aimed at the player, and keep a distance from the ones that came just before. The way ahead is not kept free on purpose: then running straight would meet nobody.
+   - Along the screen's short axis (added after the user's test): 40% come from ahead and none from the middle fifth of that edge, because an enemy there comes into view only about half a second before it touches the player.
 3. **Before the final boss**, at 15:00:
    - All XP on the ground flies to the player and arrives within 2 s. XP dropped later is not pulled. Health pickups stay.
    - No new enemies come. The living ones go on fighting.
