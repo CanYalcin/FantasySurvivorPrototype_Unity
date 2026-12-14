@@ -323,6 +323,22 @@ namespace Game.Tests
             return settings;
         }
 
+        // Raises the late minutes without touching the bosses (phase 5c).
+        [Test]
+        public void TheCrowdsDamageFactorLeavesBossesAlone()
+        {
+            SpawnSettings settings = BossesAt(5, 60f);
+            settings.DamagePerMinute = new[] { 1f, 1.5f };
+            settings.CrowdDamagePerMinute = new[] { 1f, 1.2f };
+            settings.Swarms = new[] { new SwarmEvent { TimeSeconds = 60f, Kind = SwarmKind.Ring, Count = 4, Enemy = m_Chaser } };
+
+            TickFor(Director(settings), 60f, 1f, Vector2.zero);
+
+            Assert.That(CountOf(m_Chaser), Is.GreaterThanOrEqualTo(4));
+            foreach (Enemy enemy in m_Enemies.ActiveEnemies)
+                Assert.That(enemy.DamageMultiplier, Is.EqualTo(enemy.Definition == m_Boss ? 1.5f : 1.8f).Within(1e-4f));
+        }
+
         [Test]
         public void EntryStopsSpawningAtItsShareOfTheTarget()
         {

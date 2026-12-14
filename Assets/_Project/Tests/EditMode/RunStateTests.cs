@@ -48,11 +48,10 @@ namespace Game.Tests
                 total += economy.XpToNextLevel(level);
             }
 
-            // XP a good run collected by 5:00, 10:00 and 15:00 in the 4c-2 tests; every upgrade is taken at level 42.
-            Assert.That(reached[20], Is.LessThanOrEqualTo(1100));
-            Assert.That(reached[28], Is.LessThanOrEqualTo(3100));
-            Assert.That(reached[35], Is.LessThanOrEqualTo(5350));
-            Assert.That(reached[42], Is.GreaterThan(5350));
+            // Every upgrade is taken at level 43. Without permanent upgrades a run collects about 8,700 XP by 15:00 and
+            // 750 more are on the ground then (bot, phase 5c), so the build is complete at about the final boss.
+            Assert.That(reached[43], Is.InRange(8400, 9300));
+            Assert.That(reached[20], Is.LessThanOrEqualTo(1200)); // the first minutes stay as quick as they were
         }
 
         [Test]

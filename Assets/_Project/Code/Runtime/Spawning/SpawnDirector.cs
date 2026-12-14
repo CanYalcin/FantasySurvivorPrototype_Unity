@@ -37,6 +37,7 @@ namespace Game.Runtime
         private int m_NextBoss;
         private float m_BossBreatherStart = float.NegativeInfinity;
         private float m_Refill;
+        private float m_CrowdDamage = 1f;
 
         public SpawnDirector(SpawnSettings settings, EnemySystem enemies, StageWorld world, System.Random random)
         {
@@ -89,6 +90,7 @@ namespace Game.Runtime
             m_Schedule.Multipliers(runTime, out float health, out float damage);
             HealthMultiplier = health;
             DamageMultiplier = damage;
+            m_CrowdDamage = IsEncounterActive ? 1f : m_Schedule.CrowdDamage(runTime);
             Vector2 playerMove = player - (m_LastPlayer ?? player);
             m_LastPlayer = player;
             if (!Enabled)
@@ -238,7 +240,7 @@ namespace Game.Runtime
                 Vector2 point = running == Vector2.zero
                     ? m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random)
                     : RefillPoint(running, enemy.CollisionRadius, view);
-                m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier);
+                m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier * m_CrowdDamage);
                 m_Refill -= 1f;
             }
         }
@@ -355,7 +357,7 @@ namespace Game.Runtime
                     return;
             }
 
-            Enemy spawned = m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier);
+            Enemy spawned = m_Enemies.Spawn(enemy, point, HealthMultiplier, DamageMultiplier * m_CrowdDamage);
             if (spawned != null)
                 spawned.AwaitsView = true;
         }

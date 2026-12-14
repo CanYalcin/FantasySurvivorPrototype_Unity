@@ -59,6 +59,9 @@ namespace Game.Core
             damage = ForMinute(m_Settings.DamagePerMinute, runTime);
         }
 
+        /// <summary>The extra damage multiplier of refilled and swarm enemies in this minute.</summary>
+        public float CrowdDamage(float runTime) => ForMinute(m_Settings.CrowdDamagePerMinute, runTime);
+
         private static float ForMinute(float[] table, float runTime) =>
             table.Length == 0 ? 1f : table[Mathf.Clamp(Mathf.FloorToInt(runTime / 60f), 0, table.Length - 1)];
 

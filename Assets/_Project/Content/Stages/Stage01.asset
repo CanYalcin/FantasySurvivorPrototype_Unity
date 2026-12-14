@@ -939,6 +939,22 @@ MonoBehaviour:
     - 1.48
     - 1.51
     - 1.6
+    CrowdDamagePerMinute:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1.05
+    - 1.05
+    - 1.1
+    - 1.1
+    - 1.1
+    - 1.15
+    - 1.2
+    - 1.2
+    - 1.2
     DespawnMargin: 2
     DespawnDistance: 18
   m_StageBoss:

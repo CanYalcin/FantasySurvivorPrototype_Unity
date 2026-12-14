@@ -97,6 +97,9 @@ namespace Game.Core
         [Tooltip("Contact-damage multiplier for enemies spawned during each minute; the last value holds after the table ends.")]
         public float[] DamagePerMinute = new float[0];
 
+        [Tooltip("On top of the table above, for refilled and swarm enemies only: not for bosses, their escorts or the stage boss fight.")]
+        public float[] CrowdDamagePerMinute = new float[0];
+
         [Tooltip("Ordinary enemies this far outside the screen's edge are removed without rewards; keep it above the spawn margin (1 plus the enemy's radius).")]
         [Min(1f)] public float DespawnMargin = 2f;
 
