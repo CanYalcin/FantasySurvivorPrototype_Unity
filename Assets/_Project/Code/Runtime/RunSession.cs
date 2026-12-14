@@ -79,6 +79,9 @@ namespace Game.Runtime
         /// <summary>The run's projectiles; null when the run has none (tests).</summary>
         public ProjectileSystem Projectiles { get; }
 
+        /// <summary>The skills' ice pits and explosion flashes; null when the run has none (tests).</summary>
+        public SkillEffectSystem Effects { get; set; }
+
         /// <summary>Level, XP and pending level-ups.</summary>
         public RunState Progress { get; }
 
@@ -151,7 +154,8 @@ namespace Game.Runtime
 
             Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier,
                 Projectiles, m_Random, CooldownMultiplier, AreaMultiplier), deltaTime);
-            Projectiles?.Tick(Enemies, RunTime, deltaTime);
+            Projectiles?.Tick(Enemies, RunTime, deltaTime, playerPosition);
+            Effects?.Tick(Enemies, RunTime);
             AddXp(WithXpBonus(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime, out int healthCollected)));
             // Collected even at full health; the excess is wasted.
             if (healthCollected > 0)

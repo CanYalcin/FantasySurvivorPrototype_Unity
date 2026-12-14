@@ -169,6 +169,21 @@ namespace Game.Tests
             }
         }
 
+        // A pit renews a short slow of the shard's own strength all the time.
+        [Test]
+        public void AnEqualSlowNeverShortensALongerOne()
+        {
+            Enemy enemy = m_System.Spawn(m_StillDefinition, new Vector2(5f, 0f));
+            m_System.ApplySlow(enemy, 0.4f, 2f, 0f);
+            m_System.ApplySlow(enemy, 0.4f, 0.2f, 0.1f);
+
+            TickTo(0f, 1.9f);
+            Assert.That(enemy.IsSlowed, Is.True);
+            m_System.ApplySlow(enemy, 0.4f, 1f, 1.9f);
+            TickTo(1.9f, 2.8f);
+            Assert.That(enemy.IsSlowed, Is.True);
+        }
+
         [Test]
         public void StrongestSlowWins()
         {

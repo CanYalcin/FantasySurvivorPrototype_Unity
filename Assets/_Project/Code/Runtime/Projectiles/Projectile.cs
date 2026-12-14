@@ -51,8 +51,7 @@ namespace Game.Runtime
             Hits = 0;
             HitEnemies.Clear();
 
-            float angle = Mathf.Atan2(spec.Velocity.y, spec.Velocity.x) * Mathf.Rad2Deg;
-            m_Transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            FaceVelocity();
             m_Transform.localScale = new Vector3(spec.Size.x, spec.Size.y, 1f);
             if (m_Renderer != null)
             {
@@ -62,6 +61,29 @@ namespace Game.Runtime
 
             Position = spec.Position;
         }
+
+        /// <summary>
+        /// Flies to where the player is now, once, and may hit every enemy again. Returns false when it already is there.
+        /// </summary>
+        internal bool TurnBack(Vector2 player)
+        {
+            Vector2 way = player - m_Position;
+            float distance = way.magnitude;
+            if (distance < 0.1f)
+                return false;
+
+            m_Spec.Returns = false;
+            m_Spec.Velocity = way * (m_Spec.Velocity.magnitude / distance);
+            m_Spec.Range = distance;
+            Travelled = 0f;
+            Hits = 0;
+            HitEnemies.Clear();
+            FaceVelocity();
+            return true;
+        }
+
+        private void FaceVelocity() =>
+            m_Transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(m_Spec.Velocity.y, m_Spec.Velocity.x) * Mathf.Rad2Deg);
 
         internal void ResetForPool()
         {

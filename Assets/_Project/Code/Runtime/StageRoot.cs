@@ -82,6 +82,10 @@ namespace Game.Runtime
         private Projectile m_ProjectilePrefab;
 
         [SerializeField]
+        [Tooltip("The disc of ice pits and explosions.")]
+        private SkillEffect m_SkillEffectPrefab;
+
+        [SerializeField]
         [Tooltip("Parent for pooled projectiles.")]
         private Transform m_ProjectileContainer;
 
@@ -172,7 +176,7 @@ namespace Game.Runtime
                 m_PlayerHitFeedback == null || m_HealthBar == null || m_XpBar == null || m_LowHealthOverlay == null || m_ResultsScreen == null ||
                 m_MeleeArcView == null || m_Stage == null || m_RunTimer == null || m_PauseButton == null || m_PauseScreen == null ||
                 m_ObstacleView == null || m_PlayAreaBorderView == null || m_ArenaRingView == null || m_LevelUpScreen == null ||
-                m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null ||
+                m_RunGoldCounter == null || m_SlotRows == null || m_ProjectilePrefab == null || m_ProjectileContainer == null || m_SkillEffectPrefab == null ||
                 m_EliteSettings == null || m_EliteMarkerPrefab == null ||
                 m_EnemyShotPrefab == null || m_FlameWavePrefab == null || m_EnemyShotContainer == null ||
                 m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
@@ -198,14 +202,15 @@ namespace Game.Runtime
                 new EliteMarkerPool(m_EliteMarkerPrefab, m_EnemyContainer));
             var world = new StageWorld(m_Stage.PlayAreaSize, m_Stage.Obstacles);
             var spawner = new SpawnDirector(m_Stage.Spawning, enemies, world, new System.Random());
+            var effects = new SkillEffectSystem(m_SkillEffectPrefab, m_ProjectileContainer);
             Run = new RunSession(m_Player, m_PlayerHealth, enemies, skills,
                 new PickupSystem(m_PickupPrefab, m_PickupContainer, m_PickupSettings), new RunState(m_Economy), new RunEvents(),
                 world,
-                new ProjectileSystem(m_ProjectilePrefab, m_ProjectileContainer, new System.Random()),
+                new ProjectileSystem(m_ProjectilePrefab, m_ProjectileContainer, new System.Random(), effects),
                 spawner,
                 new EnemyProjectileSystem(m_EnemyShotPrefab, m_EnemyShotContainer, m_FlameWavePrefab),
                 new EnemyHazardSystem(m_EnemyHazardPrefab, m_EnemyHazardContainer),
-                new StageBossEncounter(m_Stage.StageBoss, spawner, enemies, world, new System.Random()));
+                new StageBossEncounter(m_Stage.StageBoss, spawner, enemies, world, new System.Random())) { Effects = effects };
 
             m_ObstacleView.Initialize(m_Stage.Obstacles);
             m_PlayAreaBorderView.Initialize(m_Stage.PlayAreaSize);

@@ -258,14 +258,21 @@ namespace Game.Runtime
             RefreshTint();
         }
 
-        /// <summary>Applies a slow unless a stronger one is active. Use EnemySystem.ApplySlow.</summary>
+        /// <summary>Applies a slow unless a stronger one is active; an equal one never shortens it. Use EnemySystem.ApplySlow.</summary>
         internal void ApplySlow(float factor, float duration, float runTime)
         {
             if (IsSlowed && factor < m_SlowFactor)
                 return;
 
+            float end = runTime + duration;
+            if (IsSlowed && factor == m_SlowFactor)
+            {
+                m_SlowEndTime = Mathf.Max(m_SlowEndTime, end);
+                return;
+            }
+
             m_SlowFactor = Mathf.Clamp01(factor);
-            m_SlowEndTime = runTime + duration;
+            m_SlowEndTime = end;
             RefreshTint();
         }
 
