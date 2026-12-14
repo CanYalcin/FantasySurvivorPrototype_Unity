@@ -17,6 +17,7 @@ namespace Game.Tests
         private TMP_Text m_Kills;
         private TMP_Text m_Gold;
         private ResultsScreen m_Screen;
+        private CanvasGroup m_Group;
         private int m_Continues;
 
         [SetUp]
@@ -24,14 +25,14 @@ namespace Game.Tests
         {
             m_Root = new GameObject("Test Root", typeof(RectTransform));
             m_Visual = Child("Visual");
-            var group = m_Visual.AddComponent<CanvasGroup>();
+            m_Group = m_Visual.AddComponent<CanvasGroup>();
             m_Defeat = Child("Defeat");
             m_Victory = Child("Victory");
             m_Time = Child("Time").AddComponent<TextMeshProUGUI>();
             m_Kills = Child("Kills").AddComponent<TextMeshProUGUI>();
             m_Gold = Child("Gold").AddComponent<TextMeshProUGUI>();
             m_Screen = m_Root.AddComponent<ResultsScreen>();
-            TestAttack.Set(m_Screen, ("m_Root", m_Visual), ("m_Group", group), ("m_DefeatTitle", m_Defeat), ("m_VictoryTitle", m_Victory),
+            TestAttack.Set(m_Screen, ("m_Root", m_Visual), ("m_Group", m_Group), ("m_DefeatTitle", m_Defeat), ("m_VictoryTitle", m_Victory),
                 ("m_Time", m_Time), ("m_Kills", m_Kills), ("m_Gold", m_Gold), ("m_Build", Child("Build").AddComponent<SlotRowsView>()));
             m_Continues = 0;
             m_Screen.Initialize(new Loadout(), () => m_Continues++);
@@ -105,6 +106,20 @@ namespace Game.Tests
             m_Screen.Tick(0.02f);
             m_Screen.Continue();
             Assert.That(m_Continues, Is.EqualTo(1));
+        }
+
+        // A button clicks on release, so a press made during the fade would still count after it.
+        [Test]
+        public void PressesDuringTheFadeDoNotReachTheButton()
+        {
+            m_Screen.Show(Summary());
+            Assert.That(m_Group.blocksRaycasts, Is.False);
+
+            m_Screen.Tick(0.49f);
+            Assert.That(m_Group.blocksRaycasts, Is.False);
+
+            m_Screen.Tick(0.02f);
+            Assert.That(m_Group.blocksRaycasts, Is.True);
         }
 
         [Test]

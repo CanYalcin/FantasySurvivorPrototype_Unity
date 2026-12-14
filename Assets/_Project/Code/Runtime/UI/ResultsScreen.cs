@@ -59,6 +59,7 @@ namespace Game.Runtime
             m_Build.Initialize(m_Loadout); // the build cannot change any more
             m_ShownSeconds = 0f;
             m_Group.alpha = 0f;
+            m_Group.blocksRaycasts = false; // a button clicks on release, so presses must not land during the fade either
             m_Root.SetActive(true);
             enabled = true;
         }
@@ -67,6 +68,7 @@ namespace Game.Runtime
         {
             m_ShownSeconds += unscaledDeltaTime;
             m_Group.alpha = Mathf.Clamp01(m_ShownSeconds / k_FadeSeconds);
+            m_Group.blocksRaycasts = m_ShownSeconds >= k_FadeSeconds;
         }
 
         /// <summary>Called by the Continue button's click event and the back action. Works once.</summary>
