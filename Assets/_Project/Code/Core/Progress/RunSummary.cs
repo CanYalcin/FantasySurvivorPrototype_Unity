@@ -2,7 +2,7 @@ namespace Game.Core
 {
     /// <summary>
     /// A finished run's numbers, settled once when the run ends and shown by the Results screen (TECHNICAL_DESIGN.md,
-    /// Section 6). Phase 5 adds <see cref="Gold"/> to the wallet.
+    /// Section 6). <see cref="Gold"/> goes to the wallet.
     /// </summary>
     public readonly struct RunSummary
     {

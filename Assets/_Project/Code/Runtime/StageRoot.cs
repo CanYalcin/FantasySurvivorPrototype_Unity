@@ -1,7 +1,6 @@
 using Game.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace Game.Runtime
 {
@@ -24,7 +23,7 @@ namespace Game.Runtime
         private PlayerMovement m_Player;
 
         [SerializeField]
-        [Tooltip("The stage being played; its boss time drives the run timer.")]
+        [Tooltip("Played when the scene starts on its own in the Editor; otherwise the stage chosen in Stage Selection is.")]
         private StageDefinition m_Stage;
 
         [SerializeField]
@@ -164,7 +163,9 @@ namespace Game.Runtime
         private void Awake()
         {
             // Fails fast with App's error message if the application bootstrap did not complete.
-            _ = App.Services;
+            AppServices services = App.Services;
+            if (services.SceneFlow.SelectedStage != null)
+                m_Stage = services.SceneFlow.SelectedStage;
 
             if (m_Player == null || m_Camera == null || m_PlayerHealth == null || m_EnemyPrefab == null || m_EnemyContainer == null || m_BasicAttack == null ||
                 m_Economy == null || m_PickupPrefab == null || m_PickupContainer == null ||
@@ -230,11 +231,13 @@ namespace Game.Runtime
             m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);
             m_RunGoldCounter.Initialize(Run.Progress);
             m_SlotRows.Initialize(LevelUp.Loadout);
-            m_ResultsScreen.Initialize(LevelUp.Loadout, StartNewRun, localization);
+            m_ResultsScreen.Initialize(LevelUp.Loadout, services.SceneFlow.ReturnToStageSelection, localization);
             Run.Controller.Ended += _ =>
             {
                 Pause.Add(PauseReason.RunEnded);
-                m_ResultsScreen.Show(Run.Summarize(m_Stage.BossTime));
+                RunSummary summary = Run.Summarize(m_Stage.BossTime);
+                bool newBest = services.Progression.ApplySettlement(m_Stage.Id, summary); // saved before the player sees it
+                m_ResultsScreen.Show(summary, newBest, services.Progression.HasUnsavedChanges);
             };
         }
 
@@ -259,9 +262,6 @@ namespace Game.Runtime
             // After the run checks, so a run end takes precedence over a level-up earned in the same frame.
             LevelUp.Tick();
         }
-
-        // shortcut: Continue starts a new run, until phase 5 adds Stage Selection to return to
-        private void StartNewRun() => SceneManager.LoadScene(gameObject.scene.buildIndex);
 
         private void OnApplicationPause(bool paused)
         {

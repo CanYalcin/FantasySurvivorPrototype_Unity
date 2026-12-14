@@ -25,6 +25,8 @@ namespace Game.Runtime
         [SerializeField] private CanvasGroup m_Group;
         [SerializeField] private GameObject m_DefeatTitle;
         [SerializeField] private GameObject m_VictoryTitle;
+        [SerializeField] private GameObject m_NewBest;
+        [SerializeField] private GameObject m_SaveFailed;
         [SerializeField] private TMP_Text m_Time;
         [SerializeField] private TMP_Text m_Kills;
         [SerializeField] private TMP_Text m_Gold;
@@ -49,10 +51,14 @@ namespace Game.Runtime
             enabled = false;
         }
 
-        public void Show(in RunSummary summary)
+        /// <param name="newBest">The run beat the stage's best result.</param>
+        /// <param name="saveFailed">The run's Gold is only in memory; the player is told.</param>
+        public void Show(in RunSummary summary, bool newBest = false, bool saveFailed = false)
         {
             m_DefeatTitle.SetActive(!summary.Won);
             m_VictoryTitle.SetActive(summary.Won);
+            m_NewBest.SetActive(newBest);
+            m_SaveFailed.SetActive(saveFailed);
             m_Time.text = summary.EndedBeforeBoss ? $"{Clock(summary.Seconds)} / {Clock(summary.BossSeconds)}" : Clock(summary.Seconds);
             m_Kills.text = summary.Kills.ToString();
             m_Gold.text = "+" + summary.Gold;
@@ -83,6 +89,7 @@ namespace Game.Runtime
 
         private void Update() => Tick(Time.unscaledDeltaTime);
 
-        private static string Clock(int seconds) => $"{seconds / 60:00}:{seconds % 60:00}";
+        /// <summary>Minutes and seconds, as every screen shows a run's time.</summary>
+        public static string Clock(int seconds) => $"{seconds / 60:00}:{seconds % 60:00}";
     }
 }

@@ -52,7 +52,7 @@ package). Ask before closing or restarting the user's Editor.
 - Device: Redmi Note 8 Pro, detected and verified every time; never assume an ADB serial. Never install
   on the Redmi Note 12 Pro. Install with `adb install -r`; never uninstall, clear app data or bypass
   device security.
-- Device test builds start directly in Stage; the committed Menu-first scene setup stays unchanged.
+- Device test builds contain the committed scene list, Menu first, so they start in the Main Menu.
 - Substantial work: report design decisions, implementation, verification results, limitations, Git
   status and remaining decisions. Keep small reports short.
 

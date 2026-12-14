@@ -34,3 +34,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e4983de0d5f27ab4695cd84da607b08c, type: 2}
   - {fileID: 11400000, guid: 9ca8fcc15f74da042bc3547109a4a58c, type: 2}
   - {fileID: 11400000, guid: 510a2883ae0f37540bfdd36c2f304024, type: 2}
+  m_Stages:
+  - {fileID: 11400000, guid: f52451a0e84b1f54b8dbe529f6ba9449, type: 2}
+  - {fileID: 11400000, guid: f3d1b81d96f91bc4a9d9556b71592f79, type: 2}

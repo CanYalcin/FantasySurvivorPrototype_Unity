@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Game.Runtime
 {
@@ -8,17 +9,72 @@ namespace Game.Runtime
     /// <remarks>
     /// Reads the application context from <see cref="App.Services"/> in <c>Awake</c> and wires the scene:
     /// it passes services and the specific <see cref="Game.Core.ContentCatalog"/> definitions each object needs.
-    /// It contains wiring only, no menu or UI logic. Other scene objects never access <see cref="App"/> themselves.
+    /// It also routes the back action. Other scene objects never access <see cref="App"/> themselves.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class MenuRoot : MonoBehaviour
     {
+        [SerializeField]
+        private GameObject m_MainMenu;
+
+        [SerializeField]
+        private StageSelectionScreen m_StageSelection;
+
+        private ScreenNavigator m_Navigator;
+
         private void Awake()
         {
             // Fails fast with App's error message if the application bootstrap did not complete.
-            _ = App.Services;
+            AppServices services = App.Services;
 
-            // Menu wiring (ScreenNavigator and its screens) is added here as those objects are implemented.
+            if (m_MainMenu == null || m_StageSelection == null)
+            {
+                Debug.LogError("[MenuRoot] A screen reference is not assigned.", this);
+                enabled = false;
+                return;
+            }
+
+            foreach (LocalizedText text in GetComponentsInChildren<LocalizedText>(true))
+                text.Initialize(services.Localization);
+
+            SceneFlow flow = services.SceneFlow;
+            m_StageSelection.gameObject.SetActive(false);
+            m_StageSelection.Initialize(services.ContentCatalog.Stages, services.Progression, services.Localization, flow.StartRun);
+            m_Navigator = new ScreenNavigator(m_MainMenu);
+            if (flow.OpensStageSelection)
+                OpenStageSelection();
+        }
+
+        /// <summary>Called by the Main Menu's Play button.</summary>
+        public void OpenStageSelection()
+        {
+            m_StageSelection.ClearSelection();
+            m_Navigator.Open(m_StageSelection.gameObject);
+        }
+
+        /// <summary>Called by a screen's back button and the back action.</summary>
+        public void Back()
+        {
+            if (!m_Navigator.Back())
+                SendToBackground();
+        }
+
+        private void Update()
+        {
+            // The Android back action arrives as Escape.
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                Back();
+        }
+
+        // What Android users expect of back on an app's first screen. Nothing happens in the Editor.
+        private static void SendToBackground()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                activity.Call<bool>("moveTaskToBack", true);
+#endif
         }
     }
 }

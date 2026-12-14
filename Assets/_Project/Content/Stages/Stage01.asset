@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a036144c55049946a5d156a89eb31eb, type: 3}
   m_Name: Stage01
   m_EditorClassIdentifier: Game.Core::Game.Core.StageDefinition
+  m_Id: stage01
+  m_NameKey: stage.01
   m_BossTime: 900
   m_PlayAreaSize: {x: 300, y: 300}
   m_LayoutSettings:
@@ -826,7 +828,7 @@ MonoBehaviour:
   m_Spawning:
     Entries:
     - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}
-      FromSeconds: 0
+      FromSeconds: 1
       ToSeconds: Infinity
       Weight: 6
       MaxShare: 0

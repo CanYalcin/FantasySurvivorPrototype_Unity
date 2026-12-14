@@ -10,6 +10,14 @@ namespace Game.Core
     [CreateAssetMenu(menuName = "Game/Stage Definition", fileName = "StageDefinition")]
     public sealed class StageDefinition : ScriptableObject
     {
+        [SerializeField]
+        [Tooltip("Stable ID; the save keeps results under it. Never change it once released.")]
+        private string m_Id;
+
+        [SerializeField]
+        [Tooltip("Text key of the stage's name.")]
+        private string m_NameKey;
+
         [SerializeField, Min(1f)]
         [Tooltip("Seconds from run start until the stage boss spawns; the run timer counts down to it. Prototype: 900 (15:00).")]
         private float m_BossTime = 900f;
@@ -35,6 +43,8 @@ namespace Game.Core
         [Tooltip("The ring and the crowd of the stage boss fight.")]
         private StageBossSettings m_StageBoss = StageBossSettings.Default;
 
+        public string Id => m_Id;
+        public string NameKey => m_NameKey;
         public float BossTime => m_BossTime;
         public StageBossSettings StageBoss => m_StageBoss;
         public SpawnSettings Spawning => m_Spawning;

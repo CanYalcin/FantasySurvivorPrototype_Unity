@@ -19,8 +19,7 @@ namespace Game.Runtime
     /// through <see cref="EndRun"/>, which takes effect exactly once.
     /// </summary>
     /// <remarks>
-    /// Playing and Ended only; pauses and level-ups are pause reasons. Adding the settled Gold to the wallet arrives in
-    /// phase 5.
+    /// Playing and Ended only; pauses and level-ups are pause reasons. <see cref="StageRoot"/> settles the run when it ends.
     /// </remarks>
     public sealed class RunController
     {

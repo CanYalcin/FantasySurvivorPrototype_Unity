@@ -24,7 +24,7 @@ namespace Game.Tests
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset");
             SpawnSettings spawning = stage.Spawning;
 
-            AssertEntry(spawning, "chaser", 0f, 6f);
+            AssertEntry(spawning, "chaser", 1f, 6f);
             AssertEntry(spawning, "ranged", 90f, 1f, 0.2f);
             AssertEntry(spawning, "charger", 180f, 1.5f);
             AssertEntry(spawning, "heavy", 300f, 1f);
@@ -57,6 +57,17 @@ namespace Game.Tests
             Assert.That(heavy.MoveSpeed, Is.EqualTo(1.6f));
             Assert.That(heavy.ContactDamage, Is.EqualTo(4f));
             Assert.That(heavy.CollisionRadius, Is.EqualTo(0.65f));
+        }
+
+        // A moment for the player's finger to get from the Play button to the joystick (user's test of 5a).
+        [TestCase("Stage01")]
+        [TestCase("Stage02")]
+        public void NoEnemyArrivesInTheFirstSecond(string name)
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"Assets/_Project/Content/Stages/{name}.asset");
+
+            Assert.That(stage.Spawning.Entries.Min(e => e.FromSeconds), Is.EqualTo(1f));
+            Assert.That(stage.Spawning.Swarms.Min(s => s.TimeSeconds), Is.GreaterThan(1f));
         }
 
         [Test]
