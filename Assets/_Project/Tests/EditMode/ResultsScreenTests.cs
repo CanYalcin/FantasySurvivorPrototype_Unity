@@ -13,6 +13,8 @@ namespace Game.Tests
         private GameObject m_Visual;
         private GameObject m_Defeat;
         private GameObject m_Victory;
+        private GameObject m_NewBest;
+        private GameObject m_SaveFailed;
         private TMP_Text m_Time;
         private TMP_Text m_Kills;
         private TMP_Text m_Gold;
@@ -31,9 +33,11 @@ namespace Game.Tests
             m_Time = Child("Time").AddComponent<TextMeshProUGUI>();
             m_Kills = Child("Kills").AddComponent<TextMeshProUGUI>();
             m_Gold = Child("Gold").AddComponent<TextMeshProUGUI>();
+            m_NewBest = Child("New Best");
+            m_SaveFailed = Child("Save Failed");
             m_Screen = m_Root.AddComponent<ResultsScreen>();
             TestAttack.Set(m_Screen, ("m_Root", m_Visual), ("m_Group", m_Group), ("m_DefeatTitle", m_Defeat), ("m_VictoryTitle", m_Victory),
-                ("m_Time", m_Time), ("m_Kills", m_Kills), ("m_Gold", m_Gold), ("m_Build", Child("Build").AddComponent<SlotRowsView>()));
+                ("m_NewBest", m_NewBest), ("m_SaveFailed", m_SaveFailed), ("m_Time", m_Time), ("m_Kills", m_Kills), ("m_Gold", m_Gold), ("m_Build", Child("Build").AddComponent<SlotRowsView>()));
             m_Continues = 0;
             m_Screen.Initialize(new Loadout(), () => m_Continues++);
         }
@@ -83,6 +87,25 @@ namespace Game.Tests
             m_Screen.Show(Summary(won, seconds));
 
             Assert.That(m_Time.text, Is.EqualTo(expected));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ShowsNewBestOnlyWhenItIsOne(bool newBest)
+        {
+            m_Screen.Show(Summary(), newBest: newBest);
+
+            Assert.That(m_NewBest.activeSelf, Is.EqualTo(newBest));
+            Assert.That(m_SaveFailed.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void ShowsTheSaveWarningOnlyWhenSavingFailed()
+        {
+            m_Screen.Show(Summary(), saveFailed: true);
+
+            Assert.That(m_SaveFailed.activeSelf, Is.True);
+            Assert.That(m_NewBest.activeSelf, Is.False);
         }
 
         [Test]

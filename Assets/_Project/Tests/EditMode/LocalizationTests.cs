@@ -20,7 +20,7 @@ namespace Game.Tests
         {
             "pause.title", "pause.resume", "pause.abandon", "pause.abandon_question", "pause.abandon_confirm",
             "pause.keep_playing", "defeat.title", "victory.title", "results.time", "results.enemies",
-            "results.gold", "results.continue", "levelup.title", "levelup.new", "levelup.level_change",
+            "results.gold", "results.continue", "results.new_best", "save.failed", "levelup.title", "levelup.new", "levelup.level_change",
             "levelup.reroll", "levelup.heal", "levelup.gold", "hud.gold", "stat.damage", "stat.cooldown", "stat.reach",
             "stat.angle", "stat.max_health", "stat.move_speed", "stat.might", "stat.pickup_radius", "stat.heal",
             "stat.gold", "skill.basic_attack", "passive.vitality", "passive.swiftness", "passive.might", "passive.magnet",

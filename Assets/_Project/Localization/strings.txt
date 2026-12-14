@@ -16,6 +16,8 @@ results.time	Time
 results.enemies	Enemies defeated	
 results.gold	Gold	
 results.continue	Continue	
+results.new_best	New best!	
+save.failed	Progress could not be saved. Your phone's storage may be full.	
 # Level-up screen
 levelup.title	Level Up!	
 levelup.new	New	
