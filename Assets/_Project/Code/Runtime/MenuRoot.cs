@@ -38,8 +38,8 @@ namespace Game.Runtime
                 text.Initialize(services.Localization);
 
             SceneFlow flow = services.SceneFlow;
-            m_StageSelection.Initialize(services.ContentCatalog.Stages, services.Progression, services.Localization, flow.SelectedStage, flow.StartRun);
             m_StageSelection.gameObject.SetActive(false);
+            m_StageSelection.Initialize(services.ContentCatalog.Stages, services.Progression, services.Localization, flow.SelectedStage, flow.StartRun);
             m_Navigator = new ScreenNavigator(m_MainMenu);
             if (flow.OpensStageSelection)
                 OpenStageSelection();

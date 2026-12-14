@@ -36,6 +36,7 @@ namespace Game.Core
             if (profile == null || profile.Version <= 0)
                 return null;
 
+            profile.Version = k_CurrentVersion; // what this build does not know is already gone
             profile.Gold = Math.Max(0, profile.Gold);
             var seen = new HashSet<string>();
             profile.Stages.RemoveAll(stage => string.IsNullOrEmpty(stage.StageId) || !seen.Add(stage.StageId));

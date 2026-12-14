@@ -18,6 +18,8 @@ namespace Game.Runtime
         private readonly string m_Main;
         private readonly string m_Backup;
         private readonly string m_Temporary;
+        private readonly string m_Unreadable;
+        private bool m_MainIsUnreadable;
 
         /// <param name="folder">An existing folder; the game uses <c>Application.persistentDataPath</c>.</param>
         public SaveService(string folder)
@@ -25,6 +27,7 @@ namespace Game.Runtime
             m_Main = Path.Combine(folder, "profile.json");
             m_Backup = m_Main + ".bak";
             m_Temporary = m_Main + ".tmp";
+            m_Unreadable = m_Main + ".unreadable";
         }
 
         /// <summary>The saved profile, or the backup when the main file is missing or broken. Null when neither is usable.</summary>
@@ -43,6 +46,8 @@ namespace Game.Runtime
             }
             catch (Exception exception) when (IsFileError(exception))
             {
+                // Perhaps whole, so it is kept, but aside: the next save must not turn it into the backup either.
+                m_MainIsUnreadable = true;
                 Debug.LogWarning($"[SaveService] The profile could not be read: {exception.Message}");
             }
 
@@ -71,8 +76,10 @@ namespace Game.Runtime
 
                 if (File.Exists(m_Main))
                 {
-                    File.Delete(m_Backup);
-                    File.Move(m_Main, m_Backup);
+                    string previous = m_MainIsUnreadable ? m_Unreadable : m_Backup;
+                    File.Delete(previous);
+                    File.Move(m_Main, previous);
+                    m_MainIsUnreadable = false;
                 }
 
                 File.Move(m_Temporary, m_Main);

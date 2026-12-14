@@ -4,7 +4,7 @@ namespace Game.Core
 {
     /// <summary>
     /// One run's progress: level, XP within the level and level-ups waiting for the choice interface
-    /// (TECHNICAL_DESIGN.md, Sections 7.7 and 7.8). Run Gold joins it in phase 4.
+    /// (TECHNICAL_DESIGN.md, Sections 7.7 and 7.8). It also holds the Run Gold.
     /// </summary>
     /// <remarks>Plain C# so its rules are covered by EditMode tests. There is no level cap.</remarks>
     public sealed class RunState
@@ -32,7 +32,7 @@ namespace Game.Core
         /// <summary>Raised once per gain that changed the XP or the level.</summary>
         public event Action XpChanged;
 
-        /// <summary>Gold earned in this run; added to the wallet at settlement (phase 4).</summary>
+        /// <summary>Gold earned in this run; added to the wallet when the run ends.</summary>
         public int RunGold { get; private set; }
 
         /// <summary>Raised when Run Gold changes (TECHNICAL_DESIGN.md, Section 5).</summary>

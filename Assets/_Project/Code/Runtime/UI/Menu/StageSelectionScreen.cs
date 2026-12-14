@@ -46,9 +46,8 @@ namespace Game.Runtime
 
             m_CardTemplate.gameObject.SetActive(false);
             Select(selected);
-            m_Progression.SaveIfNeeded();
-            m_Progression.Changed += Refresh;
-            Refresh();
+            if (gameObject.activeInHierarchy)
+                OnEnable();
         }
 
         /// <summary>Called by the Play button's click event. Works once, because the scene changes after it.</summary>
@@ -61,7 +60,19 @@ namespace Game.Runtime
             m_OnPlay(m_Selected);
         }
 
-        private void OnDestroy()
+        // Only while open: the progression outlives the scene, and Unity calls no OnDestroy on a panel that was never open.
+        private void OnEnable()
+        {
+            if (m_Progression == null)
+                return;
+
+            m_Progression.SaveIfNeeded();
+            m_Progression.Changed -= Refresh;
+            m_Progression.Changed += Refresh;
+            Refresh();
+        }
+
+        private void OnDisable()
         {
             if (m_Progression != null)
                 m_Progression.Changed -= Refresh;

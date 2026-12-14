@@ -89,6 +89,16 @@ namespace Game.Tests
                 Assert.That(ProfileData.Parse(text), Is.Null, text);
         }
 
+        // A newer file loses what this build does not know, so it must not keep claiming the newer version.
+        [Test]
+        public void AnyVersionIsSavedAsTheCurrentOne()
+        {
+            ProfileData newer = ProfileData.Fresh(10);
+            newer.Version = 7;
+
+            Assert.That(ProfileData.Parse(newer.ToJson()).Version, Is.EqualTo(ProfileData.k_CurrentVersion));
+        }
+
         [Test]
         public void ParseRepairsValues()
         {

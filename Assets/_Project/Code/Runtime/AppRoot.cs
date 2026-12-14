@@ -85,12 +85,9 @@ namespace Game.Runtime
             App.Initialize(m_Services);
         }
 
-        // Every change is saved at once; this is the second chance for a save that failed.
-        private void OnApplicationPause(bool paused)
-        {
-            if (paused)
-                m_Services?.Progression.SaveIfNeeded();
-        }
+        // Every change is saved at once; this is the second chance for a save that failed: on leaving the app, and on
+        // returning, when the player may have freed space.
+        private void OnApplicationPause(bool paused) => m_Services?.Progression.SaveIfNeeded();
 
         private void OnDestroy()
         {

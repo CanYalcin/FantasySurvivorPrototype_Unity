@@ -156,6 +156,18 @@ namespace Game.Tests
             Assert.That(m_Gold.text, Is.EqualTo("143"));
         }
 
+        // Unity never calls OnDestroy on a panel that was never open, so it must not listen before it is.
+        [Test]
+        public void AScreenThatWasNeverOpenLeavesNothingBehind()
+        {
+            m_Screen.gameObject.SetActive(false);
+            Open();
+
+            Object.DestroyImmediate(m_Root);
+
+            Assert.DoesNotThrow(() => m_Progression.AddGold(1));
+        }
+
         [Test]
         public void TheSaveWarningFollowsUnsavedChanges()
         {

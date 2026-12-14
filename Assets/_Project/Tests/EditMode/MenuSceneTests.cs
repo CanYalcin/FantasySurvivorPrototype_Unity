@@ -49,6 +49,31 @@ namespace Game.Tests
                 Assert.That(button.interactable, Is.False, button.name);
         }
 
+        [TestCase("Play", "OpenStageSelection")]
+        [TestCase("Back", "Back")]
+        [TestCase("PlayStage", "Play")]
+        public void ButtonsCallTheirMethod(string button, string method)
+        {
+            Button.ButtonClickedEvent click = All<Button>().Single(b => b.name == button).onClick;
+
+            Assert.That(click.GetPersistentMethodName(0), Is.EqualTo(method));
+            Assert.That(click.GetPersistentTarget(0).GetType().GetMethod(method), Is.Not.Null);
+        }
+
+        // The second tap of a double tap lands on the next screen.
+        [Test]
+        public void ADoubleTapOnPlayDoesNotStartARun()
+        {
+            Rect Area(string name)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)All<Button>().Single(b => b.name == name).transform).GetWorldCorners(corners);
+                return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            }
+
+            Assert.That(Area("Play").Overlaps(Area("PlayStage")), Is.False);
+        }
+
         [Test]
         public void TheSceneHasAnEventSystemForTheInputSystem()
         {

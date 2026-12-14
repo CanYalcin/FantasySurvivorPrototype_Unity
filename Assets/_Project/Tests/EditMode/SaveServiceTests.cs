@@ -97,6 +97,20 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AnUnreadableMainFileNeverReplacesTheBackup()
+        {
+            SaveGold(1, 2);
+            LogAssert.Expect(LogType.Warning, new Regex("could not be read"));
+            using (new FileStream(m_Main, FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.That(m_Save.LoadProfile().Gold, Is.EqualTo(1));
+
+            SaveGold(5);
+
+            Assert.That(m_Save.LoadProfile().Gold, Is.EqualTo(5));
+            Assert.That(ProfileData.Parse(File.ReadAllText(m_Backup)).Gold, Is.EqualTo(1));
+        }
+
+        [Test]
         public void BothBrokenIsNull()
         {
             File.WriteAllText(m_Main, "broken");
