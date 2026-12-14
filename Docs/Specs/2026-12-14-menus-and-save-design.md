@@ -57,7 +57,7 @@ Main Menu ──► Stage Selection ──► run ──► Results
 ## 4. What happens
 
 **Starting the game**
-1. The profile is loaded before the first scene. No file: a fresh profile with 100 Gold, written at once.
+1. The profile is loaded before the first scene. If the main file is missing or broken, the backup is used. Only when neither can be read, the player starts with a fresh profile with 100 Gold, written at once.
 2. The Main Menu opens.
 
 **Stage Selection**
@@ -71,7 +71,7 @@ Main Menu ──► Stage Selection ──► run ──► Results
 4. Continue, or back, opens Stage Selection.
 
 **Best result, in detail**
-- A defeat counts only before the first victory, and only if it lasted longer. Abandon Run counts as a defeat.
+- A defeat counts only before the first victory, and only if it lasted longer. Abandon Run counts as a defeat, except in the moment after the last boss fell, when the run is already won (4d).
 - The first victory always counts; later ones only if they are faster.
 - Times are whole seconds, the same ones the Results screen shows.
 
@@ -79,18 +79,22 @@ Main Menu ──► Stage Selection ──► run ──► Results
 
 ## 5. Calls I made (please check)
 
+- **Play is always active; the stage does not have to be selected first.** The design documents said that selecting the stage enables Play. With one stage that is an extra tap for nothing. Approving this design changes that rule; with more stages the selection returns.
 - **No stage unlocks and no second stage.** The save stores results per stage ID, so more stages need no new format.
 - **A run cut off by closing the app earns nothing.** Already agreed; Gold is settled only when a run ends.
 - **The pause menu does not get a "Main Menu" button.** Abandon Run → Results → Stage Selection is the way out.
 - **Stage 1 and the game title are placeholder texts** ("Stage 1", "Fantasy Survivor"), through text keys. English only until phase 6.
 - **Developer tools:** +100 Gold and Reset Save, in the Dev build only. Reset Save returns to the Main Menu with a fresh profile.
+- **The pause menu stays as it is.** Its Settings button arrives in phase 6; a "Soon" button during a run would only be in the way.
+- **No launch request for the run.** `TECHNICAL_DESIGN.md` planned to pass the selected stage to the Stage scene. With one stage, the scene keeps its own reference; the request comes with the second stage.
 - **No separate router class for the back action.** `TECHNICAL_DESIGN.md` planned a `BackRouter`; the menu needs one line and the stage already has three. The document is corrected.
 
 ## 6. Technical constraints
 
-- **Core:** the profile data, the best-result rule and the validation of a loaded profile (negative Gold becomes 0, duplicate or empty stage IDs are dropped). Pure and tested.
+- **Core:** the profile data, the best-result rule and the validation of a loaded profile (negative Gold becomes 0, empty or duplicate stage IDs are dropped, unknown ones are kept so a build without that stage does not delete its result). Pure and tested.
 - **Runtime:** `SaveService` reads and writes the file; `ProgressionService` owns the profile and is the only one to change it; `SceneFlow` loads the scenes and remembers that the menu should open at Stage Selection. They are created by `AppRoot` in the agreed order and reach screens only through the roots.
 - **File:** `profile.json` in `Application.persistentDataPath`, with a version number. Order of a write: temporary file, flushed to disk; then the old file becomes `profile.json.bak` and the temporary one takes its place.
+- A missing main file counts as a broken one: a crash between the two steps leaves only the backup and the temporary file.
 - A broken main file must never become the backup.
 - `StageDefinition` gets a stable ID and a name text key.
 - The Stage scene still starts on its own in the Editor.
@@ -107,7 +111,7 @@ Layout, sizes and colours within the rules of the HUD (both orientations, safe a
 
 - **EditMode tests:**
   - the best-result rule; settling a run for victory, defeat and Abandon Run;
-  - save and load: round trip, a missing file, a broken file with a good backup, both broken, a leftover temporary file, a failed write;
+  - save and load: round trip, no files at all, a missing or broken main file with a good backup, both broken, a leftover temporary file, a failed write;
   - the back action on both menu screens;
   - scene checks: touch targets, safe area, every "Soon" button disabled.
 - **Editor:** the whole loop in both orientations.
@@ -116,4 +120,4 @@ Layout, sizes and colours within the rules of the HUD (both orientations, safe a
 
 ## 10. Documents to update with the implementation
 
-`TECHNICAL_DESIGN.md`: Sections 4, 6, 10, 11, 15, 16 and 17 (the back-action and save-file items are resolved by the device test; "shop" becomes "upgrades"). The design documents already hold the decisions.
+`TECHNICAL_DESIGN.md`: Sections 4, 6, 10, 11, 15, 16 and 17 (the device test resolves the save-file item and the ordinary back action; predictive back on Android 13 and later stays open, because the test phone runs Android 11; "shop" becomes "upgrades"). The design documents hold the decisions; their note that Continue starts a new run goes when Stage Selection works.

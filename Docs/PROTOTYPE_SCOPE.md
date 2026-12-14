@@ -138,7 +138,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 2. Optionally open Settings.
 3. Press **Play** to open the Stage Selection / Level Map screen.
 4. Optionally open Upgrades from Stage Selection to buy permanent upgrades with Gold, then return to Stage Selection.
-5. Select the single available stage, which enables a Play button; press it to start the run.
+5. Press Play to start the run in the single available stage.
 6. Play the run (gameplay loop below).
 7. When the run ends in victory or defeat (including a confirmed Abandon Run), the accumulated run Gold — plus the victory reward on victory — is added to the persistent wallet, and the Results screen is shown.
 8. Continue from Results to return to Stage Selection.
@@ -429,7 +429,8 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
   - the **build**: skills and passives with their levels.
 - The frozen battle stays visible behind it. Continue and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
 - Until Stage Selection exists (phase 5), Continue starts a new run.
-- **[Deferred]** A best-time record (needs the local save, phase 5) and the damage each skill dealt (wanted; judged in the balancing phase).
+- "New best!" when the run beat the stage's best result (Section 5.12, phase 5a).
+- **[Deferred]** The damage each skill dealt (wanted; judged in the balancing phase).
 - Expose enough debug information during development to evaluate enemy counts, spawn pacing, XP flow, damage, health drops, Gold flow, and frame performance.
 
 ### 5.10 Pause menu and abandoning a run
@@ -500,7 +501,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 - Pressing **Play** on the main menu opens a Stage Selection / Level Map screen.
 - The screen contains:
-  - The single playable prototype stage, displayed as a selectable node or level entry. Selecting it enables a **Play** button; pressing it starts the stage.
+  - The single playable prototype stage, shown as a card, and a **Play** button that starts it. With one stage it is always selected.
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory. Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -572,7 +573,8 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 
 - A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
 - The victory reward is 100 Gold, a placeholder until the upgrades have prices.
-- **[Open]** The initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
+- The initial wallet balance is 100 Gold, a placeholder until the upgrades have prices.
+- **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 #### Gold presentation during a run
 
@@ -589,7 +591,6 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 - On defeat or abandonment, the player receives only the run Gold accumulated up to that point.
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
-- Gold, upgrades and stage results arrive in phase 5a and 5b (decision 62).
 
 ### 5.14 Local persistence
 
@@ -769,7 +770,7 @@ The prototype can be considered complete when:
 **Front end and navigation**
 
 1. The main menu shows Play and Settings (with an optional title/logo).
-2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to Upgrades, and navigation back to the Main Menu; selecting the stage enables a Play button that starts the run.
+2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to Upgrades, and navigation back to the Main Menu; Play starts the run.
 3. The player can play the reference stage and reach either victory or defeat, followed by the Results screen; continuing from Results returns to Stage Selection.
 4. The agreed back-action rules work: Main Menu → background, Stage Selection → Main Menu, Upgrades → Stage Selection, Settings → originating screen, pause menu → resume, gameplay → pause menu, Results → Continue, Abandon Run confirmation → cancel, and the level-up interface cannot be dismissed.
 
@@ -889,7 +890,7 @@ Completion of these criteria triggers a review and a separate decision about the
 22. **XP pickup radius:** a base pickup radius exists, and at least one passive increases it through its levels.
 23. **Play area:** each stage has its own bounded play area (crossing it takes roughly 40–120 seconds), supporting the premise of travelling through the regions of the world; small static obstacles that the player and enemies slide along; no enemy pathfinding; projectiles pass over obstacles.
 24. **Main menu:** Play and Settings only; a title/logo may be displayed; no How to Play screen; no Exit button required.
-25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; selecting the stage enables Play; structure allows more stages later without implementing them.
+25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; Play starts the single stage; structure allows more stages later without implementing them.
 26. **Navigation:** Upgrades returns to Stage Selection; Results continue to Stage Selection; Settings returns to the originating screen.
 27. **Back action:** Main Menu → background; Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → originating screen; pause menu → resume; gameplay → pause menu; Results → Continue; confirmation dialogs → cancel; level-up interface cannot be dismissed.
 28. **Pause menu:** manual pause with Resume, Settings, and Abandon Run; Restart Run is not required; automatic pause on backgrounding remains.

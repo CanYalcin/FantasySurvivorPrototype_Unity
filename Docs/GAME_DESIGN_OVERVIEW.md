@@ -231,7 +231,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - A functional main menu with exactly two buttons: **Play** and **Settings**. A game title/logo may be displayed. There is no Upgrades or Shop button on the main menu.
 - No How to Play screen. No Exit button is required for the Android prototype.
 - **Play** opens a Stage Selection / Level Map screen containing:
-  - The single playable prototype stage, shown as a selectable node or level entry. Selecting it enables a Play button, which starts the stage.
+  - The single playable prototype stage, shown as a card, and a Play button that starts it. With one stage it is always selected; choosing a stage first returns with more stages (2026-12-14).
   - The stage's best result: the longest time survived until the first victory, then "Cleared" and the fastest victory (decided 2026-12-14). Beating it shows "New best!" on the Results screen.
   - The Gold balance.
   - Access to the **Upgrades** screen, and a disabled "Shop – Soon" button.
@@ -627,7 +627,8 @@ Settlement:
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
 - The victory reward is 100 Gold, a placeholder until the upgrades have prices (phase 4d).
-- **[Open]** The initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
+- The initial wallet balance is 100 Gold, a placeholder until the upgrades have prices (phase 5a).
+- **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 ### Full-game permanent progression
 
