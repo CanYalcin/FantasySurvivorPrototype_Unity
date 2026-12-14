@@ -34,7 +34,9 @@ The first four are the **General** group and apply to every character. The last 
 
 **Prices per level, the same for all:** 50, 100, 175, 275, 400 Gold. Everything costs 7,000.
 
-**Where the prices come from.** A bot that cannot die and farms all the time earned 220 Gold by 5:00, 680 by 10:00 and 1,300 by 15:00. In earlier tests the user collected about half of a bot's XP; half of its Gold gives about 110, 340 and 650, plus 150 for a victory. The initial 100 Gold buys two first levels before the first run, and everything takes roughly 12 to 15 runs.
+**Where the prices come from.** A bot that cannot die and farms all the time earned 220 Gold by 5:00, 680 by 10:00 and 1,300 by 15:00. In earlier tests the user collected about half of a bot's XP; half of its Gold gives about 110, 340 and 650, plus 150 for a victory: the 100 Gold reward and the stage boss's own 50. The initial 100 Gold buys two first levels before the first run. Buying everything takes about 10 runs for a player who soon wins regularly, and more for one who keeps losing (estimate).
+
+The initial 100 Gold and the victory reward of 100 are no longer placeholders waiting for prices; like the prices, they are prototype values.
 
 **Screen**
 ```
@@ -66,7 +68,7 @@ The first four are the **General** group and apply to every character. The last 
 - Everything bought, without passives: max health 165, regeneration 1.88/s, defence 44 (about 31% less damage), pickup radius +50%, XP +15%, damage +30%, area +25%, cooldowns −15%.
 - **Defence +10%** and **regeneration +25%** apply to the sum of the base and the flat amounts.
 - **Doubled regeneration** applies while health is below 30% of the maximum, the threshold of the red screen edge.
-- **Bosses and elites:** every damage the player deals to them is multiplied by 1.15, burn included.
+- **Bosses and elites:** every damage the player deals to them is multiplied by 1.15, burn included. Burn ticks bypass `EnemySystem.ApplyDamage` today (`TECHNICAL_DESIGN.md`, Section 17); the bonus must reach them too.
 - **XP bonus:** applies to XP from pickups. Fractions are carried over, so small pickups count too.
 - **Health pickups** restore 20% of the maximum instead of 15%.
 - The starting health of a run is the full maximum.
@@ -96,7 +98,8 @@ The first four are the **General** group and apply to every character. The last 
 - **Save:** the profile gains a list of upgrade ID and level. The version stays 1: a save without the list reads as nothing bought. Levels above the maximum are clamped when read; unknown IDs are kept.
 - IDs are stable and unique. The upgrades are listed in `ContentCatalog` in display order.
 - The group is a property of the upgrade, so later characters and the skill group only add values.
-- Damage to enemies still goes through one path, and nothing allocates per frame.
+- The cooldown multiplier may fall to 0.55. No lower limit is added; the code comment that assumes 0.7 is updated.
+- Nothing allocates per frame.
 
 ## 8. Non-goals
 
@@ -108,7 +111,7 @@ Layout, sizes and colours within the HUD rules (both orientations, safe area, to
 
 ## 10. Verification
 
-- **EditMode tests:** the totals for each effect kind; the combination with passives; buying with enough, exactly enough and too little Gold, and at the maximum; save and load with upgrades, with none, and with a level that is too high; the XP fractions; the doubled regeneration at the threshold; damage to ordinary enemies, elites and bosses; blades still hit enemies against the player with Expanse and Hit Area at the maximum; the shipped values match the table in Section 2; the screen's states.
+- **EditMode tests:** the totals for each effect kind; the combination with passives; buying with enough, exactly enough and too little Gold, and at the maximum; save and load with upgrades, with none, and with a level that is too high; the XP fractions; the doubled regeneration at the threshold; damage to ordinary enemies, elites and bosses; blades still hit Chasers and Runners that stand against the player with Expanse and Hit Area at the maximum (the Runner's margin is only 0.03 units); the shipped values match the table in Section 2; the screen's states.
 - **Editor:** buying and the effect in a run, both orientations. A bot comparison of the boss fight with no upgrades and with all.
 - **Device:** readability of the screen, the feeling of the first purchases, the empty first second of a run from 5a.
 - The Tester profile compiles.
