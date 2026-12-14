@@ -6,7 +6,7 @@ namespace Game.Core
 {
     /// <summary>
     /// What one level of a permanent upgrade gives (GAME_DESIGN_OVERVIEW.md, Permanent upgrades). Percentages are
-    /// fractions: 0.1 is 10%. Assets store the order, so add new values at the end.
+    /// fractions: 0.1 is 10%; their names end in "Percent". Assets store the order, so add new values at the end.
     /// </summary>
     public enum UpgradeEffect
     {
@@ -34,6 +34,50 @@ namespace Game.Core
 
         /// <summary>Taken off skill cooldowns.</summary>
         CooldownPercent,
+
+        // Below: one skill's own upgrade (group Skill). The first three reach every skill, the others the one that reads them.
+        SkillDamagePercent,
+        SkillCooldownPercent,
+        SkillAreaPercent,
+
+        /// <summary>Degrees added to a swing.</summary>
+        SwingAngle,
+
+        /// <summary>Every n-th swing covers 360 degrees.</summary>
+        FullCircle,
+
+        /// <summary>Added to the chance.</summary>
+        BurnChancePercent,
+
+        /// <summary>Multiplies the burn rate.</summary>
+        BurnDamagePercent,
+
+        /// <summary>World units added to the explosion; a skill level without one gets it.</summary>
+        BlastRadius,
+        SlowSeconds,
+
+        /// <summary>Added to the fraction of speed a slow takes.</summary>
+        SlowPercent,
+
+        /// <summary>1: hits leave ice pits.</summary>
+        IcePit,
+
+        /// <summary>More enemies a projectile passes through.</summary>
+        Pierce,
+        RangePercent,
+
+        /// <summary>1: blades return to the player.</summary>
+        Boomerang,
+
+        /// <summary>1: a second, wider pulse.</summary>
+        Aftershock,
+
+        /// <summary>Taken off the time before the blades hit the same enemy again.</summary>
+        HitIntervalPercent,
+        BladeSizePercent,
+
+        /// <summary>1: the blades sweep outward now and then.</summary>
+        BladeBurst,
     }
 
     /// <summary>The tab an upgrade belongs to, and so whom it applies to: every character or one.</summary>
@@ -41,6 +85,9 @@ namespace Game.Core
     {
         General,
         Warrior,
+
+        /// <summary>For one skill, whichever character uses it.</summary>
+        Skill,
     }
 
     [Serializable]
@@ -65,12 +112,20 @@ namespace Game.Core
 
         [SerializeField] private Sprite m_Icon;
         [SerializeField] private UpgradeGroup m_Group;
+
+        [SerializeField]
+        [Tooltip("Group Skill only: the skill it belongs to. Its evolved form keeps the upgrade.")]
+        private SkillDefinition m_Skill;
+
         [SerializeField] private UpgradeLevel[] m_Levels = new UpgradeLevel[0];
 
         public string Id => m_Id;
         public string NameKey => m_NameKey;
         public Sprite Icon => m_Icon;
         public UpgradeGroup Group => m_Group;
+
+        /// <summary>The skill the upgrade belongs to; null for an upgrade of the player.</summary>
+        public SkillDefinition Skill => m_Skill;
 
         /// <summary>Level 1 first.</summary>
         public IReadOnlyList<UpgradeLevel> Levels => m_Levels;

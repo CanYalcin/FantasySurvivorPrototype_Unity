@@ -72,6 +72,12 @@ namespace Game.Runtime
         [SerializeField, Min(0.05f), Tooltip("Seconds before the blades can hit the same enemy again.")]
         private float m_HitInterval = 0.5f;
 
+        [Header("Burst (permanent upgrade)")]
+        [SerializeField, Min(0.1f), Tooltip("Seconds from one burst to the next.")] private float m_BurstInterval = 4f;
+        [SerializeField, Min(0.1f), Tooltip("Seconds out and back.")] private float m_BurstSeconds = 1f;
+        [SerializeField, Min(1f), Tooltip("The widest orbit, as a multiple of the normal one.")] private float m_BurstReach = 2.2f;
+        [SerializeField, Min(1f), Tooltip("The same for the outer ring, which bursts instead of the inner one when there is one.")] private float m_OuterBurstReach = 1.5f;
+
         [Header("Outer ring (Blade Halo evolution)")]
         [SerializeField, Range(0, k_MaxBlades), Tooltip("Blades in a second, outer ring; 0 for none.")]
         private int m_OuterBlades;
@@ -130,12 +136,13 @@ namespace Game.Runtime
 
             s.Angle = Mathf.Repeat(s.Angle + values.DegreesPerSecond * Mathf.Deg2Rad * deltaTime, 2f * Mathf.PI);
             s.Count = Mathf.Clamp(values.Blades, 1, k_MaxBlades);
-            s.Radius = values.Radius * context.AreaMultiplier;
-            s.BladeRadius = values.BladeRadius * context.AreaMultiplier;
+            float size = context.AreaMultiplier * (1f + context.Upgrades[UpgradeEffect.BladeSizePercent]);
+            s.Radius = values.Radius * context.AreaMultiplier * (m_OuterBlades > 0 ? 1f : Burst(context, m_BurstReach));
+            s.BladeRadius = values.BladeRadius * size;
             s.OuterAngle = Mathf.Repeat(s.OuterAngle + m_OuterDegreesPerSecond * Mathf.Deg2Rad * deltaTime, 2f * Mathf.PI);
             s.OuterCount = m_OuterBlades;
-            s.OuterRadius = m_OuterRadius * context.AreaMultiplier;
-            s.OuterBladeRadius = m_OuterBladeRadius * context.AreaMultiplier;
+            s.OuterRadius = m_OuterRadius * context.AreaMultiplier * (m_OuterBlades > 0 ? Burst(context, m_OuterBurstReach) : 1f);
+            s.OuterBladeRadius = m_OuterBladeRadius * size;
             if (!s.Active)
                 return;
 
@@ -161,8 +168,17 @@ namespace Game.Runtime
                     continue;
 
                 enemies.ApplyDamage(enemy, hit, context.RunTime);
-                s.NextHit[enemy] = context.RunTime + m_HitInterval;
+                s.NextHit[enemy] = context.RunTime + m_HitInterval * (1f - context.Upgrades[UpgradeEffect.HitIntervalPercent]);
             }
+        }
+
+        // The orbit's factor: out and back once per interval with the upgrade, so the blades sweep through enemies farther away.
+        private float Burst(in SkillTickContext context, float reach)
+        {
+            float time = Mathf.Repeat(context.RunTime, m_BurstInterval);
+            return context.Upgrades[UpgradeEffect.BladeBurst] > 0f && time < m_BurstSeconds
+                ? 1f + (reach - 1f) * Mathf.Sin(time / m_BurstSeconds * Mathf.PI)
+                : 1f;
         }
 
         private static void Place(Vector2[] positions, int count, float angle, float radius, Vector2 centre)

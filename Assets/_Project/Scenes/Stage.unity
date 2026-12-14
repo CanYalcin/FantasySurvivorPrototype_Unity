@@ -9180,7 +9180,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MeleeArcView
   m_Color: {r: 1, g: 1, b: 1, a: 0.25}
-  m_FadeOut: 0
 --- !u!23 &867880462
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -15640,6 +15639,7 @@ MonoBehaviour:
   m_ResultsScreen: {fileID: 2097368260}
   m_MeleeArcView: {fileID: 867880461}
   m_ProjectilePrefab: {fileID: 7623072183144133004, guid: 9864d76db9d2630418992497408b2b31, type: 3}
+  m_SkillEffectPrefab: {fileID: 5886473391765110836, guid: e1c0592cd6c007841bd7af0cf7b015eb, type: 3}
   m_ProjectileContainer: {fileID: 1619138410}
   m_EnemyShotPrefab: {fileID: 2417662269350552886, guid: ca216c24299b90e45b32c82059b93c55, type: 3}
   m_EliteSettings: {fileID: 11400000, guid: aaecec80cf9df8b4ab313dcd76ad2395, type: 2}

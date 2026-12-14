@@ -6,12 +6,13 @@ using UnityEngine.UI;
 
 namespace Game.Runtime
 {
-    /// <summary>One stage in Stage Selection: its name and best result (TECHNICAL_DESIGN.md, Section 11).</summary>
+    /// <summary>One stage in Stage Selection: its name, best result and whether it is hard (TECHNICAL_DESIGN.md, Section 11).</summary>
     [DisallowMultipleComponent]
     public sealed class StageCard : MonoBehaviour
     {
         [SerializeField] private Button m_Button;
         [SerializeField, Tooltip("Shown while this stage is selected.")] private GameObject m_Selected;
+        [SerializeField, Tooltip("Red background and label; shown on a hard stage.")] private GameObject m_Hard;
         [SerializeField] private TMP_Text m_Title;
         [SerializeField] private TMP_Text m_Result;
 
@@ -25,6 +26,7 @@ namespace Game.Runtime
             set => m_Selected.SetActive(value);
         }
 
+        public bool IsHard => m_Hard.activeSelf;
         public string NameText => m_Title.text;
         public string ResultText => m_Result.text;
 
@@ -33,6 +35,7 @@ namespace Game.Runtime
             Stage = stage;
             m_Localization = localization;
             m_Title.text = localization.Get(stage.NameKey);
+            m_Hard.SetActive(stage.IsHard);
             m_Button.onClick.AddListener(() => onSelected(stage));
         }
 

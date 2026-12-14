@@ -7,7 +7,7 @@ namespace Game.Runtime
     /// (TECHNICAL_DESIGN.md, Sections 7.6 and 9.1).
     /// </summary>
     /// <remarks>
-    /// The fan mesh is generated in code and rebuilt only when the reach or angle changes. It is drawn below enemies
+    /// The fan mesh is generated in code and rebuilt, without allocating, only when the reach or angle changes. It is drawn below enemies
     /// so it never hides a threat. The component is enabled only while the fan is showing, so its <c>LateUpdate</c>
     /// costs nothing the rest of the time.
     /// </remarks>
@@ -21,11 +21,11 @@ namespace Game.Runtime
         [Tooltip("Fan colour; keep it faint (linear colour space).")]
         private Color m_Color = new Color(1f, 1f, 1f, 0.25f);
 
-        [SerializeField]
-        [Tooltip("Fade the fan out over its duration (Tremor's pulse); off keeps the basic attack's steady fan.")]
-        private bool m_FadeOut;
+        // Shared by every fan: filled and handed to the mesh at once, on the main thread.
+        private static Vector3[] s_Vertices = new Vector3[0];
+        private static int[] s_Triangles = new int[0];
 
-        private Color[] m_Colors = new Color[0];
+        private readonly Color[] m_Colors = new Color[k_Segments + 2];
 
         private SkillInstance m_Skill;
         private MeshRenderer m_Renderer;
@@ -41,8 +41,14 @@ namespace Game.Runtime
         /// </summary>
         public static void BuildFan(Mesh mesh, float reach, float angleDegrees, int segments)
         {
-            var vertices = new Vector3[segments + 2];
-            var triangles = new int[segments * 3];
+            if (s_Vertices.Length != segments + 2)
+            {
+                s_Vertices = new Vector3[segments + 2];
+                s_Triangles = new int[segments * 3];
+            }
+
+            Vector3[] vertices = s_Vertices;
+            int[] triangles = s_Triangles;
             float start = -angleDegrees * 0.5f * Mathf.Deg2Rad;
             float step = angleDegrees * Mathf.Deg2Rad / segments;
             for (int i = 0; i <= segments; i++)
@@ -72,6 +78,7 @@ namespace Game.Runtime
 
         private void Awake()
         {
+            System.Array.Fill(m_Colors, m_Color);
             m_Renderer = GetComponent<MeshRenderer>();
             m_Renderer.enabled = false;
             m_Mesh = new Mesh { name = "Melee Arc" };
@@ -96,12 +103,7 @@ namespace Game.Runtime
                 m_Reach = reach;
                 m_Angle = angleDegrees;
                 BuildFan(m_Mesh, reach, angleDegrees, k_Segments);
-                m_Colors = new Color[m_Mesh.vertexCount];
-                SetAlpha(m_Color.a);
-            }
-            else if (m_FadeOut)
-            {
-                SetAlpha(m_Color.a);
+                m_Mesh.colors = m_Colors;
             }
 
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
@@ -111,25 +113,10 @@ namespace Game.Runtime
             enabled = true;
         }
 
-        // Rewrites the cached vertex colours in place, so fading allocates nothing.
-        private void SetAlpha(float alpha)
-        {
-            var color = new Color(m_Color.r, m_Color.g, m_Color.b, alpha);
-            for (int i = 0; i < m_Colors.Length; i++)
-                m_Colors[i] = color;
-            m_Mesh.colors = m_Colors;
-        }
-
         private void LateUpdate()
         {
-            float shown = Time.time - m_ShowTime;
-            if (shown < m_Duration)
-            {
-                if (m_FadeOut)
-                    SetAlpha(m_Color.a * (1f - shown / m_Duration));
-
+            if (Time.time - m_ShowTime < m_Duration)
                 return;
-            }
 
             m_Renderer.enabled = false;
             enabled = false;

@@ -14,6 +14,12 @@ namespace Game.Runtime
         [Tooltip("Cached renderer for the placeholder look.")]
         private SpriteRenderer m_Renderer;
 
+        private const float k_ReturnDamage = 0.5f;
+        private const float k_ReturnSpeed = 1.6f;
+        private const float k_ReturnHitInterval = 0.4f;
+        private const float k_LongestReturn = 3f;
+        private const float k_HomeDistance = 0.3f;
+
         private Transform m_Transform;
         private Vector2 m_Position;
 
@@ -23,6 +29,9 @@ namespace Game.Runtime
 
         internal float Travelled;
         internal int Hits;
+        internal bool IsReturning;
+        private float m_ReturnSeconds;
+        private float m_NextFreshHits;
 
         // Enemies this projectile has hit; reused across lives, so spawning allocates nothing once warmed up.
         // shortcut: a pooled enemy that dies and respawns while this projectile flies is not hit by it again; rare and harmless.
@@ -49,10 +58,10 @@ namespace Game.Runtime
             m_Spec = spec;
             Travelled = 0f;
             Hits = 0;
+            IsReturning = false;
             HitEnemies.Clear();
 
-            float angle = Mathf.Atan2(spec.Velocity.y, spec.Velocity.x) * Mathf.Rad2Deg;
-            m_Transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            FaceVelocity();
             m_Transform.localScale = new Vector3(spec.Size.x, spec.Size.y, 1f);
             if (m_Renderer != null)
             {
@@ -62,6 +71,45 @@ namespace Game.Runtime
 
             Position = spec.Position;
         }
+
+        /// <summary>Starts the way back: faster, half the damage, any number of hits.</summary>
+        internal void TurnBack()
+        {
+            IsReturning = true;
+            m_ReturnSeconds = 0f;
+            m_NextFreshHits = k_ReturnHitInterval;
+            HitEnemies.Clear();
+            m_Spec.Returns = false;
+            m_Spec.Damage *= k_ReturnDamage;
+            m_Spec.MaxHits = int.MaxValue;
+            m_Spec.Range = float.PositiveInfinity;
+            m_Spec.Velocity *= k_ReturnSpeed;
+        }
+
+        /// <summary>Aims at the player, wherever they are now. Returns false once it has arrived, or has followed for too long.</summary>
+        internal bool FlyHome(Vector2 player, float deltaTime)
+        {
+            Vector2 way = player - m_Position;
+            float distance = way.magnitude;
+            float speed = m_Spec.Velocity.magnitude;
+            m_ReturnSeconds += deltaTime;
+            if (distance <= Mathf.Max(k_HomeDistance, speed * deltaTime) || m_ReturnSeconds > k_LongestReturn)
+                return false;
+
+            // An enemy that stays in its path, such as one that chases the player, is hit again now and then.
+            if (m_ReturnSeconds >= m_NextFreshHits)
+            {
+                m_NextFreshHits += k_ReturnHitInterval;
+                HitEnemies.Clear();
+            }
+
+            m_Spec.Velocity = way * (speed / distance);
+            FaceVelocity();
+            return true;
+        }
+
+        private void FaceVelocity() =>
+            m_Transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(m_Spec.Velocity.y, m_Spec.Velocity.x) * Mathf.Rad2Deg);
 
         internal void ResetForPool()
         {

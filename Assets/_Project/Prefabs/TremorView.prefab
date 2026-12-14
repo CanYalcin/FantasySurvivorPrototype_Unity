@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7033045911195964304}
   - component: {fileID: 3236074715505423038}
   - component: {fileID: 6833596017825497798}
-  - component: {fileID: 2866485091427359812}
+  - component: {fileID: 5116803364799757420}
   m_Layer: 0
   m_Name: TremorView
   m_TagString: Untagged
@@ -91,7 +91,7 @@ MeshRenderer:
   m_SortingOrder: -5
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &2866485091427359812
+--- !u!114 &5116803364799757420
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -100,8 +100,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 6891998513082893608}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a798ad3570c7d9c40a0bef5f0562a182, type: 3}
+  m_Script: {fileID: 11500000, guid: 6d7c287e8a8f2d1438885696d613e300, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MeleeArcView
-  m_Color: {r: 0.8, g: 0.55, b: 0.3, a: 0.4}
-  m_FadeOut: 1
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.PulseRingView
+  m_Color: {r: 0.55, g: 0.27, b: 0.08, a: 1}

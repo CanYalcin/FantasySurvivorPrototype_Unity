@@ -93,15 +93,19 @@ namespace Game.Runtime
                 // Twin Slash turns every other swing backward.
                 arc.Direction = m_AlternateDirection && arc.Swings % 2 == 1 ? -context.Facing : context.Facing;
                 arc.Swings++;
+                int circleEvery = Mathf.RoundToInt(context.Upgrades[UpgradeEffect.FullCircle]);
+                arc.AngleDegrees = circleEvery > 0 && arc.Swings % circleEvery == 0
+                    ? 360f
+                    : Mathf.Min(360f, level.AngleDegrees + context.Upgrades[UpgradeEffect.SwingAngle]);
                 arc.Hit.Clear();
-                skill.RaiseActivated(arc.Direction, level.Reach * context.AreaMultiplier, level.AngleDegrees, m_ActiveSeconds);
+                skill.RaiseActivated(arc.Direction, level.Reach * context.AreaMultiplier, arc.AngleDegrees, m_ActiveSeconds);
             }
             else if (context.RunTime >= arc.ActiveUntil)
             {
                 return;
             }
 
-            float cosHalfAngle = Mathf.Cos(level.AngleDegrees * 0.5f * Mathf.Deg2Rad);
+            float cosHalfAngle = Mathf.Cos(arc.AngleDegrees * 0.5f * Mathf.Deg2Rad);
             EnemySystem enemies = context.Enemies;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
@@ -125,6 +129,7 @@ namespace Game.Runtime
             public float NextSwingTime;
             public float ActiveUntil = -1f;
             public Vector2 Direction;
+            public float AngleDegrees;
             public int Swings;
 
             // Enemies hit by the current swing; reused across swings, so swinging allocates nothing once warmed up.

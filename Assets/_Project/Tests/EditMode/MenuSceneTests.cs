@@ -47,7 +47,7 @@ namespace Game.Tests
         [Test]
         public void ScreensThatDoNotExistYetHaveDisabledButtons()
         {
-            foreach (Button button in All<Button>().Where(b => b.name == "Settings" || b.name == "Skills" || b.name == "Shop"))
+            foreach (Button button in All<Button>().Where(b => b.name == "Settings" || b.name == "Shop"))
                 Assert.That(button.interactable, Is.False, button.name);
         }
 
@@ -55,6 +55,7 @@ namespace Game.Tests
         [TestCase("Upgrades", "OpenUpgrades")]
         [TestCase("General", "ShowGroup")]
         [TestCase("Warrior", "ShowGroup")]
+        [TestCase("Skills", "ShowGroup")]
         [TestCase("Buy", "PressBuy")]
         [TestCase("Back", "Back")]
         [TestCase("PlayStage", "Play")]
@@ -70,11 +71,44 @@ namespace Game.Tests
 
         [TestCase("General", UpgradeGroup.General)]
         [TestCase("Warrior", UpgradeGroup.Warrior)]
+        [TestCase("Skills", UpgradeGroup.Skill)]
         public void ATabOpensItsGroup(string button, UpgradeGroup group)
         {
             var serialized = new SerializedObject(All<Button>().Single(b => b.name == button));
 
             Assert.That(serialized.FindProperty("m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_IntArgument").intValue, Is.EqualTo((int)group));
+        }
+
+        [Test]
+        public void AHardStageIsRedAndSaysSo()
+        {
+            StageCard card = All<StageCard>().Single();
+            var service = new LocalizationService(LocalizationTable.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Localization/strings.txt").text));
+            Transform hard = card.transform.Find("Hard");
+            LocalizedText label = hard.GetComponentInChildren<LocalizedText>(true);
+
+            label.Initialize(service);
+
+            Color colour = hard.GetComponent<Image>().color;
+            Assert.That(colour.r, Is.GreaterThan(2f * Mathf.Max(colour.g, colour.b)));
+            Assert.That(label.GetComponent<TMPro.TMP_Text>().text, Is.EqualTo("Hard"));
+
+            // Still red while selected.
+            Color tint = card.transform.Find("Selected").GetComponent<Image>().color;
+            Color selected = Color.Lerp(colour.linear, tint.linear, tint.a).gamma;
+            Assert.That(selected.r, Is.GreaterThan(1.5f * Mathf.Max(selected.g, selected.b)));
+        }
+
+        // Every key in the scene has a text; a renamed key would show as "#key#" on the phone.
+        [Test]
+        public void EveryTextHasItsKey()
+        {
+            LocalizationTable table = LocalizationTable.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Localization/strings.txt").text);
+            foreach (LocalizedText text in All<LocalizedText>())
+            {
+                string key = new SerializedObject(text).FindProperty("m_Key").stringValue;
+                Assert.That(table.TryGetEnglish(key, out _), Is.True, key);
+            }
         }
 
         // The second tap of a double tap lands on the next screen.

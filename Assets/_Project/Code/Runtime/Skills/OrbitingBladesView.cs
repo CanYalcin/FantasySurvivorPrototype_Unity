@@ -1,3 +1,4 @@
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Runtime
@@ -15,7 +16,7 @@ namespace Game.Runtime
         [SerializeField] private Sprite m_Sprite;
         [SerializeField] private Color m_Color = new Color(0.85f, 0.88f, 0.95f);
         [SerializeField, Tooltip("Above enemies and projectiles, below the health bar.")] private int m_SortingOrder = 1;
-        [SerializeField, Tooltip("World size of every blade sprite; it does not grow with the hit radius.")] private float m_Diameter = 0.6f;
+        [SerializeField, Tooltip("World size of every blade sprite; it grows only with the permanent upgrade.")] private float m_Diameter = 0.6f;
         [SerializeField, Tooltip("How fast each blade spins on itself.")] private float m_SpinDegreesPerSecond = 720f;
 
         private readonly Transform[] m_Blades = new Transform[k_Renderers];
@@ -23,6 +24,9 @@ namespace Game.Runtime
         private SkillInstance m_Skill;
         private OrbitingBladesBehaviour m_Behaviour;
         private float m_Spin;
+
+        /// <summary>World size of a drawn blade, with the bought blade size.</summary>
+        public float Diameter => m_Diameter * (1f + m_Skill.Upgrades[UpgradeEffect.BladeSizePercent]);
 
         public void Initialize(SkillInstance skill)
         {
@@ -53,12 +57,12 @@ namespace Game.Runtime
             Draw(k_MaxBlades, blades.Active ? blades.OuterCount : 0, blades.OuterAngleRadians, blades.OuterRadius);
         }
 
-        // Round shuriken sprites of one size; at level 5 the hit radius reaches a little past them (accepted).
+        // Round shuriken sprites; at level 5 the hit radius reaches a little past them (accepted).
         private void Draw(int first, int count, float angle0, float radius)
         {
             // Scale the sprite's own width to the wanted diameter, whatever its import size.
             float width = m_Sprite != null ? m_Sprite.bounds.size.x : 1f;
-            var scale = new Vector3(m_Diameter / width, m_Diameter / width, 1f);
+            var scale = new Vector3(Diameter / width, Diameter / width, 1f);
             Quaternion spin = Quaternion.Euler(0f, 0f, m_Spin);
             for (int i = 0; i < k_MaxBlades; i++)
             {

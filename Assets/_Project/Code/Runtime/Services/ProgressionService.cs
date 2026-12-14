@@ -80,12 +80,16 @@ namespace Game.Runtime
             return true;
         }
 
-        /// <summary>What the bought upgrades give a run that starts now.</summary>
-        public UpgradeTotals Totals()
+        /// <summary>What the bought upgrades give a run that starts now: the player's, or those of one skill.</summary>
+        public UpgradeTotals Totals(SkillDefinition skill = null)
         {
             var totals = new UpgradeTotals();
             foreach (UpgradeDefinition upgrade in Upgrades)
-                totals.Add(upgrade, LevelOf(upgrade));
+            {
+                if (upgrade.Skill == skill)
+                    totals.Add(upgrade, LevelOf(upgrade));
+            }
+
             return totals;
         }
 

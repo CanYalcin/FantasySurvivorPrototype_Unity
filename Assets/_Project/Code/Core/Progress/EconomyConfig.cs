@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Game.Core
 {
     /// <summary>
-    /// Economy configuration (TECHNICAL_DESIGN.md, Section 8). Holds the XP curve, the fallback amounts, the
-    /// initial wallet and the victory reward.
+    /// Economy configuration (TECHNICAL_DESIGN.md, Section 8). Holds the XP curve, the fallback amounts and
+    /// the initial wallet.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Economy Config", fileName = "EconomyConfig")]
     public sealed class EconomyConfig : ScriptableObject
@@ -39,11 +39,6 @@ namespace Game.Core
 
         public int InitialGold => m_InitialGold;
 
-        [SerializeField, Min(0)]
-        [Tooltip("Gold added to the run's Gold when the run is won. Placeholder until the upgrades have prices; [Open].")]
-        private int m_VictoryReward = 100;
-
-        public int VictoryReward => m_VictoryReward;
         [SerializeField, Min(0f)]
         [Tooltip("Seconds after an ordinary enemy's health pickup in which no other ordinary enemy drops one. Value [Open].")]
         private float m_HealthPickupInterval = 30f;

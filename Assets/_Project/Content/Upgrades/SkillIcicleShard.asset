@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d1316e8ff9d03439a7878ce48672e0, type: 3}
+  m_Name: SkillIcicleShard
+  m_EditorClassIdentifier: Game.Core::Game.Core.UpgradeDefinition
+  m_Id: skill_icicle_shard
+  m_NameKey: skill.icicle_shard
+  m_Icon: {fileID: 21300000, guid: 75899b3be1e1ed54a8c8cd9a4dca18ba, type: 3}
+  m_Group: 2
+  m_Skill: {fileID: 11400000, guid: 88d5e827f32f5d943a24297be2756f41, type: 2}
+  m_Levels:
+  - Effect: 14
+    Amount: 0.1
+    Price: 50
+  - Effect: 22
+    Amount: 0.5
+    Price: 100
+  - Effect: 15
+    Amount: 0.08
+    Price: 175
+  - Effect: 23
+    Amount: 0.1
+    Price: 275
+  - Effect: 24
+    Amount: 1
+    Price: 600

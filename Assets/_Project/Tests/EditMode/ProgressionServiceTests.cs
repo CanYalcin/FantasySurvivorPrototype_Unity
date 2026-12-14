@@ -145,6 +145,26 @@ namespace Game.Tests
         }
 
         [Test]
+        public void SkillUpgradesDoNotCountForThePlayer()
+        {
+            var fireball = ScriptableObject.CreateInstance<SkillDefinition>();
+            var tremor = ScriptableObject.CreateInstance<SkillDefinition>();
+            UpgradeDefinition upgrade = UpgradeTests.CreateForSkill(fireball, "skill_fireball", UpgradeGroup.Skill, (UpgradeEffect.SkillDamagePercent, 0.1f));
+            var progression = new ProgressionService(new SaveService(m_Folder), 100, new[] { m_Armor, upgrade });
+            progression.TryBuy(upgrade);
+            progression.TryBuy(m_Armor);
+
+            Assert.That(progression.Totals()[UpgradeEffect.SkillDamagePercent], Is.Zero);
+            Assert.That(progression.Totals()[UpgradeEffect.Defence], Is.EqualTo(5f));
+            Assert.That(progression.Totals(fireball)[UpgradeEffect.SkillDamagePercent], Is.EqualTo(0.1f));
+            Assert.That(progression.Totals(fireball)[UpgradeEffect.Defence], Is.Zero);
+            Assert.That(progression.Totals(tremor)[UpgradeEffect.SkillDamagePercent], Is.Zero);
+            Object.DestroyImmediate(upgrade);
+            Object.DestroyImmediate(fireball);
+            Object.DestroyImmediate(tremor);
+        }
+
+        [Test]
         public void CanBuyAnyFollowsTheGoldAndTheLevels()
         {
             Assert.That(m_Progression.CanBuyAny, Is.True); // 100 Gold

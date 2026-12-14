@@ -65,7 +65,7 @@ namespace Game.Tests
             for (int i = 0; i < frames; i++)
             {
                 m_RunTime += k_Frame;
-                m_Projectiles.Tick(m_Enemies, m_RunTime, k_Frame);
+                m_Projectiles.Tick(m_Enemies, m_RunTime, k_Frame, Vector2.zero);
             }
         }
 

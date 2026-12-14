@@ -79,6 +79,9 @@ namespace Game.Runtime
         /// <summary>The run's projectiles; null when the run has none (tests).</summary>
         public ProjectileSystem Projectiles { get; }
 
+        /// <summary>The skills' ice pits and explosion flashes; null when the run has none (tests).</summary>
+        public SkillEffectSystem Effects { get; set; }
+
         /// <summary>Level, XP and pending level-ups.</summary>
         public RunState Progress { get; }
 
@@ -107,9 +110,9 @@ namespace Game.Runtime
         public int Kills { get; private set; }
 
         /// <summary>The run's numbers for the Results screen; final once the run has ended.</summary>
-        public RunSummary Summarize(float bossTime)
+        public RunSummary Summarize(float bossTime, int victoryReward)
         {
-            return new RunSummary(Controller.Outcome == RunOutcome.Victory, RunTime, bossTime, Kills, Progress.RunGold, Progress.Economy.VictoryReward);
+            return new RunSummary(Controller.Outcome == RunOutcome.Victory, RunTime, bossTime, Kills, Progress.RunGold, victoryReward);
         }
 
         /// <summary>Ends the run as a defeat, except in the victory moment: that run is already won.</summary>
@@ -151,7 +154,8 @@ namespace Game.Runtime
 
             Skills.Tick(new SkillTickContext(playerPosition, m_Movement.FacingDirection, Enemies, RunTime, DamageMultiplier,
                 Projectiles, m_Random, CooldownMultiplier, AreaMultiplier), deltaTime);
-            Projectiles?.Tick(Enemies, RunTime, deltaTime);
+            Projectiles?.Tick(Enemies, RunTime, deltaTime, playerPosition);
+            Effects?.Tick(Enemies, RunTime);
             AddXp(WithXpBonus(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime, out int healthCollected)));
             // Collected even at full health; the excess is wasted.
             if (healthCollected > 0)

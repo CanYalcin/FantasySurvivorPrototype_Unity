@@ -76,7 +76,7 @@ namespace Game.Tests
             Assert.That(SkillTargeting.Nearest(m_Enemies.ActiveEnemies, Vector2.zero, 10f), Is.SameAs(behind));
             Assert.That(SkillTargeting.InRange(m_Enemies.ActiveEnemies, Vector2.zero, 10f, new System.Collections.Generic.List<Enemy>()), Is.EqualTo(1));
             projectiles.Spawn(new ProjectileSpec { Velocity = new Vector2(300f, 0f), Radius = 0.2f, Damage = 10f, MaxHits = 1, Range = 20f, Size = Vector2.one });
-            projectiles.Tick(m_Enemies, 0f, 1f / 60f);
+            projectiles.Tick(m_Enemies, 0f, 1f / 60f, Vector2.zero);
             Assert.That(behind.CurrentHealth, Is.EqualTo(90f)); // it flew through the hidden one
         }
 

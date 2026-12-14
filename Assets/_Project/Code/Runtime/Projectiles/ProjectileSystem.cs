@@ -27,11 +27,14 @@ namespace Game.Runtime
         private readonly ObjectPool<Projectile> m_Pool;
         private readonly List<Projectile> m_Active = new List<Projectile>(k_DefaultPoolCapacity);
         private readonly List<(float t, Enemy enemy)> m_Hits = new List<(float, Enemy)>(16);
+        private readonly SkillEffectSystem m_Effects;
         private int m_CreatedCount;
 
         /// <param name="random">Rolls burn chances.</param>
-        public ProjectileSystem(Projectile prefab, Transform container, System.Random random)
+        /// <param name="effects">Takes ice pits and explosion flashes; null for none (tests).</param>
+        public ProjectileSystem(Projectile prefab, Transform container, System.Random random, SkillEffectSystem effects = null)
         {
+            m_Effects = effects;
             m_Prefab = prefab != null ? prefab : throw new ArgumentNullException(nameof(prefab));
             m_Container = container;
             m_Random = random ?? throw new ArgumentNullException(nameof(random));
@@ -54,12 +57,13 @@ namespace Game.Runtime
         }
 
         /// <summary>Moves every projectile, applies its hits and despawns the spent ones (tick step 5).</summary>
-        public void Tick(EnemySystem enemies, float runTime, float deltaTime)
+        /// <param name="player">Where returning projectiles fly to.</param>
+        public void Tick(EnemySystem enemies, float runTime, float deltaTime, Vector2 player)
         {
             // Backwards, so the swap-remove only moves projectiles that were already ticked.
             for (int i = m_Active.Count - 1; i >= 0; i--)
             {
-                if (!Advance(m_Active[i], enemies, runTime, deltaTime))
+                if (!Advance(m_Active[i], enemies, runTime, deltaTime, player))
                     continue;
 
                 Projectile spent = m_Active[i];
@@ -71,8 +75,11 @@ namespace Game.Runtime
         }
 
         /// <summary>Returns true when the projectile is spent.</summary>
-        private bool Advance(Projectile projectile, EnemySystem enemies, float runTime, float deltaTime)
+        private bool Advance(Projectile projectile, EnemySystem enemies, float runTime, float deltaTime, Vector2 player)
         {
+            if (projectile.IsReturning && !projectile.FlyHome(player, deltaTime))
+                return true;
+
             ProjectileSpec spec = projectile.Spec;
             float speed = spec.Velocity.magnitude;
             float travel = Mathf.Min(speed * deltaTime, spec.Range - projectile.Travelled);
@@ -87,18 +94,28 @@ namespace Game.Runtime
                 if (!enemy.IsDead)
                     ApplyOnHit(enemies, enemy, spec, runTime);
                 projectile.HitEnemies.Add(enemy);
+                Vector2 impact = start + (end - start) * t;
+                if (spec.PitRadius > 0f)
+                    m_Effects?.AddPit(impact, spec.PitRadius, spec.PitSeconds, spec.SlowFactor, runTime);
 
                 if (++projectile.Hits >= spec.MaxHits)
                 {
                     if (spec.ExplosionRadius > 0f)
-                        Explode(projectile, enemies, start + (end - start) * t, runTime);
+                        Explode(projectile, enemies, impact, runTime);
                     return true;
                 }
             }
 
             projectile.Position = end;
             projectile.Travelled += travel;
-            return projectile.Travelled >= spec.Range - k_RangeEpsilon;
+            if (projectile.Travelled < spec.Range - k_RangeEpsilon)
+                return false;
+
+            if (!spec.Returns)
+                return true;
+
+            projectile.TurnBack();
+            return false;
         }
 
         // Fills m_Hits with the living enemies not yet hit whose circle the path touches, sorted along the path.
@@ -145,6 +162,7 @@ namespace Game.Runtime
         private void Explode(Projectile projectile, EnemySystem enemies, Vector2 impact, float runTime)
         {
             ProjectileSpec spec = projectile.Spec;
+            m_Effects?.Flash(impact, spec.ExplosionRadius, runTime);
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
             {
