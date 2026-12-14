@@ -1,6 +1,6 @@
 # Pacing — Design (Phase 5c)
 
-**Status:** Approved (2026-12-14)
+**Status:** Approved (2026-12-14); implemented
 **Date:** 2026-12-14
 **Branch:** `feature/pacing`
 **Phase:** Phase 5, third slice. 5a menus and save and 5b upgrades are done. Next: 5d skill upgrades, prices and a hard Stage 2.

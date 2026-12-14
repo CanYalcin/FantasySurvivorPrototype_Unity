@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.22  
+**Version:** 0.23  
 **Last updated:** 2026-12-14  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -111,7 +111,7 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 
 **Enemies and bosses left far behind**
 
-- An ordinary enemy that is off-screen and farther than a distance threshold from the player is removed silently: no XP, Gold, health drop, or death effect. This frees its place in the enemy population, and ordinary spawning refills the population from the stage's current spawn schedule.
+- An ordinary enemy that is a short distance outside the screen is removed silently: no XP, Gold, health drop, or death effect. This frees its place in the enemy population, and ordinary spawning refills the population from the stage's current spawn schedule.
 - A mini-boss or stage boss that is off-screen and farther than a distance threshold is moved to an off-screen position near the player, ahead of them when they are running, so a boss the player runs from comes back into view (decided 2026-12-13). It keeps its current health and state.
 - Every living mini-boss and stage boss that is off-screen is shown by a direction indicator at the edge of the screen.
 - **[Open]** The distance thresholds.
@@ -198,7 +198,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed] unless marked
 
 - The character has a baseline passive health-regeneration property.
-- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup. Prototype values (2026-12-11, [Open]): drop chance per enemy type (Chaser 0.5%); a health pickup restores 15% of maximum health; it looks clearly different from XP pickups (pink, larger) and never merges with them.
+- Health pickups/orbs are part of the prototype combat loop. Ordinary enemies may drop them at a low probability; mini-bosses provide a more reliable health pickup. Prototype values (2026-12-11, [Open]): drop chance per enemy type (Chaser 1%); a health pickup restores 15% of maximum health; it looks clearly different from XP pickups (pink, larger) and never merges with them.
 - Generic armour/defence is a **required prototype system**. It must functionally reduce incoming damage.
 - Damage reduction formula: **DamageTaken = BaseDamage × 100 / (100 + Defence)**.
   - Each 100 points of Defence adds the equivalent of 100% more effective health (100 Defence halves incoming damage; 200 Defence reduces it to a third). Damage never reaches zero.
@@ -401,7 +401,7 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - XP progression expectations for the standard 15-minute stage:
   - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
   - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
-  - **Curve (2026-12-13, values [Open]):** a level costs 5 + 3 × (level − 1) + 0.2 × (level − 1)² XP. The squared part was added after the user's test, in which every upgrade was taken by minute 8–9 and the run stopped growing. All upgrades together take about level 42, so they should now last until the stage boss.
+  - **Curve (2026-12-13, values [Open]):** a level costs 5 + 3 × (level − 1) + 0.25 × (level − 1)² XP. The squared part came after the user's 4c-2 test, in which every upgrade was taken by minute 8–9, and grew from 0.2 after the full runs of 5b (2026-12-14), in which the build was complete at 13:00. All upgrades together take level 43, so without permanent upgrades the build is complete at about the stage boss.
   - These are balancing expectations, not level caps or strict limits. The player may reach Level 50, Level 100, or higher; high levels are not prevented artificially.
 - **[Working Proposal]** The baseline expectation of approximately Level 33–35 leaves enough room for meaningful build choices throughout the stage.
 - The specific skills and passives are listed in the Element system section below.
@@ -471,11 +471,11 @@ The prototype contains:
 
   | Enemy | Behaviour | Health | Speed | Contact damage | XP | Gold | Health drop |
   |---|---|---|---|---|---|---|---|
-  | Chaser | Swarm: chases the player | 10 | 2.7 | 1 | 1 | 10% × 1 | 0.5% |
-  | Runner | Chases; fragile, and faster than the player's base speed of 5: as fast as a player with every Swiftness level (raised from 4.0 on 2026-12-13, when it felt slow); used for stampedes | 5 | 7.0 | 1 | 1 | 5% × 1 | 0.25% |
-  | Heavy | Chases; slow, large and tough | 60 | 1.6 | 4 | 4 | 30% × 2 | 1% |
-  | Ranged | Closes to about 6 units and onto the screen, then holds; every 2 s fires a dodgeable shot (3 damage, 6 units/s, 12 units range) at the player's position | 15 | 2.2 | 0 | 2 | 15% × 1 | 0.5% |
-  | Charger | Chases; within 6 units and on screen it stops, shows a red warning line for 0.6 s, then dashes about 5 units along it, recovers and waits 3 s | 25 | 2.0 (12 dashing) | 5 | 2 | 15% × 1 | 0.5% |
+  | Chaser | Swarm: chases the player | 10 | 2.7 | 1 | 1 | 10% × 1 | 1% |
+  | Runner | Chases; fragile, and faster than the player's base speed of 5: as fast as a player with every Swiftness level (raised from 4.0 on 2026-12-13, when it felt slow); used for stampedes | 5 | 7.0 | 1 | 1 | 5% × 1 | 0.5% |
+  | Heavy | Chases; slow, large and tough | 60 | 1.6 | 4 | 4 | 30% × 2 | 2% |
+  | Ranged | Closes to about 6 units and onto the screen, then holds; every 2 s fires a dodgeable shot (3 damage, 6 units/s, 12 units range) at the player's position | 15 | 2.2 | 0 | 2 | 15% × 1 | 1% |
+  | Charger | Chases; within 6 units and on screen it stops, shows a red warning line for 0.6 s, then dashes about 5 units along it, recovers and waits 3 s | 25 | 2.0 (12 dashing) | 5 | 2 | 15% × 1 | 1% |
 
   - **Contact damage is relative to the Chaser's 1:** the Chaser's danger is in numbers, so tougher enemies hit harder per touch. The per-minute damage multiplier applies to every enemy and to the ranged shot.
   - **Visible area:** the ranged enemy fires only while on screen. The charger starts its warning only while on screen; once the warning has started, the wind-up and the dash continue even if the charger leaves the screen, because the player has already seen the warning and walking away makes the dash miss.
@@ -501,6 +501,7 @@ The prototype contains:
   - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
   - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 50 Gold.
 - **Stage boss fight** (decided 2026-12-13; values [Open]):
+  - **Before it** (phase 5c, user's idea): at 15:00 all XP on the ground flies to the player within 2 s, no new enemies come, the level-ups are chosen, and 1.5 s later the ring rises and the boss arrives. XP dropped during this stays, and so do health pickups. Mini-bosses come without this.
   - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in.
   - The rising ring burns the crowd down to the 20 nearest enemies, without rewards. All ranged enemies and exploders burn.
   - The constant flow stops: about 20 Chasers and a few Chargers stay around, and every 20 s (30 s before the user's test) a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
@@ -541,8 +542,10 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   - **Minute table:** each minute has a target number of living enemies, from 15 at 0:00 to 100 at 14:00. The director refills toward it at up to 10 per second, and normal refill stays at or below 150.
   - **Swarms:** a ring around the player at 2:00, 6:00 and 11:00 (sizes in the swarm assignment below), and a 30-enemy stampede from one side at 4:00, 8:30 and 13:00. A swarm always spawns in full, even at the cap.
   - **Breathers:** the target is halved for 12 s after each swarm and after each boss kill. The boss is the peak of the tension, so the rest comes after it, not when it arrives (decided 2026-12-11).
-  - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%.
-  - **Enemy mix** (phase 4b): Chasers from 0:01 (weight 6; the first second is empty so that the finger gets from Play to the joystick, user's test, 2026-12-14), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
+  - **Strength per minute** (revised after the user's tests of 4a and 4b): each minute has its own health and contact-damage multiplier for newly spawned enemies, with bigger steps at the 5:00 and 10:00 boss moments. Health rises from ×1.0 at 0:00 to ×1.6 at 5:00, ×2.44 at 10:00 and ×3.4 from 15:00; damage from ×1.0 to ×1.18, ×1.39 and ×1.6. The 4b test found the earlier tables (up to ×5.0 and ×2.0) too hard once the new enemy types were in, so every step's growth was cut by 40%. Since phase 5c the crowd's damage, not the bosses', grows a little more in the second half (×1.05 from 6:00 to ×1.2 from 12:00), because fewer chargers made those minutes easier.
+  - **Enemies left behind** (phase 5c, user's test): an ordinary enemy is removed 2 units outside the screen's edge; swarm enemies, which start farther away, only once they were on screen. While the player runs, about 70% of the new enemies come from the side they run toward and 30% from the two sides next to it, spread along the edges, none from behind. The way ahead is not kept free: running straight would then meet nobody.
+  - **Health pickups** (phase 5c): ordinary enemies drop at most one every 30 s. Kills per minute grow during a run, and without this the last minutes overflowed with health. Bosses and elites are not affected.
+  - **Enemy mix** (phase 4b): Chasers from 0:01 (weight 6; the first second is empty so that the finger gets from Play to the joystick, user's test, 2026-12-14), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5, and never more than 6% of the target: 3 at first, 6 late; user's test, 2026-12-14), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
   - **Elites** escort the second mini-boss and the stage boss (see the enemy content section).
   - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
