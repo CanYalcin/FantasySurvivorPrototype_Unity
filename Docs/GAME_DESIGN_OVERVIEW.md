@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.21  
+**Version:** 0.22  
 **Last updated:** 2026-12-14  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -590,7 +590,22 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
 - A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance below, and is not part of the eventual commercial build.
-- **[Open]** The effect, value and price of each level.
+- **Prototype upgrades** (decided 2026-12-14 in phase 5b; values are prototype values, tuned in 5c). Each level costs 50, 100, 175, 275 and 400 Gold:
+
+  | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+  |---|---|---|---|---|---|
+  | **Max Health** (100) | +10 | +15 | Health pickups restore 20% instead of 15% | +25 | +10% |
+  | **Health Regen** (0.5/s) | +0.25/s | +0.25/s | Doubled below 30% health | +0.5/s | +25% |
+  | **Armor** (0 defence) | +5 | +10 | +10 | +15 | +10% |
+  | **Pickup Range** (1.5) | +10% | +10% | +5% XP | +10% | +10% XP |
+  | **Damage** | +3% | +3% | +15% against bosses and elites | +6% | +8% |
+  | **Area** | +2% | +3% | +3% | +3% | +4% |
+  | **Attack Speed** (shorter cooldowns) | 1% | 2% | 2% | 2% | 3% |
+
+- **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
+- Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
+- The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
+- **[Open]** The skill upgrades' effects (phase 5c).
 
 ### Shop (full game)
 
@@ -625,8 +640,8 @@ Settlement:
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
-- The victory reward is 100 Gold, a placeholder until the upgrades have prices (phase 4d).
-- The initial wallet balance is 100 Gold, a placeholder until the upgrades have prices (phase 5a).
+- The victory reward is 100 Gold, a prototype value like the prices; the stage boss gives another 50.
+- The initial wallet balance is 100 Gold, enough for two first levels (phase 5a).
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 ### Full-game permanent progression
@@ -742,7 +757,7 @@ These are core quality requirements, not optional polish tasks:
 - Balance of the evolved forms.
 - Heal and Gold fallback amounts.
 - Gold amounts: initial wallet balance, victory reward, and the enemy-kill reward model, probabilities, and enemy-specific values.
-- The effect, value and price of each permanent upgrade level.
+- The skill upgrades' effects; the tuning of prices and values (phase 5c).
 - Status-effect values and armour/defence values.
 - Distance thresholds for distant enemies and bosses; XP pickup cap and merge radius; stage play-area sizes.
 - Visual treatment of the play-area edge and camera behaviour near it.

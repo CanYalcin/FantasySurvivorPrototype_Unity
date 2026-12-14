@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.6  
+**Version:** 1.7  
 **Last updated:** 2026-12-14  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.21 and `PROTOTYPE_SCOPE.md` v0.21 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.22 and `PROTOTYPE_SCOPE.md` v0.22 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -206,7 +206,7 @@ A larger class is acceptable when its responsibilities are cohesive. A separate 
 
 | Mechanism | Use when | Examples |
 |---|---|---|
-| Direct method call | A clear, single dependency | Upgrades screen → `ProgressionService` purchase; `StageRoot` → `ProgressionService.ApplySettlement` |
+| Direct method call | A clear, single dependency | Upgrades screen → `ProgressionService.TryBuy`; `StageRoot` → `ProgressionService.ApplySettlement` |
 | Plain C# event on the owning object | An owner notifies a few listeners | `RunState.RunGoldChanged` → HUD; player health changed → HUD |
 | `RunEvents` | A gameplay moment that several unrelated systems react to | `EnemyKilled`, `PlayerDamaged`, `LevelGained`, `BossSpawned`, `RunEnded` |
 
@@ -321,9 +321,16 @@ Every system reads positions written earlier in the same tick, so no system quer
 
 **Status:** [Open]
 
-**Phase 3a (implemented):** `PlayerStats` (Core) is deliberately minimal. Four explicit stats (max health, move speed, damage multiplier, pickup radius), each `base × (1 + Σ bonus × level)`, are recomputed when a passive level changes. The base values come from `PlayerHealth`, `PlayerMovement` and `PickupSettings`. It is not a modifier framework; permanent upgrades join as a source in phase 5b.
+**Phase 3a (implemented):** `PlayerStats` (Core) is deliberately minimal. Four explicit stats (max health, move speed, damage multiplier, pickup radius), each `base × (1 + Σ bonus × level)`, are recomputed when a passive level changes. The base values come from `PlayerHealth`, `PlayerMovement` and `PickupSettings`. It is not a modifier framework.
 
 **Phase 3b-2 (implemented):** two more multipliers: `CooldownMultiplier = 1 − Σ bonus` (Haste) and `AreaMultiplier = 1 + Σ bonus` (Expanse). Like the damage multiplier, they reach skills through `RunSession` and `SkillTickContext`, set by `StageRoot.ApplyStats`. Cards keep showing base values.
+
+**Phase 5b (implemented):** permanent upgrades.
+
+- An `UpgradeDefinition` (Core) has an ID, a group and a list of levels, each an `UpgradeEffect`, an amount and a price. `UpgradeTotals` sums the bought levels per effect. A new upgrade needs only an asset in the `ContentCatalog`; a new kind of effect needs an enum value, a text key and the place where it applies.
+- **Formula:** `(base + flat) × (1 + permanent %) × (1 + Σ passive bonus × level)`; cooldowns `(1 − permanent %) × (1 − Haste)`, at lowest 0.63. Groups multiply, bonuses within a group add.
+- `StageRoot` reads `ProgressionService.Totals()` once at the start of a run and passes it on: `PlayerStats` (health, damage, area, cooldown, pickup radius), `PlayerHealth.ApplyUpgrades` (regeneration, defence), `RunSession.Upgrades` (health pickups, XP) and `EnemySystem.StrongEnemyDamageMultiplier` (bosses and elites, stored on the enemy at its spawn, so burn ticks are included).
+- The XP bonus carries fractions over, so it counts on pickups of 1 XP.
 
 The general stat model stays **intentionally undecided** until the actual player stats, passive effects, and permanent upgrades are listed. Do not build a generalized formula or modifier framework before then.
 
@@ -576,7 +583,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 ### Definitions versus runtime state
 
 - `StageDefinition` exists from phase 2 with `BossTime` (seconds until the stage boss; prototype 900); phase 4 adds the spawn schedule, bosses and play-area size.
-- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, an upgrade definition (phase 5b), `EconomyConfig` (initial Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
+- Authored content is defined in ScriptableObject assets: `SkillDefinition`, `PassiveDefinition`, `EnemyDefinition`, enemy behaviour assets, `StageDefinition`, `UpgradeDefinition`, `EconomyConfig` (initial Gold, victory reward, fallback amounts, XP curve parameters), and `SoundDefinition`.
 - Definition fields are private and serialized, exposed through read-only accessors.
 - **ScriptableObject assets are never modified at runtime.** In the Editor, changes made to an asset during Play mode are written to the asset file; in a build they are lost. Runtime state lives in components and plain C# objects.
 - Mutable state examples: `SkillInstance`, the Enemy component, `RunState`, the player profile (wallet and upgrade levels), settings values.
@@ -669,7 +676,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - `profile.json` is implemented in phase 5a; `settings.json` follows with the settings in phase 6.
 - Persistence is local only. No backend, remote database, accounts, cloud saves, or online services. Builds from different clones use independent local saves.
 - Two JSON files in `Application.persistentDataPath`, each containing a schema version:
-  - `profile.json` — Gold balance and the best result per stage ID (phase 5a); purchased upgrade levels by stable ID (phase 5b). Fields added later read as their defaults, so they need no new version.
+  - `profile.json` — Gold balance and the best result per stage ID (phase 5a); purchased upgrade levels by stable ID (phase 5b; a level above the upgrade's maximum counts as the maximum). Fields added later read as their defaults, so they need no new version.
   - `settings.json` — language and the master, music, and sound effects volumes.
 - Serialization uses `JsonUtility` with plain classes and lists (it does not support dictionaries or top-level collections) ([JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)).
 - **Writing:** write `profile.json.tmp` and flush it to the disk, delete the old `profile.json.bak`, rename the main file to it, then rename the temporary file to the main one. At every moment the main file or the backup is whole.
@@ -686,7 +693,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
-- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (a `StageCard` per stage in the `ContentCatalog`, Play, the wallet, access to Upgrades, back to the Main Menu), Upgrades (phase 5b), and Settings (phase 6). Buttons for screens that do not exist yet are disabled and say "Soon".
+- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (a `StageCard` per stage in the `ContentCatalog`, Play, the wallet, access to Upgrades, back to the Main Menu), Upgrades, and Settings (phase 6). Buttons for screens that do not exist yet are disabled and say "Soon".
 - **Stage scene:** HUD, LevelUpScreen, PauseScreen (Resume, Settings, Abandon Run with confirmation), SettingsScreen, and ResultsScreen.
 - Navigation and back-action behaviour follow `PROTOTYPE_SCOPE.md`:
   - Main Menu → the application goes to the background (`moveTaskToBack`); Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → the screen it was opened from; pause menu → resume; level-up → no effect.
@@ -696,6 +703,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
 - Abandon Run, once confirmed, calls `RunSession.Abandon`.
 - **Back action routing:** `MenuRoot` asks the navigator; `StageRoot` asks Results, then the abandon confirmation, then the pause menu. A separate router class was planned and is not needed.
+- **Upgrades screen** (phase 5b): `UpgradesScreen` shows a tab per `UpgradeGroup`, an `UpgradeCard` per upgrade and the selected upgrade's levels (`UpgradeText`: one text key per effect). Landscape puts the details beside the cards, portrait below them. Menu screens listen to the progression only while open.
 - Only screens with meaningful logic (Upgrades, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
 - The Android back action reaches the Input System as Escape on the test device (Android 11). **[Open]** Predictive back on Android 13 and later; `androidPredictiveBackSupport` is off.
 
@@ -789,7 +797,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 **Status:** [Agreed]
 
 - All developer tools live in `Game.DevTools`, which compiles only when `GAME_DEVTOOLS` is defined. Runtime code never references developer tools.
-- Planned tools: frame-rate and entity-count overlay, skip to a stage minute, spawn a boss, grant XP or levels, +100 Gold and save reset (General tab, phase 5a), orientation switch. Tools are added when needed, not all at once.
+- Planned tools: frame-rate and entity-count overlay, skip to a stage minute, spawn a boss, grant XP or levels, +100 Gold, max upgrades and save reset (General tab, phases 5a and 5b), orientation switch. Tools are added when needed, not all at once.
 - Two Android Build Profiles:
 
 | Profile | Development Build | `GAME_DEVTOOLS` | Use |
@@ -888,7 +896,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
 | Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
 | Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
-| Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11), revised after the 3c test | Balancing | Orbit 1.2 and hit radius 0.5 at levels 1–4, 1.6 and 0.8 at level 5 and Blade Halo's inner ring; outer ring 2.8 and 0.6. Keep orbit minus hit radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested). The sprites are fixed-size spinning shurikens (0.6 across); at level 5 the hit radius reaches a little past them, which the user accepted |
+| Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11), revised after the 3c test | Balancing | Orbit 1.2 and hit radius 0.5 at levels 1–4, 1.6 and 0.8 at level 5 and Blade Halo's inner ring; outer ring 2.8 and 0.6. Keep orbit minus hit radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested). With the permanent Area upgrade too (×1.61) Runners and Chasers are still reached (tested, 5b). The sprites are fixed-size spinning shurikens (0.6 across); at level 5 the hit radius reaches a little past them, which the user accepted |
 | Evolution visuals revised after the user's test | Evolutions slice 3c (user feedback) | Visual design pass (phase 7) | The large elliptic blades were replaced by small spinning shurikens and the Blade Wave by Twin Slash; the gold card and pips are placeholders for the art pass |
 | Evolution swap order | Evolutions slice 3c (review, deferred minor) | Next edit of `LevelUpFlow` | The loadout is updated before `SkillSystem.Replace`, which can refuse a misconfigured evolved behaviour; call `Replace` first and update the loadout only on success. `Replaced` also fires before the new instance is set to level 6 |
 | Evolution edge cases in tools and data | Evolutions slice 3c (review, deferred minor) | Next edit of `GaleBladeBehaviour` or the developer overlay | `Directions` accepts 3 (fires as 2, shows "3"); the Skills tab shows an evolved base skill as "Lv 0" and refusing buttons give no feedback; `PrepareEvolution`'s `IsEvolved` check is unreachable |
@@ -928,8 +936,10 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Landing strike plus contact | Stage boss 4c-2 (ruling, accepted in the user's test) | Balancing | Staying on the teleport marker costs the strike and the boss's touch in the same moment |
 | Lava around a player who stands still | Stage boss 4c-2 (ruling) | User's test | About five pools fit near one spot, so nine are reached only when the player moves (accepted in the user's test). Lava refuses to start when there is no room |
 | Primed exploder under a stun | Stage boss 4c-2 (ruling) | If it is noticed | A stunned exploder stays visible until the stun ends, up to 0.8 s after its blast |
+| Strength with every upgrade | Upgrades 5b (measured) | Difficulty and prices, 5c | The 15:00 boss at level 38, play-mode bot, four fights each. Without upgrades: 50–64 s (average 55), 15 health lost per second. With all seven at level 5: 27–60 s (average 42), 9 per second. The designed length is 60–90 s |
+| Tremor with the shortest cooldown | Upgrades 5b (design) | Difficulty, 5c | With Haste and Attack Speed at their maximum, Tremor pulses every 1.6 s and stuns for 0.8 s: nearby enemies are stunned about half of the time (44% without the upgrade) |
 | Stage 2 is a copy of Stage 1 | Menus 5a (user request, for testing) | Before sharing a tester build | Decide whether testers see it; removing it is one entry in the `ContentCatalog` |
-| A profile from a newer build | Menus 5a (review, deferred minor) | Before 5b's first device build, and when the save version changes | An older build reads it, drops what it does not know and saves it as its own version. Only developers install older builds over newer ones; a released game would need a rule |
+| A profile from a newer build | Menus 5a (review, deferred minor) | When the save version changes, and before a public release | An older build reads it, drops what it does not know and saves it as its own version. Only developers install older builds over newer ones; a released game would need a rule |
 | Results screen does not yet ask for another run | Run end 4d (user's test) | Art pass (phase 7), and when the upgrades give Gold a use (phase 5b) | The contents are accepted; the user finds that the plain screen hardly makes them want another run and will judge it again after the visual design |
 | Damage per skill on the Results screen | Run end 4d (user request) | Balancing (phase 7) | Show the damage each skill dealt in the run. The user wants it as a detail for players, and it gives us numbers to balance skills with. Every hit must then know its skill, including projectiles, explosions and burn |
 | Elite values | Stage boss 4c-2 (ruling) | Balancing | Size, rewards and the 10:00 escorts are starting values; the marker has a dark gap so that it shows on the yellow Charger |

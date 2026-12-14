@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.21  
+**Version:** 0.22  
 **Last updated:** 2026-12-14  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -557,7 +557,22 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 - No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
 - A development-only debug utility may set or override the Gold balance to test purchases. (details under Gold sources).
-- **[Open]** The effect, value and price of each level.
+- **Prototype upgrades** (decided 2026-12-14 in phase 5b; values are prototype values, tuned in 5c). Each level costs 50, 100, 175, 275 and 400 Gold:
+
+  | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+  |---|---|---|---|---|---|
+  | **Max Health** (100) | +10 | +15 | Health pickups restore 20% instead of 15% | +25 | +10% |
+  | **Health Regen** (0.5/s) | +0.25/s | +0.25/s | Doubled below 30% health | +0.5/s | +25% |
+  | **Armor** (0 defence) | +5 | +10 | +10 | +15 | +10% |
+  | **Pickup Range** (1.5) | +10% | +10% | +5% XP | +10% | +10% XP |
+  | **Damage** | +3% | +3% | +15% against bosses and elites | +6% | +8% |
+  | **Area** | +2% | +3% | +3% | +3% | +4% |
+  | **Attack Speed** (shorter cooldowns) | 1% | 2% | 2% | 2% | 3% |
+
+- **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
+- Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
+- The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
+- **[Open]** The skill upgrades' effects (phase 5c).
 
 #### Shop
 
@@ -571,8 +586,8 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.
 
 - A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
-- The victory reward is 100 Gold, a placeholder until the upgrades have prices.
-- The initial wallet balance is 100 Gold, a placeholder until the upgrades have prices.
+- The victory reward is 100 Gold, a prototype value like the prices; the stage boss gives another 50.
+- The initial wallet balance is 100 Gold, enough for two first levels.
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
 #### Gold presentation during a run
@@ -842,7 +857,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Exact XP curve, pickup-radius values, and bonus amounts.
 - **[Open]** Heal and Gold fallback amounts.
 - **[Open]** Initial wallet amount, victory reward amount, and the enemy-kill Gold reward model, probabilities, and enemy-specific values.
-- **[Open]** The effect, value and price of each permanent upgrade level.
+- **[Open]** The skill upgrades' effects; the tuning of prices and values (phase 5c).
 - **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping.
 - **[Open]** Final game title/logo.
 - **[Open]** Frame-rate target and enemy-count performance target (test device: Redmi Note 8 Pro).
@@ -944,6 +959,8 @@ Completion of these criteria triggers a review and a separate decision about the
 61. **Run end (phase 4d):** the Results screen (Section 5.9), Abandon Run with a confirmation (Section 5.10) and a placeholder victory reward of 100 Gold. The wallet and the local save move from phase 4 to phase 5, next to the shop.
 
 62. **Phase 5 split and permanent upgrades (2026-12-14):** 5a brings the menus, the wallet, the local save and stage results; 5b the Upgrades screen with the general and warrior groups; 5c the skill upgrades and the price and difficulty tuning (Sections 5.12 to 5.14). What the documents called the shop is now Upgrades; the Shop is a later screen for advertisements. An average player should win the prototype in their first to third run.
+
+63. **Upgrades screen (phase 5b):** seven permanent upgrades with five different levels each (Section 5.13); permanent and in-run bonuses multiply; a dot on the Upgrades button shows that something can be bought.
 
 ### Working Proposals to validate through playtesting or review
 

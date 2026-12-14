@@ -1,6 +1,6 @@
 # Upgrades Screen: General and Warrior — Design (Phase 5b)
 
-**Status:** Approved (2026-12-14)
+**Status:** Approved (2026-12-14); implemented
 **Date:** 2026-12-14
 **Branch:** `feature/upgrades`
 **Phase:** Phase 5, second slice. 5a menus, wallet and save is done. Next: 5c skill upgrades, prices and difficulty.
