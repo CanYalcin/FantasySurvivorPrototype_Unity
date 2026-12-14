@@ -35,6 +35,10 @@ namespace Game.Runtime
         [SerializeField] private Color m_Color = new Color(0.7f, 0.9f, 1f);
         [SerializeField] private Vector2 m_Size = new Vector2(0.5f, 0.25f);
 
+        [Header("Ice pits (permanent upgrade)")]
+        [SerializeField, Min(0.1f)] private float m_PitRadius = 1f;
+        [SerializeField, Min(0.1f)] private float m_PitSeconds = 2.5f;
+
         [SerializeField]
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
@@ -93,8 +97,10 @@ namespace Game.Runtime
                     Damage = values.Damage * context.DamageMultiplier,
                     Range = m_ShotRange,
                     MaxHits = 1,
-                    SlowFactor = values.SlowFactor,
-                    SlowDuration = values.SlowDuration,
+                    SlowFactor = values.SlowFactor + context.Upgrades[UpgradeEffect.SlowPercent],
+                    SlowDuration = values.SlowDuration + context.Upgrades[UpgradeEffect.SlowSeconds],
+                    PitRadius = context.Upgrades[UpgradeEffect.IcePit] > 0f ? m_PitRadius * context.AreaMultiplier : 0f,
+                    PitSeconds = m_PitSeconds,
                     Sprite = m_Sprite,
                     Color = m_Color,
                     Size = m_Size * context.AreaMultiplier,

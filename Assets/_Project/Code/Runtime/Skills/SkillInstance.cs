@@ -7,14 +7,19 @@ namespace Game.Runtime
     /// <summary>One skill owned during a run: its definition, level and behaviour state (TECHNICAL_DESIGN.md, Section 7.6).</summary>
     public sealed class SkillInstance
     {
-        internal SkillInstance(SkillDefinition definition, SkillTickBehaviour behaviour)
+        internal SkillInstance(SkillDefinition definition, SkillTickBehaviour behaviour, UpgradeTotals upgrades)
         {
+            Upgrades = upgrades ?? UpgradeTotals.None;
             Definition = definition;
             Behaviour = behaviour;
             State = behaviour.CreateState();
         }
 
         public SkillDefinition Definition { get; }
+
+        /// <summary>The skill's own permanent upgrades; an evolution takes them over.</summary>
+        public UpgradeTotals Upgrades { get; }
+
         private int m_Level = 1;
 
         /// <summary>The skill's level, 1 to 5, or 6 for an evolved form; set by the level-up flow.</summary>

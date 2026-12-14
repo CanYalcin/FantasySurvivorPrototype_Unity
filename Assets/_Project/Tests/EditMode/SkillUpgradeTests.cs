@@ -1,0 +1,295 @@
+using System.Collections.Generic;
+using System.Linq;
+using Game.Core;
+using Game.Runtime;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Tests
+{
+    /// <summary>The permanent skill upgrades on the shipped skills: every effect of the phase 5d table (TECHNICAL_DESIGN.md, Section 7.6).</summary>
+    public sealed class SkillUpgradeTests
+    {
+        private const float k_Step = 0.02f;
+
+        private readonly List<(float time, Vector2 direction, float reach, float angle)> m_Activations = new List<(float, Vector2, float, float)>();
+        private GameObject m_Root;
+        private EnemySystem m_Enemies;
+        private ProjectileSystem m_Projectiles;
+        private TestStillBehaviour m_Behaviour;
+        private EnemyDefinition m_Definition;
+        private SkillSystem m_Skills;
+        private SkillInstance m_Skill;
+        private float m_Time;
+        private float m_Damage, m_Cooldown, m_Area;
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_Root = new GameObject("Test Root");
+            m_Enemies = new EnemySystem(Prefab<Enemy>(), m_Root.transform);
+            m_Projectiles = new ProjectileSystem(Prefab<Projectile>(), m_Root.transform, new System.Random(1));
+            m_Behaviour = ScriptableObject.CreateInstance<TestStillBehaviour>();
+            m_Definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            TestAttack.Set(m_Definition, ("m_MaxHealth", 100000f), ("m_CollisionRadius", 0.4f), ("m_Behaviour", m_Behaviour));
+            m_Skills = new SkillSystem();
+            m_Activations.Clear();
+            m_Time = 0f;
+            m_Damage = m_Cooldown = m_Area = 1f;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(m_Root);
+            Object.DestroyImmediate(m_Definition);
+            Object.DestroyImmediate(m_Behaviour);
+        }
+
+        private T Prefab<T>() where T : Component
+        {
+            var component = new GameObject(typeof(T).Name).AddComponent<T>();
+            component.transform.SetParent(m_Root.transform, false);
+            return component;
+        }
+
+        private static T Load<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>($"Assets/_Project/Content/{path}.asset");
+
+        /// <summary>Adds the shipped skill with the first <paramref name="bought"/> levels of its shipped upgrade.</summary>
+        private void Use(string skill, int level, int bought = 5)
+        {
+            var catalog = Load<ContentCatalog>("ContentCatalog");
+            m_Skills.UpgradesFor = definition =>
+            {
+                var totals = new UpgradeTotals();
+                totals.Add(catalog.Upgrades.Single(u => u.Skill == definition), bought);
+                return totals;
+            };
+            m_Skill = m_Skills.Add(Load<SkillDefinition>("Skills/" + skill));
+            m_Skill.Level = level;
+            Listen();
+        }
+
+        private void Evolve()
+        {
+            m_Skill = m_Skills.Replace(m_Skill, m_Skill.Definition.EvolvedForm);
+            Listen();
+        }
+
+        private void Listen() => m_Skill.Activated += (direction, reach, angle, seconds) => m_Activations.Add((m_Time, direction, reach, angle));
+
+        private Enemy Spawn(float x, float y = 0f) => m_Enemies.Spawn(m_Definition, new Vector2(x, y));
+
+        private void Run(float seconds)
+        {
+            for (int i = Mathf.RoundToInt(seconds / k_Step); i > 0; i--)
+            {
+                m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, m_Time, m_Damage, m_Projectiles, new System.Random(1), m_Cooldown, m_Area), k_Step);
+                m_Time += k_Step;
+            }
+        }
+
+        private static float Lost(Enemy enemy) => 100000f - enemy.CurrentHealth;
+
+        private ProjectileSpec Shot => m_Projectiles.ActiveProjectiles[0].Spec;
+
+        [Test]
+        public void TheGroupsMultiply()
+        {
+            Use("Fireball", 1);
+            Spawn(3f);
+            m_Damage = 1.8f; // Might and the permanent Damage upgrade, already multiplied
+
+            Run(k_Step);
+
+            Assert.That(Shot.Damage, Is.EqualTo(12f * 1.2f * 1.8f).Within(1e-3f));
+        }
+
+        [Test]
+        public void Fireball()
+        {
+            Use("Fireball", 1);
+            Spawn(3f);
+            Run(k_Step);
+
+            Assert.That(Shot.BurnChance, Is.EqualTo(0.4f).Within(1e-4f));
+            Assert.That(Shot.BurnDps, Is.EqualTo(2f * 1.2f * 1.3f).Within(1e-3f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.5f).Within(1e-4f));
+        }
+
+        [Test]
+        public void FireballAtLevelFiveExplodesWider()
+        {
+            Use("Fireball", 5);
+            Spawn(3f);
+            m_Area = 1.4f;
+            Run(k_Step);
+
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(1.3f * 1.4f).Within(1e-3f));
+        }
+
+        [Test]
+        public void IcicleShard()
+        {
+            Use("IcicleShard", 5);
+            Spawn(3f);
+            m_Area = 1.2f;
+            Run(1.6f * 0.92f + 2f * k_Step);
+
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(8)); // two volleys of 4
+            Assert.That(Shot.Damage, Is.EqualTo(9.9f).Within(1e-3f));
+            Assert.That(Shot.SlowFactor, Is.EqualTo(0.5f).Within(1e-4f));
+            Assert.That(Shot.SlowDuration, Is.EqualTo(2.5f).Within(1e-4f));
+            Assert.That((Shot.PitRadius, Shot.PitSeconds), Is.EqualTo((1.2f, 2.5f)));
+        }
+
+        [Test]
+        public void IcicleShardMakesNoPitsBeforeTheFifthLevel()
+        {
+            Use("IcicleShard", 1, bought: 4);
+            Spawn(3f);
+            Run(k_Step);
+
+            Assert.That(Shot.PitRadius, Is.Zero);
+        }
+
+        [Test]
+        public void GaleBladeAndTempest()
+        {
+            Use("GaleBlade", 1);
+            Run(k_Step);
+            Assert.That(Shot.Damage, Is.EqualTo(12f).Within(1e-3f));
+            Assert.That(Shot.MaxHits, Is.EqualTo(5));
+            Assert.That(Shot.Range, Is.EqualTo(9.6f).Within(1e-3f));
+            Assert.That(Shot.Returns, Is.True);
+
+            Evolve();
+            Run(k_Step);
+            ProjectileSpec tempest = m_Projectiles.ActiveProjectiles[1].Spec;
+            Assert.That(tempest.Damage, Is.EqualTo(26.4f).Within(1e-3f));
+            Assert.That(tempest.MaxHits, Is.EqualTo(12));
+            Assert.That(tempest.Returns, Is.True);
+        }
+
+        [Test]
+        public void SwordSwing()
+        {
+            Use("BasicAttack", 1, bought: 4);
+            Enemy ahead = Spawn(1.2f);
+            Run(1.2f * 0.94f + 2f * k_Step);
+
+            Assert.That(m_Activations.Count, Is.EqualTo(2));
+            Assert.That(m_Activations[0].angle, Is.EqualTo(140f));
+            Assert.That(Lost(ahead), Is.EqualTo(2f * 10f * 1.18f).Within(1e-2f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EveryFourthSwingIsAFullCircle(bool evolved)
+        {
+            Use("BasicAttack", 5);
+            if (evolved)
+                Evolve();
+            Enemy beside = Spawn(0f, 1.2f);
+            float lost = 0f;
+            while (m_Activations.Count < 4)
+            {
+                lost = Lost(beside);
+                Run(k_Step);
+            }
+
+            Run(k_Step);
+            Assert.That(m_Activations.Select(a => a.angle), Is.EqualTo(new[] { 170f, 170f, 170f, 360f }));
+            Enemy behindDuringTheCircle = Spawn(evolved ? 1.2f : -1.2f); // Twin Slash's fourth swing faces backward
+            Run(k_Step);
+            Assert.That(Lost(behindDuringTheCircle), Is.GreaterThan(0f));
+            Run(k_Step * 2f);
+            while (m_Activations.Count < 8)
+                Run(k_Step);
+            Assert.That(m_Activations[7].angle, Is.EqualTo(360f));
+        }
+
+        [Test]
+        public void TheAftershockHitsWiderWithHalfTheDamageAndNoStun()
+        {
+            Use("Tremor", 1);
+            float radius = 2.1f * 1.18f;
+            Enemy near = Spawn(1.5f);
+            Enemy far = Spawn(radius + 0.4f + 1f);
+
+            Run(k_Step * 2f);
+            float damage = 8f * 1.22f;
+            Assert.That(Lost(near), Is.EqualTo(damage).Within(1e-2f));
+            Assert.That(near.IsStunned, Is.True);
+            Assert.That(Lost(far), Is.Zero);
+
+            Run(0.42f);
+            Assert.That(Lost(near), Is.EqualTo(1.5f * damage).Within(1e-2f));
+            Assert.That(Lost(far), Is.EqualTo(0.5f * damage).Within(1e-2f));
+            Assert.That(far.IsStunned, Is.False);
+            Assert.That(m_Activations[1].reach, Is.EqualTo(radius + 1.5f).Within(1e-3f));
+
+            Run(1f);
+            Assert.That(m_Activations.Count, Is.EqualTo(2)); // once per pulse
+        }
+
+        [Test]
+        public void OrbitingBladesHitSoonerAndAreLarger()
+        {
+            Use("OrbitingBlades", 5, bought: 4);
+            Enemy enemy = Spawn(1.6f);
+            Run(10f);
+
+            var blades = (OrbitingBladesBehaviour)m_Skill.Definition.Behaviour;
+            Assert.That(blades.Snapshot(m_Skill).BladeRadius, Is.EqualTo(0.8f * 1.12f).Within(1e-4f));
+            // One hit per 0.425 s while a blade is always in reach: 23 or 24 in 10 s (20 without the upgrade).
+            Assert.That(Lost(enemy) / (10f * 1.22f), Is.InRange(21.5f, 24.5f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheBurstSweepsTheInnerRingOut(bool evolved)
+        {
+            Use("OrbitingBlades", 5);
+            if (evolved)
+                Evolve();
+            var blades = (OrbitingBladesBehaviour)m_Skill.Definition.Behaviour;
+            float largest = 0f, calm = 0f, outer = 0f;
+            for (int i = 0; i < 200; i++) // 4 s
+            {
+                Run(k_Step);
+                OrbitingBladesBehaviour.BladeSnapshot now = blades.Snapshot(m_Skill);
+                largest = Mathf.Max(largest, now.Radius);
+                outer = Mathf.Max(outer, now.OuterRadius);
+                if (Mathf.Abs(now.Radius - 1.6f) < 1e-3f)
+                    calm += k_Step;
+            }
+
+            Assert.That(largest, Is.EqualTo(1.6f * 2.2f).Within(0.02f));
+            Assert.That(calm, Is.EqualTo(3f).Within(0.1f));
+            Assert.That(outer, Is.EqualTo(2.8f).Within(1e-3f));
+        }
+
+        [Test]
+        public void AnEvolvedSkillKeepsItsUpgrades()
+        {
+            Use("BasicAttack", 5);
+            UpgradeTotals before = m_Skill.Upgrades;
+
+            Evolve();
+
+            Assert.That(m_Skill.Upgrades, Is.SameAs(before));
+            Assert.That(before[UpgradeEffect.SkillDamagePercent], Is.EqualTo(0.18f).Within(1e-5f));
+        }
+
+        [Test]
+        public void ASkillWithoutUpgradesIsUnchanged()
+        {
+            Use("GaleBlade", 1, bought: 0);
+            Run(k_Step);
+
+            Assert.That((Shot.Damage, Shot.MaxHits, Shot.Range, Shot.Returns), Is.EqualTo((10f, 3, 8f, false)));
+        }
+    }
+}

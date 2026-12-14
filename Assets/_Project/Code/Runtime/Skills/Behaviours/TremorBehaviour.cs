@@ -27,6 +27,11 @@ namespace Game.Runtime
         [SerializeField, Min(0f), Tooltip("Seconds the pulse visual shows.")]
         private float m_VisualSeconds = 0.3f;
 
+        [Header("Aftershock (permanent upgrade)")]
+        [SerializeField, Min(0f), Tooltip("Seconds after the pulse.")] private float m_AftershockDelay = 0.4f;
+        [SerializeField, Min(0f), Tooltip("World units it reaches past the pulse.")] private float m_AftershockReach = 1.5f;
+        [SerializeField, Min(0f), Tooltip("Share of the pulse's damage.")] private float m_AftershockDamage = 0.5f;
+
         [SerializeField]
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
@@ -59,14 +64,26 @@ namespace Game.Runtime
         public override void Tick(SkillInstance skill, SkillBehaviourState state, in SkillTickContext context, float deltaTime)
         {
             var tremor = (State)state;
+            Level values = GetLevel(skill.Level);
+            float radius = values.Radius * context.AreaMultiplier;
+            float damage = values.Damage * context.DamageMultiplier;
+            if (context.RunTime >= tremor.AftershockTime)
+            {
+                tremor.AftershockTime = float.PositiveInfinity;
+                Pulse(skill, context, radius + m_AftershockReach, damage * m_AftershockDamage, 0f);
+            }
+
             if (context.RunTime < tremor.NextPulseTime)
                 return;
 
-            Level values = GetLevel(skill.Level);
             tremor.NextPulseTime = context.RunTime + values.Cooldown * context.CooldownMultiplier;
-            float radius = values.Radius * context.AreaMultiplier;
-            float damage = values.Damage * context.DamageMultiplier;
+            if (context.Upgrades[UpgradeEffect.Aftershock] > 0f)
+                tremor.AftershockTime = context.RunTime + m_AftershockDelay;
+            Pulse(skill, context, radius, damage, values.StunSeconds);
+        }
 
+        private void Pulse(SkillInstance skill, in SkillTickContext context, float radius, float damage, float stunSeconds)
+        {
             EnemySystem enemies = context.Enemies;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
@@ -77,7 +94,8 @@ namespace Game.Runtime
                     continue;
 
                 enemies.ApplyDamage(enemy, damage, context.RunTime);
-                enemies.ApplyStun(enemy, values.StunSeconds, context.RunTime);
+                if (stunSeconds > 0f)
+                    enemies.ApplyStun(enemy, stunSeconds, context.RunTime);
             }
 
             skill.RaiseActivated(Vector2.right, radius, 360f, m_VisualSeconds);
@@ -87,6 +105,7 @@ namespace Game.Runtime
         private sealed class State : SkillBehaviourState
         {
             public float NextPulseTime;
+            public float AftershockTime = float.PositiveInfinity;
         }
     }
 }

@@ -15,6 +15,9 @@ namespace Game.Runtime
 
         public IReadOnlyList<SkillInstance> Instances => m_Instances;
 
+        /// <summary>Gives a skill that joins the run its permanent upgrades; null for none.</summary>
+        public Func<SkillDefinition, UpgradeTotals> UpgradesFor { get; set; }
+
         /// <summary>Raised once when a skill joins the run (never on a level change), so its view can be created.</summary>
         public event Action<SkillInstance> Added;
 
@@ -33,7 +36,7 @@ namespace Game.Runtime
                 return null;
             }
 
-            var instance = new SkillInstance(definition, behaviour);
+            var instance = new SkillInstance(definition, behaviour, UpgradesFor?.Invoke(definition));
             m_Instances.Add(instance);
             Added?.Invoke(instance);
             return instance;
@@ -55,7 +58,7 @@ namespace Game.Runtime
                 return null;
             }
 
-            var instance = new SkillInstance(definition, behaviour);
+            var instance = new SkillInstance(definition, behaviour, old.Upgrades);
             m_Instances[index] = instance;
             Replaced?.Invoke(old, instance);
             return instance;
@@ -66,7 +69,7 @@ namespace Game.Runtime
             for (int i = 0; i < m_Instances.Count; i++)
             {
                 SkillInstance skill = m_Instances[i];
-                skill.Behaviour.Tick(skill, skill.State, context, deltaTime);
+                skill.Behaviour.Tick(skill, skill.State, context.For(skill.Upgrades), deltaTime);
             }
         }
     }

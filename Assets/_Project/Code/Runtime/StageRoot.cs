@@ -185,6 +185,7 @@ namespace Game.Runtime
             var skills = new SkillSystem();
             skills.Added += CreateSkillView;
             skills.Replaced += OnSkillReplaced;
+            skills.UpgradesFor = services.Progression.Totals;
             SkillInstance basicAttack = skills.Add(m_BasicAttack);
             m_BasicAttackInstance = basicAttack;
             if (basicAttack == null)

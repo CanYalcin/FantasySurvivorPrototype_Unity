@@ -1,3 +1,4 @@
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Runtime
@@ -7,8 +8,10 @@ namespace Game.Runtime
     public readonly struct SkillTickContext
     {
         public SkillTickContext(Vector2 playerPosition, Vector2 facing, EnemySystem enemies, float runTime, float damageMultiplier = 1f,
-            ProjectileSystem projectiles = null, System.Random random = null, float cooldownMultiplier = 1f, float areaMultiplier = 1f)
+            ProjectileSystem projectiles = null, System.Random random = null, float cooldownMultiplier = 1f, float areaMultiplier = 1f,
+            UpgradeTotals upgrades = null)
         {
+            Upgrades = upgrades ?? UpgradeTotals.None;
             CooldownMultiplier = cooldownMultiplier;
             AreaMultiplier = areaMultiplier;
             Projectiles = projectiles;
@@ -19,6 +22,18 @@ namespace Game.Runtime
             RunTime = runTime;
             DamageMultiplier = damageMultiplier;
         }
+
+        /// <summary>
+        /// This context as one skill sees it: its own permanent damage, cooldown and area bonuses multiplied in, and its
+        /// other upgrades in <see cref="Upgrades"/>.
+        /// </summary>
+        internal SkillTickContext For(UpgradeTotals upgrades) => new SkillTickContext(PlayerPosition, Facing, Enemies, RunTime,
+            DamageMultiplier * (1f + upgrades[UpgradeEffect.SkillDamagePercent]), Projectiles, Random,
+            CooldownMultiplier * (1f - upgrades[UpgradeEffect.SkillCooldownPercent]),
+            AreaMultiplier * (1f + upgrades[UpgradeEffect.SkillAreaPercent]), upgrades);
+
+        /// <summary>The ticked skill's own permanent upgrades.</summary>
+        public UpgradeTotals Upgrades { get; }
 
         public Vector2 PlayerPosition { get; }
 
