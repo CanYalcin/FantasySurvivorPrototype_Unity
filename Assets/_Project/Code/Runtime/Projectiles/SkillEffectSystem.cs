@@ -24,7 +24,7 @@ namespace Game.Runtime
 
         private readonly ObjectPool<SkillEffect> m_Pool;
 
-        // Oldest first.
+        // Oldest first; a renewed pit counts as new.
         private readonly List<SkillEffect> m_Active = new List<SkillEffect>(32);
 
         public SkillEffectSystem(SkillEffect prefab, Transform container)
@@ -58,6 +58,8 @@ namespace Game.Runtime
                 {
                     pit.EndTime = runTime + seconds;
                     pit.SlowFactor = Mathf.Max(pit.SlowFactor, slowFactor);
+                    m_Active.RemoveAt(i);
+                    m_Active.Add(pit);
                     return;
                 }
             }

@@ -95,6 +95,35 @@ namespace Game.Tests
             return new RunSession(movement, m_Health, m_Enemies, skills, m_Pickups, new RunState(m_Economy), m_Events, world);
         }
 
+        // Pits and returning blades get the enemies, the time and the player's position from the run's tick.
+        [Test]
+        public void TheTickDrivesPitsAndReturningBlades()
+        {
+            var shotPrefab = new GameObject("Projectile Prefab").AddComponent<Projectile>();
+            shotPrefab.transform.SetParent(m_Root.transform, false);
+            var pitPrefab = new GameObject("Effect Prefab").AddComponent<SkillEffect>();
+            pitPrefab.transform.SetParent(m_Root.transform, false);
+            var effects = new SkillEffectSystem(pitPrefab, m_Root.transform);
+            var projectiles = new ProjectileSystem(shotPrefab, m_Root.transform, new System.Random(1), effects);
+            var session = new RunSession(m_Health.GetComponent<PlayerMovement>(), m_Health, m_Enemies, new SkillSystem(), m_Pickups, new RunState(m_Economy), m_Events,
+                projectiles: projectiles) { Effects = effects };
+            m_Health.transform.position = new Vector3(0f, 8f, 0f);
+            Enemy onTheWayBack = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(2.5f, 4f)); // halfway from the turn to the player
+            Enemy inThePit = m_Enemies.Spawn(m_EnemyDefinition, new Vector2(-8f, 0f));
+            projectiles.Spawn(new ProjectileSpec { Velocity = new Vector2(10f, 0f), Radius = 0.5f, Damage = 1f, MaxHits = 5, Range = 5f, Returns = true, Size = Vector2.one });
+            effects.AddPit(new Vector2(-8f, 0f), 1f, 0.5f, 0.4f, 0f);
+
+            for (int i = 0; i < 10; i++)
+                session.Tick(0.016f, s_View);
+            Assert.That(inThePit.IsSlowed, Is.True);
+
+            for (int i = 0; i < 90; i++)
+                session.Tick(0.016f, s_View);
+            Assert.That(onTheWayBack.CurrentHealth, Is.EqualTo(9f));
+            Assert.That(projectiles.ActiveCount, Is.Zero);
+            Assert.That(effects.PitCount, Is.Zero);
+        }
+
         [Test]
         public void PlayerCannotLeaveTheArea()
         {

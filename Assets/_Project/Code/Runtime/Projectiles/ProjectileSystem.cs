@@ -58,7 +58,7 @@ namespace Game.Runtime
 
         /// <summary>Moves every projectile, applies its hits and despawns the spent ones (tick step 5).</summary>
         /// <param name="player">Where returning projectiles fly to.</param>
-        public void Tick(EnemySystem enemies, float runTime, float deltaTime, Vector2 player = default)
+        public void Tick(EnemySystem enemies, float runTime, float deltaTime, Vector2 player)
         {
             // Backwards, so the swap-remove only moves projectiles that were already ticked.
             for (int i = m_Active.Count - 1; i >= 0; i--)

@@ -191,13 +191,8 @@ namespace Game.Tests
             Use("BasicAttack", 5);
             if (evolved)
                 Evolve();
-            Enemy beside = Spawn(0f, 1.2f);
-            float lost = 0f;
             while (m_Activations.Count < 4)
-            {
-                lost = Lost(beside);
                 Run(k_Step);
-            }
 
             Run(k_Step);
             Assert.That(m_Activations.Select(a => a.angle), Is.EqualTo(new[] { 170f, 170f, 170f, 360f }));
@@ -243,6 +238,12 @@ namespace Game.Tests
 
             var blades = (OrbitingBladesBehaviour)m_Skill.Definition.Behaviour;
             Assert.That(blades.Snapshot(m_Skill).BladeRadius, Is.EqualTo(0.8f * 1.12f).Within(1e-4f));
+
+            var view = new GameObject("Blades").AddComponent<OrbitingBladesView>();
+            view.Initialize(m_Skill);
+            float diameter = view.Diameter;
+            Object.DestroyImmediate(view.gameObject);
+            Assert.That(diameter, Is.EqualTo(0.6f * 1.12f).Within(1e-4f)); // the bought size shows
             // One hit per 0.425 s while a blade is always in reach: 23 or 24 in 10 s (20 without the upgrade).
             Assert.That(Lost(enemy) / (10f * 1.22f), Is.InRange(21.5f, 24.5f));
         }
