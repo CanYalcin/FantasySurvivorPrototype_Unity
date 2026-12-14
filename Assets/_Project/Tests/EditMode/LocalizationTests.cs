@@ -21,7 +21,7 @@ namespace Game.Tests
             "pause.title", "pause.resume", "pause.abandon", "pause.abandon_question", "pause.abandon_confirm",
             "pause.keep_playing", "menu.title", "menu.play",
             "menu.settings_soon", "menu.upgrades", "upgrades.general", "upgrades.warrior",
-            "upgrades.skills_soon", "upgrades.buy", "upgrades.max", "upgrades.level", "menu.shop_soon", "stage.best", "stage.cleared", "defeat.title", "victory.title", "results.time", "results.enemies",
+            "upgrades.skills", "upgrades.buy", "upgrades.max", "upgrades.level", "menu.shop_soon", "stage.best", "stage.cleared", "defeat.title", "victory.title", "results.time", "results.enemies",
             "results.gold", "results.continue", "results.new_best", "save.failed", "levelup.title", "levelup.new", "levelup.level_change",
             "levelup.reroll", "levelup.heal", "levelup.gold", "hud.gold", "stat.damage", "stat.cooldown", "stat.reach",
             "stat.angle", "stat.max_health", "stat.move_speed", "stat.might", "stat.pickup_radius", "stat.heal",

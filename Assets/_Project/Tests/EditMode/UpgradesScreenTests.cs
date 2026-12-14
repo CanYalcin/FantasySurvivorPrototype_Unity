@@ -164,6 +164,11 @@ namespace Game.Tests
         [TestCase(UpgradeEffect.LowHealthRegenerationPercent, 1f, "+100% regen below 30% health")]
         [TestCase(UpgradeEffect.StrongEnemyDamagePercent, 0.15f, "+15% damage to bosses and elites")]
         [TestCase(UpgradeEffect.CooldownPercent, 0.02f, "-2% cooldowns")]
+        [TestCase(UpgradeEffect.SwingAngle, 20f, "+20° swing angle")]
+        [TestCase(UpgradeEffect.FullCircle, 4f, "Every 4th swing is a full circle")]
+        [TestCase(UpgradeEffect.SlowSeconds, 0.5f, "Slows 0.5 s longer")]
+        [TestCase(UpgradeEffect.Pierce, 2f, "Pierces 2 more enemies")]
+        [TestCase(UpgradeEffect.Boomerang, 1f, "The blade returns and hits again")]
         public void EffectsReadAsText(UpgradeEffect effect, float amount, string expected)
         {
             var level = new UpgradeLevel { Effect = effect, Amount = amount };
@@ -175,7 +180,7 @@ namespace Game.Tests
         public void EveryEffectHasAText()
         {
             foreach (UpgradeEffect effect in Enum.GetValues(typeof(UpgradeEffect)))
-                Assert.That(m_Localization.Get(UpgradeText.Key(effect)), Does.Contain("{0}"), effect.ToString());
+                Assert.That(m_Localization.Get(UpgradeText.Key(effect)), Does.Not.Contain("#"), effect.ToString());
         }
     }
 }

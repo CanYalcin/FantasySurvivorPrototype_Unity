@@ -17,7 +17,7 @@ menu.shop_soon	Shop – Soon
 # Permanent upgrades
 upgrades.general	General	
 upgrades.warrior	Warrior	
-upgrades.skills_soon	Skills – Soon	
+upgrades.skills	Skills	
 upgrades.buy	Upgrade	
 upgrades.max	Max level	
 upgrades.level	Lv {0} / {1}	
@@ -35,6 +35,24 @@ effect.damage_percent	+{0} damage
 effect.strong_enemy_damage_percent	+{0} damage to bosses and elites	
 effect.area_percent	+{0} area	
 effect.cooldown_percent	-{0} cooldowns	
+effect.skill_damage_percent	+{0} damage	
+effect.skill_cooldown_percent	-{0} cooldown	
+effect.skill_area_percent	+{0} area	
+effect.swing_angle	+{0}° swing angle	
+effect.full_circle	Every {0}th swing is a full circle	
+effect.burn_chance_percent	+{0} burn chance	
+effect.burn_damage_percent	+{0} burn damage	
+effect.blast_radius	Always explodes, and wider at level 5	
+effect.slow_seconds	Slows {0} s longer	
+effect.slow_percent	+{0} slow	
+effect.ice_pit	Hits leave ice that slows enemies	
+effect.pierce	Pierces {0} more enemies	
+effect.range_percent	+{0} range	
+effect.boomerang	The blade returns and hits again	
+effect.aftershock	A second, wider pulse follows	
+effect.hit_interval_percent	Hits the same enemy {0} sooner	
+effect.blade_size_percent	+{0} blade size	
+effect.blade_burst	Blades sweep outward every 4 s	
 upgrade.max_health	Max Health	
 upgrade.health_regen	Health Regen	
 upgrade.armor	Armor	
