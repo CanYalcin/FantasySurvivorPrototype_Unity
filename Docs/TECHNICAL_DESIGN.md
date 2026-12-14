@@ -282,7 +282,7 @@ Every system reads positions written earlier in the same tick, so no system quer
 
 **Status:** [Agreed] unless marked
 
-- `PauseController` maintains a set of active pause reasons: `PauseMenu`, `LevelUp`, `AppBackground`.
+- `PauseController` maintains a set of active pause reasons: `PauseMenu`, `LevelUp`, `AppBackground` and `RunEnded`. The last one is added when the run ends and never removed, so anything animated by scaled time freezes behind the Results screen.
 - While any reason is active, `Time.timeScale` is 0 and the gameplay tick does not run. Gameplay resumes only when every reason has been cleared.
 - UI animation uses unscaled time.
 - **Level-up:** the interface keeps the game paused until a choice is made and gameplay resumes immediately afterwards. If several levels are gained at once, they are queued and presented one at a time. The pause button is hidden while the level-up interface is open. The back action has no effect on it.
@@ -858,7 +858,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Developer overlay works while paused | Pause slice (design review) | If the overlay grows tools that should respect pause | IMGUI is not blocked by the pause screen; actions take effect on the first tick after Resume. Accepted for Dev builds |
 | `RunTimer` exposes `SetBossTime` and `Refresh` publicly | Pause slice (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Narrow them to internal then |
 | `StageRoot.OnAppAway` guards on `Run`, not `Pause` | Pause slice (deferred minor) | Next edit of `StageRoot` | If a HUD `Initialize` throws between creating the run and the pause controller, focus changes throw. Guard on `Pause` or create it first |
-| `PauseController` hard-codes three reasons | Pause slice (deferred minor) | When a fourth pause reason is added | `IsPaused` ORs three flags; switch to a bitmask so new reasons count |
 | HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
 | HUD visual polish | User feedback after the pause device test | When real UI art arrives (phase 7) | The pause button (top-left corner), the XP bar below it (5% narrower) and the timer below that are placed and approved; their styling waits for art |
 | Level-up choices are not reproducible from a seed | Level-up slice (ruling) | If replays or seeded runs are wanted | `LevelUpFlow` seeds from `Environment.TickCount`, so choices differ every run |
@@ -932,6 +931,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Landing strike plus contact | Stage boss 4c-2 (ruling, accepted in the user's test) | Balancing | Staying on the teleport marker costs the strike and the boss's touch in the same moment |
 | Lava around a player who stands still | Stage boss 4c-2 (ruling) | User's test | About five pools fit near one spot, so nine are reached only when the player moves (accepted in the user's test). Lava refuses to start when there is no room |
 | Primed exploder under a stun | Stage boss 4c-2 (ruling) | If it is noticed | A stunned exploder stays visible until the stun ends, up to 0.8 s after its blast |
+| Results screen does not yet ask for another run | Run end 4d (user's test) | Art pass (phase 7), and when the shop gives Gold a use (phase 5) | The contents are accepted; the user finds that the plain screen hardly makes them want another run and will judge it again after the visual design |
 | Damage per skill on the Results screen | Run end 4d (user request) | Balancing (phase 7) | Show the damage each skill dealt in the run. The user wants it as a detail for players, and it gives us numbers to balance skills with. Every hit must then know its skill, including projectiles, explosions and burn |
 | Elite values | Stage boss 4c-2 (ruling) | Balancing | Size, rewards and the 10:00 escorts are starting values; the marker has a dark gap so that it shows on the yellow Charger |
 | More bosses | Stage boss 4c-2 (user plan: about 20 mini-bosses and 10 stage bosses after the prototype) | When a boss needs a second health threshold, conditions or attack combos | `BossBehaviour` deliberately has one threshold and no editor; extend it when a real boss needs it |

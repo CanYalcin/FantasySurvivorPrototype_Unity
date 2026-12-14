@@ -49,6 +49,18 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AnEndedRunStaysPausedWhenOtherReasonsGo()
+        {
+            m_Pause.Add(PauseReason.LevelUp);
+            m_Pause.Add(PauseReason.RunEnded);
+
+            m_Pause.Remove(PauseReason.LevelUp);
+
+            Assert.That(m_Pause.IsPaused, Is.True);
+            Assert.That(m_PausedChanges, Is.EqualTo(new[] { true }));
+        }
+
+        [Test]
         public void AddingTheSameReasonTwiceIsOneReason()
         {
             m_Pause.Add(PauseReason.PauseMenu);

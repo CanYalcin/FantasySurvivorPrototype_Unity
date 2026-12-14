@@ -231,7 +231,11 @@ namespace Game.Runtime
             m_RunGoldCounter.Initialize(Run.Progress);
             m_SlotRows.Initialize(LevelUp.Loadout);
             m_ResultsScreen.Initialize(LevelUp.Loadout, StartNewRun, localization);
-            Run.Controller.Ended += _ => m_ResultsScreen.Show(Run.Summarize(m_Stage.BossTime));
+            Run.Controller.Ended += _ =>
+            {
+                Pause.Add(PauseReason.RunEnded);
+                m_ResultsScreen.Show(Run.Summarize(m_Stage.BossTime));
+            };
         }
 
         private void Update()
