@@ -103,7 +103,7 @@ namespace Game.Core
         [Tooltip("Ordinary enemies this far outside the screen's edge are removed without rewards; keep it above the spawn margin (1 plus the enemy's radius).")]
         [Min(1f)] public float DespawnMargin = 2f;
 
-        [Tooltip("Swarm enemies that were not on screen yet are removed only farther than this from the player.")]
+        [Tooltip("Swarm enemies that were not on screen yet, and all during the stage boss fight, are removed only farther than this from the player.")]
         [Min(1f)] public float DespawnDistance = 18f;
 
         /// <summary>The prototype stage's starting values; enemy references are filled in by the stage asset.</summary>

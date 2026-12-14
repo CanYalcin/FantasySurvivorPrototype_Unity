@@ -251,6 +251,32 @@ namespace Game.Tests
 
         private static float Outside(float value, float min, float max) => value < min ? value - min : value > max ? value - max : 0f;
 
+        // Running along the map's edge and into its corner.
+        [TestCase(145f, 0f, 0f, 1f)]
+        [TestCase(146f, 147f, 1f, 0.2f)]
+        public void RefillsAtTheMapsEdgeAreValid(float x, float y, float moveX, float moveY)
+        {
+            SpawnDirector director = Director(Settings(swarms: false, table: new[] { 150 }));
+            var player = new Vector2(x, y);
+            Vector2 move = new Vector2(moveX, moveY).normalized * 0.01f;
+            int spawned = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                player += move;
+                director.Tick(1f + i * 0.001f, 0.001f, player, View(player));
+                director.Tick(1f, 0.1f, player + move * 60f, View(player));
+                foreach (Enemy enemy in new List<Enemy>(m_Enemies.ActiveEnemies))
+                {
+                    Assert.That(View(player).Contains(enemy.Position), Is.False);
+                    Assert.That(m_World.IsValidSpawn(enemy.Position, enemy.CollisionRadius), Is.True);
+                    m_Enemies.Despawn(enemy);
+                    spawned++;
+                }
+            }
+
+            Assert.That(spawned, Is.GreaterThan(90));
+        }
+
         [Test]
         public void NewEnemiesAheadAreSpreadOut()
         {

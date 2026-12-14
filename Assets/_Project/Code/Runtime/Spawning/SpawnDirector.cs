@@ -203,7 +203,7 @@ namespace Game.Runtime
                     if (sqrDistance > relocationSqr)
                         enemy.Position = m_World.FindSpawnPoint(view, k_SpawnMargin, enemy.CollisionRadius, m_Random, playerMove, confined: true);
                 }
-                else if (enemy.AwaitsView ? sqrDistance > distanceSqr : !kept.Contains(enemy.Position))
+                else if (enemy.AwaitsView || IsEncounterActive ? sqrDistance > distanceSqr : !kept.Contains(enemy.Position))
                 {
                     m_Enemies.Despawn(enemy);
                 }

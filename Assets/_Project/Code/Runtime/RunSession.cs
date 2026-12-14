@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// Tick order: 1–2. player input, movement and regeneration, 3. enemies (including contact damage and statuses)
     /// and then the enemies' shots and ground hazards (a death here ends the run and stops the frame, so the death frame grants nothing), 4. skills, 5. projectiles,
     /// 6. pickups (magnet, collection, merging), 7. resolution (kills raise <see cref="RunEvents.EnemyKilled"/>, drop XP
-    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills), 8. run checks (victory, defeat). Nothing simulates once the run has ended.
+    /// pickups and are removed; then the spawn director culls distant enemies, relocates far bosses, fires bosses and swarms and refills, and the calm before the stage boss and its fight advance), 8. run checks (victory, defeat). Nothing simulates once the run has ended.
     /// </remarks>
     public sealed class RunSession
     {

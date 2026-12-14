@@ -47,7 +47,7 @@ namespace Game.Runtime
         /// <summary>Runs the calm while the stage boss is due, and then lets it come. Level-ups pause the run, so they take no time.</summary>
         public void TickCalm(float runTime, float deltaTime, Vector2 player, Rect view, PickupSystem pickups, RunState progress)
         {
-            if (!m_Director.IsStageBossWaiting)
+            if (!m_Director.IsStageBossWaiting || !m_Director.Enabled)
                 return;
 
             if (!m_PulledXp)
@@ -58,7 +58,10 @@ namespace Game.Runtime
             }
 
             if (pickups.IsPullingAll || progress.PendingLevelUps > 0)
+            {
+                m_CalmLeft = m_Settings.CalmSeconds; // also for a level-up in the middle of the calm
                 return;
+            }
 
             m_CalmLeft -= deltaTime;
             if (m_CalmLeft <= 0f)

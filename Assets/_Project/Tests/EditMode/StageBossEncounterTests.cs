@@ -211,7 +211,7 @@ namespace Game.Tests
         public void WaveIsSkippedAboveForty()
         {
             Run(1f);
-            Place(m_Chaser, 41, 6f);
+            Place(m_Chaser, 41, 8f);
             int before = m_Enemies.ActiveCount;
 
             Run(21f);
@@ -317,6 +317,50 @@ namespace Game.Tests
             director.Tick(0f, k_Step, Vector2.zero, View());
 
             Assert.That(director.Bosses.Living.Count, Is.EqualTo(1));
+        }
+
+        // The ring keeps its own crowd; running must not empty it.
+        [Test]
+        public void EnemiesStayDuringTheFightWhenTheyLeaveTheScreen()
+        {
+            ArriveAndGetBoss();
+            Enemy enemy = Place(m_Chaser, 1, 4f)[0];
+            enemy.Position = m_Movement.Position + new Vector2(0f, 4f);
+            Run(0.1f);
+            enemy.Position = m_Movement.Position + new Vector2(0f, 9f); // 4 above the view
+
+            Run(0.1f);
+
+            Assert.That(enemy.IsActive, Is.True);
+        }
+
+        [Test]
+        public void ALevelUpDuringTheCalmStartsItAgain()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            Run(1.3f);
+            m_Session.Progress.AddXp(m_Economy.XpToNextLevel(1));
+            Run(0.5f);
+            m_Session.Progress.ConsumeLevelUp();
+
+            Run(1.3f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty);
+            Run(0.4f);
+            Assert.That(m_Director.Bosses.Living.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SpawningSwitchedOffHoldsTheBossInTheCalm()
+        {
+            m_Settings.CalmSeconds = 1.5f;
+            Run(0.5f);
+            m_Director.Enabled = false;
+            Run(3f);
+            Assert.That(m_Director.Bosses.Living, Is.Empty);
+
+            m_Director.Enabled = true;
+            Run(2f);
+            Assert.That(m_Director.Bosses.Living.Count, Is.EqualTo(1));
         }
 
         private Enemy ArriveAndGetBoss()

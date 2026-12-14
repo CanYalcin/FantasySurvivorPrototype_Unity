@@ -456,7 +456,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
   - Ordinary enemies and elites give no Gold while the encounter is active.
 - **Phase 5c (implemented):**
   - **Refill around a running player** (faster than 1 unit/s): the side of the view along the stronger axis of the movement with a 70% chance, else one of the two beside it; a random point along that edge, at least 1.5 units from the last eight where there is room. Standing players keep the random direction.
-  - **Culling** measures from the view's edge. Swarm enemies (`Enemy.AwaitsView`) keep the old limit, `DespawnDistance` (18) from the player, until they were on screen.
+  - **Culling** measures from the view's edge. Swarm enemies (`Enemy.AwaitsView`) keep the old limit, `DespawnDistance` (18) from the player, until they were on screen, and so does everyone during the stage boss fight.
   - **Calm before the stage boss:** `StageBossEncounter` makes the director hold a due stage boss. `TickCalm` pulls the XP, waits until it arrived and no level-up is pending, then for `StageBossSettings.CalmSeconds` (1.5), and releases the boss. The director neither refills nor sends swarms meanwhile. A boss from the developer tools skips it.
   - `SpawnSettings.CrowdDamagePerMinute` multiplies the damage of refilled and swarm enemies only, so the late minutes can be tuned without the bosses.
   - Stage01 limits chargers to 0.06 of the target.
