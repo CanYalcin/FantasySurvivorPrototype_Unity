@@ -14,7 +14,7 @@ namespace Game.Runtime
     public sealed class AppServices
     {
         public AppServices(ContentCatalog contentCatalog, LocalizationService localization, SettingsService settings, ProgressionService progression,
-            SceneFlow sceneFlow)
+            AudioService audio, SceneFlow sceneFlow)
         {
             if (contentCatalog == null)
                 throw new ArgumentNullException(nameof(contentCatalog));
@@ -22,11 +22,15 @@ namespace Game.Runtime
             ContentCatalog = contentCatalog;
             Localization = localization ?? throw new ArgumentNullException(nameof(localization));
             Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            Audio = audio ?? throw new ArgumentNullException(nameof(audio));
             Progression = progression ?? throw new ArgumentNullException(nameof(progression));
             SceneFlow = sceneFlow ?? throw new ArgumentNullException(nameof(sceneFlow));
         }
 
-        /// <summary>The player's language choice (TECHNICAL_DESIGN.md, Section 12).</summary>
+        /// <summary>Sounds and music (TECHNICAL_DESIGN.md, Section 12).</summary>
+        public AudioService Audio { get; }
+
+        /// <summary>The player's language and volumes (TECHNICAL_DESIGN.md, Section 12).</summary>
         public SettingsService Settings { get; }
 
         /// <summary>The wallet and the best results (TECHNICAL_DESIGN.md, Section 10).</summary>

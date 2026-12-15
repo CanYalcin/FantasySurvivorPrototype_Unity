@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Game.Core;
 using TMPro;
@@ -51,6 +52,12 @@ namespace Game.Runtime
         private UpgradeDefinition m_Selected;
         private Vector2 m_LaidOutSize;
         private float m_OpenedAt;
+
+        /// <summary>It has its own sound.</summary>
+        public Button BuyButton => m_BuyButton;
+
+        /// <summary>Raised after a level was bought.</summary>
+        public event Action Bought;
 
         public void Initialize(ProgressionService progression, LocalizationService localization)
         {
@@ -107,8 +114,8 @@ namespace Game.Runtime
         /// <summary>Buys the selected upgrade's next level, if the Gold is enough.</summary>
         public void Buy()
         {
-            if (m_Selected != null)
-                m_Progression.TryBuy(m_Selected);
+            if (m_Selected != null && m_Progression.TryBuy(m_Selected))
+                Bought?.Invoke();
         }
 
         /// <summary>Places the cards and the details for the screen's current size.</summary>

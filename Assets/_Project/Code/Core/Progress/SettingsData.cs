@@ -18,6 +18,11 @@ namespace Game.Core
         /// <summary>"tr", "en", or empty until the player chooses.</summary>
         public string Language;
 
+        // 0 to 1. A file from before the sound keeps these.
+        public float Master = 1f;
+        public float Music = 0.6f;
+        public float Effects = 0.8f;
+
         public static SettingsData Fresh() => new SettingsData { Version = k_CurrentVersion, Language = string.Empty };
 
         /// <summary>Returns null when the text is not a usable settings file.</summary>
@@ -26,12 +31,31 @@ namespace Game.Core
             try
             {
                 SettingsData settings = JsonUtility.FromJson<SettingsData>(json);
-                return settings != null && settings.Version > 0 ? settings : null;
+                if (settings == null || settings.Version <= 0)
+                    return null;
+
+                settings.Master = Mathf.Clamp01(settings.Master);
+                settings.Music = Mathf.Clamp01(settings.Music);
+                settings.Effects = Mathf.Clamp01(settings.Effects);
+                return settings;
             }
             catch (ArgumentException)
             {
                 return null;
             }
+        }
+
+        public float Volume(AudioGroup group) => group == AudioGroup.Master ? Master : group == AudioGroup.Music ? Music : Effects;
+
+        public void SetVolume(AudioGroup group, float volume)
+        {
+            volume = Mathf.Clamp01(volume);
+            if (group == AudioGroup.Master)
+                Master = volume;
+            else if (group == AudioGroup.Music)
+                Music = volume;
+            else
+                Effects = volume;
         }
 
         public string ToJson() => JsonUtility.ToJson(this, true);

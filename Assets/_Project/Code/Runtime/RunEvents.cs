@@ -17,6 +17,11 @@ namespace Game.Runtime
         /// <summary>The player reached a new level; raised once per level gained.</summary>
         public event Action<int> LevelGained;
 
+        /// <summary>The player collected health, also at full health.</summary>
+        public event Action HealthCollected;
+
+        internal void RaiseHealthCollected() => HealthCollected?.Invoke();
+
         internal void RaiseEnemyKilled(EnemyDefinition definition, Vector2 position)
         {
             EnemyKilled?.Invoke(definition, position);

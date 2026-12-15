@@ -30,7 +30,7 @@ namespace Game.Runtime
         private PauseController m_Pause;
         private Action m_Abandon;
 
-        public void Initialize(PauseController pause, LocalizationService localization = null, Action abandon = null, SettingsService settings = null)
+        public void Initialize(PauseController pause, LocalizationService localization = null, Action abandon = null, SettingsService settings = null, AudioService audio = null)
         {
             m_Pause = pause;
             m_Abandon = abandon;
@@ -39,7 +39,7 @@ namespace Game.Runtime
                     text.Initialize(localization);
 
             if (settings != null)
-                m_Settings.Initialize(settings, localization, CloseSettings);
+                m_Settings.Initialize(settings, localization, CloseSettings, audio);
 
             m_Pause.Changed += Refresh;
             Refresh();

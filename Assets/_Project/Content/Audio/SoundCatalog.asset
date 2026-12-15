@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4df42a9780d74c04697dad79b0c49635, type: 3}
+  m_Name: SoundCatalog
+  m_EditorClassIdentifier: Game.Core::Game.Core.SoundCatalog
+  MenuMusic: {fileID: 11400000, guid: 6dd46ef1ad4f5094284c4357203181a5, type: 2}
+  FightMusic: {fileID: 11400000, guid: c93f86c826cca7f43b7b8954a8f5f853, type: 2}
+  BossMusic: {fileID: 11400000, guid: 9e5cd11bd1fe18344b76153c0668e1e4, type: 2}
+  PlayerHurt: {fileID: 11400000, guid: ff17508b23caddd4593a8ba07958278f, type: 2}
+  LowHealth: {fileID: 11400000, guid: 362da0482a060574e9390a5011776c8d, type: 2}
+  HealthPickup: {fileID: 11400000, guid: a7d673c61be421144afb6fe0b617a7a1, type: 2}
+  EnemyDeath: {fileID: 11400000, guid: 0819bba7adecadd42af4c58b53d86201, type: 2}
+  Explosion: {fileID: 11400000, guid: 3b28856f50cbb9e44a1dba9c937cf3b7, type: 2}
+  BossArrival: {fileID: 11400000, guid: 6897803b7a0fde849802c30a0b023a34, type: 2}
+  BossDeath: {fileID: 11400000, guid: 1949eacc76f12214181745127ffb6311, type: 2}
+  LevelUp: {fileID: 11400000, guid: 11af281b63280844094d30518e4e7175, type: 2}
+  CardChosen: {fileID: 11400000, guid: 12614af10229f0242b4809f7767984b5, type: 2}
+  Evolution: {fileID: 11400000, guid: a5294b24704b8664e89594e9e609d110, type: 2}
+  Victory: {fileID: 11400000, guid: d0ac489eb953d2047977665dbef81858, type: 2}
+  Defeat: {fileID: 11400000, guid: 18b7669dfaf4af94e9f3d508e2fd4869, type: 2}
+  Button: {fileID: 11400000, guid: a777b3064a58cd54c82705b483c2c752, type: 2}
+  Purchase: {fileID: 11400000, guid: 0478e0077b6eee54eb65db184880a847, type: 2}

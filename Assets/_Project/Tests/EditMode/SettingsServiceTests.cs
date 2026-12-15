@@ -88,6 +88,34 @@ namespace Game.Tests
         }
 
         [Test]
+        public void VolumesAreSavedAndAnnounced()
+        {
+            SettingsService settings = Started(Language.English);
+            int changes = 0;
+            settings.VolumesChanged += () => changes++;
+
+            settings.SetVolume(AudioGroup.Music, 0f);
+            settings.SetVolume(AudioGroup.Effects, 2f);
+            settings.SaveIfNeeded();
+            settings = Started(Language.English);
+
+            Assert.That(changes, Is.EqualTo(2));
+            Assert.That((settings.Volume(AudioGroup.Master), settings.Volume(AudioGroup.Music), settings.Volume(AudioGroup.Effects)), Is.EqualTo((1f, 0f, 1f)));
+        }
+
+        // Written by the version before the sound.
+        [Test]
+        public void AFileWithoutVolumesGetsTheStartVolumes()
+        {
+            File.WriteAllText(m_File, "{\"Version\":1,\"Language\":\"tr\"}");
+
+            SettingsService settings = Started(Language.English);
+
+            Assert.That(m_Localization.Language, Is.EqualTo(Language.Turkish));
+            Assert.That((settings.Volume(AudioGroup.Master), settings.Volume(AudioGroup.Music), settings.Volume(AudioGroup.Effects)), Is.EqualTo((1f, 0.6f, 0.8f)));
+        }
+
+        [Test]
         public void StartingOverFollowsThePhoneAgain()
         {
             SettingsService settings = Started(Language.English);

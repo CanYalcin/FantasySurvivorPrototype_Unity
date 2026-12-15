@@ -49,7 +49,11 @@ namespace Game.Runtime
             m_Upgrades.gameObject.SetActive(false);
             m_Upgrades.Initialize(services.Progression, services.Localization);
             m_Settings.gameObject.SetActive(false);
-            m_Settings.Initialize(services.Settings, services.Localization, Back);
+            m_Settings.Initialize(services.Settings, services.Localization, Back, services.Audio);
+            AudioService audio = services.Audio;
+            audio.PlayMusic(audio.Sounds.MenuMusic);
+            m_Upgrades.Bought += () => audio.Play(audio.Sounds.Purchase);
+            ButtonSounds.Attach(gameObject, audio, m_Upgrades.BuyButton);
             m_Navigator = new ScreenNavigator(m_MainMenu);
             if (flow.OpensStageSelection)
                 OpenStageSelection();

@@ -13,13 +13,15 @@ namespace Game.Runtime
     {
         [SerializeField, Tooltip("Marks Turkish as the active language.")] private GameObject m_TurkishMark;
         [SerializeField, Tooltip("Marks English as the active language.")] private GameObject m_EnglishMark;
+        [SerializeField, Tooltip("In the order of AudioGroup.")] private VolumeSlider[] m_Volumes = new VolumeSlider[0];
 
         private SettingsService m_Settings;
         private LocalizationService m_Localization;
         private Action m_Close;
 
         /// <param name="close">Returns to the screen Settings was opened from.</param>
-        public void Initialize(SettingsService settings, LocalizationService localization, Action close)
+        /// <param name="audio">Plays a sample when a volume is released; null in tests.</param>
+        public void Initialize(SettingsService settings, LocalizationService localization, Action close, AudioService audio = null)
         {
             m_Settings = settings;
             m_Localization = localization;
@@ -27,7 +29,22 @@ namespace Game.Runtime
             foreach (LocalizedText text in GetComponentsInChildren<LocalizedText>(true))
                 text.Initialize(localization);
             ShowActive();
+            for (int i = 0; i < m_Volumes.Length; i++)
+            {
+                var group = (AudioGroup)i;
+                m_Volumes[i].SetValueWithoutNotify(settings.Volume(group));
+                m_Volumes[i].onValueChanged.AddListener(volume => settings.SetVolume(group, volume));
+                m_Volumes[i].Released += () =>
+                {
+                    settings.SaveIfNeeded();
+                    if (audio != null && group != AudioGroup.Music) // the music is its own sample
+                        audio.Play(audio.Sounds.HealthPickup);
+                };
+            }
         }
+
+        // The back action can close the screen while a slider is still held.
+        private void OnDisable() => m_Settings?.SaveIfNeeded();
 
         /// <summary>Called by the Türkçe button's click event.</summary>
         public void ChooseTurkish() => Choose(Language.Turkish);
