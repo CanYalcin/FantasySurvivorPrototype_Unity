@@ -960,11 +960,14 @@ MonoBehaviour:
   m_StageBoss:
     CalmSeconds: 1.5
     RingRadius: 20
+    ShrinkAtHealth: 0.5
+    ShrunkRingRadius: 14
+    ShrinkSeconds: 4
     BurnAlways:
     - {fileID: 11400000, guid: 534031103d96f0544b24a05e4f307398, type: 2}
     - {fileID: 11400000, guid: b18ae4690ed4d4b40b76e2efb4a5b29a, type: 2}
-    KeepNearest: 20
-    TargetAlive: 20
+    KeepNearest: 25
+    TargetAlive: 25
     RefillPerSecond: 3
     Entries:
     - Enemy: {fileID: 11400000, guid: 6949654ab61546e4db04ccd7a282dfc3, type: 2}

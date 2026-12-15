@@ -28,7 +28,7 @@ namespace Game.Core
         /// <summary>The ring that confines the player and bosses during the stage boss fight; null otherwise.</summary>
         public Circle? Arena { get; private set; }
 
-        /// <summary>Raised when the arena rises or falls.</summary>
+        /// <summary>Raised when the arena rises, shrinks or falls.</summary>
         public event System.Action ArenaChanged;
 
         /// <summary>
@@ -45,6 +45,16 @@ namespace Game.Core
             Arena = arena;
             ArenaChanged?.Invoke();
             return arena;
+        }
+
+        /// <summary>Tightens the arena around its centre; it never grows. Whoever is confined and left outside is pushed in.</summary>
+        public void ShrinkArena(float radius)
+        {
+            if (Arena == null || radius >= Arena.Value.Radius)
+                return;
+
+            Arena = new Circle(Arena.Value.Centre, radius);
+            ArenaChanged?.Invoke();
         }
 
         public void LowerArena()

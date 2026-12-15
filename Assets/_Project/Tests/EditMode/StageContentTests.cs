@@ -158,15 +158,17 @@ namespace Game.Tests
             Assert.That(lava.NotAfter, Is.SameAs(teleport));
         }
 
-        [Test]
-        public void StageBossFightHasNoRangedEnemiesOrExploders()
+        [TestCase("Stage01")]
+        [TestCase("Stage02")]
+        public void StageBossFightHasNoRangedEnemiesOrExploders(string name)
         {
-            StageBossSettings fight = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_Project/Content/Stages/Stage01.asset").StageBoss;
+            StageBossSettings fight = AssetDatabase.LoadAssetAtPath<StageDefinition>($"Assets/_Project/Content/Stages/{name}.asset").StageBoss;
 
             Assert.That(fight.Entries.Select(e => e.Enemy.Id), Is.EqualTo(new[] { "chaser", "charger" }));
             Assert.That(fight.Waves.Select(w => (w.Enemy.Id, w.Count)), Is.EqualTo(new[] { ("chaser", 24), ("runner", 24) }));
             Assert.That(fight.BurnAlways.Select(e => e.Id), Is.EqualTo(new[] { "ranged", "exploder" }));
-            Assert.That(fight.RingRadius, Is.EqualTo(20f));
+            Assert.That((fight.RingRadius, fight.ShrinkAtHealth, fight.ShrunkRingRadius, fight.ShrinkSeconds), Is.EqualTo((20f, 0.5f, 14f, 4f)));
+            Assert.That((fight.KeepNearest, fight.TargetAlive), Is.EqualTo((25, 25)));
             Assert.That(fight.WaveIntervalSeconds, Is.EqualTo(20f));
         }
 

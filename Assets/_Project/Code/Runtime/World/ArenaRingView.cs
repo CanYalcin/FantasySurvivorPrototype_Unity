@@ -38,12 +38,12 @@ namespace Game.Runtime
 
         private void OnArenaChanged()
         {
+            bool rises = !m_Line.enabled;
             m_Line.enabled = m_World.Arena != null;
             if (m_World.Arena == null)
                 return;
 
             Circle arena = m_World.Arena.Value;
-            m_Obstacles.HideTouching(arena);
             m_Line.positionCount = k_Points;
             for (int i = 0; i < k_Points; i++)
             {
@@ -51,6 +51,10 @@ namespace Game.Runtime
                 m_Line.SetPosition(i, arena.Centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * arena.Radius);
             }
 
+            if (!rises)
+                return; // it only shrinks
+
+            m_Obstacles.HideTouching(arena);
             m_Risen = 0f;
             m_Line.widthMultiplier = 0f;
         }

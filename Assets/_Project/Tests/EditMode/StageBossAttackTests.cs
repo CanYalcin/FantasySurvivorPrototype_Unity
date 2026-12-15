@@ -199,12 +199,45 @@ namespace Game.Tests
 
             Assert.That(Run(attack, 0.85f), Is.False);
             Assert.That(m_Shots.ActiveCount, Is.Zero);
-            Assert.That(Run(attack, 0.1f), Is.True);
+            Assert.That(Run(attack, 0.1f), Is.False); // a second one follows
             Assert.That(m_Shots.ActiveCount, Is.EqualTo(1));
             EnemyShot wave = m_Shots.ActiveShots[0];
             Assert.That(wave.IsWave, Is.True);
             Assert.That(Vector2.Distance(wave.Velocity, new Vector2(-7f, 0f)), Is.LessThan(1e-3f));
             Assert.That(wave.Damage, Is.EqualTo(30f).Within(1e-4f));
+        }
+
+        [Test]
+        public void TheSecondWaveFollowsAfterASecondAtThePlayersNewPlace()
+        {
+            var attack = Create<FlameWaveAttack>();
+            attack.Begin(m_Boss, m_State, Context());
+            Run(attack, 0.85f);
+            m_PlayerPosition = new Vector2(5f, 8f); // above the boss when the first one flies
+            Run(attack, 0.1f);
+            Assert.That(m_Hazards.CountActive(EnemyHazardKind.Lane), Is.EqualTo(1)); // warned for the whole second
+
+            m_PlayerPosition = Vector2.zero;
+            Assert.That(Run(attack, 0.85f), Is.False);
+            Assert.That(m_Shots.ActiveCount, Is.EqualTo(1));
+            Assert.That(Run(attack, 0.15f), Is.True);
+            Assert.That(m_Shots.ActiveCount, Is.EqualTo(2));
+            Assert.That(Vector2.Distance(m_Shots.ActiveShots[1].Velocity, new Vector2(0f, 7f)), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void TheSecondSixFlyIntoTheGapsOfTheFirst()
+        {
+            var attack = Create<FlameWaveAttack>();
+            m_State = new BossAttackState(new System.Random(1), isLowHealth: true);
+            attack.Begin(m_Boss, m_State, Context());
+
+            Run(attack, 0.95f);
+            m_Shots.DespawnAll();
+            Assert.That(Run(attack, 1f), Is.True);
+            Assert.That(m_Shots.ActiveCount, Is.EqualTo(6));
+            foreach (EnemyShot wave in m_Shots.ActiveShots)
+                Assert.That(Mathf.Repeat(Vector2.SignedAngle(Vector2.left, wave.Velocity), 60f), Is.EqualTo(30f).Within(0.05f));
         }
 
         [Test]

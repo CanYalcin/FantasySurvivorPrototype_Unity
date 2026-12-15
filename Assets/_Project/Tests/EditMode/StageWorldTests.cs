@@ -223,6 +223,22 @@ namespace Game.Tests
         }
 
         [Test]
+        public void ShrinkingKeepsTheCentreAndPushesInside()
+        {
+            var world = new StageWorld(s_Area, new ObstacleData[0]);
+            world.ShrinkArena(14f);
+            Assert.That(world.Arena, Is.Null);
+
+            world.RaiseArena(new Vector2(10f, 0f), 20f);
+            world.ShrinkArena(14f);
+            Assert.That(world.Arena, Is.EqualTo(new Circle(new Vector2(10f, 0f), 14f)));
+            Assert.That(Vector2.Distance(world.Resolve(new Vector2(29f, 0f), 0.5f, confined: true), new Vector2(23.5f, 0f)), Is.LessThan(1e-3f));
+
+            world.ShrinkArena(20f);
+            Assert.That(world.Arena.Value.Radius, Is.EqualTo(14f)); // never grows
+        }
+
+        [Test]
         public void ConfinedSpawnPointIsInTheArenaAndOffScreen()
         {
             var world = new StageWorld(s_Area, new ObstacleData[0]);

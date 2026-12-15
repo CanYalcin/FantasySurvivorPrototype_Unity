@@ -146,15 +146,33 @@ namespace Game.Tests
         }
 
         [Test]
-        public void CrowdIsBurntDownToTheNearestTwenty()
+        public void RingShrinksOverFourSecondsAtHalfHealth()
         {
-            List<Enemy> near = Place(m_Chaser, 20, 4f);
+            Run(1f);
+            Enemy boss = m_Director.Bosses.Living.Single();
+            m_Enemies.ApplyDamage(boss, boss.MaxHealth * 0.4f, 0f);
+            Run(1f);
+            Assert.That(m_World.Arena.Value.Radius, Is.EqualTo(20f));
+
+            m_Enemies.ApplyDamage(boss, boss.MaxHealth * 0.1f, 0f);
+            Run(2f);
+            Assert.That(m_World.Arena.Value.Radius, Is.EqualTo(17f).Within(0.2f));
+            m_Movement.Position = new Vector2(16f, 0f);
+            Run(5f);
+            Assert.That(m_World.Arena.Value.Radius, Is.EqualTo(14f));
+            Assert.That(m_Movement.Position.magnitude, Is.LessThan(14f));
+        }
+
+        [Test]
+        public void CrowdIsBurntDownToTheNearest()
+        {
+            List<Enemy> near = Place(m_Chaser, 25, 4f);
             Place(m_Chaser, 40, 6.5f);
             Place(m_Ranged, 10, 6f);
             Place(m_Exploder, 3, 5f);
 
             Run(0.1f);
-            Assert.That(Count(m_Chaser), Is.EqualTo(20));
+            Assert.That(Count(m_Chaser), Is.EqualTo(25));
             Assert.That(near.All(e => e.IsActive), Is.True);
             Assert.That(Count(m_Ranged) + Count(m_Exploder), Is.Zero);
             Assert.That(m_Session.Progress.RunGold, Is.Zero);
@@ -185,11 +203,11 @@ namespace Game.Tests
         }
 
         [Test]
-        public void RefillHoldsTwenty()
+        public void RefillHoldsTheCrowd()
         {
             Run(15f);
 
-            Assert.That(Count(m_Chaser), Is.EqualTo(20));
+            Assert.That(Count(m_Chaser), Is.EqualTo(25));
             Assert.That(Count(m_Ranged), Is.Zero); // neither the stage's refill nor its 15:10 swarm
         }
 
@@ -197,9 +215,9 @@ namespace Game.Tests
         public void WavesAlternateEveryTwentySeconds()
         {
             Run(19.5f);
-            Assert.That(Count(m_Chaser), Is.EqualTo(20));
+            Assert.That(Count(m_Chaser), Is.EqualTo(25));
             Run(1f);
-            Assert.That(Count(m_Chaser), Is.EqualTo(44));
+            Assert.That(Count(m_Chaser), Is.EqualTo(49));
             foreach (Enemy enemy in m_Enemies.ActiveEnemies.Where(e => e.Definition == m_Chaser && !e.IsElite).Take(30).ToList())
                 m_Enemies.Despawn(enemy);
 
