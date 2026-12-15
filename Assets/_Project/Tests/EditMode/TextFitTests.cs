@@ -14,7 +14,7 @@ namespace Game.Tests
     /// <summary>Every text in both languages: the font has its letters and it fits its place (TECHNICAL_DESIGN.md, Section 12).</summary>
     public sealed class TextFitTests
     {
-        private const string k_Font = "Assets/_Project/Fonts/LiberationSans Game SDF.asset";
+        private const string k_Font = "Assets/_Project/Fonts/Game Font SDF.asset";
         private static readonly string[] s_Scenes = { "Assets/_Project/Scenes/Menu.unity", "Assets/_Project/Scenes/Stage.unity" };
 
         private LocalizationService m_Localization;
