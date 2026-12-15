@@ -69,8 +69,8 @@ namespace Game.Runtime
 
         public void Tick()
         {
-            // A won run is over for the player, even while its last moment still plays.
-            if (m_Run.Controller.Phase != RunPhase.Playing || m_Run.IsVictoryPending)
+            // A won run is over for the player, even while its last moment still plays. Developer damage can kill while the cards are open.
+            if (m_Run.Controller.Phase != RunPhase.Playing || m_Run.IsVictoryPending || m_Run.PlayerHealth.IsDead)
             {
                 if (IsOpen)
                     Close();
@@ -164,7 +164,6 @@ namespace Game.Runtime
                     m_Run.Skills.Add(choice.Skill);
                     break;
                 case LevelUpChoiceKind.Evolve:
-                    LevelUpService.Apply(Loadout, choice);
                     IReadOnlyList<SkillInstance> owned = m_Run.Skills.Instances;
                     for (int i = 0; i < owned.Count; i++)
                     {
@@ -172,8 +171,11 @@ namespace Game.Runtime
                             continue;
 
                         SkillInstance evolved = m_Run.Skills.Replace(owned[i], choice.Skill.EvolvedForm);
-                        if (evolved != null)
-                            evolved.Level = Loadout.EvolvedLevel;
+                        if (evolved == null)
+                            break; // misconfigured: the loadout keeps the old skill too
+
+                        evolved.Level = Loadout.EvolvedLevel;
+                        LevelUpService.Apply(Loadout, choice);
                         break;
                     }
                     break;

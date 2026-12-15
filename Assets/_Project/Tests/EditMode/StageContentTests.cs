@@ -144,7 +144,7 @@ namespace Game.Tests
             Assert.That(boss.Role, Is.EqualTo(EnemyRole.StageBoss));
             Assert.That(boss.StunResistance, Is.Zero);
             Assert.That(boss.SlowResistance, Is.EqualTo(0.5f));
-            Assert.That((boss.GoldChance, boss.GoldAmount), Is.EqualTo((1f, 50)));
+            Assert.That((boss.GoldChance, boss.GoldAmount), Is.EqualTo((1f, 200)));
             Assert.That(boss.Prefab.GetComponentInChildren<BossHealthBar>(true), Is.Not.Null);
 
             var behaviour = (BossBehaviour)boss.Behaviour;
@@ -178,9 +178,10 @@ namespace Game.Tests
             Assert.That(boss.Role, Is.EqualTo(EnemyRole.MiniBoss));
             Assert.That(boss.StunResistance, Is.Zero);
             Assert.That(boss.SlowResistance, Is.EqualTo(0.5f));
-            Assert.That(boss.XpReward, Is.EqualTo(30));
+            Assert.That(boss.XpReward, Is.Zero);
+            Assert.That(boss.GivesLevel, Is.True);
             Assert.That(boss.GoldChance, Is.EqualTo(1f));
-            Assert.That(boss.GoldAmount, Is.EqualTo(10));
+            Assert.That(boss.GoldAmount, Is.EqualTo(100));
             Assert.That(boss.HealthDropChance, Is.EqualTo(1f));
             var behaviour = (BossBehaviour)boss.Behaviour;
             Assert.That(behaviour.Attacks.Select(a => a.name), Is.EqualTo(new[] { "Slam", "Charge", "Meteors" }));

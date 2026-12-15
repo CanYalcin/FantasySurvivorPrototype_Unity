@@ -77,6 +77,9 @@ results.enemies	Enemies defeated	Yenilen düşman
 results.gold	Gold	Altın
 results.continue	Back to Stages	Bölümlere Dön
 results.new_best	New best!	Yeni rekor!
+results.statistics	Statistics	İstatistik
+statistics.share	Share	Pay
+statistics.per_second	Per second	Saniyede
 save.failed	Progress could not be saved. Your phone's storage may be full.	İlerleme kaydedilemedi. Telefonunun depolama alanı dolu olabilir.
 # Level-up screen
 levelup.title	Level Up!	Seviye Atladın!
@@ -86,8 +89,6 @@ levelup.reroll	Reroll ({0})	Yenile ({0})
 levelup.heal	Heal	İyileş
 levelup.gold	Gold	Altın
 levelup.evolution	Evolution	Evrim
-# HUD
-hud.gold	Gold	Altın
 # Stats
 stat.damage	Damage	Hasar
 stat.cooldown	Cooldown	Bekleme süresi

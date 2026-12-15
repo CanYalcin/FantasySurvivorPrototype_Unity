@@ -126,13 +126,14 @@ namespace Game.Tests
         {
             SkillInstance sword = Add("BasicAttack");
             Run(10f);
+            m_Time += 60f; // the developer tools' "+1 min" does not count
             SkillInstance tremor = Add("Tremor");
             Run(10f);
             Enemy farAway = Spawn(50f);
             m_Enemies.ApplyDamage(farAway, 300f, m_Time, sword.Record);
             m_Enemies.ApplyDamage(farAway, 700f, m_Time, tremor.Record);
 
-            List<SkillDamage> table = m_Skills.DamageTable(m_Time);
+            List<SkillDamage> table = m_Skills.DamageTable();
 
             Assert.That(table.Select(row => row.Skill.Id), Is.EqualTo(new[] { "tremor", "basic_attack" }));
             Assert.That(table.Select(row => row.Share), Is.EqualTo(new[] { 0.7f, 0.3f }).Within(1e-4f));
@@ -144,7 +145,7 @@ namespace Game.Tests
         {
             Add("BasicAttack");
 
-            SkillDamage row = m_Skills.DamageTable(0f).Single();
+            SkillDamage row = m_Skills.DamageTable().Single();
 
             Assert.That((row.Share, row.PerSecond), Is.EqualTo((0f, 0f)));
         }

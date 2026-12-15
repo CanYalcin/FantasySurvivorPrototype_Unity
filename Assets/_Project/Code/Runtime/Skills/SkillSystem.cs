@@ -65,7 +65,7 @@ namespace Game.Runtime
         }
 
         /// <summary>Each skill's share and damage per second, the strongest first.</summary>
-        public List<SkillDamage> DamageTable(float runTime)
+        public List<SkillDamage> DamageTable()
         {
             double total = 0;
             foreach (SkillInstance skill in m_Instances)
@@ -74,7 +74,7 @@ namespace Game.Runtime
             var table = new List<SkillDamage>(m_Instances.Count);
             foreach (SkillInstance skill in m_Instances)
             {
-                float seconds = skill.Record.StartTime < 0f ? 0f : runTime - skill.Record.StartTime;
+                float seconds = skill.Record.Seconds;
                 table.Add(new SkillDamage(skill.Definition, total > 0 ? (float)(skill.Record.Damage / total) : 0f,
                     seconds > 0f ? (float)(skill.Record.Damage / seconds) : 0f));
             }
@@ -88,8 +88,7 @@ namespace Game.Runtime
             for (int i = 0; i < m_Instances.Count; i++)
             {
                 SkillInstance skill = m_Instances[i];
-                if (skill.Record.StartTime < 0f)
-                    skill.Record.StartTime = context.RunTime;
+                skill.Record.Seconds += deltaTime;
                 skill.Behaviour.Tick(skill, skill.State, context.For(skill), deltaTime);
             }
         }
