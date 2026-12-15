@@ -117,7 +117,7 @@ namespace Game.Runtime
                 if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach * context.AreaMultiplier, cosHalfAngle,
                         enemy.Position, enemy.CollisionRadius))
                 {
-                    enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime);
+                    enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime, skill.Record);
                     arc.Hit.Add(enemy);
                 }
             }

@@ -93,7 +93,7 @@ namespace Game.Runtime
                 if (!enemy.IsTargetable || (enemy.Position - context.PlayerPosition).sqrMagnitude > reach * reach)
                     continue;
 
-                enemies.ApplyDamage(enemy, damage, context.RunTime);
+                enemies.ApplyDamage(enemy, damage, context.RunTime, skill.Record);
                 if (stunSeconds > 0f)
                     enemies.ApplyStun(enemy, stunSeconds, context.RunTime);
             }

@@ -44,6 +44,7 @@ namespace Game.Runtime
         [SerializeField]
         [Tooltip("Burn damage per second; applies while the burn end time is set.")]
         private float m_BurnDps;
+        private SkillRecord m_BurnSource;
 
         [SerializeField]
         [Tooltip("Run time at which the burn ends; 0 while not burning.")]
@@ -249,8 +250,9 @@ namespace Game.Runtime
         internal void NotifyKilled(EnemyHazardSystem hazards) => m_Behaviour.OnKilled(this, hazards);
 
         /// <summary>Starts or refreshes a burn: the rate and end time are replaced, the tick schedule kept. Use EnemySystem.ApplyBurn.</summary>
-        internal void ApplyBurn(float damagePerSecond, float duration, float runTime)
+        internal void ApplyBurn(float damagePerSecond, float duration, float runTime, SkillRecord source = null)
         {
+            m_BurnSource = source;
             if (!IsBurning)
                 m_NextBurnTime = runTime + k_BurnInterval;
             m_BurnDps = damagePerSecond;
@@ -365,7 +367,8 @@ namespace Game.Runtime
             {
                 while (m_NextBurnTime <= runTime && m_NextBurnTime <= m_BurnEndTime && !m_Health.IsDead)
                 {
-                    TakeDamage(m_BurnDps * k_BurnInterval, runTime, flash: false);
+                    float taken = TakeDamage(m_BurnDps * k_BurnInterval, runTime, flash: false);
+                    m_BurnSource?.Add(taken);
                     m_NextBurnTime += k_BurnInterval;
                 }
 
@@ -409,6 +412,7 @@ namespace Game.Runtime
         private void ClearStatuses()
         {
             m_BurnDps = 0f;
+            m_BurnSource = null;
             m_BurnEndTime = 0f;
             m_NextBurnTime = 0f;
             m_SlowFactor = 0f;

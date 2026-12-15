@@ -128,19 +128,22 @@ namespace Game.Runtime
         /// The single path for damaging an enemy: applies the damage and starts its hit flash. Returns the damage
         /// taken; an inactive, despawning, dead or hidden enemy takes none.
         /// </summary>
-        public float ApplyDamage(Enemy enemy, float damage, float runTime)
+        /// <param name="source">The skill the damage is written to; null for none.</param>
+        public float ApplyDamage(Enemy enemy, float damage, float runTime, SkillRecord source = null)
         {
             if (!CanBeHit(enemy))
                 return 0f;
 
-            return enemy.TakeDamage(damage, runTime);
+            float taken = enemy.TakeDamage(damage, runTime);
+            source?.Add(taken);
+            return taken;
         }
 
         /// <summary>Burns an enemy (TECHNICAL_DESIGN.md, Section 7.6); re-burning refreshes it without stacking.</summary>
-        public void ApplyBurn(Enemy enemy, float damagePerSecond, float duration, float runTime)
+        public void ApplyBurn(Enemy enemy, float damagePerSecond, float duration, float runTime, SkillRecord source = null)
         {
             if (CanBeHit(enemy))
-                enemy.ApplyBurn(damagePerSecond, duration, runTime);
+                enemy.ApplyBurn(damagePerSecond, duration, runTime, source);
         }
 
         /// <summary>

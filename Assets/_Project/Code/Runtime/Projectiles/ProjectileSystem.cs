@@ -90,7 +90,7 @@ namespace Game.Runtime
             for (int i = 0; i < m_Hits.Count; i++)
             {
                 (float t, Enemy enemy) = m_Hits[i];
-                enemies.ApplyDamage(enemy, spec.Damage, runTime);
+                enemies.ApplyDamage(enemy, spec.Damage, runTime, spec.Source);
                 if (!enemy.IsDead)
                     ApplyOnHit(enemies, enemy, spec, runTime);
                 projectile.HitEnemies.Add(enemy);
@@ -154,7 +154,7 @@ namespace Game.Runtime
         private void ApplyOnHit(EnemySystem enemies, Enemy enemy, in ProjectileSpec spec, float runTime)
         {
             if (spec.BurnDps > 0f && m_Random.NextDouble() < spec.BurnChance)
-                enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime);
+                enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime, spec.Source);
             if (spec.SlowFactor > 0f)
                 enemies.ApplySlow(enemy, spec.SlowFactor, spec.SlowDuration, runTime);
         }
@@ -171,9 +171,9 @@ namespace Game.Runtime
                 if (!enemy.IsTargetable || projectile.HitEnemies.Contains(enemy) || (enemy.Position - impact).sqrMagnitude > reach * reach)
                     continue;
 
-                enemies.ApplyDamage(enemy, spec.Damage * 0.5f, runTime);
+                enemies.ApplyDamage(enemy, spec.Damage * 0.5f, runTime, spec.Source);
                 if (!enemy.IsDead && spec.BurnDps > 0f && m_Random.NextDouble() < spec.BurnChance)
-                    enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime);
+                    enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime, spec.Source);
             }
         }
 

@@ -8,6 +8,9 @@ namespace Game.Runtime
     /// </summary>
     public struct ProjectileSpec
     {
+        /// <summary>The skill whose damage this is; null in tests.</summary>
+        public SkillRecord Source;
+
         public Vector2 Position;
 
         /// <summary>World units per second.</summary>

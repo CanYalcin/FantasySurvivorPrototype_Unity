@@ -167,7 +167,7 @@ namespace Game.Runtime
                 if (hit < 0f)
                     continue;
 
-                enemies.ApplyDamage(enemy, hit, context.RunTime);
+                enemies.ApplyDamage(enemy, hit, context.RunTime, skill.Record);
                 s.NextHit[enemy] = context.RunTime + m_HitInterval * (1f - context.Upgrades[UpgradeEffect.HitIntervalPercent]);
             }
         }

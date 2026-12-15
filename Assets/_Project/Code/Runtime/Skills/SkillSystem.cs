@@ -58,10 +58,29 @@ namespace Game.Runtime
                 return null;
             }
 
-            var instance = new SkillInstance(definition, behaviour, old.Upgrades);
+            var instance = new SkillInstance(definition, behaviour, old.Upgrades, old.Record);
             m_Instances[index] = instance;
             Replaced?.Invoke(old, instance);
             return instance;
+        }
+
+        /// <summary>Each skill's share and damage per second, the strongest first.</summary>
+        public List<SkillDamage> DamageTable(float runTime)
+        {
+            double total = 0;
+            foreach (SkillInstance skill in m_Instances)
+                total += skill.Record.Damage;
+
+            var table = new List<SkillDamage>(m_Instances.Count);
+            foreach (SkillInstance skill in m_Instances)
+            {
+                float seconds = skill.Record.StartTime < 0f ? 0f : runTime - skill.Record.StartTime;
+                table.Add(new SkillDamage(skill.Definition, total > 0 ? (float)(skill.Record.Damage / total) : 0f,
+                    seconds > 0f ? (float)(skill.Record.Damage / seconds) : 0f));
+            }
+
+            table.Sort((a, b) => b.Share.CompareTo(a.Share));
+            return table;
         }
 
         public void Tick(in SkillTickContext context, float deltaTime)
@@ -69,7 +88,9 @@ namespace Game.Runtime
             for (int i = 0; i < m_Instances.Count; i++)
             {
                 SkillInstance skill = m_Instances[i];
-                skill.Behaviour.Tick(skill, skill.State, context.For(skill.Upgrades), deltaTime);
+                if (skill.Record.StartTime < 0f)
+                    skill.Record.StartTime = context.RunTime;
+                skill.Behaviour.Tick(skill, skill.State, context.For(skill), deltaTime);
             }
         }
     }

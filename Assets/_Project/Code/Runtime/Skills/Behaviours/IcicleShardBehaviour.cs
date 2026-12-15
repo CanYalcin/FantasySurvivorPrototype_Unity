@@ -91,6 +91,7 @@ namespace Game.Runtime
                 Vector2 direction = DirectionTo(context.PlayerPosition, target.Position, context.Facing);
                 context.Projectiles.Spawn(new ProjectileSpec
                 {
+                    Source = context.Record,
                     Position = context.PlayerPosition,
                     Velocity = direction * m_Speed,
                     Radius = m_Radius * context.AreaMultiplier,
