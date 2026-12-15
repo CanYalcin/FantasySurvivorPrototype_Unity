@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.27  
-**Last updated:** 2026-12-15  
+**Version:** 0.28  
+**Last updated:** 2026-12-16  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -351,8 +351,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   | Skill | Designated passive | Evolved form ([Open] values) |
   |---|---|---|
   | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 1.8) |
-  | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
-  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit 2.8) |
+  | Gale Blade | Swiftness | **Tempest**: blades in four directions, 18 damage, piercing 10 |
+  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring (9 damage) plus an outer ring turning the opposite way (4 blades, 11 damage, orbit 2.8) |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
   - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
@@ -429,8 +429,8 @@ The initial elemental families are:
 
   | Skill | Element | Behaviour | Level 1 |
   |---|---|---|---|
-  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion whose victims each roll the burn chance. | 12 damage, 30% burn (2/s for 3 s), 1.4 s |
-  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
+  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion (radius 1.2) whose victims each roll the burn chance. A ball that can explode also does so at the end of its range, instead of vanishing (user, phase 7a). | 12 damage, 30% burn (2/s for 3 s), 1.4 s |
+  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit; from level 3 a shard hits two enemies. | 9 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.1, 0.5 s stun, 3 s |
   | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the hit radius grow together (orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
@@ -438,6 +438,18 @@ The initial elemental families are:
   Passives (per level): Might +10% damage; Haste −6% cooldowns of every skill, the basic attack included (it also shortens Orbiting Blades' off time); Expanse +8% hit areas only (basic-attack reach, Tremor radius, the blades' orbit and size, the Fireball explosion, projectile width) but never targeting or shot ranges; Swiftness +8% move speed; Vitality +15% maximum health; Magnet +10% pickup radius (decided 2026-12-10).
 - **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
 - **Area hits reach the enemy's edge** (decided 2026-12-11): a skill hits an enemy as soon as its area touches the enemy's body, so big enemies can be hit from farther away. The basic attack, Tremor and the Fireball explosion were shortened by the Chaser's radius (0.4) at the same time, so against Chasers nothing changed.
+- **Every skill should carry the early game** (user, 2026-12-16): a player must not need one particular skill, such as Orbiting Blades, to get through the first minutes. Icicle Shard and Tremor may be exceptions; Tremor's strength is the stun, not its damage.
+- **Damage per level after the first balancing** (phase 7a, from the statistics of the user's runs; values [Open]):
+
+  | Skill | Levels 1–5 | Evolved |
+  |---|---|---|
+  | Sword Swing | 12, 15, 17, 18, 23 | 20 |
+  | Fireball | 12, 16, 16, 18, 20 | – |
+  | Icicle Shard | 9, 9, 10, 13, 15 | – |
+  | Gale Blade | 10, 10, 13, 13, 17 | 18 |
+  | Tremor | 8, 11, 13, 15, 17 | – |
+  | Orbiting Blades | 6, 6, 8, 8, 9 | 9 inner, 11 outer ring |
+
 - **[Open]** Balancing of every skill, passive and status value.
 - **[Deferred]** Element combinations/reactions (for example, fire plus wind creating lightning) and elemental resistance.
 
@@ -499,15 +511,15 @@ The prototype contains:
 - **Stage boss** (decided 2026-12-13 in phase 4c-2; every value [Open]): a fire boss that jumps to the player and slowly takes space away. Where the mini-boss says "wait, read, escape", this one says "never stand still, watch the ground". Four attacks in a shuffled order, never the same twice in a row:
   1. **Teleport:** it vanishes and cannot be hit; its landing spot, where the player stood, is marked. 1 s later it lands with a strike (radius 2.5, 15 damage) and stands still for 0.5 s. It may do this from off screen, so it cannot be outrun.
   2. **Four strikes:** four circles right against its body (radius 1.8) land together after 1.2 s: one toward the player, two at its sides leaning toward the player, and one behind it (15 damage). They keep the player away from the boss; the only gaps are behind it (shape drawn by the user, 2026-12-13).
-  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them.
-  4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the ring, always with a way between them, and never on the player.
+  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them. 1 s later a second volley follows (phase 7a): a single wave at the player's new place, six into the gaps of the first.
+  4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the full ring, always with a way between them, and never on the player.
   - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
   - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 200 Gold.
 - **Stage boss fight** (decided 2026-12-13; values [Open]):
   - **Before it** (phase 5c, user's idea): at 15:00 all XP on the ground flies to the player within 2 s, no new enemies come, the level-ups are chosen, and 1.5 s later the ring rises and the boss arrives. XP dropped during this stays, and so do health pickups. Mini-bosses come without this.
-  - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in.
-  - The rising ring burns the crowd down to the 20 nearest enemies, without rewards. All ranged enemies and exploders burn.
-  - The constant flow stops: about 20 Chasers and a few Chargers stay around, and every 20 s (30 s before the user's test) a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
+  - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in. At half the boss's health it shrinks to 28 units within 4 s, pushing everyone it confines inward (phase 7a: the boss could be beaten without taking damage).
+  - The rising ring burns the crowd down to the 25 nearest enemies, without rewards. All ranged enemies and exploders burn.
+  - The constant flow stops: about 25 enemies, Chasers and a few Chargers, stay around (20 before phase 7a), and every 20 s (30 s before the user's test) a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
   - A mini-boss that is still alive is brought into the ring and must be defeated too.
 - **Elites** (decided 2026-12-13; values [Open]): stronger individuals of a known type with a golden ring, neither ordinary nor bosses: ×4 health, ×1.5 damage, ×1.3 size, ×5 XP and Gold, 25% chance of a health pickup, stunned half as long. They are never removed for being far away. They escort bosses: none at 5:00, 2 Heavies at 10:00, 4 Heavies and 2 Chargers at 15:00.
 - **Exploder** (decided 2026-12-13; values [Open]): an ordinary enemy from 6:00, rare (at most 3% of the target number, 2–3 at once), and none arrive while a boss lives. It runs at the player, stops 1.8 units away, and after 1 s explodes (radius 2.5, 12 damage). Killed earlier, it leaves the same marked explosion where it died. It hurts only the player. Health 15, speed 3.4, no contact damage, 2 XP.

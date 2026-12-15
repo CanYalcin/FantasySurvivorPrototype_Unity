@@ -1,6 +1,6 @@
 # Balancing — Design (Phase 7a)
 
-**Status:** Part 1 approved by the user (2026-12-15); part 2 follows from the user's test
+**Status:** Part 1 approved by the user (2026-12-15), part 2 (2026-12-16)
 **Branch:** `feature/balancing`
 **Phase:** Phase 7, first of three slices (7a balancing, 7b art, 7c performance).
 
@@ -31,12 +31,34 @@ Balance from numbers of real runs instead of impressions. Part 1 shows those num
 
 **Cleanups** from `TECHNICAL_DESIGN.md`, Section 17, whose trigger had passed.
 
-## Part 2 (after the user's runs)
+## Part 2 (approved with changes by the user, 2026-12-16)
 
-1. Skill damage, only where the numbers show a clear outlier.
-2. Stage 2: enemy damage +10%, final boss health +50% and damage +20% (agreed as a start; judged again after the skills).
-3. Final boss: changes to its attacks, because it could be beaten without taking damage.
+The user's runs showed Tempest at 58–68% and Blade Halo at 80% of all damage, and Icicle Shard far behind.
+
+**Goal (user):** every skill carries the early game; nobody should have to take Orbiting Blades. Icicle Shard and Tremor may be exceptions. Gale Blade and Tempest make the game winnable, so they come down only a little.
+
+| Damage, levels 1–5 | Before | Now |
+|---|---|---|
+| Sword Swing | 10, 13, 15, 15, 20 | 12, 15, 17, 18, 23 |
+| Fireball | 12, 15, 15, 15, 15; blast 0.8 | 12, 16, 16, 18, 20; blast 1.2 |
+| Icicle Shard | 6, 6, 6, 9, 9 | 9, 9, 10, 13, 15; two enemies per shard from level 3 |
+| Gale Blade | 10, 10, 14, 14, 18 | 10, 10, 13, 13, 17 |
+| Tremor | 8, 11, 11, 11, 15 | 8, 11, 13, 15, 17 |
+| Orbiting Blades | 6, 6, 8, 8, 10 | 6, 6, 8, 8, 9 |
+| Tempest | 22 | 18 |
+| Blade Halo, inner and outer | 10, 12 | 9, 11 |
+
+The user set Gale Blade's levels 4 and 5; level 3 follows with 13, so that no level lowers the damage.
+
+**Fireball:** a ball with a blast radius explodes at the end of its range. Without one it vanishes as before.
+
+**Final boss, both stages:**
+1. At half health the ring shrinks from 40 to 28 units within 4 s.
+2. The flame wave comes twice, 1 s apart: a single wave at the player's new place, six waves into the gaps of the first.
+3. 25 enemies in the ring instead of 20.
+
+Set aside: three teleports in a row. Stage 2 stays as it is until the new skills are judged.
 
 ## Not changed
 
-Stage 1, the XP curve, and total damage on the Results screen.
+The enemies of both stages, the XP curve, and total damage on the Results screen.
