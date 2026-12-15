@@ -228,7 +228,7 @@ namespace Game.Runtime
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
             m_BossArrows.Initialize(Run.Spawner.Bosses, m_Camera);
             m_PauseButton.Initialize(Pause, Run.Controller);
-            m_PauseScreen.Initialize(Pause, localization, Run.Abandon);
+            m_PauseScreen.Initialize(Pause, localization, Run.Abandon, services.Settings);
 
             UpgradeTotals upgrades = services.Progression.Totals();
             m_PlayerHealth.ApplyUpgrades(upgrades);
