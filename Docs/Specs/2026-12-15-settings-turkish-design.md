@@ -1,6 +1,6 @@
 # Settings and Turkish — Design (Phase 6a)
 
-**Status:** Waiting for the user's approval
+**Status:** Approved (2026-12-15)
 **Date:** 2026-12-15
 **Branch:** `feature/settings-turkish`
 **Phase:** Phase 6, first of two slices. Next: 6b audio, which adds the three volume controls to the Settings screen.
