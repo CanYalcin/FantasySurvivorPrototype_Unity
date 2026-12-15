@@ -81,14 +81,19 @@ namespace Game.Runtime
             // Application services are created here, in the agreed order, as they are implemented (Section 4).
             var save = new SaveService(Application.persistentDataPath);
             var localization = new LocalizationService(LocalizationTable.Parse(m_StringTable.text));
+            var settings = new SettingsService(save, localization, Application.systemLanguage == SystemLanguage.Turkish ? Language.Turkish : Language.English);
             var progression = new ProgressionService(save, m_Economy.InitialGold, m_ContentCatalog.Upgrades);
-            m_Services = new AppServices(m_ContentCatalog, localization, progression, new SceneFlow());
+            m_Services = new AppServices(m_ContentCatalog, localization, settings, progression, new SceneFlow());
             App.Initialize(m_Services);
         }
 
         // Every change is saved at once; this is the second chance for a save that failed: on leaving the app, and on
         // returning, when the player may have freed space.
-        private void OnApplicationPause(bool paused) => m_Services?.Progression.SaveIfNeeded();
+        private void OnApplicationPause(bool paused)
+        {
+            m_Services?.Progression.SaveIfNeeded();
+            m_Services?.Settings.SaveIfNeeded();
+        }
 
         private void OnDestroy()
         {

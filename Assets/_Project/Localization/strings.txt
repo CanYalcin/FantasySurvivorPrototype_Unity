@@ -1,125 +1,127 @@
 key	English	Turkish
 # Pause and defeat
-pause.title	Paused	
-pause.resume	Resume	
-pause.abandon	Abandon Run	
-pause.abandon_question	Abandon this run?	
-pause.abandon_confirm	Abandon	
-pause.keep_playing	Keep Playing	
-defeat.title	Defeated	
+pause.title	Paused	Duraklatıldı
+pause.resume	Resume	Devam Et
+pause.abandon	Abandon Run	Pes Et
+pause.abandon_question	Abandon this run?	Pes etmek istiyor musun?
+pause.abandon_confirm	Abandon	Pes Et
+pause.keep_playing	Keep Playing	Oynamaya Devam Et
+defeat.title	Defeated	Yenildin
 victory.title	Victory	Zafer
 # Menus
-menu.title	Fantasy Survivor	
-menu.play	Play	
-menu.settings_soon	Settings – Soon	
-menu.upgrades	Upgrades	
-menu.shop_soon	Shop – Soon	
+menu.title	Fantasy Survivor	Fantasy Survivor
+menu.play	Play	Oyna
+menu.settings	Settings	Ayarlar
+menu.upgrades	Upgrades	Geliştirmeler
+menu.shop_soon	Shop – Soon	Mağaza – Yakında
+# Settings
+settings.language	Language	Dil
 # Permanent upgrades
-upgrades.general	General	
-upgrades.warrior	Warrior	
-upgrades.skills	Skills	
-upgrades.buy	Upgrade	
-upgrades.max	Max level	
-upgrades.level	Lv {0} / {1}	
-effect.max_health	+{0} max health	
-effect.max_health_percent	+{0} max health	
-effect.health_pickup_percent	Health pickups restore +{0} of max health	
-effect.regeneration	+{0} health per second	
-effect.regeneration_percent	+{0} health regen	
-effect.low_health_regeneration_percent	+{0} regen below 30% health	
-effect.defence	+{0} armor	
-effect.defence_percent	+{0} armor	
-effect.pickup_radius_percent	+{0} pickup range	
-effect.xp_percent	+{0} XP	
-effect.damage_percent	+{0} damage	
-effect.strong_enemy_damage_percent	+{0} damage to bosses and elites	
-effect.area_percent	+{0} area	
-effect.cooldown_percent	-{0} cooldowns	
-effect.skill_damage_percent	+{0} damage	
-effect.skill_cooldown_percent	-{0} cooldown	
-effect.skill_area_percent	+{0} area	
-effect.swing_angle	+{0}° swing angle	
-effect.full_circle	Every {0}th swing is a full circle	
-effect.burn_chance_percent	+{0} burn chance	
-effect.burn_damage_percent	+{0} burn damage	
-effect.blast_radius	Always explodes, and wider at level 5	
-effect.slow_seconds	Slows {0} s longer	
-effect.slow_percent	+{0} slow	
-effect.ice_pit	Hits leave ice that slows enemies	
-effect.pierce	Pierces {0} more enemies	
-effect.range_percent	+{0} range	
-effect.boomerang	The blade returns and hits again	
-effect.aftershock	A second, wider pulse follows	
-effect.hit_interval_percent	Hits the same enemy {0} sooner	
-effect.blade_size_percent	+{0} blade size	
-effect.blade_burst	Blades sweep outward every 4 s	
-upgrade.max_health	Max Health	
-upgrade.health_regen	Health Regen	
-upgrade.armor	Armor	
-upgrade.pickup_range	Pickup Range	
-upgrade.damage	Damage	
-upgrade.area	Area	
-upgrade.attack_speed	Attack Speed	
+upgrades.general	General	Genel
+upgrades.warrior	Warrior	Savaşçı
+upgrades.skills	Skills	Yetenekler
+upgrades.buy	Upgrade	Geliştir
+upgrades.max	Max level	En üst seviye
+upgrades.level	Lv {0} / {1}	Sv. {0} / {1}
+effect.max_health	+{0} max health	+{0} maksimum can
+effect.max_health_percent	+{0} max health	+{0} maksimum can
+effect.health_pickup_percent	Health pickups restore +{0} of max health	Can paketleri maksimum canın {0} kadarını daha yeniler
+effect.regeneration	+{0} health per second	Saniyede +{0} can
+effect.regeneration_percent	+{0} health regen	+{0} can yenilenmesi
+effect.low_health_regeneration_percent	+{0} regen below 30% health	Can %30'un altındayken +{0} yenilenme
+effect.defence	+{0} armor	+{0} zırh
+effect.defence_percent	+{0} armor	+{0} zırh
+effect.pickup_radius_percent	+{0} pickup range	+{0} toplama menzili
+effect.xp_percent	+{0} XP	+{0} XP
+effect.damage_percent	+{0} damage	+{0} hasar
+effect.strong_enemy_damage_percent	+{0} damage to bosses and elites	Boss ve elitlere +{0} hasar
+effect.area_percent	+{0} area	+{0} alan
+effect.cooldown_percent	-{0} cooldowns	-{0} bekleme süresi
+effect.skill_damage_percent	+{0} damage	+{0} hasar
+effect.skill_cooldown_percent	-{0} cooldown	-{0} bekleme süresi
+effect.skill_area_percent	+{0} area	+{0} alan
+effect.swing_angle	+{0}° swing angle	+{0}° savuruş açısı
+effect.full_circle	Every {0}th swing is a full circle	Her {0}. savuruş tam daire çizer
+effect.burn_chance_percent	+{0} burn chance	+{0} yakma şansı
+effect.burn_damage_percent	+{0} burn damage	+{0} yanma hasarı
+effect.blast_radius	Always explodes, and wider at level 5	Her seviyede patlar, 5. seviyede daha geniş
+effect.slow_seconds	Slows {0} s longer	{0} sn daha uzun yavaşlatır
+effect.slow_percent	+{0} slow	+{0} yavaşlatma
+effect.ice_pit	Hits leave ice that slows enemies	İsabetler düşmanları yavaşlatan buz bırakır
+effect.pierce	Pierces {0} more enemies	Fazladan {0} düşmanı deler
+effect.range_percent	+{0} range	+{0} menzil
+effect.boomerang	The blade returns and hits again	Bıçak geri döner ve yeniden vurur
+effect.aftershock	A second, wider pulse follows	Ardından daha geniş bir sarsıntı gelir
+effect.hit_interval_percent	Hits the same enemy {0} sooner	Aynı düşmana {0} daha erken vurur
+effect.blade_size_percent	+{0} blade size	+{0} bıçak boyutu
+effect.blade_burst	Blades sweep outward every 4 s	Bıçaklar 4 saniyede bir dışa açılır
+upgrade.max_health	Max Health	Maksimum Can
+upgrade.health_regen	Health Regen	Can Yenilenmesi
+upgrade.armor	Armor	Zırh
+upgrade.pickup_range	Pickup Range	Toplama Menzili
+upgrade.damage	Damage	Hasar
+upgrade.area	Area	Alan
+upgrade.attack_speed	Attack Speed	Saldırı Hızı
 # Stages
-stage.best	Best: {0}	
-stage.cleared	Cleared – {0}	
-stage.hard	Hard	
-stage.01	Stage 1	
-stage.02	Stage 2	
+stage.best	Best: {0}	En iyi: {0}
+stage.cleared	Cleared – {0}	Tamamlandı – {0}
+stage.hard	Hard	Zor
+stage.01	Stage 1	Bölüm 1
+stage.02	Stage 2	Bölüm 2
 # Results screen
-results.time	Time	
-results.enemies	Enemies defeated	
-results.gold	Gold	
-results.continue	Back to Stages	
-results.new_best	New best!	
-save.failed	Progress could not be saved. Your phone's storage may be full.	
+results.time	Time	Süre
+results.enemies	Enemies defeated	Yenilen düşman
+results.gold	Gold	Altın
+results.continue	Back to Stages	Bölümlere Dön
+results.new_best	New best!	Yeni rekor!
+save.failed	Progress could not be saved. Your phone's storage may be full.	İlerleme kaydedilemedi. Telefonunun depolama alanı dolu olabilir.
 # Level-up screen
-levelup.title	Level Up!	
-levelup.new	New	
-levelup.level_change	Lv {0} → {1}	
-levelup.reroll	Reroll ({0})	
-levelup.heal	Heal	
-levelup.gold	Gold	
-levelup.evolution	Evolution	
+levelup.title	Level Up!	Seviye Atladın!
+levelup.new	New	Yeni
+levelup.level_change	Lv {0} → {1}	Sv. {0} → {1}
+levelup.reroll	Reroll ({0})	Yenile ({0})
+levelup.heal	Heal	İyileş
+levelup.gold	Gold	Altın
+levelup.evolution	Evolution	Evrim
 # HUD
-hud.gold	Gold	
+hud.gold	Gold	Altın
 # Stats
-stat.damage	Damage	
-stat.cooldown	Cooldown	
-stat.reach	Reach	
-stat.angle	Angle	
-stat.max_health	Max health	
-stat.move_speed	Move speed	
-stat.might	Damage	
-stat.pickup_radius	Pickup radius	
-stat.heal	Restores health	
-stat.gold	Run Gold	
-stat.projectiles	Projectiles	
-stat.burn	Burn	
-stat.slow	Slow	
-stat.pierce	Pierce	
-stat.range	Range	
-stat.explosion	Explosion	
-stat.area	Area	
-stat.radius	Radius	
-stat.stun	Stun	
-stat.blades	Blades	
-stat.active	Active	
-stat.always_active	Always active	
-stat.outer_ring	Outer ring	
+stat.damage	Damage	Hasar
+stat.cooldown	Cooldown	Bekleme süresi
+stat.reach	Reach	Erişim
+stat.angle	Angle	Açı
+stat.max_health	Max health	Maksimum can
+stat.move_speed	Move speed	Hareket hızı
+stat.might	Damage	Hasar
+stat.pickup_radius	Pickup radius	Toplama menzili
+stat.heal	Restores health	Can yeniler
+stat.gold	Run Gold	Altın
+stat.projectiles	Projectiles	Mermi
+stat.burn	Burn	Yakma
+stat.slow	Slow	Yavaşlatma
+stat.pierce	Pierce	Delme
+stat.range	Range	Menzil
+stat.explosion	Explosion	Patlama
+stat.area	Area	Alan
+stat.radius	Radius	Yarıçap
+stat.stun	Stun	Sersemletme
+stat.blades	Blades	Bıçak
+stat.active	Active	Aktif
+stat.always_active	Always active	Sürekli aktif
+stat.outer_ring	Outer ring	Dış halka
 # Skills and passives
-skill.basic_attack	Sword Swing	
-skill.fireball	Fireball	
-skill.icicle_shard	Icicle Shard	
-skill.gale_blade	Gale Blade	
-skill.tremor	Tremor	
-skill.orbiting_blades	Orbiting Blades	
-skill.twin_slash	Twin Slash	
-skill.tempest	Tempest	
-skill.blade_halo	Blade Halo	
-passive.vitality	Vitality	
-passive.swiftness	Swiftness	
-passive.might	Might	
-passive.magnet	Magnet	
-passive.haste	Haste	
-passive.expanse	Expanse	
+skill.basic_attack	Sword Swing	Kılıç Savuruşu
+skill.fireball	Fireball	Ateş Topu
+skill.icicle_shard	Icicle Shard	Buz Kıymığı
+skill.gale_blade	Gale Blade	Rüzgâr Bıçağı
+skill.tremor	Tremor	Sarsıntı
+skill.orbiting_blades	Orbiting Blades	Dönen Bıçaklar
+skill.twin_slash	Twin Slash	Çifte Kesik
+skill.tempest	Tempest	Kasırga
+skill.blade_halo	Blade Halo	Bıçak Halesi
+passive.vitality	Vitality	Dirilik
+passive.swiftness	Swiftness	Çeviklik
+passive.might	Might	Kudret
+passive.magnet	Magnet	Mıknatıs
+passive.haste	Haste	Tezlik
+passive.expanse	Expanse	Genişlik

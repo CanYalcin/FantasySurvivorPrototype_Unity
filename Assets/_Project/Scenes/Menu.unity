@@ -7383,7 +7383,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.LocalizedText
   m_Text: {fileID: 1662186006}
-  m_Key: menu.settings_soon
+  m_Key: menu.settings
 --- !u!114 &1662186006
 MonoBehaviour:
   m_ObjectHideFlags: 0

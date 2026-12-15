@@ -13,16 +13,21 @@ namespace Game.Runtime
     /// </remarks>
     public sealed class AppServices
     {
-        public AppServices(ContentCatalog contentCatalog, LocalizationService localization, ProgressionService progression, SceneFlow sceneFlow)
+        public AppServices(ContentCatalog contentCatalog, LocalizationService localization, SettingsService settings, ProgressionService progression,
+            SceneFlow sceneFlow)
         {
             if (contentCatalog == null)
                 throw new ArgumentNullException(nameof(contentCatalog));
 
             ContentCatalog = contentCatalog;
             Localization = localization ?? throw new ArgumentNullException(nameof(localization));
+            Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             Progression = progression ?? throw new ArgumentNullException(nameof(progression));
             SceneFlow = sceneFlow ?? throw new ArgumentNullException(nameof(sceneFlow));
         }
+
+        /// <summary>The player's language choice (TECHNICAL_DESIGN.md, Section 12).</summary>
+        public SettingsService Settings { get; }
 
         /// <summary>The wallet and the best results (TECHNICAL_DESIGN.md, Section 10).</summary>
         public ProgressionService Progression { get; }
