@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.24  
-**Last updated:** 2026-12-14  
+**Version:** 0.25  
+**Last updated:** 2026-12-15  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
 > This document describes the prototype, not the eventual full commercial game. The prototype is a deliberately small, reviewable slice of the intended game. Its completion does not mean the commercial game is finished or ready for store publication.
@@ -481,7 +481,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 - The prototype supports **Turkish** and **English**.
 - All player-facing prototype UI text is available in both languages.
-- On first installation, the game uses the device language if it is Turkish or English; otherwise it defaults to English.
+- Until the player chooses a language, the game follows the device's at every start: Turkish on a Turkish device, otherwise English (phase 6a).
 - Use a simple, maintainable localization approach. No elaborate localization framework or external translation service is required.
 
 ### 5.12 Main menu, stage selection, and navigation
@@ -982,6 +982,8 @@ Completion of these criteria triggers a review and a separate decision about the
 64. **Pacing (phase 5c):** chargers limited to 6% of the target, enemies removed and refilled close to the screen, a calm with all XP collected before the stage boss, at most one health pickup from ordinary enemies every 30 s, a steeper XP curve and a slightly more dangerous crowd in the second half (Sections 5.4 and 5.8).
 
 65. **Skill upgrades and the hard stage (phase 5d):** one upgrade per skill with five levels, the fifth with a new behaviour and a price of 600 Gold (Section 5.13); Stage 2 becomes the hard stage with a red card and a victory reward of 300 Gold (Section 5.12).
+
+66. **Settings and Turkish (phase 6a, 2026-12-15):** phase 6 is split: 6a the Settings screen with the language and all Turkish texts, 6b audio with the three volume controls. A choice applies at once, also during a run. Numbers follow Turkish rules (%10, 0,5 sn) and skill names are translated; the game's name is not.
 
 ### Working Proposals to validate through playtesting or review
 

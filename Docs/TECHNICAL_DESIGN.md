@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.9  
-**Last updated:** 2026-12-14  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.24 and `PROTOTYPE_SCOPE.md` v0.24 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Version:** 1.10  
+**Last updated:** 2026-12-15  
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.25 and `PROTOTYPE_SCOPE.md` v0.25 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -161,8 +161,8 @@ Stage scene (lives until leaving Results)
    - The `AppRoot` prefab holds a serialized reference to the `ContentCatalog` asset. The catalog is therefore loaded with `AppRoot`, is available before any service is created, and stays loaded for the application lifetime. It is read-only content, not a service.
 2. `AppRoot.Awake` creates services in this order, passing the `ContentCatalog` to the services that need definitions (for example `ProgressionService` for upgrades):
    1. `SaveService` — reads and writes the profile file (phase 5a) and the settings file (phase 6; Section 10).
-   2. `SettingsService` — applies settings, resolving the first-install language if needed.
-   3. `LocalizationService` — loads the text table and selects the language.
+   2. `LocalizationService` — loads the text table.
+   3. `SettingsService` — sets the language: the saved choice, else the device's.
    4. `ProgressionService` — owns the loaded profile (wallet and stage results in phase 5a, upgrades in 5b) and saves every change at once.
    5. `AudioService` — creates audio sources; volume values are applied to the Audio Mixer in `Start` or later rather than `Awake` (a known Unity behaviour to verify during implementation).
    6. `SceneFlow` — loads the Menu and Stage scenes and carries the selected `StageDefinition`.
@@ -686,19 +686,19 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
-- `profile.json` is implemented in phase 5a; `settings.json` follows with the settings in phase 6.
+- `profile.json` is implemented in phase 5a, `settings.json` in phase 6a. Each is a `SaveFile` of the `SaveService`, with the same safe writing and recovery.
 - Persistence is local only. No backend, remote database, accounts, cloud saves, or online services. Builds from different clones use independent local saves.
 - Two JSON files in `Application.persistentDataPath`, each containing a schema version:
   - `profile.json` — Gold balance and the best result per stage ID (phase 5a); purchased upgrade levels by stable ID (phase 5b; a level above the upgrade's maximum counts as the maximum). Fields added later read as their defaults, so they need no new version.
-  - `settings.json` — language and the master, music, and sound effects volumes.
+  - `settings.json` — the chosen language (empty until the player chooses); the volumes follow in phase 6b.
 - Serialization uses `JsonUtility` with plain classes and lists (it does not support dictionaries or top-level collections) ([JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)).
 - **Writing:** write `profile.json.tmp` and flush it to the disk, delete the old `profile.json.bak`, rename the main file to it, then rename the temporary file to the main one. At every moment the main file or the backup is whole.
 - **Loading:** read and parse the main file, migrate older schema versions, then validate (clamp negative Gold, drop empty and duplicate IDs). Unknown IDs are kept, so a build without that stage does not delete its result. There is nothing to migrate yet: version 1 is the first.
 - **Recovery:** if the main file is missing or broken, use the backup. A broken main file is deleted, and one that could not be read is set aside as `profile.json.unreadable`, so the next save cannot turn either into the backup. If both fail, create a fresh profile with the initial starting Gold (or default settings with first-install language detection). No recovery UI in the prototype.
 - **A save that fails** (for example a full phone) does not stop the game: the changes stay in memory, `ProgressionService.HasUnsavedChanges` shows a text on Results and Stage Selection, and the save is tried again when Stage Selection opens, at the next change, and when the application goes to the background or returns.
 - **Fresh profile:** created when no profile exists; it receives the player-facing initial wallet balance from `EconomyConfig`.
-- **When to save:** the profile immediately after a purchase or settlement; settings when the Settings screen closes; any unsaved data when the application enters the background.
-- **Developer save reset** (development tools only): starts over with a fresh profile and opens the Main Menu. The settings join it in phase 6.
+- **When to save:** the profile immediately after a purchase or settlement; settings at once when the player chooses; any unsaved data when the application enters the background.
+- **Developer save reset** (development tools only): starts over with a fresh profile and opens the Main Menu. The settings start over too.
 - No active run state is saved. If the application is terminated during a run, that run's Run Gold is lost; settlement already completed before Results is unaffected.
 - No anti-tamper protection (offline, single-player).
 
@@ -706,16 +706,16 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
-- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (a `StageCard` per stage in the `ContentCatalog`, Play, the wallet, access to Upgrades, back to the Main Menu), Upgrades, and Settings (phase 6). Buttons for screens that do not exist yet are disabled and say "Soon".
+- **Menu scene:** `MenuRoot` and a stack-based `ScreenNavigator` with Main Menu (Play, Settings, optional title/logo), Stage Selection (a `StageCard` per stage in the `ContentCatalog`, Play, the wallet, access to Upgrades, back to the Main Menu), Upgrades, and Settings. Buttons for screens that do not exist yet are disabled and say "Soon".
 - **Stage scene:** HUD, LevelUpScreen, PauseScreen (Resume, Settings, Abandon Run with confirmation), SettingsScreen, and ResultsScreen.
 - Navigation and back-action behaviour follow `PROTOTYPE_SCOPE.md`:
   - Main Menu → the application goes to the background (`moveTaskToBack`); Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → the screen it was opened from; pause menu → resume; level-up → no effect.
   - Active gameplay without the pause menu → opens the pause menu.
   - Results → Continue → Stage Selection.
   - Abandon Run confirmation (and any future confirmation dialog) → cancel.
-- Settings opened from the pause menu appears above it; closing Settings returns to the pause menu.
+- **Settings screen** (phase 6a): one prefab, `SettingsScreen`, in both scenes. In a run `PauseScreen` owns it: it covers the pause menu, and any pause change closes it like the abandon question.
 - Abandon Run, once confirmed, calls `RunSession.Abandon`.
-- **Back action routing:** `MenuRoot` asks the navigator; `StageRoot` asks Results, then the abandon confirmation, then the pause menu. A separate router class was planned and is not needed.
+- **Back action routing:** `MenuRoot` asks the navigator; `StageRoot` asks Results, then the pause screen (Settings, then the abandon confirmation), then the pause menu. A separate router class was planned and is not needed.
 - **Upgrades screen** (phase 5b): `UpgradesScreen` shows a tab per `UpgradeGroup`, an `UpgradeCard` per upgrade and the selected upgrade's levels (`UpgradeText`: one text key per effect). Landscape puts the details beside the cards, portrait below them; both shrink to fit small safe areas such as a 4:3 tablet. Buying is locked for 0.3 s after opening, against double taps. The cards' area takes the height of the open tab's rows (six cards in Skills). Menu screens listen to the progression only while open.
 - **Hard stage** (phase 5d): `StageDefinition.IsHard` shows the red layer of the `StageCard`. Its strength is the stage's own `HealthPerMinute` and `DamagePerMinute` tables: the defaults in `SpawnSettings` times one factor each, pinned by a test.
 - Only screens with meaningful logic (Upgrades, LevelUp) separate logic from presentation; purchase logic lives in `ProgressionService`.
@@ -729,12 +729,14 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 - A single tab-separated text table with columns: key, English, Turkish, at `Assets/_Project/Localization/strings.txt` (a `.txt` extension, because Unity does not import `.tsv` as a text asset). `AppRoot` loads it, and `App.Services.Localization` reaches roots only.
 - `LocalizationService` loads the table at startup and exposes `Get(key)` and `Format(key, args)`.
-- **No static facade.** Scene roots pass the service to screens. Screens initialize their `LocalizedText` child components (TextMeshPro text plus a key), which refresh when the language changes and unsubscribe when disabled.
+- **No static facade.** Scene roots pass the service to screens. Screens initialize their `LocalizedText` child components (TextMeshPro text plus a key), which refresh when the language changes and unsubscribe when disabled. Other texts are set when their screen opens or refreshes; the language can only change on the Settings screen.
 - Gameplay systems use text keys only; they never need the service.
-- Text keys are used from the first player-facing screens. English is filled in as screens are built; Turkish is completed in the localization phase.
+- Text keys are used from the first player-facing screens. A test requires both languages with the same placeholders for every key.
 - **Turkish casing:** store text already cased in the table. Do not upper-case localized text in code and do not apply TextMeshPro's UpperCase style to localized text. Any unavoidable code-based casing uses Turkish culture rules when Turkish is active.
-- **Font:** a font that includes ç, ğ, ı, İ, ö, ş, ü, with a static TextMeshPro font atlas whose character set includes them.
-- **First installation:** `Application.systemLanguage` Turkish → Turkish; English → English; any other language → English.
+- **Values:** skills and upgrades describe their numbers in English form (`30% (2/s, 3 s)`); `LocalizationService.Value` rewrites them where they are shown (`TurkishValues`: `%30 (2/sn, 3 sn)`).
+- **Font:** `Fonts/LiberationSans Game SDF`, a static atlas with ASCII, the Turkish letters and the symbols in use. A test fails when a text needs a character that it lacks; then the atlas must be made again from `LiberationSans.ttf`.
+- **Long texts** shrink to fit (TextMeshPro auto size); `TextFitTests` checks every text in both languages.
+- **Until the player chooses:** `Application.systemLanguage` Turkish → Turkish; any other language → English, at every start.
 - Missing keys display a visible placeholder in development builds and log a warning.
 
 ### Audio
@@ -752,7 +754,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed]
 
-- `SettingsService` holds language and volume values, applies them to localization and audio, and saves them.
+- `SettingsService` holds the chosen language, applies it to localization and saves it (phase 6a); the volumes join it in phase 6b.
 - Settings is reachable from the Main Menu and the pause menu and returns to the screen it was opened from.
 - No settings beyond the agreed basic set are required.
 
@@ -839,7 +841,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 3 | **In-run progression:** skills and passives with placeholder effects, `ProjectileSystem` with the starting hit-detection approach when the first projectile skill arrives (otherwise with the ranged enemy in phase 4), `LevelUpService` and tests, mandatory level-up interface with queue, reroll, three evolutions, Heal/Gold fallback, Run Gold counter, skill and passive HUD icons, `LocalizationService` with English and text keys | 2b | Complete in-run build progression | EditMode tests pass; play until the fallback appears; back action ignored during level-up |
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, Results with the settled Gold, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests |
 | 5 | **Front end and upgrades:** 5a `SaveService` and `ProgressionService` with the wallet and stage results, Main Menu, Stage Selection, navigation, Results → Stage Selection; 5b Upgrades screen with the general and warrior groups, applied at run start; 5c pacing; 5d skill upgrades and the hard Stage 2 | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
-| 6 | **Settings, audio, Turkish:** Audio Mixer and `AudioService`, saved volume settings, Settings from both entry points, Turkish text, Turkish font, first-install language | 5 | All supporting systems | Every screen in both languages and both orientations |
+| 6 | **Settings, audio, Turkish:** 6a Settings from both entry points, Turkish text, font with Turkish letters, language choice; 6b Audio Mixer and `AudioService`, sounds, saved volume settings | 5 | All supporting systems | Every screen in both languages and both orientations |
 | 7 | **Feel and performance:** effects and feedback, HUD readability, demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
 | 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
 
@@ -880,8 +882,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
 | HUD visual polish | User feedback after the pause device test | When real UI art arrives (phase 7) | The pause button (top-left corner), the XP bar below it (5% narrower) and the timer below that are placed and approved; their styling waits for art |
 | Level-up choices are not reproducible from a seed | Level-up slice (ruling) | If replays or seeded runs are wanted | `LevelUpFlow` seeds from `Environment.TickCount`, so choices differ every run |
-| "→" renders small on cards | Level-up slice (observed) | Phase 6 (Turkish font) | LiberationSans lacks the arrow, so TextMeshPro falls back. Include it in the final font atlas |
-| TMP fallback font asset changes at runtime | Level-up slice (observed) | Phase 6 (font work) | The dynamic fallback atlas grows when new glyphs appear. Use a static atlas for the final font, and do not commit the runtime changes |
 | Developer overlay measures widths every repaint | Level-up slice (ruling) | If the overlay shows up in profiling | `CalcSize` runs at draw time instead of cached widths; Dev builds only |
 | Developer kill while the level-up screen is open | Level-up slice (deferred minor) | Next edit of `LevelUpFlow` | Death is detected only in the paused run tick, so a dead player keeps choosing until the queue empties, then the defeat follows. Close on `PlayerHealth.IsDead` too, with a test |
 | Level-up can open over the pause menu | Level-up slice (deferred minor) | If a non-developer XP source can fire while paused | Only the developer "+XP" or "+1 Level" buttons can do it. Open only when `PauseMenu` is not active |

@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.24  
-**Last updated:** 2026-12-14  
+**Version:** 0.25  
+**Last updated:** 2026-12-15  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -311,7 +311,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - The prototype includes a simple, functional audio infrastructure. The three volume controls are connected to the audio system; they are not decorative UI. Avoid an unnecessarily complex audio management framework.
 - Sounds are not automatically attached to every attack, enemy hit, or combat event; excessive simultaneous sounds would create an unpleasant experience. Sound design and event mapping are decided separately.
 - The prototype supports **Turkish and English**. All player-facing prototype UI text is available in both languages, using a simple, maintainable localization approach without an elaborate localization framework or external translation service.
-- On first installation, the game uses the device language if it is Turkish or English; otherwise it defaults to English.
+- Until the player chooses a language, the game follows the device's at every start: Turkish on a Turkish device, otherwise English (phase 6a).
 - Language and volume settings persist between application sessions.
 - Settings must not grow into a complex settings framework.
 - **[Open]** Final audio assets, sound sources, and detailed gameplay sound-event mapping; settings beyond this basic set; and the full game's settings and language scope.

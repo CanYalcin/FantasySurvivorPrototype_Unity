@@ -1,6 +1,6 @@
 # Settings and Turkish — Design (Phase 6a)
 
-**Status:** Approved (2026-12-15)
+**Status:** Approved (2026-12-15), implemented
 **Date:** 2026-12-15
 **Branch:** `feature/settings-turkish`
 **Phase:** Phase 6, first of two slices. Next: 6b audio, which adds the three volume controls to the Settings screen.
@@ -46,7 +46,7 @@ The game can be played completely in Turkish or English, and the player chooses 
 
 **Language**
 
-- `LocalizationService` gets the active language and an event when it changes. Everything that shows text refreshes: fixed texts, stage cards, upgrade cards and details, and level-up cards that wait behind the pause menu.
+- `LocalizationService` gets the active language and an event when it changes. Everything that shows text refreshes: fixed texts at once, stage and upgrade cards when their screen opens. Level-up cards are built anew each time; they are never open together with the pause menu.
 - A Turkish text that is missing shows the English one and logs a warning in developer builds; a test requires every key in both languages.
 
 **Saving**

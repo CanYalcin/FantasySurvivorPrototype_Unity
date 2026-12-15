@@ -55,7 +55,6 @@ namespace Game.Runtime
 
             m_Flow.ChoicesChanged += Refresh;
             m_Flow.Closed += Hide;
-            m_Localization.LanguageChanged += OnLanguageChanged;
             Hide();
         }
 
@@ -68,14 +67,6 @@ namespace Game.Runtime
                 return;
             m_Flow.ChoicesChanged -= Refresh;
             m_Flow.Closed -= Hide;
-            m_Localization.LanguageChanged -= OnLanguageChanged;
-        }
-
-        // The cards can wait behind the pause menu while the language changes.
-        private void OnLanguageChanged()
-        {
-            if (enabled)
-                Refresh();
         }
 
         private void LateUpdate()
