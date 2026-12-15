@@ -19,6 +19,8 @@ namespace Game.Runtime
         [SerializeField] private TMP_Text m_Title;
         [SerializeField] private Image[] m_Pips = new Image[0];
 
+        private LocalizationService m_Localization;
+
         public UpgradeDefinition Upgrade { get; private set; }
 
         public int FilledPips { get; private set; }
@@ -33,12 +35,13 @@ namespace Game.Runtime
         {
             Upgrade = upgrade;
             m_Icon.sprite = upgrade.Icon;
-            m_Title.text = localization.Get(upgrade.NameKey);
+            m_Localization = localization;
             m_Button.onClick.AddListener(() => onSelected(upgrade));
         }
 
         public void ShowLevel(int level)
         {
+            m_Title.text = m_Localization.Get(Upgrade.NameKey); // here, because the language may have changed
             FilledPips = level;
             for (int i = 0; i < m_Pips.Length; i++)
                 m_Pips[i].color = i < level ? s_PipOn : s_PipOff;

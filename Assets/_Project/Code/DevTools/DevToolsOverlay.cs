@@ -267,6 +267,7 @@ namespace Game.DevTools
             m_ResetSave = () =>
             {
                 App.Services.Progression.StartOver();
+                App.Services.Settings.StartOver();
                 App.Services.SceneFlow.Restart();
             };
             m_Spawn = () => SpawnTestEnemy();

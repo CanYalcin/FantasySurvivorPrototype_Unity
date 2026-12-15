@@ -47,26 +47,37 @@ namespace Game.Tests
         [Test]
         public void ScreensThatDoNotExistYetHaveDisabledButtons()
         {
-            foreach (Button button in All<Button>().Where(b => b.name == "Settings" || b.name == "Shop"))
+            foreach (Button button in All<Button>().Where(b => b.name == "Shop"))
                 Assert.That(button.interactable, Is.False, button.name);
         }
 
         [TestCase("Play", "OpenStageSelection")]
+        [TestCase("Settings", "OpenSettings")]
+        [TestCase("Turkish", "ChooseTurkish")]
+        [TestCase("English", "ChooseEnglish")]
         [TestCase("Upgrades", "OpenUpgrades")]
         [TestCase("General", "ShowGroup")]
         [TestCase("Warrior", "ShowGroup")]
         [TestCase("Skills", "ShowGroup")]
         [TestCase("Buy", "PressBuy")]
-        [TestCase("Back", "Back")]
         [TestCase("PlayStage", "Play")]
         public void ButtonsCallTheirMethod(string button, string method)
         {
+            Assert.That(All<Button>().Any(b => b.name == button), Is.True);
             foreach (Button found in All<Button>().Where(b => b.name == button))
             {
                 Assert.That(found.interactable, Is.True);
                 Assert.That(found.onClick.GetPersistentMethodName(0), Is.EqualTo(method));
                 Assert.That(found.onClick.GetPersistentTarget(0).GetType().GetMethod(method), Is.Not.Null);
             }
+        }
+
+        [Test]
+        public void EveryBackButtonGoesBack()
+        {
+            Button[] backs = All<Button>().Where(b => b.name == "Back").ToArray();
+
+            Assert.That(backs.Select(b => b.onClick.GetPersistentMethodName(0)), Is.EquivalentTo(new[] { "Back", "Back", "Close" }));
         }
 
         [TestCase("General", UpgradeGroup.General)]
@@ -112,8 +123,10 @@ namespace Game.Tests
         }
 
         // The second tap of a double tap lands on the next screen.
-        [Test]
-        public void ADoubleTapOnPlayDoesNotStartARun()
+        [TestCase("Play", "PlayStage")]
+        [TestCase("Settings", "Turkish")]
+        [TestCase("Settings", "English")]
+        public void ADoubleTapDoesNotPressAButtonOfTheNextScreen(string first, string next)
         {
             Rect Area(string name)
             {
@@ -122,7 +135,7 @@ namespace Game.Tests
                 return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
             }
 
-            Assert.That(Area("Play").Overlaps(Area("PlayStage")), Is.False);
+            Assert.That(Area(first).Overlaps(Area(next)), Is.False);
         }
 
         [Test]

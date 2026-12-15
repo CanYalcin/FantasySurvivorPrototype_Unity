@@ -90,6 +90,14 @@ namespace Game.Tests
         }
 
         [Test]
+        public void DoubleTapOnSettingsDoesNotChooseALanguage()
+        {
+            Transform screen = Find<PauseScreen>().transform;
+            foreach (string language in new[] { "Turkish", "English" })
+                Assert.That(WorldRect(FindChild(screen, "Settings")).Overlaps(WorldRect(FindChild(screen, language))), Is.False, language);
+        }
+
+        [Test]
         public void DoubleTapOnAbandonRunDoesNotConfirm()
         {
             Transform screen = Find<PauseScreen>().transform;

@@ -17,6 +17,7 @@ namespace Game.Tests
         private PauseScreen m_Screen;
         private GameObject m_Menu;
         private GameObject m_Confirm;
+        private GameObject m_Settings;
         private int m_Abandons;
 
         [SetUp]
@@ -45,6 +46,9 @@ namespace Game.Tests
             m_Confirm.transform.SetParent(m_ScreenRoot.transform, false);
             screen.FindProperty("m_Menu").objectReferenceValue = m_Menu;
             screen.FindProperty("m_Confirm").objectReferenceValue = m_Confirm;
+            m_Settings = new GameObject("Settings");
+            m_Settings.transform.SetParent(m_ScreenRoot.transform, false);
+            screen.FindProperty("m_Settings").objectReferenceValue = m_Settings.AddComponent<SettingsScreen>();
             screen.ApplyModifiedPropertiesWithoutUndo();
             m_Abandons = 0;
             m_Screen.Initialize(m_Pause, abandon: () => m_Abandons++);
@@ -70,6 +74,33 @@ namespace Game.Tests
             m_Screen.Resume();
             Assert.That(m_ScreenRoot.activeSelf, Is.False);
             Assert.That(m_Pause.Has(PauseReason.PauseMenu), Is.False);
+        }
+
+        [Test]
+        public void BackFromSettingsReturnsToThePauseMenu()
+        {
+            m_Pause.Add(PauseReason.PauseMenu);
+            Assert.That(m_Settings.activeSelf, Is.False);
+
+            m_Screen.OpenSettings();
+            Assert.That(m_Settings.activeSelf, Is.True);
+
+            Assert.That(m_Screen.HandleBack(), Is.True);
+            Assert.That(m_Settings.activeSelf, Is.False);
+            Assert.That(m_Pause.Has(PauseReason.PauseMenu) && m_Menu.activeSelf, Is.True);
+            Assert.That(m_Screen.HandleBack(), Is.False);
+        }
+
+        [Test]
+        public void LeavingTheAppClosesSettings()
+        {
+            m_Pause.Add(PauseReason.PauseMenu);
+            m_Screen.OpenSettings();
+
+            m_Pause.Add(PauseReason.AppBackground);
+
+            Assert.That(m_Settings.activeSelf, Is.False);
+            Assert.That(m_ScreenRoot.activeSelf && m_Menu.activeSelf, Is.True);
         }
 
         private void AssertShowsConfirmation(bool confirming)

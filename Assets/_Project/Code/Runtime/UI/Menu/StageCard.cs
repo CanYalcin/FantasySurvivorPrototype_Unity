@@ -34,7 +34,6 @@ namespace Game.Runtime
         {
             Stage = stage;
             m_Localization = localization;
-            m_Title.text = localization.Get(stage.NameKey);
             m_Hard.SetActive(stage.IsHard);
             m_Button.onClick.AddListener(() => onSelected(stage));
         }
@@ -42,6 +41,7 @@ namespace Game.Runtime
         /// <param name="result">Null before the stage's first run.</param>
         public void ShowResult(StageResult result)
         {
+            m_Title.text = m_Localization.Get(Stage.NameKey); // here, because the language may have changed
             if (result == null)
                 m_Result.text = string.Empty;
             else if (result.IsCleared)

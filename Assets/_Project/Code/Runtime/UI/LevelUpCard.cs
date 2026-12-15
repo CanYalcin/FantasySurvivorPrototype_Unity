@@ -101,7 +101,7 @@ namespace Game.Runtime
             {
                 if (i > 0)
                     m_Builder.Append('\n');
-                m_Builder.Append(localization.Get(m_Shown[i].LabelKey)).Append("  ").Append(m_Shown[i].Value);
+                m_Builder.Append(localization.Get(m_Shown[i].LabelKey)).Append("  ").Append(localization.Value(m_Shown[i].Value));
             }
 
             if (m_Lines != null)
