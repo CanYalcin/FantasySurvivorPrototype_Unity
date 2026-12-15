@@ -1,6 +1,6 @@
 # Audio — Design (Phase 6b)
 
-**Status:** Waiting for the user's approval
+**Status:** Approved (2026-12-15)
 **Date:** 2026-12-15
 **Branch:** `feature/audio`
 **Phase:** Phase 6, second and last slice. Next: phase 7 (feel, performance, balancing, art pass).
