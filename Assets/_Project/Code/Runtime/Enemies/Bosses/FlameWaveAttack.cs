@@ -34,7 +34,7 @@ namespace Game.Runtime
                 return false;
 
             for (int i = 0; i < state.Count; i++)
-                context.Shots?.FireWave(boss.Position, Direction(state, i) * m_Speed, m_Damage * boss.DamageMultiplier, m_Range,
+                context.Shots?.FireWave(state.Target, Direction(state, i) * m_Speed, m_Damage * boss.DamageMultiplier, m_Range,
                     m_HalfWidth, m_GrowthPerUnit, m_MaxHalfWidth, boss);
             if (state.Remaining <= 0f)
                 return true;
@@ -48,6 +48,7 @@ namespace Game.Runtime
         private void Warn(Enemy boss, BossAttackState state, in EnemyTickContext context, float seconds)
         {
             state.EndTime = context.RunTime + seconds;
+            state.Target = boss.Position; // the shrinking ring may push the boss meanwhile
             float endHalfWidth = Mathf.Min(m_HalfWidth + m_GrowthPerUnit * m_Range, m_MaxHalfWidth);
             for (int i = 0; i < state.Count; i++)
                 context.Hazards?.Lane(boss.Position, Direction(state, i), m_Range, m_HalfWidth * 2f, endHalfWidth * 2f, seconds, boss);

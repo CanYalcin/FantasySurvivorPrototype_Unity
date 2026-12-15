@@ -225,6 +225,19 @@ namespace Game.Tests
             Assert.That(Vector2.Distance(m_Shots.ActiveShots[1].Velocity, new Vector2(0f, 7f)), Is.LessThan(1e-3f));
         }
 
+        // The shrinking ring pushes the boss while it aims.
+        [Test]
+        public void WavesStartWhereTheirLaneWasShown()
+        {
+            var attack = Create<FlameWaveAttack>();
+            attack.Begin(m_Boss, m_State, Context());
+            m_Boss.Position = new Vector2(5f, 1.5f);
+
+            m_Time += 1f;
+            attack.Tick(m_Boss, m_State, Context(), k_Step);
+            Assert.That(m_Shots.ActiveShots[0].Position, Is.EqualTo(new Vector2(5f, 0f)));
+        }
+
         [Test]
         public void TheSecondSixFlyIntoTheGapsOfTheFirst()
         {

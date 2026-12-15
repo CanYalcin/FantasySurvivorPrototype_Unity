@@ -34,7 +34,7 @@ namespace Game.Runtime
         public float SlowFactor;
         public float SlowDuration;
 
-        /// <summary>When above 0, the last hit explodes: every other living enemy this close takes half damage and its own burn roll.</summary>
+        /// <summary>When above 0, the last hit, or the end of the range, explodes: every other living enemy this close takes half damage and its own burn roll.</summary>
         public float ExplosionRadius;
 
         /// <summary>At the end of its range it turns, follows the player until it reaches them, and hits again for half the damage.</summary>

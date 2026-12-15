@@ -134,7 +134,8 @@ namespace Game.Runtime
 
         private void ShrinkRing(float deltaTime)
         {
-            if (m_World.Arena == null || m_Boss.CurrentHealth > m_Boss.MaxHealth * m_Settings.ShrinkAtHealth)
+            // While the boss is gone the ring waits, or it would move the landing spot away from its mark.
+            if (m_World.Arena == null || m_Boss.IsHidden || m_Boss.CurrentHealth > m_Boss.MaxHealth * m_Settings.ShrinkAtHealth)
                 return;
 
             float speed = (m_Settings.RingRadius - m_Settings.ShrunkRingRadius) / m_Settings.ShrinkSeconds;

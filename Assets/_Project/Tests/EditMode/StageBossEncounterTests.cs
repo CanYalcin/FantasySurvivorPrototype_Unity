@@ -163,6 +163,24 @@ namespace Game.Tests
             Assert.That(m_Movement.Position.magnitude, Is.LessThan(14f));
         }
 
+        // Otherwise the ring would move its landing spot away from the mark.
+        [Test]
+        public void RingWaitsWhileTheBossIsGone()
+        {
+            Run(1f);
+            Enemy boss = m_Director.Bosses.Living.Single();
+            m_Enemies.ApplyDamage(boss, boss.MaxHealth * 0.5f, 0f);
+            var teleport = Create<TeleportAttack>();
+            var state = new BossAttackState(new System.Random(1));
+            teleport.Begin(boss, state, new EnemyTickContext(Vector2.zero, m_Enemies.ActiveEnemies, null, 0f));
+            Run(1f);
+            Assert.That(m_World.Arena.Value.Radius, Is.EqualTo(20f));
+
+            teleport.Tick(boss, state, new EnemyTickContext(Vector2.zero, m_Enemies.ActiveEnemies, null, 2f), k_Step);
+            Run(5f);
+            Assert.That(m_World.Arena.Value.Radius, Is.EqualTo(14f));
+        }
+
         [Test]
         public void CrowdIsBurntDownToTheNearest()
         {
