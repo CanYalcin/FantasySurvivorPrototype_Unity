@@ -107,6 +107,17 @@ namespace Game.Tests
         }
 
         [Test]
+        public void TheScreenIsTurkishInTurkish()
+        {
+            m_Localization.SetLanguage(Language.Turkish);
+            m_Screen.ShowGroup((int)UpgradeGroup.Warrior); // refreshes as opening does
+
+            Assert.That(Cards[0].GetComponentsInChildren<TMP_Text>().Single(t => t.name == "CardTitle").text, Is.EqualTo("Hasar"));
+            Assert.That((Text("DetailName"), Text("DetailLevel"), Text("BuyLabel")), Is.EqualTo(("Hasar", "Sv. 0 / 5", "Geliştir")));
+            Assert.That(Lines[2], Is.EqualTo("3   Boss ve elitlere +%15 hasar"));
+        }
+
+        [Test]
         public void BuyingUpdatesGoldPipsAndPrice()
         {
             Select("armor");

@@ -99,6 +99,27 @@ namespace Game.Tests
             Assert.That(service.Format("levelup.level_change", 1, 2), Is.EqualTo("Lv 1 → 2"));
         }
 
+        [Test]
+        public void AnOpenTextFollowsTheLanguage()
+        {
+            var service = new LocalizationService(LocalizationTable.Parse(k_Table));
+            var label = new GameObject("Text").AddComponent<TMPro.TextMeshProUGUI>();
+            try
+            {
+                var text = label.gameObject.AddComponent<LocalizedText>();
+                TestAttack.Set(text, ("m_Key", "pause.title"));
+                text.Initialize(service);
+                Assert.That(label.text, Is.EqualTo("Paused"));
+
+                service.SetLanguage(Language.Turkish);
+                Assert.That(label.text, Is.EqualTo("Duraklatıldı"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(label.gameObject);
+            }
+        }
+
         [TestCase("+10%", "+%10")]
         [TestCase("-12.5%", "-%12,5")]
         [TestCase("1.2 s", "1,2 sn")]

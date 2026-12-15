@@ -14,13 +14,14 @@ namespace Game.Tests
     /// <summary>The menu's panels, the stage cards and the wallet (TECHNICAL_DESIGN.md, Section 11).</summary>
     public sealed class MenuTests
     {
-        private const string k_Strings = "key\tEnglish\tTurkish\nstage.01\tStage 1\t\nstage.02\tStage 2\t\nstage.best\tBest: {0}\t\nstage.cleared\tCleared – {0}\t\n";
+        private const string k_Strings = "key\tEnglish\tTurkish\nstage.01\tStage 1\tBölüm 1\nstage.02\tStage 2\tBölüm 2\nstage.best\tBest: {0}\tEn iyi: {0}\nstage.cleared\tCleared – {0}\tTamamlandı – {0}\n";
 
         private readonly List<Object> m_Created = new List<Object>();
         private readonly List<StageDefinition> m_Played = new List<StageDefinition>();
         private string m_Folder;
         private GameObject m_Root;
         private ProgressionService m_Progression;
+        private LocalizationService m_Localization;
         private StageDefinition[] m_Stages;
         private StageSelectionScreen m_Screen;
         private Button m_Play;
@@ -78,7 +79,8 @@ namespace Game.Tests
 
         private StageCard[] Open()
         {
-            m_Screen.Initialize(m_Stages, m_Progression, new LocalizationService(LocalizationTable.Parse(k_Strings)), m_Played.Add);
+            m_Localization = new LocalizationService(LocalizationTable.Parse(k_Strings));
+            m_Screen.Initialize(m_Stages, m_Progression, m_Localization, m_Played.Add);
             return m_Root.GetComponentsInChildren<StageCard>(false);
         }
 
@@ -150,6 +152,19 @@ namespace Game.Tests
 
             m_Progression.ApplySettlement("stage01", new RunSummary(true, 968f, 900f, 0, 0, 0));
             Assert.That(cards[0].ResultText, Is.EqualTo("Cleared – 16:08"));
+        }
+
+        // The language changes on the Settings screen, so Stage Selection is closed then and refreshes when it opens.
+        [Test]
+        public void TheCardsShowTheNewLanguageWhenTheScreenOpens()
+        {
+            m_Progression.ApplySettlement("stage01", new RunSummary(false, 762f, 900f, 0, 0, 0));
+            StageCard[] cards = Open();
+
+            m_Localization.SetLanguage(Language.Turkish);
+            m_Progression.AddGold(1); // refreshes as opening does; EditMode calls no OnEnable
+
+            Assert.That(cards[0].NameText + "|" + cards[0].ResultText, Is.EqualTo("Bölüm 1|En iyi: 12:42"));
         }
 
         [Test]

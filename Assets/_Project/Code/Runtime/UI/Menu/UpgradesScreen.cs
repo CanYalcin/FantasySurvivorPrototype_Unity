@@ -190,7 +190,7 @@ namespace Game.Runtime
                     continue;
 
                 UpgradeLevel step = m_Selected.Levels[i];
-                string effect = m_Localization.Format(UpgradeText.Key(step.Effect), UpgradeText.Amount(step));
+                string effect = m_Localization.Format(UpgradeText.Key(step.Effect), m_Localization.Value(UpgradeText.Amount(step)));
                 // The arrow marks the next level without relying on colour alone.
                 m_LevelLines[i].text = (i == level ? "> " : string.Empty) + (i + 1) + "   " + effect;
                 m_LevelLines[i].color = i < level ? s_Bought : i == level ? s_Next : s_Later;
