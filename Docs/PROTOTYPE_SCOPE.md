@@ -102,7 +102,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Pause menu | Resume, Settings, Abandon Run (with confirmation) | [Agreed] |
 | Settings | Master, music, and sound effects volume; language selection | [Agreed] |
 | Audio | Basic audio infrastructure connected to functional volume controls | [Agreed]; final assets and event mapping [Open] |
-| Languages | Turkish and English for all player-facing UI text; first-install language follows the device if Turkish or English, otherwise English | [Agreed] |
+| Languages | Turkish and English for all player-facing UI text; until the player chooses, Turkish on a Turkish device, otherwise English | [Agreed] |
 | Upgrades | Permanent general, character and skill upgrades, opened from Stage Selection | [Agreed]; values and prices [Open] |
 | Gold | Four sources (initial wallet, fallback, enemy kills, victory reward); HUD counter; settlement at run end | [Agreed]; amounts [Open] |
 | Persistence | Local save of settings, Gold, upgrades, and stage results; no backend | [Agreed] |
@@ -831,7 +831,7 @@ The prototype can be considered complete when:
 20. Abandon Run asks for confirmation and, if confirmed, triggers the normal defeat flow and Results screen without the victory reward.
 21. Settings opens from both the main menu and the pause menu and returns to the screen it was opened from.
 22. The Master, Music, and Sound Effects volume controls are connected to the audio system.
-23. All player-facing prototype UI text is available in Turkish and English; language selection works; first installation follows the device language if Turkish or English and otherwise uses English.
+23. All player-facing prototype UI text is available in Turkish and English; language selection works; until the player chooses, it follows the device: Turkish on a Turkish device, otherwise English.
 24. Language and volume settings persist after restarting the application.
 25. App backgrounding pauses the game and resuming from memory works.
 
@@ -928,7 +928,7 @@ Completion of these criteria triggers a review and a separate decision about the
 29. **Abandon Run:** requires confirmation, then triggers the normal defeat flow and Results screen, with defeat settlement and no victory reward.
 30. **Settings:** master, music, and sound effects volume plus language selection; accessible from the main menu and pause menu; no complex settings framework.
 31. **Audio:** basic audio infrastructure with functional volume controls; no automatic sounds on every combat event; final assets and event mapping remain open.
-32. **Localization:** Turkish and English for all player-facing prototype UI text; first-install language follows the device language if Turkish or English, otherwise English; simple, maintainable approach.
+32. **Localization:** Turkish and English for all player-facing prototype UI text; until the player chooses, Turkish on a Turkish device, otherwise English; simple, maintainable approach.
 33. **Permanent upgrades** (called the shop until decision 62): a limited set of permanent upgrades, opened from Stage Selection, bought with Gold and applied to subsequent runs; balance, price, and state display; working purchases and insufficient-Gold handling; no refund/respec; no real money, ads, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce; products and values remain open.
 34. **Gold sources:** initial wallet balance (granted when a fresh local save is initialized, including after a reset), level-up fallback, enemy kills (configurable per enemy, awarded directly to run Gold), and the victory reward; any debug Gold override is development-only and not a player-facing source; amounts and reward models remain open.
 35. **Gold presentation:** no physical Gold pickups, coin drops, floating Gold text, or reward animations; a compact run Gold counter at the top of the HUD updates immediately.

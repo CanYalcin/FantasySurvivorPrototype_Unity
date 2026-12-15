@@ -145,7 +145,9 @@ namespace Game.Tests
             var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalog>("Assets/_Project/Content/ContentCatalog.asset");
             var lines = new List<StatLine>();
             var english = new Regex(@"\d%|\d\.\d|[ /]s\b");
-            foreach (SkillDefinition skill in catalog.Skills.SelectMany(s => new[] { s, s.EvolvedForm }).Where(s => s != null))
+            var basic = AssetDatabase.LoadAssetAtPath<SkillDefinition>(AssetDatabase.FindAssets("t:SkillDefinition").Select(AssetDatabase.GUIDToAssetPath)
+                .Single(path => AssetDatabase.LoadAssetAtPath<SkillDefinition>(path).Id == "basic_attack"));
+            foreach (SkillDefinition skill in catalog.Skills.Prepend(basic).SelectMany(s => new[] { s, s.EvolvedForm }).Where(s => s != null))
             {
                 for (int level = 1; level <= 5; level++)
                 {

@@ -100,6 +100,7 @@ namespace Game.Tests
             {
                 Show(Part("DetailName"), m_Localization.Get(upgrade.NameKey));
                 Show(Part("CardTitle"), m_Localization.Get(upgrade.NameKey));
+                Show(Part("DetailLevel"), m_Localization.Format("upgrades.level", 5, 5));
                 for (int i = 0; i < upgrade.Levels.Count; i++)
                     Show(Part("Level " + (i + 1)), "> " + (i + 1) + "   " + m_Localization.Format(UpgradeText.Key(upgrade.Levels[i].Effect), m_Localization.Value(UpgradeText.Amount(upgrade.Levels[i]))));
             }
@@ -122,6 +123,8 @@ namespace Game.Tests
                     choices.Add(new LevelUpChoice(LevelUpChoiceKind.Evolve, skill, 5, 6));
             }
 
+            choices.Add(new LevelUpChoice(LevelUpChoiceKind.Heal, null, 0, 0));
+            choices.Add(new LevelUpChoice(LevelUpChoiceKind.Gold, null, 0, 0));
             foreach (PassiveDefinition passive in m_Catalog.Passives)
                 choices.Add(new LevelUpChoice(LevelUpChoiceKind.UpgradePassive, passive, 4, 5));
 
