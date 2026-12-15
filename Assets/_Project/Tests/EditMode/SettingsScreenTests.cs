@@ -83,6 +83,17 @@ namespace Game.Tests
             Assert.That(new SaveService(m_Folder).LoadSettings().Music, Is.EqualTo(0.25f));
         }
 
+        // The sliders appear where the Settings button was.
+        [Test]
+        public void APressRightAfterOpeningChangesNoVolume()
+        {
+            VolumeSlider slider = m_Screen.GetComponentsInChildren<VolumeSlider>(true)[1];
+
+            slider.OnPointerDown(new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(1f, 1f) });
+
+            Assert.That(slider.value, Is.EqualTo(0.6f).Within(1e-5f));
+        }
+
         // Safe areas, in canvas units: 4:3 is the shortest, in landscape and portrait.
         [TestCase(1352f, 992f)]
         [TestCase(2300f, 992f)]

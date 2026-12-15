@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.25  
+**Version:** 0.26  
 **Last updated:** 2026-12-15  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -313,8 +313,9 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - The prototype supports **Turkish and English**. All player-facing prototype UI text is available in both languages, using a simple, maintainable localization approach without an elaborate localization framework or external translation service.
 - Until the player chooses a language, the game follows the device's at every start: Turkish on a Turkish device, otherwise English (phase 6a).
 - Language and volume settings persist between application sessions.
+- **Prototype sounds (phase 6b, chosen by the user):** music for the menus, the fight (the user's own song) and the final boss. Effects for: being hurt (at most one per 0.5 s), low health (a heartbeat, once), health pickup, level-up, card, evolution, boss arrival and death, victory, defeat, buttons, purchases, enemy deaths (at most six per second), and of the skills only the sword, the fireball's explosion and Tremor. XP pickups are silent. Several are good enough for the prototype only; the user chooses the full game's sounds and makes its music. Sources: `Assets/_Project/Audio/SOURCES.md`.
 - Settings must not grow into a complex settings framework.
-- **[Open]** Final audio assets, sound sources, and detailed gameplay sound-event mapping; settings beyond this basic set; and the full game's settings and language scope.
+- **[Open]** The full game's sounds and music; settings beyond this basic set; and the full game's settings and language scope.
 
 ### Local persistence
 
@@ -781,7 +782,7 @@ These are core quality requirements, not optional polish tasks:
 - Exact HUD layout in each orientation.
 - Exact enemy stats, spawn rates, boss health/damage tuning, and the second mini-boss appearance's numerical adjustments.
 - Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 33–35) and with-bonuses (approximately Level 40) expectations.
-- Final audio assets, sound sources, and detailed gameplay sound-event mapping.
+- The full game's sounds and music.
 - Settings beyond the basic set; full-game language scope.
 - Final game title/logo.
 - Full-game permanent upgrades, caps, and economy; whether Gold is sold for real money.
