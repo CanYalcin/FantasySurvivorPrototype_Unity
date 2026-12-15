@@ -891,7 +891,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Three music changes within a second | Audio 6b (review, deferred minor) | If a cut is heard | There are two music sources, so the oldest piece stops at once, for example when Continue is tapped right after a run ended |
 | Developer Clear during the final boss keeps the boss music | Audio 6b (review, deferred minor) | If players can ever clear a boss | Developer tools only |
 | Boss music, the calm, skills and buttons have no automated audio test | Audio 6b (review, deferred minor) | Next edit of `RunAudio` | Checked once in play mode in both orientations |
-| Balance of the sounds | Audio 6b (ruling) | User's test | Every volume and limit was set without hearing it. Change the `SoundDefinition` assets; the mixer is only for the sliders |
+| Balance of the sounds | Audio 6b (user's test) | Full game | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
 | The sounds are for the prototype | Audio 6b (user decision) | Full game | The user chooses the effects and makes the music. Weakest now: hurt, boss death, defeat, explosion |
 | The user's song in a public repository | Audio 6b (user decision) | Before a `LICENSE` file is added, and in phase 8 | `SOURCES.md` reserves its rights. A repository licence must exclude `Audio/Music/Fight.ogg`. A store page on Steam must disclose AI-made music |
 | Sound delay on the phone | Audio 6b (ruling) | User's test | The DSP buffer keeps Unity's default (1024). If buttons or hits sound late, choose "Best latency" in the Audio settings |

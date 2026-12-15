@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.SoundDefinition
   m_Clips:
   - {fileID: 8300000, guid: 94c1e6b3abfed314f8849c5746055952, type: 3}
-  m_Volume: 0.9
+  m_Volume: 1
   m_PitchVariation: 0
   m_MinInterval: 0
   m_MaxVoices: 1
