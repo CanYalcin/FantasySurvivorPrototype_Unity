@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.10  
+**Version:** 1.11  
 **Last updated:** 2026-12-15  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.25 and `PROTOTYPE_SCOPE.md` v0.25 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.26 and `PROTOTYPE_SCOPE.md` v0.26 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -164,7 +164,7 @@ Stage scene (lives until leaving Results)
    2. `LocalizationService` — loads the text table.
    3. `SettingsService` — sets the language: the saved choice, else the device's.
    4. `ProgressionService` — owns the loaded profile (wallet and stage results in phase 5a, upgrades in 5b) and saves every change at once.
-   5. `AudioService` — creates audio sources; volume values are applied to the Audio Mixer in `Start` or later rather than `Awake` (a known Unity behaviour to verify during implementation).
+   5. `AudioService` — creates audio sources on the `AppRoot` object. `AppRoot.Start` applies the volumes: the Audio Mixer ignores values set earlier.
    6. `SceneFlow` — loads the Menu and Stage scenes and carries the selected `StageDefinition`.
 3. Scene roots read services and the `ContentCatalog` reference from `App.Services` in their own `Awake` and wire their scene. They pass the specific definitions each system needs (for example the selected `StageDefinition` to `SpawnDirector`, and the skill and passive pools to `LevelUpService`) rather than giving every system the whole catalog.
 4. The first scene in the build is the Menu scene.
@@ -690,7 +690,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Persistence is local only. No backend, remote database, accounts, cloud saves, or online services. Builds from different clones use independent local saves.
 - Two JSON files in `Application.persistentDataPath`, each containing a schema version:
   - `profile.json` — Gold balance and the best result per stage ID (phase 5a); purchased upgrade levels by stable ID (phase 5b; a level above the upgrade's maximum counts as the maximum). Fields added later read as their defaults, so they need no new version.
-  - `settings.json` — the chosen language (empty until the player chooses); the volumes follow in phase 6b.
+  - `settings.json` — the chosen language (empty until the player chooses) and the three volumes. A file without volumes gets the start values.
 - Serialization uses `JsonUtility` with plain classes and lists (it does not support dictionaries or top-level collections) ([JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)).
 - **Writing:** write `profile.json.tmp` and flush it to the disk, delete the old `profile.json.bak`, rename the main file to it, then rename the temporary file to the main one. At every moment the main file or the backup is whole.
 - **Loading:** read and parse the main file, migrate older schema versions, then validate (clamp negative Gold, drop empty and duplicate IDs). Unknown IDs are kept, so a build without that stage does not delete its result. There is nothing to migrate yet: version 1 is the first.
@@ -745,16 +745,20 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 - An Audio Mixer with Master, Music, and SFX groups and exposed volume parameters.
 - Settings store linear 0–1 values; `AudioService` converts them to decibels for the mixer.
-- `AudioService` owns one music source and a small pool of sound-effect sources.
-- A `SoundDefinition` per sound specifies its clips, volume, maximum simultaneous instances, and minimum replay interval, which prevents excessive simultaneous sounds.
+- `AudioService` owns 16 voices for effects and two music sources, so that music fades from one piece to the next. `AppRoot` ticks it with unscaled time.
+- **`RunAudio`** (one per run) turns the run's events into sounds: `RunEvents`, player health, `SkillInstance.Activated` for skills with a `SkillDefinition.Sound`, `SkillEffectSystem.Exploded`, `SpawnDirector.BossSpawned` and the level-up flow. A pause holds the sounds that play; sounds started during the pause are heard. The pause menu halves the music.
+- `SoundCatalog` names the sound of every event. A sound is exchanged by exchanging the clips of its `SoundDefinition` in `Content/Audio`.
+- `ButtonSounds` gives every button of a scene its click, after the screens created their cards.
+- A `SoundDefinition` per sound specifies its clips, volume, pitch variation, maximum simultaneous instances and minimum interval; `SoundLimiter` applies them. What comes too soon is left out, not delayed.
 - Sounds are not automatically attached to every attack, hit, or combat event.
-- **[Open]** Final audio assets, sound sources, and the gameplay sound-event mapping.
+- `Audio/SOURCES.md` lists the origin and licence of every file. The raw song and the candidates are outside the repository.
+- **[Open]** The full game's sounds and music.
 
 ### Settings
 
 **Status:** [Agreed]
 
-- `SettingsService` holds the chosen language, applies it to localization and saves it (phase 6a); the volumes join it in phase 6b.
+- `SettingsService` holds the chosen language, applies it to localization and saves it. It also holds the three volumes and raises `VolumesChanged`; `AppRoot` passes them to the mixer. A slider changes the volume at every step and saves when released or when the screen closes.
 - Settings is reachable from the Main Menu and the pause menu and returns to the screen it was opened from.
 - No settings beyond the agreed basic set are required.
 
@@ -855,7 +859,6 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 |---|---|---|
 | Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Predictive back on Android 13+ | When a phone with Android 13 or later is available | Off in the project settings; the ordinary back action works |
-| Audio Mixer values applied in `Start` | Phase 6 | Verify |
 | Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
 | Git LFS | When real assets arrive | Not needed for placeholders |
 
@@ -885,6 +888,13 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Developer overlay measures widths every repaint | Level-up slice (ruling) | If the overlay shows up in profiling | `CalcSize` runs at draw time instead of cached widths; Dev builds only |
 | Developer kill while the level-up screen is open | Level-up slice (deferred minor) | Next edit of `LevelUpFlow` | Death is detected only in the paused run tick, so a dead player keeps choosing until the queue empties, then the defeat follows. Close on `PlayerHealth.IsDead` too, with a test |
 | Level-up can open over the pause menu | Level-up slice (deferred minor) | If a non-developer XP source can fire while paused | Only the developer "+XP" or "+1 Level" buttons can do it. Open only when `PauseMenu` is not active |
+| Three music changes within a second | Audio 6b (review, deferred minor) | If a cut is heard | There are two music sources, so the oldest piece stops at once, for example when Continue is tapped right after a run ended |
+| Developer Clear during the final boss keeps the boss music | Audio 6b (review, deferred minor) | If players can ever clear a boss | Developer tools only |
+| Boss music, the calm, skills and buttons have no automated audio test | Audio 6b (review, deferred minor) | Next edit of `RunAudio` | Checked once in play mode in both orientations |
+| Balance of the sounds | Audio 6b (user's test) | Full game | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
+| The sounds are for the prototype | Audio 6b (user decision) | Full game | The user chooses the effects and makes the music. Weakest now: hurt, boss death, defeat, explosion |
+| The user's song in a public repository | Audio 6b (user decision) | Before a `LICENSE` file is added, and in phase 8 | `SOURCES.md` reserves its rights. A repository licence must exclude `Audio/Music/Fight.ogg`. A store page on Steam must disclose AI-made music |
+| Sound delay on the phone | Audio 6b (ruling) | User's test | The DSP buffer keeps Unity's default (1024). If buttons or hits sound late, choose "Best latency" in the Audio settings |
 | The font's licence text must travel with the game | Settings 6a (licence check) | Phase 8, before an APK is shared outside, and when the font changes | The SIL Open Font License asks for its text with every copy. The repository has it; the APK needs it too, for example on a licences page in Settings. The final font is chosen in the art pass: free for commercial use and public repositories, with Turkish letters |
 | Level-up cards do not follow a language change while open | Settings 6a (ruling) | If the cards and the pause menu can ever be open together | Only the developer XP buttons can do that; the next choices are in the new language |
 | `LocalizedText` on opening, closing and destruction is not tested | Settings 6a (ruling) | If a text stays in the old language or an error follows a scene change | EditMode tests send no OnEnable or OnDisable. Checked in play mode: changing the language in a run and after one raised no error |
@@ -992,7 +1002,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Frame-rate and enemy-count targets | Test device: Redmi Note 8 Pro; targets set before performance acceptance testing |
 | Art style and asset approach | Needed before phase 7 (affects camera, sprite import, and pixel density settings) |
 | Final orientation | After the prototype review |
-| Final audio assets and sound-event mapping | Decided separately |
 | Public repository license | Approval required before adding a `LICENSE` file |
 
 ---

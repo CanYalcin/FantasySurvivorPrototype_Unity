@@ -64,6 +64,9 @@ namespace Game.Runtime
 
         public event Action Closed;
 
+        /// <summary>The player picked this card; raised before the next cards or the closing.</summary>
+        public event Action<LevelUpChoice> Chosen;
+
         public void Tick()
         {
             // A won run is over for the player, even while its last moment still plays.
@@ -88,6 +91,7 @@ namespace Game.Runtime
                 return;
 
             Apply(m_Choices[index]);
+            Chosen?.Invoke(m_Choices[index]);
             m_Run.Progress.ConsumeLevelUp();
 
             if (m_Run.Progress.PendingLevelUps > 0 && m_Run.Controller.Phase == RunPhase.Playing)

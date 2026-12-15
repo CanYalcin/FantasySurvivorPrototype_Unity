@@ -72,7 +72,13 @@ namespace Game.Runtime
         }
 
         /// <summary>Shows an explosion's area for a moment.</summary>
-        public void Flash(Vector2 centre, float radius, float runTime) => Add(centre, radius, k_FlashSeconds, runTime).SlowFactor = 0f;
+        public void Flash(Vector2 centre, float radius, float runTime)
+        {
+            Add(centre, radius, k_FlashSeconds, runTime).SlowFactor = 0f;
+            Exploded?.Invoke();
+        }
+
+        public event Action Exploded;
 
         public void Tick(EnemySystem enemies, float runTime)
         {

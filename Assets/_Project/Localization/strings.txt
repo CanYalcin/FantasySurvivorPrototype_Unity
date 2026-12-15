@@ -16,6 +16,9 @@ menu.upgrades	Upgrades	Geliştirmeler
 menu.shop_soon	Shop – Soon	Mağaza – Yakında
 # Settings
 settings.language	Language	Dil
+settings.master	Master	Ana Ses
+settings.music	Music	Müzik
+settings.effects	Effects	Efektler
 # Permanent upgrades
 upgrades.general	General	Genel
 upgrades.warrior	Warrior	Savaşçı

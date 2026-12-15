@@ -151,6 +151,7 @@ namespace Game.Runtime
             new System.Collections.Generic.Dictionary<SkillInstance, GameObject>();
 
         private SkillInstance m_BasicAttackInstance;
+        private RunAudio m_Audio;
 
         /// <summary>The current run; null if the scene is not wired correctly.</summary>
         public RunSession Run { get; private set; }
@@ -228,7 +229,7 @@ namespace Game.Runtime
             m_RunTimer.Initialize(Run, m_Stage.BossTime);
             m_BossArrows.Initialize(Run.Spawner.Bosses, m_Camera);
             m_PauseButton.Initialize(Pause, Run.Controller);
-            m_PauseScreen.Initialize(Pause, localization, Run.Abandon, services.Settings);
+            m_PauseScreen.Initialize(Pause, localization, Run.Abandon, services.Settings, services.Audio);
 
             UpgradeTotals upgrades = services.Progression.Totals();
             m_PlayerHealth.ApplyUpgrades(upgrades);
@@ -250,6 +251,9 @@ namespace Game.Runtime
                 bool newBest = services.Progression.ApplySettlement(m_Stage.Id, summary); // saved before the player sees it
                 m_ResultsScreen.Show(summary, newBest, services.Progression.HasUnsavedChanges);
             };
+            // After the handler above: it pauses the run, and the last sound must start after that.
+            m_Audio = new RunAudio(services.Audio, Run, LevelUp, Pause);
+            ButtonSounds.Attach(gameObject, services.Audio);
         }
 
         private void Update()
@@ -272,6 +276,7 @@ namespace Game.Runtime
 
             // After the run checks, so a run end takes precedence over a level-up earned in the same frame.
             LevelUp.Tick();
+            m_Audio.Tick();
         }
 
         private void OnApplicationPause(bool paused)
@@ -342,6 +347,7 @@ namespace Game.Runtime
         {
             // A scene reload (developer Restart) must not inherit a paused time scale.
             Time.timeScale = 1f;
+            m_Audio?.End();
         }
 
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("GAME_DEVTOOLS")]

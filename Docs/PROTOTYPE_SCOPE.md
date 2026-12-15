@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.25  
+**Version:** 0.26  
 **Last updated:** 2026-12-15  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -101,7 +101,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Stage boss | 1 mandatory stage boss | [Agreed] |
 | Pause menu | Resume, Settings, Abandon Run (with confirmation) | [Agreed] |
 | Settings | Master, music, and sound effects volume; language selection | [Agreed] |
-| Audio | Basic audio infrastructure connected to functional volume controls | [Agreed]; final assets and event mapping [Open] |
+| Audio | Basic audio infrastructure connected to functional volume controls | [Agreed]; the full game's sounds [Open] |
 | Languages | Turkish and English for all player-facing UI text; until the player chooses, Turkish on a Turkish device, otherwise English | [Agreed] |
 | Upgrades | Permanent general, character and skill upgrades, opened from Stage Selection | [Agreed]; values and prices [Open] |
 | Gold | Four sources (initial wallet, fallback, enemy kills, victory reward); HUD counter; settlement at run end | [Agreed]; amounts [Open] |
@@ -475,7 +475,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 - The Master, Music, and Sound Effects volume controls are connected to the audio system; they are not decorative UI.
 - Avoid an unnecessarily complex audio management framework.
 - Do not automatically add sound effects to every attack, enemy hit, or combat event. Excessive simultaneous sounds could create an unpleasant experience.
-- **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping. Sound design and event mapping are decided separately.
+- **Prototype sounds (phase 6b, chosen by the user):** music for the menus, the fight (the user's own song) and the final boss. Effects for: being hurt (at most one per 0.5 s), low health (a heartbeat, once), health pickup, level-up, card, evolution, boss arrival and death, victory, defeat, buttons, purchases, enemy deaths (at most six per second), and of the skills only the sword, the fireball's explosion and Tremor. XP pickups are silent. Several are good enough for the prototype only; the user chooses the full game's sounds and makes its music. Sources: `Assets/_Project/Audio/SOURCES.md`.
 
 #### Localization
 
@@ -875,7 +875,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Heal and Gold fallback amounts.
 - **[Open]** Initial wallet amount, victory reward amount, and the enemy-kill Gold reward model, probabilities, and enemy-specific values.
 - **[Open]** The final prices and values of the upgrades, and the strength of Stage 2.
-- **[Open]** Final sound assets, sound sources, and detailed gameplay sound-event mapping.
+- **[Open]** The full game's sounds and music.
 - **[Open]** Final game title/logo.
 - **[Open]** Frame-rate target and enemy-count performance target (test device: Redmi Note 8 Pro).
 - **[Deferred]** Full character roster and character-specific basic attacks.
@@ -984,6 +984,8 @@ Completion of these criteria triggers a review and a separate decision about the
 65. **Skill upgrades and the hard stage (phase 5d):** one upgrade per skill with five levels, the fifth with a new behaviour and a price of 600 Gold (Section 5.13); Stage 2 becomes the hard stage with a red card and a victory reward of 300 Gold (Section 5.12).
 
 66. **Settings and Turkish (phase 6a, 2026-12-15):** phase 6 is split: 6a the Settings screen with the language and all Turkish texts, 6b audio with the three volume controls. A choice applies at once, also during a run. Numbers follow Turkish rules (%10, 0,5 sn) and skill names are translated; the game's name is not.
+
+67. **Audio (phase 6b, 2026-12-15):** three pieces of music and a small set of limited sounds (Section 5.11), chosen by the user; three volume sliders. Sounds are CC0; the fight music is the user's own song and not free to reuse.
 
 ### Working Proposals to validate through playtesting or review
 

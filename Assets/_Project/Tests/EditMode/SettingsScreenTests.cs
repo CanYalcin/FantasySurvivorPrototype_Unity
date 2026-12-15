@@ -19,6 +19,7 @@ namespace Game.Tests
         private LocalizationService m_Localization;
         private SettingsScreen m_Screen;
         private int m_Closed;
+        private SettingsService m_Settings;
 
         [SetUp]
         public void SetUp()
@@ -26,11 +27,11 @@ namespace Game.Tests
             m_Folder = Path.Combine(Path.GetTempPath(), "save-test-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(m_Folder);
             m_Localization = new LocalizationService(LocalizationTable.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Localization/strings.txt").text));
-            var settings = new SettingsService(new SaveService(m_Folder), m_Localization, Language.English);
+            m_Settings = new SettingsService(new SaveService(m_Folder), m_Localization, Language.English);
             m_Screen = Object.Instantiate(AssetDatabase.LoadAssetAtPath<SettingsScreen>("Assets/_Project/Prefabs/SettingsScreen.prefab"));
             m_Screen.gameObject.SetActive(true);
             m_Closed = 0;
-            m_Screen.Initialize(settings, m_Localization, () => m_Closed++);
+            m_Screen.Initialize(m_Settings, m_Localization, () => m_Closed++);
         }
 
         [TearDown]
@@ -64,6 +65,58 @@ namespace Game.Tests
             Assert.That(Part<Transform>("English").GetComponentInChildren<TMP_Text>().text, Is.EqualTo("English"));
             m_Screen.ChooseTurkish();
             Assert.That(Part<Transform>("English").GetComponentInChildren<TMP_Text>().text, Is.EqualTo("English"));
+        }
+
+        [Test]
+        public void TheSlidersStartAtTheSavedVolumesAndChangeThem()
+        {
+            VolumeSlider[] sliders = m_Screen.GetComponentsInChildren<VolumeSlider>(true);
+            Assert.That(sliders.Select(s => s.name), Is.EqualTo(new[] { "Master", "Music", "Effects" }));
+            Assert.That(sliders.Select(s => s.value), Is.EqualTo(new[] { 1f, 0.6f, 0.8f }).Within(1e-5f));
+
+            sliders[1].value = 0.25f;
+            Assert.That(m_Settings.Volume(AudioGroup.Music), Is.EqualTo(0.25f));
+            Assert.That(new SaveService(m_Folder).LoadSettings(), Is.Null); // not at every step
+
+            m_Screen.GetType().GetMethod("OnDisable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(m_Screen, null); // the screen closes
+
+            Assert.That(new SaveService(m_Folder).LoadSettings().Music, Is.EqualTo(0.25f));
+        }
+
+        // The sliders appear where the Settings button was.
+        [Test]
+        public void APressRightAfterOpeningChangesNoVolume()
+        {
+            VolumeSlider slider = m_Screen.GetComponentsInChildren<VolumeSlider>(true)[1];
+
+            int released = 0;
+            slider.Released += () => released++;
+            var press = new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(1f, 1f) };
+
+            slider.OnPointerDown(press);
+            slider.OnDrag(press);
+            slider.OnPointerUp(press);
+
+            Assert.That(released, Is.Zero);
+
+            Assert.That(slider.value, Is.EqualTo(0.6f).Within(1e-5f));
+        }
+
+        // Safe areas, in canvas units: 4:3 is the shortest, in landscape and portrait.
+        [TestCase(1352f, 992f)]
+        [TestCase(2300f, 992f)]
+        [TestCase(992f, 1352f)]
+        [TestCase(992f, 2300f)]
+        public void EverythingStaysOnTheScreen(float width, float height)
+        {
+            var area = (RectTransform)m_Screen.transform.Find("SafeArea");
+            area.anchorMin = area.anchorMax = new Vector2(0.5f, 0.5f);
+            area.sizeDelta = new Vector2(width, height);
+            foreach (RectTransform part in area)
+            {
+                Vector2 min = area.InverseTransformPoint(part.TransformPoint(part.rect.min)), max = area.InverseTransformPoint(part.TransformPoint(part.rect.max));
+                Assert.That(min.x >= area.rect.xMin - 0.1f && max.x <= area.rect.xMax + 0.1f && min.y >= area.rect.yMin - 0.1f && max.y <= area.rect.yMax + 0.1f, Is.True, part.name + min + max);
+            }
         }
 
         [Test]

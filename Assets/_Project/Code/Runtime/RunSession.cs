@@ -159,7 +159,11 @@ namespace Game.Runtime
             AddXp(WithXpBonus(Pickups.Tick(new PickupTickContext(playerPosition, visibleWorldArea), deltaTime, out int healthCollected)));
             // Collected even at full health; the excess is wasted.
             if (healthCollected > 0)
+            {
+                Events.RaiseHealthCollected();
                 PlayerHealth.Heal(PlayerHealth.Maximum * (Progress.Economy.HealthPickupFraction + Upgrades[UpgradeEffect.HealthPickupPercent]) * healthCollected);
+            }
+
             Enemies.RemoveDead(m_OnEnemyKilled);
             if (m_BossFell && HasWon())
                 BeginVictory();

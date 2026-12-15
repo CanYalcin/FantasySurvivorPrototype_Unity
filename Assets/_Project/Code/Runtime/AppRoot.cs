@@ -1,5 +1,6 @@
 using Game.Core;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Game.Runtime
 {
@@ -31,6 +32,12 @@ namespace Game.Runtime
         [SerializeField]
         [Tooltip("Holds the Gold a new player starts with.")]
         private EconomyConfig m_Economy;
+
+        [SerializeField]
+        private SoundCatalog m_Sounds;
+
+        [SerializeField]
+        private AudioMixer m_AudioMixer;
 
         // The context this instance created; null for a duplicate or a failed initialization.
         private AppServices m_Services;
@@ -66,10 +73,10 @@ namespace Game.Runtime
                 return;
             }
 
-            if (m_ContentCatalog == null || m_StringTable == null || m_Economy == null)
+            if (m_ContentCatalog == null || m_StringTable == null || m_Economy == null || m_Sounds == null || m_AudioMixer == null)
             {
                 Debug.LogError(
-                    "[AppRoot] Initialization failed: the ContentCatalog, string table or EconomyConfig reference on the AppRoot prefab is not assigned. " +
+                    "[AppRoot] Initialization failed: the ContentCatalog, string table, EconomyConfig, SoundCatalog or Audio Mixer reference on the AppRoot prefab is not assigned. " +
                     "The application is not initialized.", this);
                 Destroy(gameObject);
                 return;
@@ -83,8 +90,27 @@ namespace Game.Runtime
             var localization = new LocalizationService(LocalizationTable.Parse(m_StringTable.text));
             var settings = new SettingsService(save, localization, Application.systemLanguage == SystemLanguage.Turkish ? Language.Turkish : Language.English);
             var progression = new ProgressionService(save, m_Economy.InitialGold, m_ContentCatalog.Upgrades);
-            m_Services = new AppServices(m_ContentCatalog, localization, settings, progression, new SceneFlow());
+            m_Services = new AppServices(m_ContentCatalog, localization, settings, progression, new AudioService(gameObject, m_Sounds, m_AudioMixer), new SceneFlow());
             App.Initialize(m_Services);
+        }
+
+        private void Start()
+        {
+            if (m_Services == null)
+                return;
+
+            // Not in Awake: the Audio Mixer ignores values set before the first Start.
+            m_Services.Settings.VolumesChanged += ApplyVolumes;
+            ApplyVolumes();
+        }
+
+        // Limited, because the first frame after a scene change counts the whole loading time and would skip the fade.
+        private void Update() => m_Services?.Audio.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+
+        private void ApplyVolumes()
+        {
+            for (AudioGroup group = AudioGroup.Master; group <= AudioGroup.Effects; group++)
+                m_Services.Audio.SetVolume(group, m_Services.Settings.Volume(group));
         }
 
         // Every change is saved at once; this is the second chance for a save that failed: on leaving the app, and on
