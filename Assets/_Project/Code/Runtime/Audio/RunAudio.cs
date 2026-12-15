@@ -54,11 +54,11 @@ namespace Game.Runtime
                 m_Audio.PlayMusic(null);
         }
 
-        /// <summary>The scene is closing: nothing may stay held or quiet.</summary>
+        /// <summary>The scene is closing: nothing may stay held or quiet, and the last sound must not run into the menu's music.</summary>
         public void End()
         {
             m_Pause.PausedChanged -= m_Audio.HoldEffects;
-            m_Audio.HoldEffects(false);
+            m_Audio.StopEffects();
             m_Audio.IsMusicDucked = false;
         }
 

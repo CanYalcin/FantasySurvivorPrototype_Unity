@@ -12,6 +12,7 @@ namespace Game.Runtime
         private const float k_TapLockSeconds = 0.3f;
 
         private float m_ShownAt;
+        private bool m_IsHeld;
 
         public event Action Released;
 
@@ -19,18 +20,28 @@ namespace Game.Runtime
         {
             base.OnEnable();
             m_ShownAt = Time.unscaledTime;
+            m_IsHeld = false;
         }
 
         public override void OnPointerDown(PointerEventData eventData)
         {
-            if (Time.unscaledTime - m_ShownAt >= k_TapLockSeconds)
+            m_IsHeld = Time.unscaledTime - m_ShownAt >= k_TapLockSeconds;
+            if (m_IsHeld)
                 base.OnPointerDown(eventData);
+        }
+
+        public override void OnDrag(PointerEventData eventData)
+        {
+            if (m_IsHeld)
+                base.OnDrag(eventData);
         }
 
         public override void OnPointerUp(PointerEventData eventData)
         {
             base.OnPointerUp(eventData);
-            Released?.Invoke();
+            if (m_IsHeld)
+                Released?.Invoke();
+            m_IsHeld = false;
         }
     }
 }

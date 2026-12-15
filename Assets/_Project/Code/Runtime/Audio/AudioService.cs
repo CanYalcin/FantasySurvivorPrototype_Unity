@@ -62,9 +62,10 @@ namespace Game.Runtime
             if (voice < 0)
                 return;
 
-            AudioClip clip = sound.Clips[limiter.NextClip(sound.Clips.Count, m_Random)];
+            int variant = limiter.NextClip(sound.Clips.Count, m_Random);
+            AudioClip clip = sound.Clips[variant];
             float pitch = 1f + ((float)m_Random.NextDouble() * 2f - 1f) * sound.PitchVariation;
-            if (!limiter.TryStart(Time.unscaledTime, sound.MinInterval, sound.MaxVoices, clip.length / pitch))
+            if (!limiter.TryStart(Time.unscaledTime, sound.MinInterval, sound.MaxVoices, clip.length / pitch, variant))
                 return;
 
             AudioSource source = m_Voices[voice];
@@ -89,6 +90,17 @@ namespace Game.Runtime
                     m_Voices[i].UnPause();
                     m_IsPaused[i] = false;
                 }
+            }
+        }
+
+        /// <summary>Silences every effect, also the held ones.</summary>
+        public void StopEffects()
+        {
+            for (int i = 0; i < k_Voices; i++)
+            {
+                if (m_Voices[i] != null) // already destroyed when the application quits
+                    m_Voices[i].Stop();
+                m_IsPaused[i] = false;
             }
         }
 

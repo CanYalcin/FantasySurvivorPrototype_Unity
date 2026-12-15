@@ -15,7 +15,7 @@ Every file was converted to Ogg Vorbis and levelled. Effects were made mono.
 | `Music/Menu.ogg` | Dark Intro | Nikke | https://opengameart.org/content/dark-intro |
 | `Music/Boss.ogg` | Determined Pursuit | Emma_MA | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop |
 | `Effects/Victory.ogg` | Victory Fanfare Short, first 5 s | cynicmusic | https://opengameart.org/content/victory-fanfare-short |
-| `Effects/Defeat.ogg` | Fantasy: Lament for a Warrior's Soul, first 7 s | RandomMind | https://opengameart.org/content/fantasy-lament-for-a-warriors-soul |
+| `Effects/Defeat.ogg` | Fantasy: Lament for a Warrior's Soul, first 7 s without the silent start (5.4 s) | RandomMind | https://opengameart.org/content/fantasy-lament-for-a-warriors-soul |
 | `Effects/LevelUp.ogg`, `Evolution.ogg` | Rise01, Rise06 | wobbleboxx | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds |
 | `Effects/HealthPickup.ogg`, `CardChosen.ogg`, `Button.ogg` | glass_001, confirmation_002, tick_002 | Kenney | https://opengameart.org/content/interface-sounds |
 | `Effects/Purchase.ogg` | handleCoins | Kenney | https://opengameart.org/content/50-rpg-sound-effects |

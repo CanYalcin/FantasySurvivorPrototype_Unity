@@ -12,11 +12,11 @@ namespace Game.Tests
         {
             var limiter = new SoundLimiter();
 
-            int started = Enumerable.Range(0, 30).Count(_ => limiter.TryStart(1f, 0.5f, 3, 0.4f));
+            int started = Enumerable.Range(0, 30).Count(_ => limiter.TryStart(1f, 0.5f, 3, 0.4f, 0));
 
             Assert.That(started, Is.EqualTo(1));
-            Assert.That(limiter.TryStart(1.49f, 0.5f, 3, 0.4f), Is.False);
-            Assert.That(limiter.TryStart(1.5f, 0.5f, 3, 0.4f), Is.True);
+            Assert.That(limiter.TryStart(1.49f, 0.5f, 3, 0.4f, 0), Is.False);
+            Assert.That(limiter.TryStart(1.5f, 0.5f, 3, 0.4f, 0), Is.True);
             Assert.That(limiter.Started, Is.EqualTo(2));
         }
 
@@ -24,11 +24,11 @@ namespace Game.Tests
         public void NoMoreVoicesThanAllowed()
         {
             var limiter = new SoundLimiter();
-            Assert.That(limiter.TryStart(0f, 0f, 2, 1f), Is.True);
-            Assert.That(limiter.TryStart(0.1f, 0f, 2, 1f), Is.True);
+            Assert.That(limiter.TryStart(0f, 0f, 2, 1f, 0), Is.True);
+            Assert.That(limiter.TryStart(0.1f, 0f, 2, 1f, 0), Is.True);
 
-            Assert.That(limiter.TryStart(0.2f, 0f, 2, 1f), Is.False);
-            Assert.That(limiter.TryStart(1f, 0f, 2, 1f), Is.True); // the first has ended
+            Assert.That(limiter.TryStart(0.2f, 0f, 2, 1f, 0), Is.False);
+            Assert.That(limiter.TryStart(1f, 0f, 2, 1f, 0), Is.True); // the first has ended
         }
 
         [Test]
@@ -36,7 +36,14 @@ namespace Game.Tests
         {
             var limiter = new SoundLimiter();
             var random = new System.Random(1);
-            int[] clips = Enumerable.Range(0, 200).Select(_ => limiter.NextClip(3, random)).ToArray();
+            // In a crowd most hits are left out; those must not count as the last variant.
+            var clips = new System.Collections.Generic.List<int>();
+            for (float now = 0f; now < 100f; now += 0.1f)
+            {
+                int clip = limiter.NextClip(3, random);
+                if (limiter.TryStart(now, 0.5f, 1, 0.3f, clip))
+                    clips.Add(clip);
+            }
 
             Assert.That(clips.Distinct().Count(), Is.EqualTo(3));
             Assert.That(clips.Skip(1).Zip(clips, (a, b) => a == b).Any(same => same), Is.False);

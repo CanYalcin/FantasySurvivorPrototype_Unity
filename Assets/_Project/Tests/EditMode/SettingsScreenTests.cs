@@ -78,7 +78,7 @@ namespace Game.Tests
             Assert.That(m_Settings.Volume(AudioGroup.Music), Is.EqualTo(0.25f));
             Assert.That(new SaveService(m_Folder).LoadSettings(), Is.Null); // not at every step
 
-            sliders[1].OnPointerUp(new UnityEngine.EventSystems.PointerEventData(null));
+            m_Screen.GetType().GetMethod("OnDisable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(m_Screen, null); // the screen closes
 
             Assert.That(new SaveService(m_Folder).LoadSettings().Music, Is.EqualTo(0.25f));
         }
@@ -89,7 +89,15 @@ namespace Game.Tests
         {
             VolumeSlider slider = m_Screen.GetComponentsInChildren<VolumeSlider>(true)[1];
 
-            slider.OnPointerDown(new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(1f, 1f) });
+            int released = 0;
+            slider.Released += () => released++;
+            var press = new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(1f, 1f) };
+
+            slider.OnPointerDown(press);
+            slider.OnDrag(press);
+            slider.OnPointerUp(press);
+
+            Assert.That(released, Is.Zero);
 
             Assert.That(slider.value, Is.EqualTo(0.6f).Within(1e-5f));
         }

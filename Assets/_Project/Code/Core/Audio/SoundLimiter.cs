@@ -14,7 +14,8 @@ namespace Game.Core
 
         /// <summary>Returns false when the sound must be left out this time.</summary>
         /// <param name="length">Seconds the clip will sound.</param>
-        public bool TryStart(float now, float minInterval, int maxVoices, float length)
+        /// <param name="clip">The variant that will sound, from <see cref="NextClip"/>.</param>
+        public bool TryStart(float now, float minInterval, int maxVoices, float length, int clip)
         {
             if (now < m_NextStart)
                 return false;
@@ -27,16 +28,15 @@ namespace Game.Core
 
             m_EndTimes.Add(now + length);
             m_NextStart = now + minInterval;
+            m_LastClip = clip;
             Started++;
             return true;
         }
 
-        /// <summary>A random variant, never the last one when there is another.</summary>
+        /// <summary>A random variant, never the last one that sounded when there is another.</summary>
         public int NextClip(int count, System.Random random)
         {
-            int clip = count < 2 || m_LastClip < 0 ? random.Next(count) : (m_LastClip + 1 + random.Next(count - 1)) % count;
-            m_LastClip = clip;
-            return clip;
+            return count < 2 || m_LastClip < 0 ? random.Next(count) : (m_LastClip + 1 + random.Next(count - 1)) % count;
         }
     }
 }

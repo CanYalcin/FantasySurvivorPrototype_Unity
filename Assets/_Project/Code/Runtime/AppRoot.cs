@@ -104,7 +104,8 @@ namespace Game.Runtime
             ApplyVolumes();
         }
 
-        private void Update() => m_Services?.Audio.Tick(Time.unscaledDeltaTime);
+        // Limited, because the first frame after a scene change counts the whole loading time and would skip the fade.
+        private void Update() => m_Services?.Audio.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
 
         private void ApplyVolumes()
         {

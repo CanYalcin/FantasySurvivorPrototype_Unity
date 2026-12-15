@@ -26,6 +26,14 @@ namespace Game.Tests
             }
         }
 
+        // A sound that loads at its first play would stall the fight.
+        [Test]
+        public void EffectsAreLoadedBeforeTheyPlay()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Audio/Effects" }))
+                Assert.That(((AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid))).defaultSampleSettings.preloadAudioData, Is.True, AssetDatabase.GUIDToAssetPath(guid));
+        }
+
         [Test]
         public void FrequentSoundsAreLimited()
         {
