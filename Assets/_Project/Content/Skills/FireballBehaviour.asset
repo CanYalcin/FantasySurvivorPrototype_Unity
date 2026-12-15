@@ -27,31 +27,31 @@ MonoBehaviour:
     BurnDps: 2
     BurnDuration: 3
     ExplosionRadius: 0
-  - Damage: 15
+  - Damage: 16
     Cooldown: 1.4
     Count: 1
     BurnChance: 0.3
     BurnDps: 2
     BurnDuration: 3
     ExplosionRadius: 0
-  - Damage: 15
+  - Damage: 16
     Cooldown: 1.4
     Count: 2
     BurnChance: 0.3
     BurnDps: 2
     BurnDuration: 3
     ExplosionRadius: 0
-  - Damage: 15
+  - Damage: 18
     Cooldown: 1.4
     Count: 2
     BurnChance: 0.45
     BurnDps: 3
     BurnDuration: 3
     ExplosionRadius: 0
-  - Damage: 15
+  - Damage: 20
     Cooldown: 1.4
     Count: 2
     BurnChance: 0.45
     BurnDps: 3
     BurnDuration: 3
-    ExplosionRadius: 0.8
+    ExplosionRadius: 1.2

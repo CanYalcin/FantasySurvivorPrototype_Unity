@@ -211,6 +211,23 @@ namespace Game.Tests
             Assert.That(far.CurrentHealth, Is.EqualTo(100f));
         }
 
+        // A fireball that hits nothing bursts where it ends instead of vanishing (user's test of 7a).
+        [TestCase(1.2f, 90f)]
+        [TestCase(0f, 100f)]
+        public void AMissExplodesAtTheEndOfItsRange(float blast, float health)
+        {
+            Enemy beside = Spawn(5f, 1f);
+            ProjectileSpec spec = Spec(new Vector2(60f, 0f), damage: 20f, range: 5f);
+            spec.ExplosionRadius = blast;
+            m_Projectiles.Spawn(spec);
+
+            Tick(4);
+            Assert.That(beside.CurrentHealth, Is.EqualTo(100f));
+            Tick(2);
+            Assert.That(beside.CurrentHealth, Is.EqualTo(health));
+            Assert.That(m_Projectiles.ActiveCount, Is.Zero);
+        }
+
         [Test]
         public void ExplosionReachesTheEnemyEdge()
         {

@@ -126,7 +126,7 @@ namespace Game.Tests
             m_Area = 1.4f;
             Run(k_Step);
 
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(1.7f * 1.4f).Within(1e-3f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(2.1f * 1.4f).Within(1e-3f));
         }
 
         [Test]
@@ -138,7 +138,7 @@ namespace Game.Tests
             Run(1.6f * 0.92f + 2f * k_Step);
 
             Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(8)); // two volleys of 4
-            Assert.That(Shot.Damage, Is.EqualTo(9.9f).Within(1e-3f));
+            Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
             Assert.That(Shot.SlowFactor, Is.EqualTo(0.5f).Within(1e-4f));
             Assert.That(Shot.SlowDuration, Is.EqualTo(2.5f).Within(1e-4f));
             Assert.That((Shot.PitRadius, Shot.PitSeconds), Is.EqualTo((1.2f, 2.5f)));
@@ -167,7 +167,7 @@ namespace Game.Tests
             Evolve();
             Run(k_Step);
             ProjectileSpec tempest = m_Projectiles.ActiveProjectiles[1].Spec;
-            Assert.That(tempest.Damage, Is.EqualTo(26.4f).Within(1e-3f));
+            Assert.That(tempest.Damage, Is.EqualTo(21.6f).Within(1e-3f));
             Assert.That(tempest.MaxHits, Is.EqualTo(12));
             Assert.That(tempest.Returns, Is.True);
         }
@@ -181,7 +181,7 @@ namespace Game.Tests
 
             Assert.That(m_Activations.Count, Is.EqualTo(2));
             Assert.That(m_Activations[0].angle, Is.EqualTo(140f));
-            Assert.That(Lost(ahead), Is.EqualTo(2f * 10f * 1.18f).Within(1e-2f));
+            Assert.That(Lost(ahead), Is.EqualTo(2f * 12f * 1.18f).Within(1e-2f));
         }
 
         [TestCase(false)]
@@ -245,7 +245,7 @@ namespace Game.Tests
             Object.DestroyImmediate(view.gameObject);
             Assert.That(diameter, Is.EqualTo(0.6f * 1.12f).Within(1e-4f)); // the bought size shows
             // One hit per 0.425 s while a blade is always in reach: 23 or 24 in 10 s (20 without the upgrade).
-            Assert.That(Lost(enemy) / (10f * 1.22f), Is.InRange(21.5f, 24.5f));
+            Assert.That(Lost(enemy) / (9f * 1.22f), Is.InRange(21.5f, 24.5f));
         }
 
         // Blade Halo's outer ring does it: its inner ring would only sweep where the outer one hits already.

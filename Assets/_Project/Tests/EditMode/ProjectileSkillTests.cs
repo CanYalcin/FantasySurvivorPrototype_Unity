@@ -223,6 +223,17 @@ namespace Game.Tests
                 Assert.That(Direction(Shot(i)).y, Is.EqualTo(-1f).Within(1e-4f));
         }
 
+        [TestCase(2, 1)]
+        [TestCase(3, 2)]
+        public void IcicleShardPiercesFromLevelThree(int level, int hits)
+        {
+            Add<IcicleShardBehaviour>(level);
+            Spawn(3f);
+
+            Tick(0f);
+            Assert.That(Shot(0).MaxHits, Is.EqualTo(hits));
+        }
+
         [Test]
         public void IcicleShardHoldsFireWithoutATarget()
         {
@@ -281,7 +292,8 @@ namespace Game.Tests
             Assert.That(lines[4], Is.EqualTo(new StatLine("stat.explosion", "0.8")));
 
             icicle.DescribeLevel(3, lines);
-            Assert.That(lines[3], Is.EqualTo(new StatLine("stat.slow", "40% (2 s)")));
+            Assert.That(lines[3], Is.EqualTo(new StatLine("stat.pierce", "2")));
+            Assert.That(lines[4], Is.EqualTo(new StatLine("stat.slow", "40% (2 s)")));
 
             gale.DescribeLevel(4, lines);
             Assert.That(lines, Is.EqualTo(new[]

@@ -8,7 +8,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Icicle Shard: fires shards at distinct random enemies in range, repeating targets only when there are fewer
-    /// enemies than shards; each hit slows (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
+    /// enemies than shards; each hit slows, and from level 3 a shard hits a second enemy (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Skills/Icicle Shard", fileName = "IcicleShardBehaviour")]
     public sealed class IcicleShardBehaviour : ProjectileSkillBehaviour
@@ -20,6 +20,7 @@ namespace Game.Runtime
             [Min(0f)] public float Damage;
             [Min(0.05f), Tooltip("Seconds between volleys.")] public float Cooldown;
             [Min(1)] public int Count;
+            [Min(1), Tooltip("Enemies each shard hits in total.")] public int Pierce;
             [Range(0f, 1f), Tooltip("Fraction of move speed removed.")] public float SlowFactor;
             [Min(0f), Tooltip("Seconds.")] public float SlowDuration;
         }
@@ -43,11 +44,11 @@ namespace Game.Runtime
         [Tooltip("Levels 1 to 5.")]
         private Level[] m_Levels =
         {
-            new Level { Damage = 6f, Cooldown = 1.6f, Count = 2, SlowFactor = 0.3f, SlowDuration = 1.5f },
-            new Level { Damage = 6f, Cooldown = 1.6f, Count = 3, SlowFactor = 0.3f, SlowDuration = 1.5f },
-            new Level { Damage = 6f, Cooldown = 1.6f, Count = 3, SlowFactor = 0.4f, SlowDuration = 2f },
-            new Level { Damage = 9f, Cooldown = 1.6f, Count = 3, SlowFactor = 0.4f, SlowDuration = 2f },
-            new Level { Damage = 9f, Cooldown = 1.6f, Count = 4, SlowFactor = 0.4f, SlowDuration = 2f },
+            new Level { Damage = 6f, Cooldown = 1.6f, Count = 2, Pierce = 1, SlowFactor = 0.3f, SlowDuration = 1.5f },
+            new Level { Damage = 6f, Cooldown = 1.6f, Count = 3, Pierce = 1, SlowFactor = 0.3f, SlowDuration = 1.5f },
+            new Level { Damage = 6f, Cooldown = 1.6f, Count = 3, Pierce = 2, SlowFactor = 0.4f, SlowDuration = 2f },
+            new Level { Damage = 9f, Cooldown = 1.6f, Count = 3, Pierce = 2, SlowFactor = 0.4f, SlowDuration = 2f },
+            new Level { Damage = 9f, Cooldown = 1.6f, Count = 4, Pierce = 2, SlowFactor = 0.4f, SlowDuration = 2f },
         };
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
@@ -60,6 +61,7 @@ namespace Game.Runtime
             lines.Add(new StatLine("stat.damage", values.Damage.ToString("0.#", c)));
             lines.Add(new StatLine("stat.cooldown", values.Cooldown.ToString("0.0#", c) + " s"));
             lines.Add(new StatLine("stat.projectiles", values.Count.ToString(c)));
+            lines.Add(new StatLine("stat.pierce", values.Pierce.ToString(c)));
             lines.Add(new StatLine("stat.slow", string.Format(c, "{0:0}% ({1:0.#} s)", values.SlowFactor * 100f, values.SlowDuration)));
         }
 
@@ -97,7 +99,7 @@ namespace Game.Runtime
                     Radius = m_Radius * context.AreaMultiplier,
                     Damage = values.Damage * context.DamageMultiplier,
                     Range = m_ShotRange,
-                    MaxHits = 1,
+                    MaxHits = values.Pierce,
                     SlowFactor = values.SlowFactor + context.Upgrades[UpgradeEffect.SlowPercent],
                     SlowDuration = values.SlowDuration + context.Upgrades[UpgradeEffect.SlowSeconds],
                     PitRadius = context.Upgrades[UpgradeEffect.IcePit] > 0f ? m_PitRadius * context.AreaMultiplier : 0f,

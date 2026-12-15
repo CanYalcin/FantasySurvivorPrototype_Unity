@@ -47,7 +47,7 @@ MonoBehaviour:
     Radius: 1.2
     BladeRadius: 0.5
     DegreesPerSecond: 240
-  - Damage: 10
+  - Damage: 9
     Blades: 4
     ActiveSeconds: 4
     InactiveSeconds: 0

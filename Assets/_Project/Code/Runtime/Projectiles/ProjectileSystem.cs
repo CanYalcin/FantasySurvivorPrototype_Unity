@@ -100,8 +100,7 @@ namespace Game.Runtime
 
                 if (++projectile.Hits >= spec.MaxHits)
                 {
-                    if (spec.ExplosionRadius > 0f)
-                        Explode(projectile, enemies, impact, runTime);
+                    Explode(projectile, enemies, impact, runTime);
                     return true;
                 }
             }
@@ -112,7 +111,10 @@ namespace Game.Runtime
                 return false;
 
             if (!spec.Returns)
+            {
+                Explode(projectile, enemies, end, runTime);
                 return true;
+            }
 
             projectile.TurnBack();
             return false;
@@ -162,6 +164,9 @@ namespace Game.Runtime
         private void Explode(Projectile projectile, EnemySystem enemies, Vector2 impact, float runTime)
         {
             ProjectileSpec spec = projectile.Spec;
+            if (spec.ExplosionRadius <= 0f)
+                return;
+
             m_Effects?.Flash(impact, spec.ExplosionRadius, runTime);
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
