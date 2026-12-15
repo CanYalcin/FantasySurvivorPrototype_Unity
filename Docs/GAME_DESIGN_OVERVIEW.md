@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.26  
+**Version:** 0.27  
 **Last updated:** 2026-12-15  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -245,6 +245,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - the **time** played, the boss fight included. A defeat before the stage boss time shows it against that goal, such as `12:42 / 15:00`, because the HUD timer counts down and never tells how long the player lasted;
   - the **enemies defeated**, counting only the player's kills;
   - the **Gold** earned, the victory reward included, as one number;
+  - a **Statistics** button that opens each skill's share of the damage and its damage per second (phase 7a);
   - the **build**: skills and passives with their levels.
 - The frozen battle stays visible behind it. Its button says "Back to Stages", because "Continue" after a defeat reads as if the run went on (user, 2026-12-14). The button and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
 - The stage-selection screen should be structured so more stages can be added later. Further stages, stage unlock/progression systems, and a complex world map are not part of the prototype.
@@ -401,11 +402,11 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - The basic attack and two additional skills have evolution paths in the prototype (Section 6).
 - All prototype skills and passives use five ordinary levels.
 - XP progression expectations for the standard 15-minute stage:
-  - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
-  - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
+  - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 40** by the end is normal (33–35 until 2026-12-15; the user tested the higher pace and found it right).
+  - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 45** is normal.
   - **Curve (2026-12-13, values [Open]):** a level costs 5 + 3 × (level − 1) + 0.25 × (level − 1)² XP. The squared part came after the user's 4c-2 test, in which every upgrade was taken by minute 8–9, and grew from 0.2 after the full runs of 5b (2026-12-14), in which the build was complete at 13:00. All upgrades together take level 43, so without permanent upgrades the build is complete at about the stage boss.
   - These are balancing expectations, not level caps or strict limits. The player may reach Level 50, Level 100, or higher; high levels are not prevented artificially.
-- **[Working Proposal]** The baseline expectation of approximately Level 33–35 leaves enough room for meaningful build choices throughout the stage.
+- **[Working Proposal]** The baseline expectation of approximately Level 40 leaves enough room for meaningful build choices throughout the stage.
 - The specific skills and passives are listed in the Element system section below.
 - **[Open]** Their balance; the exact XP curve, pickup-radius values, and bonus amounts, to be determined through implementation and gameplay testing.
 
@@ -493,7 +494,7 @@ The prototype contains:
   2. **Charge:** a lane as wide as the boss is shown for 0.9 s, then the boss dashes 8 units along it.
   3. **Meteors:** 12 rocks fall one after another within about 1.5 s, each marked on the ground for 1 s (radius 1.1, 10 damage). Every third one is aimed at the player, the others spread around them with room to walk between. This replaced an expanding ring after the user's test (2026-12-13).
   - Health 1200, speed 1.8, contact damage 8, before the minute's multipliers. The second appearance is stronger only through those multipliers.
-  - Rewards: a guaranteed health pickup, 30 XP and 10 Gold.
+  - Rewards: a guaranteed health pickup, exactly one level at once, and 100 Gold (raised in phase 7a; 30 XP and 10 Gold felt too small).
   - When a boss dies, its pending attacks vanish with it.
 - **Stage boss** (decided 2026-12-13 in phase 4c-2; every value [Open]): a fire boss that jumps to the player and slowly takes space away. Where the mini-boss says "wait, read, escape", this one says "never stand still, watch the ground". Four attacks in a shuffled order, never the same twice in a row:
   1. **Teleport:** it vanishes and cannot be hit; its landing spot, where the player stood, is marked. 1 s later it lands with a strike (radius 2.5, 15 damage) and stands still for 0.5 s. It may do this from off screen, so it cannot be outrun.
@@ -501,7 +502,7 @@ The prototype contains:
   3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them.
   4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the ring, always with a way between them, and never on the player.
   - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
-  - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 50 Gold.
+  - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 200 Gold.
 - **Stage boss fight** (decided 2026-12-13; values [Open]):
   - **Before it** (phase 5c, user's idea): at 15:00 all XP on the ground flies to the player within 2 s, no new enemies come, the level-ups are chosen, and 1.5 s later the ring rises and the boss arrives. XP dropped during this stays, and so do health pickups. Mini-bosses come without this.
   - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in.
@@ -620,7 +621,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 
   - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
   - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.
-- All 13 upgrades together cost 14,200 Gold, about 9 to 13 won runs.
+- All 13 upgrades together cost 14,200 Gold, about 8 to 11 won runs.
 - **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
 - The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
@@ -658,7 +659,7 @@ Settlement:
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
-- The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 50.
+- The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 200 and each mini-boss 100.
 - The initial wallet balance is 100 Gold, enough for two first levels (phase 5a).
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
@@ -781,7 +782,7 @@ These are core quality requirements, not optional polish tasks:
 - Visual treatment of the play-area edge and camera behaviour near it.
 - Exact HUD layout in each orientation.
 - Exact enemy stats, spawn rates, boss health/damage tuning, and the second mini-boss appearance's numerical adjustments.
-- Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 33–35) and with-bonuses (approximately Level 40) expectations.
+- Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 40) and with-bonuses (approximately Level 45) expectations.
 - The full game's sounds and music.
 - Settings beyond the basic set; full-game language scope.
 - Final game title/logo.
