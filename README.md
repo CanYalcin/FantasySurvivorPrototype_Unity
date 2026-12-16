@@ -1,10 +1,10 @@
 # Fantasy Survivor Prototype
 
-A complete, small survivor-like for Android, made with Unity 6: you move, your skills fire by themselves, and you try to last 15 minutes and beat the final boss.
+A playable 2D top-down survivor-like prototype for Android, built with Unity 6. Move, build your skill loadout, survive the run and defeat the final boss.
 
 This is a portfolio project about **code structure and working process**, not about art. The shapes are deliberate placeholders; the art belongs to a later, full game.
 
-**What is in it:** two stages, six enemy types, a mini-boss and a final boss, six skills with evolutions, six passives, permanent upgrades, local saves, settings, music and sound, Turkish and English, landscape and portrait.
+**What is in it:** two stages, six enemy types, a mini-boss and a final boss, six skills, four of which can evolve, six passives, permanent upgrades, local saves, settings, music and sound, Turkish and English, landscape and portrait.
 
 ## Code structure
 
@@ -13,7 +13,7 @@ flowchart LR
     Core["<b>Game.Core</b><br/>definitions, pure rules"]
     Runtime["<b>Game.Runtime</b><br/>gameplay systems, services, UI"]
     DevTools["<b>Game.DevTools</b><br/>debug overlay, Dev builds only"]
-    Tests["<b>Game.Tests</b><br/>about 900 EditMode tests"]
+    Tests["<b>Game.Tests</b><br/>896 EditMode tests"]
     Runtime --> Core
     DevTools --> Runtime
     Tests --> Runtime
@@ -23,7 +23,7 @@ flowchart LR
 - **One gameplay `Update()`.** `StageRoot` ticks the run in a fixed order: player, enemies, skills, projectiles, pickups, deaths and spawning, then victory or defeat. Enemies, projectiles and pickups have no `Update()` of their own, so nothing depends on Unity's script order.
 - **Content is data.** Skills, enemies, bosses, stages and upgrades are ScriptableObjects. A new boss made of known attacks needs no code.
 - **Behaviours hold no state.** Enemy and skill behaviours are shared assets; their state lives per instance. A test enforces it.
-- **Explicit dependencies.** Only the composition roots read the global services. There is no DI container, no event bus and no singleton per service; the reasons are in the design document.
+- **Explicit dependencies.** Composition roots pass every dependency explicitly. The service setup intentionally avoids a DI container and an event bus; the rationale is documented in the [technical design](Docs/TECHNICAL_DESIGN.md).
 - **Pooled, without garbage per frame.** Tests check that the projectile, shot, hazard, status and blade updates allocate nothing once warm.
 
 **Good places to start reading**
@@ -70,7 +70,7 @@ Both settings are off now, and a test keeps them off.
 
 ### AI-assisted development
 
-I built this project with Claude Code. It wrote most of the code, tests and documents. The game design, the decisions between alternatives, the review of each step and all testing on the phone are mine. I state it here once instead of in every commit.
+I built this project with Claude Code. It wrote most of the code, tests and documentation, and proposed many of the technical solutions. I owned the game design and the technical decisions, directed the development process, reviewed the changes and tested on a real device.
 
 ## Build and run
 
@@ -98,7 +98,7 @@ Tests: **Window > General > Test Runner > EditMode > Run All**.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Two things differ:
-
-- **The fight music, `Assets/_Project/Audio/Music/Fight.ogg`, is my own song and is not free to reuse.**
-- The other sounds and the Aileron font are CC0. Sources are in [`SOURCES.md`](Assets/_Project/Audio/SOURCES.md) and [`Aileron - CC0.txt`](<Assets/_Project/Fonts/Aileron - CC0.txt>).
+- **Code, documents and placeholder art:** [MIT](LICENSE)
+- **Fight music** (`Assets/_Project/Audio/Music/Fight.ogg`): my own track, not licensed for reuse
+- **Other audio and the Aileron font:** CC0; sources in [`SOURCES.md`](Assets/_Project/Audio/SOURCES.md) and [`Aileron - CC0.txt`](<Assets/_Project/Fonts/Aileron - CC0.txt>)
+- **`Assets/TextMesh Pro`:** Unity's files, under the [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license)
