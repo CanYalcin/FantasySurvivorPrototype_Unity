@@ -771,6 +771,16 @@ Performance is a priority. **Target (user, 2026-12-16):** 60 fps on the Redmi No
 
 **Measured in phase 7c** (Dev build, landscape, a Stage 2 session of 20 minutes played by the user with every permanent upgrade, not charging): 59.8 to 60.0 fps in every full minute and at most 0.2% late frames. The case reached 42.5 °C at most, the phone reported no thermal throttling, and the battery fell from 48% to 43%. Nothing needed optimizing.
 
+**Portrait** stuttered at 53 to 58 fps in play, with a late frame almost every second. The CPU worked only 5 to 8 ms per frame and waited the rest of the time for the display. Measured on the phone with an automatic run, one setting at a time:
+
+| Portrait | Frames shown per second | Late frames |
+|---|---|---|
+| Optimized Frame Pacing on, HDR on (before) | 57.7 | 4.0% |
+| Optimized Frame Pacing on, HDR off | 58.6 | 2.3% |
+| **Both off (now)** | **60.0** | **0%** |
+
+So **Optimized Frame Pacing is off**; landscape holds 60 without it too. **HDR is off** because nothing uses it without post-processing, and it costs an intermediate target and a copy per frame: the wait for the display fell from about 4.5 ms to 0.3 ms or less.
+
 **How to measure again:** on this phone `adb logcat` shows the game's frame rate every second (`BufferQueueProducer … queueBuffer: fps=`), and `dumpsys SurfaceFlinger --latency <layer>` gives the time of every frame. A shell script started with `setsid nohup` keeps recording on the phone without the cable.
 
 Practices applied from the start:
@@ -991,7 +1001,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Placeholder icons drawn by code | Skills slice 3b-2 (design) | Phase 7 (art) | Skills on a disc, passives on a rounded square; the generator was a one-off Editor script, so redraws mean editing the PNGs or writing a new script |
 | Skill views live under the player | Skills slice 3b-2 (ruling) | If a skill view must not follow the player | `StageRoot` parents every view prefab to the player transform, like the basic attack's arc |
 | Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
-| Portrait frame rate 44–53 on the test phone | User's device test of 3b-1; examined in 7c | If another phone shows it, or portrait becomes the main orientation | Not caused by the game: the same APK held 60 in the portrait menu after the phone was restarted. Before that, MIUI's own full-screen layer (`MiuiPaperContrastOverlay`) was turned by 90° and composed by the GPU while the game's layer was not; afterwards both went straight to the display. What leaves the layer turned is unknown (turning the phone to landscape and back once did not). Portrait play has not been measured in the good state |
+| Optimized Frame Pacing and HDR stay off | Performance 7c (measured) | When Unity is updated, or post-processing is added | `RenderSettingsTests` keeps both off; the reasons and numbers are in Section 13. Cause inside Unity's frame pacing (Swappy) not examined; UUM-68029 is a related report. At times MIUI also turned its own full-screen layer (`MiuiPaperContrastOverlay`) by 90°, which made portrait worse (45 fps) until the phone was restarted; whether the fix helps in that state is not measured |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items

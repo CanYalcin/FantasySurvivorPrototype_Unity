@@ -995,7 +995,7 @@ Completion of these criteria triggers a review and a separate decision about the
 
 71. **The prototype keeps its placeholder visuals (2026-12-16):** the art pass (7b) is deferred to the full game, where the style can be chosen for all characters, bosses and stages together. The prototype is playable and readable without it. Phase 7 goes on with 7c, performance; phase 8 presents the placeholders as deliberate.
 
-72. **Performance and orientation (phase 7c, 2026-12-16):** the target is 60 fps in landscape on the Redmi Note 8 Pro, never below 50 in the densest moments, with up to 150 ordinary enemies alive. A measured 20-minute session held 60 throughout. The user plays in landscape and finds it more enjoyable, so design and measurements follow landscape; portrait stays supported and shows that the layout fits both. Results and method: `TECHNICAL_DESIGN.md`, Section 13.
+72. **Performance and orientation (phase 7c, 2026-12-16):** the target is 60 fps in landscape on the Redmi Note 8 Pro, never below 50 in the densest moments, with up to 150 ordinary enemies alive. A measured 20-minute session held 60 throughout; portrait holds 60 as well since Optimized Frame Pacing and HDR are off. The user plays in landscape and finds it more enjoyable, so design and measurements follow landscape; portrait stays supported and shows that the layout fits both. Results and method: `TECHNICAL_DESIGN.md`, Section 13.
 
 ### Working Proposals to validate through playtesting or review
 
