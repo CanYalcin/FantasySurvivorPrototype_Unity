@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.28  
+**Version:** 0.29  
 **Last updated:** 2026-12-16  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -140,6 +140,31 @@ The world may include:
 - Corrupted mythological creatures.
 
 These are **fiction/lore groupings**, not mandatory combat-behaviour categories. A cultist may be a melee sword user or a ranged caster. A corrupted bird may be a fast swarm enemy; another corrupted creature may be slow and durable. Creature identity, combat behaviour, and numerical properties must remain separate design dimensions.
+
+### Visual direction for the full game
+
+**Status:** [Working Proposal] (the user's first ideas, 2026-12-16). The art style and how the art is made are **[Open]**; the prototype keeps its placeholder shapes.
+
+A dark mythic world. First ideas per role; names are roles, not final creature names:
+
+| Role today | Idea |
+|---|---|
+| Warrior | A powerfully built, heroic sword fighter |
+| Chaser | A fast undead, half flesh and half skeleton, that runs wildly at the player |
+| Runner | A corrupted bird, for example a crow with glowing red eyes |
+| Heavy | A one-eyed giant or an ogre |
+| Ranged | A cultist mage |
+| Charger | A ghost with a great sword |
+| Exploder | A demon of burning rage, like living lava |
+| Mini-boss | A half-dragon with a staff |
+| Final boss | A half-dragon with a sword of flame |
+
+| | Stage 1 | Stage 2 |
+|---|---|---|
+| Ground | Grassland | Stone roads and dry, yellowed grass |
+| Obstacles | Ruins of wooden buildings, trees, rocks | Statues, broken statues, bushes, trees |
+| Edge of the area | Wooden farm fences, ruins of stone buildings | Purple magic, as if the enemy keeps the player from escaping |
+| Boss ring | Fire | Fire, as in Stage 1 |
 
 ### Scope boundary for lore
 

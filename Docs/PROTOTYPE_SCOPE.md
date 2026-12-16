@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.28  
+**Version:** 0.29  
 **Last updated:** 2026-12-16  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -891,7 +891,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Deferred]** Store release schedule and commercial content scope.
 - **[Open]** Whether builds carry between stages in a future campaign.
 - **[Deferred]** Windows/Steam port scope.
-- **[Open]** Final art style and whether to commission/help with additional art and animation.
+- **[Deferred]** Final art style and how the art is made: full game (decision 71). First ideas are in the Game Design Overview, Section 4.
 - **[Open]** Exact public repository license. MIT is a candidate if broad reuse, including commercial reuse, is intended; approval is required before adding the `LICENSE` file.
 
 ## 11. Agreed decisions and Working Proposals
@@ -993,6 +993,8 @@ Completion of these criteria triggers a review and a separate decision about the
 69. **First balancing (phase 7a, 2026-12-16):** skill damage from the statistics of the user's runs (table in the Game Design Overview's Element system); every skill should carry the early game. Fireballs that can explode do so at the end of their range. The final boss's ring shrinks at half health, its flame wave comes twice, and the ring's crowd is 25. Stage 2 stays as it is until the skills are judged.
 
 70. **Evolution pairs (phase 7a, 2026-12-16):** all six skills are paired with the six passives for good: Sword Swing + Might, Gale Blade + Swiftness, Orbiting Blades + Expanse, Icicle Shard + Magnet, Fireball + Haste, Tremor + Vitality. Icicle Shard evolves into Frost Storm in the prototype, the fourth path; Fireball's and Tremor's evolved forms belong to the full game.
+
+71. **The prototype keeps its placeholder visuals (2026-12-16):** the art pass (7b) is deferred to the full game, where the style can be chosen for all characters, bosses and stages together. The prototype is playable and readable without it. Phase 7 goes on with 7c, performance; phase 8 presents the placeholders as deliberate.
 
 ### Working Proposals to validate through playtesting or review
 

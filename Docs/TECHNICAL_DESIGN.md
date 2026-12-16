@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.13  
+**Version:** 1.14  
 **Last updated:** 2026-12-16  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.28 and `PROTOTYPE_SCOPE.md` v0.28 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
@@ -847,7 +847,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, Results with the settled Gold, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests |
 | 5 | **Front end and upgrades:** 5a `SaveService` and `ProgressionService` with the wallet and stage results, Main Menu, Stage Selection, navigation, Results → Stage Selection; 5b Upgrades screen with the general and warrior groups, applied at run start; 5c pacing; 5d skill upgrades and the hard Stage 2 | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** 6a Settings from both entry points, Turkish text, font with Turkish letters, language choice; 6b Audio Mixer and `AudioService`, sounds, saved volume settings | 5 | All supporting systems | Every screen in both languages and both orientations |
-| 7 | **Feel and performance:** 7a balancing from statistics; 7b art: effects and feedback, HUD readability, 7c demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
+| 7 | **Feel and performance:** 7a balancing from statistics; 7b art deferred to the full game (`PROTOTYPE_SCOPE.md`, decision 71); 7c demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
 | 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
 
 Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support and text keys are maintained from phases 1 and 3 respectively, so they do not require rework later.
@@ -865,7 +865,7 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 
 ### Follow-ups from implemented slices
 
-Decisions taken during implementation on the user's behalf, and review findings deliberately deferred. Each one names when it must be checked, so none of them surfaces unexpectedly.
+Decisions taken during implementation on the user's behalf, and review findings deliberately deferred. Each one names when it must be checked, so none of them surfaces unexpectedly. "Art pass", "visual design pass" and "phase 7 (art)" mean the full game's art since 7b was deferred (2026-12-16).
 
 | Item | Origin | Check when | Notes |
 |---|---|---|---|
@@ -918,7 +918,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Hits ordered by closest approach | Skills slice 3b-1 (review, deferred minor) | If frame hitches are seen, or projectiles get much faster | Two enemies in one frame step are ordered by closest approach, not first contact, and the explosion point sits at closest approach. About 0.15 units per frame at 60 fps |
 | Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
 | Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
-| Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | User's device test, or the art pass | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
+| Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | Phase 7c (user, 2026-12-16) | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
 | Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11), revised after the 3c test | Balancing | Orbits 1.2, 1.3, 1.4, 1.5, 1.6 and hit radii 0.5, 0.5, 0.6, 0.7, 0.8 (7a); Blade Halo's inner ring as level 5; outer ring 2.8 and 0.6. Keep orbit minus hit radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested). With the permanent Area upgrade too (×1.61) Runners and Chasers are still reached (tested, 5b). The sprites are fixed-size spinning shurikens (0.6 across); at level 5 the hit radius reaches a little past them, which the user accepted |
 | Evolution visuals revised after the user's test | Evolutions slice 3c (user feedback) | Visual design pass (phase 7) | The large elliptic blades were replaced by small spinning shurikens and the Blade Wave by Twin Slash; the gold card and pips are placeholders for the art pass |
 | Evolution swap order | Evolutions slice 3c (review, deferred minor) | If a `Replaced` listener needs the level | `Replaced` fires before the new instance is set to level 6. The loadout changes only after a successful swap (7a) |
@@ -951,7 +951,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Charge can slide off its lane | Mini-boss 4c-1 (review, deferred minor; not noticed in the user's tests) | Denser stages | An off-centre hit on an obstacle pushes the boss sideways around it, up to about 2.5 units, so it can touch the player outside the drawn lane; end the dash when the obstacle moves it off its line if this feels unfair |
 | Moving arrows may re-batch the HUD | Mini-boss 4c-1 (review, deferred minor) | Device profiling | The arrows share the HUD canvas, so a moving one can rebuild its batches every frame while a boss is off screen; give them a nested `Canvas` if it costs |
 | Mini-boss test and comment gaps | Mini-boss 4c-1 (review, deferred minor) | Next edit of `ArcRules` tests or `MeleeArcBehaviour` | The edge tests cover only a 60° half-angle (checked beyond that in review, no mismatch) |
-| Wave warning and crescent slightly narrower than the hit | Stage boss 4c-2 (review, deferred minor) | Art pass, or if a hit at the edge feels early | The lane widens evenly over 16 units but the wave is fully grown after 13.3, so the marker is up to 0.33 too narrow per side there; the crescent's tips are drawn behind the straight front that hits |
+| Wave warning and crescent slightly narrower than the hit | Stage boss 4c-2 (review, deferred minor) | Phase 7c (user, 2026-12-16) | The lane widens evenly over 16 units but the wave is fully grown after 13.3, so the marker is up to 0.33 too narrow per side there; the crescent's tips are drawn behind the straight front that hits |
 | Stage boss fight length | Stage boss 4c-2 (measured) | User's test, balancing | With 1500 base health a play-mode bot at levels 33–35 that stays in melee reach and walks out of markers, lava and waves needed 47–83 s (average 69) over 9 runs, and 64–76 s over 4 runs after the waves became more frequent. It lost 13–20 health per second; the same bot loses 27–35 at the 5:00 mini-boss, which the user found right |
 | XP curve | Stage boss 4c-2 (user's test; measured) | User's test, balancing | A farming bot took every upgrade at 5:20 with the linear curve and at about 11:30 with the new one; the user, who took them all by 8–9 minutes, collects roughly half as much XP, which gives about level 20 at 5:00, 30 at 10:00 and 38 at 15:00. An estimate from one report |
 | Ring size, crowd and half-health tempo | Stage boss 4c-2, changed in 7a | User's test of 7a | Diameter 40, 28 below half health; 25 enemies plus a wave every 20 s; six waves and a 1.1 s gap below half health |
@@ -1001,7 +1001,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
 | Frame-rate and enemy-count targets | Test device: Redmi Note 8 Pro; targets set before performance acceptance testing |
-| Art style and asset approach | Needed before phase 7 (affects camera, sprite import, and pixel density settings) |
+| Art style and asset approach | Before the full game's art (affects camera, sprite import, and pixel density settings) |
 | Final orientation | After the prototype review |
 | Public repository license | Approval required before adding a `LICENSE` file |
 
