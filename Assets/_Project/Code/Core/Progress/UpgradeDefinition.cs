@@ -75,6 +75,9 @@ namespace Game.Core
         /// <summary>Taken off the time before the blades hit the same enemy again.</summary>
         HitIntervalPercent,
         BladeSizePercent,
+
+        /// <summary>Added to the number a volley fires.</summary>
+        ExtraProjectiles,
     }
 
     /// <summary>The tab an upgrade belongs to, and so whom it applies to: every character or one.</summary>

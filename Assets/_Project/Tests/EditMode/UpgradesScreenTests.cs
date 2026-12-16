@@ -204,6 +204,7 @@ namespace Game.Tests
         [TestCase(UpgradeEffect.FullCircle, 4f, "Every 4th swing is a full circle")]
         [TestCase(UpgradeEffect.SlowSeconds, 0.5f, "Slows 0.5 s longer")]
         [TestCase(UpgradeEffect.Pierce, 2f, "Enemies pierced: +2")]
+        [TestCase(UpgradeEffect.ExtraProjectiles, 2f, "+2 projectiles")]
         [TestCase(UpgradeEffect.Boomerang, 1f, "The blade returns and hits again")]
         public void EffectsReadAsText(UpgradeEffect effect, float amount, string expected)
         {

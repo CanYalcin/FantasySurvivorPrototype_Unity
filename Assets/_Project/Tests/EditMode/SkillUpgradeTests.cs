@@ -135,19 +135,19 @@ namespace Game.Tests
             Use("IcicleShard", 5);
             Spawn(3f);
             m_Area = 1.2f;
-            Run(1.6f * 0.92f + 2f * k_Step);
+            Run(1.6f * 0.9f + 2f * k_Step);
 
-            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(10)); // two volleys of 5
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(14)); // two volleys of 5 + 2
             Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
             Assert.That(Shot.SlowFactor, Is.EqualTo(0.5f).Within(1e-4f));
             Assert.That(Shot.SlowDuration, Is.EqualTo(2.5f).Within(1e-4f));
-            Assert.That(Shot.MaxHits, Is.EqualTo(2));
+            Assert.That(Shot.MaxHits, Is.EqualTo(1));
             Assert.That(Shot.PitRadius, Is.Zero);
         }
 
-        [TestCase(4, 1)]
-        [TestCase(5, 2)]
-        public void FrostStormLeavesPits(int bought, int hits)
+        [TestCase(4, 6)]
+        [TestCase(5, 8)]
+        public void FrostStormLeavesOnePitPerVolley(int bought, int shards)
         {
             Use("IcicleShard", 5, bought);
             Evolve();
@@ -155,11 +155,12 @@ namespace Game.Tests
             m_Area = 1.2f;
             Run(k_Step);
 
-            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(6));
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(shards));
             Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
             Assert.That(Shot.SlowFactor, Is.EqualTo(0.6f).Within(1e-4f));
-            Assert.That(Shot.MaxHits, Is.EqualTo(hits));
-            Assert.That((Shot.PitRadius, Shot.PitSeconds), Is.EqualTo((1.2f, 2.5f)));
+            Assert.That(Shot.MaxHits, Is.EqualTo(1));
+            Projectile pit = m_Projectiles.ActiveProjectiles.Single(p => p.Spec.PitRadius > 0f);
+            Assert.That((pit.Spec.PitRadius, pit.Spec.PitSeconds), Is.EqualTo((1.2f, 2.5f)));
         }
 
         [Test]

@@ -275,7 +275,7 @@ Everything in this section is required for prototype completion unless an item i
   | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 1.8) |
   | Gale Blade | Swiftness | **Tempest**: blades in four directions, 20 damage, piercing 10 |
   | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring (9 damage) plus an outer ring turning the opposite way (4 blades, 11 damage, orbit 2.8) |
-  | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and every hit leaves an ice pit |
+  | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and one shard of every volley leaves an ice pit |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
   - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms come with the full game, so the game does not show those two pairs yet.
@@ -580,13 +580,13 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
   | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.4 blast radius: it explodes from skill level 1 on, and wider from level 3 |
-  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | A shard hits one more enemy |
+  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 10% shorter cooldown | +10% slow | +2 shards, at every skill level |
   | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, narrowing to its first size, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
   | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Thrown blades: every 3 s a copy of each blade flies 6 units straight outward and hits up to 3 enemies for the blade's damage, while the blades keep orbiting (Blade Halo: the outer ring throws) |
 
-  - **Ice pits** (the user's idea; part of Frost Storm since 2026-12-16, the fifth level of the upgrade before): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 12 exist.
-  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials; Frost Storm's shards hit two enemies.
+  - **Ice pits** (the user's idea; part of Frost Storm since 2026-12-16, the fifth level of the upgrade before): one shard of every volley leaves a pit of radius 1 for 2.5 s where it hits, so about three are open at once. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 12 exist.
+  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials; Frost Storm fires 8 shards.
 - All 13 upgrades together cost 14,200 Gold, about 8 to 11 won runs.
 - **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.

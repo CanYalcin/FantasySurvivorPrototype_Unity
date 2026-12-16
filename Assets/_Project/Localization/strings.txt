@@ -56,6 +56,7 @@ effect.boomerang	The blade returns and hits again	Bıçak geri döner ve yeniden
 effect.aftershock	A second, wider pulse follows	Ardından daha geniş bir sarsıntı gelir
 effect.hit_interval_percent	Hits the same enemy {0} sooner	Aynı düşmana {0} daha erken vurur
 effect.blade_size_percent	+{0} blade size	+{0} bıçak boyutu
+effect.extra_projectiles	+{0} projectiles	+{0} mermi
 effect.blade_throw	Throws blades outward every 3 s	3 saniyede bir dışa bıçak fırlatır
 upgrade.max_health	Max Health	Maksimum Can
 upgrade.health_regen	Health Regen	Can Yenilenmesi

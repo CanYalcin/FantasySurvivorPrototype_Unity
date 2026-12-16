@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// </summary>
     public sealed class SkillEffectSystem
     {
-        private const int k_MaxPits = 12; // two volleys of Frost Storm
+        private const int k_MaxPits = 12; // a safety limit: Frost Storm keeps about three alive
         private const float k_FadeSeconds = 0.4f;
         private const float k_FlashSeconds = 0.25f;
 

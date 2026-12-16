@@ -8,7 +8,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Icicle Shard: fires shards at distinct random enemies in range, repeating targets only when there are fewer
-    /// enemies than shards; each hit slows, and the Frost Storm evolution leaves ice pits (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
+    /// enemies than shards; each hit slows, and one shard of a Frost Storm volley leaves an ice pit (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Skills/Icicle Shard", fileName = "IcicleShardBehaviour")]
     public sealed class IcicleShardBehaviour : ProjectileSkillBehaviour
@@ -36,7 +36,7 @@ namespace Game.Runtime
         [SerializeField] private Vector2 m_Size = new Vector2(0.5f, 0.25f);
 
         [Header("Ice pits (Frost Storm evolution)")]
-        [SerializeField, Min(0f), Tooltip("World units; 0 for no pits.")] private float m_PitRadius;
+        [SerializeField, Min(0f), Tooltip("World units; 0 for no pits. One shard of a volley leaves one.")] private float m_PitRadius;
         [SerializeField, Min(0.1f)] private float m_PitSeconds = 2.5f;
 
         [SerializeField]
@@ -75,7 +75,8 @@ namespace Game.Runtime
 
             Level values = GetLevel(level);
             System.Random random = context.Random;
-            for (int i = 0; i < values.Count; i++)
+            int count = values.Count + Mathf.RoundToInt(context.Upgrades[UpgradeEffect.ExtraProjectiles]);
+            for (int i = 0; i < count; i++)
             {
                 Enemy target;
                 if (i < available)
@@ -99,10 +100,10 @@ namespace Game.Runtime
                     Radius = m_Radius * context.AreaMultiplier,
                     Damage = values.Damage * context.DamageMultiplier,
                     Range = m_ShotRange,
-                    MaxHits = 1 + Mathf.RoundToInt(context.Upgrades[UpgradeEffect.Pierce]),
+                    MaxHits = 1,
                     SlowFactor = values.SlowFactor + context.Upgrades[UpgradeEffect.SlowPercent],
                     SlowDuration = values.SlowDuration + context.Upgrades[UpgradeEffect.SlowSeconds],
-                    PitRadius = m_PitRadius * context.AreaMultiplier,
+                    PitRadius = i == 0 ? m_PitRadius * context.AreaMultiplier : 0f, // a pit per shard covered half the screen
                     PitSeconds = m_PitSeconds,
                     Sprite = m_Sprite,
                     Color = m_Color,

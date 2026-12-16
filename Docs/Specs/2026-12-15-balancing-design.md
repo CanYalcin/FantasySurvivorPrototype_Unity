@@ -108,6 +108,13 @@ Fireball reaches 64 damage per second in Stage 1 and is right. Stage 2 with ever
 - **Icicle Shard, level 5 of the upgrade:** a shard hits one more enemy, instead of the pits.
 - **Orbiting Blades, level 5 of the upgrade:** every 3 s a copy of each blade flies 6 units outward and hits up to 3 enemies. The old burst left the enemies near the player alone for too long. The user looks at it again for the full game.
 
+## Eighth round (user, 2026-12-16)
+
+A won Stage 2 run with every permanent upgrade: Blade Halo 202, Frost Storm 175, Fireball 156 damage per second. The difficulty is right and the thrown blades are good, but Frost Storm was too strong and slowed the whole screen, which took the fun out of it.
+
+- **Frost Storm:** only one shard of a volley leaves an ice pit. The slow stays at 50%.
+- **Icicle Shard's upgrade:** level 3 gives a 10% shorter cooldown instead of 8%; level 5 gives 2 more shards instead of a second hit.
+
 Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
 
 ## Not changed
