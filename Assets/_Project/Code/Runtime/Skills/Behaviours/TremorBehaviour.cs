@@ -7,10 +7,10 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Tremor: on its cooldown, a ground wave around the player damages and stuns every living enemy within its radius
-    /// (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-2 design, Section 7.2).
+    /// Tremor: on its cooldown, a ground wave runs outward around the player and damages and stuns every living enemy when it
+    /// reaches them (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-2 design, Section 7.2).
     /// </summary>
-    /// <remarks>It pulses even with no enemy near, so its rhythm stays readable like the basic attack's.</remarks>
+    /// <remarks>The wave follows the player, like its ring on the screen (<see cref="PulseRingView"/>). It pulses even with no enemy near, so its rhythm stays readable like the basic attack's.</remarks>
     [CreateAssetMenu(menuName = "Game/Skills/Tremor", fileName = "TremorBehaviour")]
     public sealed class TremorBehaviour : SkillTickBehaviour
     {
@@ -24,7 +24,9 @@ namespace Game.Runtime
             [Min(0f), Tooltip("Seconds.")] public float StunSeconds;
         }
 
-        [SerializeField, Min(0f), Tooltip("Seconds the pulse visual shows.")]
+        private const float k_StartShare = 0.25f;
+
+        [SerializeField, Min(0.05f), Tooltip("Seconds the wave runs outward.")]
         private float m_VisualSeconds = 0.4f;
 
         [Header("Aftershock (permanent upgrade)")]
@@ -42,6 +44,9 @@ namespace Game.Runtime
             new Level { Damage = 11f, Cooldown = 2.6f, Radius = 2.6f, StunSeconds = 0.8f },
             new Level { Damage = 15f, Cooldown = 2.6f, Radius = 3.1f, StunSeconds = 0.8f },
         };
+
+        /// <summary>How far the wave is, as a share of its reach, after a share of its time. The ring's view uses it too.</summary>
+        public static float WaveShare(float progress) => Mathf.Lerp(k_StartShare, 1f, progress);
 
         public Level GetLevel(int level) => m_Levels[Mathf.Clamp(level, 1, m_Levels.Length) - 1];
 
@@ -67,10 +72,11 @@ namespace Game.Runtime
             Level values = GetLevel(skill.Level);
             float radius = values.Radius * context.AreaMultiplier;
             float damage = values.Damage * context.DamageMultiplier;
+            RunWave(skill, tremor, context); // to its end before another one starts
             if (context.RunTime >= tremor.AftershockTime)
             {
                 tremor.AftershockTime = float.PositiveInfinity;
-                Pulse(skill, context, radius + m_AftershockReach, damage * m_AftershockDamage, 0f);
+                StartWave(skill, tremor, context, radius + m_AftershockReach, damage * m_AftershockDamage, 0f);
             }
 
             if (context.RunTime < tremor.NextPulseTime)
@@ -79,26 +85,43 @@ namespace Game.Runtime
             tremor.NextPulseTime = context.RunTime + values.Cooldown * context.CooldownMultiplier;
             if (context.Upgrades[UpgradeEffect.Aftershock] > 0f)
                 tremor.AftershockTime = context.RunTime + m_AftershockDelay;
-            Pulse(skill, context, radius, damage, values.StunSeconds);
+            StartWave(skill, tremor, context, radius, damage, values.StunSeconds);
         }
 
-        private void Pulse(SkillInstance skill, in SkillTickContext context, float radius, float damage, float stunSeconds)
+        private void StartWave(SkillInstance skill, State tremor, in SkillTickContext context, float reach, float damage, float stunSeconds)
         {
+            tremor.IsRunning = true;
+            tremor.WaveStart = context.RunTime;
+            tremor.WaveReach = reach;
+            tremor.WaveDamage = damage;
+            tremor.WaveStunSeconds = stunSeconds;
+            tremor.Hit.Clear();
+            skill.RaiseActivated(Vector2.right, reach, 360f, m_VisualSeconds);
+            RunWave(skill, tremor, context);
+        }
+
+        private void RunWave(SkillInstance skill, State tremor, in SkillTickContext context)
+        {
+            if (!tremor.IsRunning)
+                return;
+
+            float progress = (context.RunTime - tremor.WaveStart) / m_VisualSeconds;
+            tremor.IsRunning = progress < 1f;
+            float radius = tremor.WaveReach * WaveShare(progress);
             EnemySystem enemies = context.Enemies;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
                 float reach = radius + enemy.CollisionRadius;
-                if (!enemy.IsTargetable || (enemy.Position - context.PlayerPosition).sqrMagnitude > reach * reach)
+                if (!enemy.IsTargetable || tremor.Hit.Contains(enemy) || (enemy.Position - context.PlayerPosition).sqrMagnitude > reach * reach)
                     continue;
 
-                enemies.ApplyDamage(enemy, damage, context.RunTime, skill.Record);
-                if (stunSeconds > 0f)
-                    enemies.ApplyStun(enemy, stunSeconds, context.RunTime);
+                tremor.Hit.Add(enemy);
+                enemies.ApplyDamage(enemy, tremor.WaveDamage, context.RunTime, skill.Record);
+                if (tremor.WaveStunSeconds > 0f)
+                    enemies.ApplyStun(enemy, tremor.WaveStunSeconds, context.RunTime);
             }
-
-            skill.RaiseActivated(Vector2.right, radius, 360f, m_VisualSeconds);
         }
 
         [Serializable]
@@ -106,6 +129,14 @@ namespace Game.Runtime
         {
             public float NextPulseTime;
             public float AftershockTime = float.PositiveInfinity;
+            public bool IsRunning;
+            public float WaveStart;
+            public float WaveReach;
+            public float WaveDamage;
+            public float WaveStunSeconds;
+
+            // Pooled enemies; one that dies and returns within the same wave is not hit again, which is harmless.
+            [NonSerialized] public readonly HashSet<Enemy> Hit = new HashSet<Enemy>();
         }
     }
 }

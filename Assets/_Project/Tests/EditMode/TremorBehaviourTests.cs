@@ -11,6 +11,7 @@ namespace Game.Tests
     public sealed class TremorBehaviourTests
     {
         private GameObject m_Root;
+        private Vector2 m_Player;
         private EnemySystem m_Enemies;
         private TestStillBehaviour m_EnemyBehaviour;
         private EnemyDefinition m_EnemyDefinition;
@@ -24,6 +25,7 @@ namespace Game.Tests
         public void SetUp()
         {
             m_Pulses.Clear();
+            m_Player = Vector2.zero;
             m_Root = new GameObject("Test Root");
             var enemyPrefab = new GameObject("Enemy Prefab").AddComponent<Enemy>();
             enemyPrefab.transform.SetParent(m_Root.transform, false);
@@ -55,9 +57,16 @@ namespace Game.Tests
 
         private Enemy Spawn(float x) => m_Enemies.Spawn(m_EnemyDefinition, new Vector2(x, 0f));
 
+        // One pulse, until its ring has run out.
+        private void Pulse()
+        {
+            Tick(0f);
+            Tick(0.4f);
+        }
+
         private void Tick(float runTime, float might = 1f, float cooldown = 1f, float area = 1f)
         {
-            m_Skills.Tick(new SkillTickContext(Vector2.zero, Vector2.right, m_Enemies, runTime, might,
+            m_Skills.Tick(new SkillTickContext(m_Player, Vector2.right, m_Enemies, runTime, might,
                 cooldownMultiplier: cooldown, areaMultiplier: area), 0.1f);
         }
 
@@ -67,11 +76,46 @@ namespace Game.Tests
             Enemy inside = Spawn(2f);
             Enemy outside = Spawn(3f);
 
-            Tick(0f);
+            Pulse();
             Assert.That(inside.CurrentHealth, Is.EqualTo(92f));
             Assert.That(inside.IsStunned, Is.True);
             Assert.That(outside.CurrentHealth, Is.EqualTo(100f));
             Assert.That(outside.IsStunned, Is.False);
+        }
+
+        // The ring runs from a quarter of its reach (2.1) to all of it in 0.4 s; an enemy is hit when it arrives (user's test of 7a).
+        [Test]
+        public void EnemiesAreHitWhenTheRingTouchesThem()
+        {
+            Enemy near = Spawn(0.9f);
+            Enemy far = Spawn(2f);
+
+            Tick(0f);
+            Assert.That(near.CurrentHealth, Is.EqualTo(92f));
+            Tick(0.2f); // the ring is at 1.31
+            Assert.That(far.CurrentHealth, Is.EqualTo(100f));
+            Assert.That(far.IsStunned, Is.False);
+            Tick(0.3f); // at 1.71
+            Assert.That(far.CurrentHealth, Is.EqualTo(92f));
+            Assert.That(far.IsStunned, Is.True);
+
+            Tick(0.4f);
+            Tick(1f);
+            Assert.That(near.CurrentHealth, Is.EqualTo(92f)); // once per pulse
+            Assert.That(far.CurrentHealth, Is.EqualTo(92f));
+        }
+
+        [Test]
+        public void TheRunningRingFollowsThePlayer()
+        {
+            Enemy ahead = Spawn(3f);
+            Enemy behind = Spawn(-2f);
+
+            Tick(0f);
+            m_Player = new Vector2(1f, 0f);
+            Tick(0.4f);
+            Assert.That(ahead.CurrentHealth, Is.EqualTo(92f));
+            Assert.That(behind.CurrentHealth, Is.EqualTo(100f));
         }
 
         [Test]
@@ -83,7 +127,7 @@ namespace Game.Tests
             Enemy touching = Spawn(2.6f);
             Enemy outside = Spawn(2.8f);
 
-            Tick(0f);
+            Pulse();
             Assert.That(touching.CurrentHealth, Is.EqualTo(92f));
             Assert.That(outside.CurrentHealth, Is.EqualTo(100f));
         }
@@ -105,7 +149,7 @@ namespace Game.Tests
             Enemy dead = Spawn(1f);
             m_Enemies.ApplyDamage(dead, 100f, 0f);
 
-            Tick(0f);
+            Pulse();
             Assert.That(dead.IsStunned, Is.False);
         }
 
@@ -115,6 +159,7 @@ namespace Game.Tests
             Enemy far = Spawn(3.3f); // radius 2.1 × 1.4 = 2.94, plus the enemy's 0.4
 
             Tick(0f, cooldown: 0.5f, area: 1.4f);
+            Tick(0.4f, cooldown: 0.5f, area: 1.4f);
             Assert.That(far.IsStunned, Is.True);
             Assert.That(m_Pulses[0].reach, Is.EqualTo(2.94f).Within(1e-5f));
 
@@ -130,6 +175,7 @@ namespace Game.Tests
             Enemy enemy = Spawn(1f);
 
             Tick(0f, might: 1.5f);
+            Tick(0.4f);
             Assert.That(enemy.CurrentHealth, Is.EqualTo(88f).Within(1e-4f));
         }
 

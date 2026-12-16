@@ -59,6 +59,22 @@ The user set Gale Blade's levels 4 and 5; level 3 follows with 13, so that no le
 
 Set aside: three teleports in a row. Stage 2 stays as it is until the new skills are judged.
 
+## Second round (user, 2026-12-16)
+
+Three runs (5:35, 5:51, 6:00) were enjoyable for the first five minutes with Gale Blade, Fireball or Orbiting Blades. The user changed:
+
+| Skill | Levels 1–5 |
+|---|---|
+| Fireball | cooldown 1.2 s instead of 1.4 s |
+| Icicle Shard | 2, 3, 4, 4, 5 shards |
+| Gale Blade | damage 10, 12, 14, 16, 20; Tempest 20 |
+| Tremor | cooldown 3.0, 2.9, 2.8, 2.7, 2.6 s; radius 2.1, 2.3, 2.6, 2.8, 3.1 |
+| Orbiting Blades | damage 6, 7, 8, 9, 9; on/off 3/2, 3.3/1.7, 3.6/1.4, 4/1 s, always; orbit 1.2, 1.3, 1.4, 1.5, 1.6; hit radius 0.5, 0.5, 0.6, 0.7, 0.8 |
+
+Tremor's wave now hits an enemy when its ring touches them. The ring still follows the player.
+
+Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
+
 ## Not changed
 
 The enemies of both stages, the XP curve, and total damage on the Results screen.

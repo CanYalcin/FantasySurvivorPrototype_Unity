@@ -34,19 +34,19 @@ MonoBehaviour:
     SlowDuration: 1.5
   - Damage: 10
     Cooldown: 1.6
-    Count: 3
+    Count: 4
     Pierce: 2
     SlowFactor: 0.4
     SlowDuration: 2
   - Damage: 13
     Cooldown: 1.6
-    Count: 3
+    Count: 4
     Pierce: 2
     SlowFactor: 0.4
     SlowDuration: 2
   - Damage: 15
     Cooldown: 1.6
-    Count: 4
+    Count: 5
     Pierce: 2
     SlowFactor: 0.4
     SlowDuration: 2

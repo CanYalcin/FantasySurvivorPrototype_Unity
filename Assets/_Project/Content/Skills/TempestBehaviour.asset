@@ -19,7 +19,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 0.85}
   m_Size: {x: 0.35, y: 1.2}
   m_Levels:
-  - Damage: 18
+  - Damage: 20
     Cooldown: 1.5
     Pierce: 10
     Directions: 4

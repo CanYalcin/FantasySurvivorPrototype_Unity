@@ -137,7 +137,7 @@ namespace Game.Tests
             m_Area = 1.2f;
             Run(1.6f * 0.92f + 2f * k_Step);
 
-            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(8)); // two volleys of 4
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(10)); // two volleys of 5
             Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
             Assert.That(Shot.SlowFactor, Is.EqualTo(0.5f).Within(1e-4f));
             Assert.That(Shot.SlowDuration, Is.EqualTo(2.5f).Within(1e-4f));
@@ -167,7 +167,7 @@ namespace Game.Tests
             Evolve();
             Run(k_Step);
             ProjectileSpec tempest = m_Projectiles.ActiveProjectiles[1].Spec;
-            Assert.That(tempest.Damage, Is.EqualTo(21.6f).Within(1e-3f));
+            Assert.That(tempest.Damage, Is.EqualTo(24f).Within(1e-3f));
             Assert.That(tempest.MaxHits, Is.EqualTo(12));
             Assert.That(tempest.Returns, Is.True);
         }
@@ -213,13 +213,13 @@ namespace Game.Tests
             Enemy near = Spawn(1.5f);
             Enemy far = Spawn(radius + 0.4f + 1f);
 
-            Run(k_Step * 2f);
+            Run(0.35f);
             float damage = 8f * 1.22f;
             Assert.That(Lost(near), Is.EqualTo(damage).Within(1e-2f));
             Assert.That(near.IsStunned, Is.True);
             Assert.That(Lost(far), Is.Zero);
 
-            Run(0.42f);
+            Run(0.5f);
             Assert.That(Lost(near), Is.EqualTo(1.5f * damage).Within(1e-2f));
             Assert.That(Lost(far), Is.EqualTo(0.5f * damage).Within(1e-2f));
             Assert.That(far.IsStunned, Is.False);

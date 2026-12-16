@@ -26,26 +26,26 @@ MonoBehaviour:
     Radius: 1.2
     BladeRadius: 0.5
     DegreesPerSecond: 180
-  - Damage: 6
+  - Damage: 7
     Blades: 3
-    ActiveSeconds: 3
-    InactiveSeconds: 2
-    Radius: 1.2
+    ActiveSeconds: 3.3
+    InactiveSeconds: 1.7
+    Radius: 1.3
     BladeRadius: 0.5
     DegreesPerSecond: 180
   - Damage: 8
     Blades: 3
-    ActiveSeconds: 4
-    InactiveSeconds: 1
-    Radius: 1.2
-    BladeRadius: 0.5
+    ActiveSeconds: 3.6
+    InactiveSeconds: 1.4
+    Radius: 1.4
+    BladeRadius: 0.6
     DegreesPerSecond: 180
-  - Damage: 8
+  - Damage: 9
     Blades: 4
     ActiveSeconds: 4
     InactiveSeconds: 1
-    Radius: 1.2
-    BladeRadius: 0.5
+    Radius: 1.5
+    BladeRadius: 0.7
     DegreesPerSecond: 240
   - Damage: 9
     Blades: 4

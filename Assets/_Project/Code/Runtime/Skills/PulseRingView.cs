@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Tremor's pulse: a ring that runs outward to the pulse's reach (TECHNICAL_DESIGN.md, Section 7.6).
+    /// Tremor's pulse: a ring that runs outward to the pulse's reach and is where the pulse hits (TECHNICAL_DESIGN.md, Section 7.6).
     /// At full strength the pulse covers the screen more than once a second, and a filled disc of that size looked like
     /// a flash (the user's test of 5d). It stays below the enemies, so it is thick and opaque.
     /// </summary>
@@ -13,7 +13,6 @@ namespace Game.Runtime
     {
         private const int k_Segments = 64;
         private const float k_InnerShare = 0.86f;
-        private const float k_StartShare = 0.25f;
 
         [SerializeField] private Color m_Color = new Color(0.55f, 0.27f, 0.08f); // linear colour space
 
@@ -104,7 +103,7 @@ namespace Game.Runtime
 
         private void Draw(float progress)
         {
-            float size = m_Reach * Mathf.Lerp(k_StartShare, 1f, progress);
+            float size = m_Reach * TremorBehaviour.WaveShare(progress);
             transform.localScale = new Vector3(size, size, 1f);
         }
     }

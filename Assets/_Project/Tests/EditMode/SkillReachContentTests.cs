@@ -25,7 +25,7 @@ namespace Game.Tests
 
             Assert.That(levels.Select(l => melee.GetLevel(l).Reach), Is.EqualTo(new[] { 1.6f, 1.6f, 1.6f, 1.6f, 2f }));
             Assert.That(Load<MeleeArcBehaviour>("TwinSlashBehaviour").GetLevel(1).Reach, Is.EqualTo(1.8f));
-            Assert.That(levels.Select(l => tremor.GetLevel(l).Radius), Is.EqualTo(new[] { 2.1f, 2.1f, 2.6f, 2.6f, 3.1f }));
+            Assert.That(levels.Select(l => tremor.GetLevel(l).Radius), Is.EqualTo(new[] { 2.1f, 2.3f, 2.6f, 2.8f, 3.1f }));
             Assert.That(Load<FireballBehaviour>("FireballBehaviour").GetLevel(5).ExplosionRadius, Is.EqualTo(1.2f)); // widened in phase 7a
         }
 
@@ -33,11 +33,11 @@ namespace Game.Tests
         [TestCase("MeleeArcBehaviour", 12f, 15f, 17f, 18f, 23f)]
         [TestCase("FireballBehaviour", 12f, 16f, 16f, 18f, 20f)]
         [TestCase("IcicleShardBehaviour", 9f, 9f, 10f, 13f, 15f)]
-        [TestCase("GaleBladeBehaviour", 10f, 10f, 13f, 13f, 17f)]
+        [TestCase("GaleBladeBehaviour", 10f, 12f, 14f, 16f, 20f)]
         [TestCase("TremorBehaviour", 8f, 11f, 13f, 15f, 17f)]
-        [TestCase("OrbitingBladesBehaviour", 6f, 6f, 8f, 8f, 9f)]
+        [TestCase("OrbitingBladesBehaviour", 6f, 7f, 8f, 9f, 9f)]
         [TestCase("TwinSlashBehaviour", 20f)]
-        [TestCase("TempestBehaviour", 18f)]
+        [TestCase("TempestBehaviour", 20f)]
         [TestCase("BladeHaloBehaviour", 9f)]
         public void ShippedDamagePerLevel(string name, params float[] expected)
         {
@@ -47,12 +47,39 @@ namespace Game.Tests
                 Is.EqualTo(expected));
         }
 
+        [TestCase("FireballBehaviour", "Cooldown", 1.2f, 1.2f, 1.2f, 1.2f, 1.2f)]
+        [TestCase("TremorBehaviour", "Cooldown", 3f, 2.9f, 2.8f, 2.7f, 2.6f)]
+        [TestCase("OrbitingBladesBehaviour", "ActiveSeconds", 3f, 3.3f, 3.6f, 4f, 4f)]
+        [TestCase("OrbitingBladesBehaviour", "InactiveSeconds", 2f, 1.7f, 1.4f, 1f, 0f)]
+        [TestCase("OrbitingBladesBehaviour", "Radius", 1.2f, 1.3f, 1.4f, 1.5f, 1.6f)]
+        public void ShippedValuePerLevel(string name, string field, params float[] expected)
+        {
+            SerializedProperty levels = new SerializedObject(Load<SkillTickBehaviour>(name)).FindProperty("m_Levels");
+
+            Assert.That(Enumerable.Range(0, levels.arraySize).Select(i => levels.GetArrayElementAtIndex(i).FindPropertyRelative(field).floatValue),
+                Is.EqualTo(expected));
+        }
+
+        // Runners stop 1 unit from the player (collision 0.35); the largest area is Expanse 1.4 times the permanent 1.15.
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        public void ShippedBladesReachEnemiesAgainstThePlayer(int level)
+        {
+            OrbitingBladesBehaviour.Level blades = Load<OrbitingBladesBehaviour>("OrbitingBladesBehaviour").GetLevel(level);
+
+            Assert.That((blades.Radius - blades.BladeRadius) * 1.4f * 1.15f, Is.LessThanOrEqualTo(1f + 0.35f));
+        }
+
         [Test]
         public void ShippedPierceAndOuterRing()
         {
             var icicle = Load<IcicleShardBehaviour>("IcicleShardBehaviour");
 
             Assert.That(Enumerable.Range(1, 5).Select(l => icicle.GetLevel(l).Pierce), Is.EqualTo(new[] { 1, 1, 2, 2, 2 }));
+            Assert.That(Enumerable.Range(1, 5).Select(l => icicle.GetLevel(l).Count), Is.EqualTo(new[] { 2, 3, 4, 4, 5 }));
             Assert.That(Load<GaleBladeBehaviour>("TempestBehaviour").GetLevel(1).Pierce, Is.EqualTo(10));
             Assert.That(new SerializedObject(Load<OrbitingBladesBehaviour>("BladeHaloBehaviour")).FindProperty("m_OuterDamage").floatValue, Is.EqualTo(11f));
         }
