@@ -9,6 +9,7 @@ namespace Game.Runtime
     /// <remarks>
     /// A save is written completely to a temporary file first; then the old file becomes the backup and the temporary one
     /// takes its place. Whenever the game is killed, the main file or the backup is whole.
+    /// Between the two renames the temporary file is the newest whole save, so it counts while the main file is missing.
     /// </remarks>
     internal sealed class SaveFile
     {
@@ -18,6 +19,7 @@ namespace Game.Runtime
         private readonly string m_Temporary;
         private readonly string m_Unreadable;
         private bool m_MainIsUnreadable;
+        private bool m_BackupIsUnreadable;
 
         /// <param name="label">The name in warnings, for example "profile".</param>
         public SaveFile(string folder, string label)
@@ -35,13 +37,14 @@ namespace Game.Runtime
         {
             try
             {
-                if (File.Exists(m_Main))
+                string newest = File.Exists(m_Main) ? m_Main : m_Temporary;
+                if (File.Exists(newest))
                 {
-                    T data = parse(File.ReadAllText(m_Main));
+                    T data = parse(File.ReadAllText(newest));
                     if (data != null)
                         return data;
 
-                    File.Delete(m_Main); // broken: the next save must not turn it into the backup
+                    File.Delete(newest); // broken: the next save must not turn it into the backup
                 }
             }
             catch (Exception exception) when (IsFileError(exception))
@@ -57,6 +60,7 @@ namespace Game.Runtime
             }
             catch (Exception exception) when (IsFileError(exception))
             {
+                m_BackupIsUnreadable = true; // perhaps whole as well
                 Debug.LogWarning($"[SaveService] The backup could not be read: {exception.Message}");
                 return null;
             }
@@ -72,6 +76,13 @@ namespace Game.Runtime
                 {
                     stream.Write(bytes, 0, bytes.Length);
                     stream.Flush(true); // on the disk before it replaces anything
+                }
+
+                if (m_BackupIsUnreadable)
+                {
+                    File.Delete(m_Backup + ".unreadable");
+                    File.Move(m_Backup, m_Backup + ".unreadable");
+                    m_BackupIsUnreadable = false;
                 }
 
                 if (File.Exists(m_Main))

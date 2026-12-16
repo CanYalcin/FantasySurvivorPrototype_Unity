@@ -221,7 +221,7 @@ namespace Game.Runtime
             m_HealthBar.Initialize(m_PlayerHealth);
             m_XpBar.Initialize(Run.Progress);
             m_LowHealthOverlay.Initialize(m_PlayerHealth);
-            LocalizationService localization = App.Services.Localization;
+            LocalizationService localization = services.Localization;
             m_MeleeArcView.Initialize(basicAttack);
 
             Pause = new PauseController();
@@ -238,7 +238,7 @@ namespace Game.Runtime
             Stats = new PlayerStats(m_PlayerHealth.BaseMaximum, m_Player.BaseMoveSpeed, m_PickupSettings.PickupRadius, upgrades);
             Stats.Changed += ApplyStats;
             ApplyStats();
-            LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, App.Services.ContentCatalog.Skills, App.Services.ContentCatalog.Passives, m_Economy,
+            LevelUp = new LevelUpFlow(Run, Pause, new Loadout(), Stats, services.ContentCatalog.Skills, services.ContentCatalog.Passives, m_Economy,
                 System.Environment.TickCount);
             m_LevelUpScreen.Initialize(LevelUp, localization, m_Economy);
             m_RunGoldCounter.Initialize(Run.Progress);

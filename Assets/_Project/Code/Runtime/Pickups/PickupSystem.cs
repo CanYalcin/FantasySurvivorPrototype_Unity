@@ -100,12 +100,6 @@ namespace Game.Runtime
             }
         }
 
-        public void DespawnAll()
-        {
-            for (int i = m_Active.Count - 1; i >= 0; i--)
-                RemoveAndRelease(m_Active[i]);
-        }
-
         /// <summary>Moves pulled pickups, collects those that reach the player, then merges. Returns the XP collected.</summary>
         public int Tick(in PickupTickContext context, float deltaTime) => Tick(context, deltaTime, out _);
 

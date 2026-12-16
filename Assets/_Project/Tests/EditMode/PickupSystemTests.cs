@@ -161,8 +161,9 @@ namespace Game.Tests
         {
             PickupSystem system = CreateSystem();
             Pickup first = system.Spawn(1, new Vector2(1f, 0f));
-            Tick(system, Vector2.zero); // pulled
-            system.DespawnAll();
+            for (int i = 0; i < 100 && system.ActiveCount > 0; i++)
+                Tick(system, Vector2.zero); // pulled and collected
+            Assert.That(system.ActiveCount, Is.Zero);
 
             Pickup reused = system.Spawn(7, new Vector2(3f, 0f));
 

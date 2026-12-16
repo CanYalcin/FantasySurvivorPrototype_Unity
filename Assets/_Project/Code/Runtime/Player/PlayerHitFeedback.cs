@@ -9,7 +9,8 @@ namespace Game.Runtime
     /// <remarks>
     /// Rate-limited to one tint per 0.3 seconds however many hits land, which keeps it within the guideline of no
     /// more than three flashes per second. The component is enabled only while a tint is showing, so its
-    /// <c>LateUpdate</c> costs nothing the rest of the time.
+    /// <c>LateUpdate</c> costs nothing the rest of the time. It uses
+    /// unscaled time, so a pause or the end of the run never freezes the player in red.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class PlayerHitFeedback : MonoBehaviour
@@ -46,20 +47,20 @@ namespace Game.Runtime
 
         private void OnDamaged(float damage)
         {
-            if (m_Renderer == null || Time.time - m_TintStartTime < k_MinInterval)
+            if (m_Renderer == null || Time.unscaledTime - m_TintStartTime < k_MinInterval)
                 return;
 
             if (!enabled)
                 m_OriginalColor = m_Renderer.color;
 
-            m_TintStartTime = Time.time;
+            m_TintStartTime = Time.unscaledTime;
             m_Renderer.color = m_HitColor;
             enabled = true;
         }
 
         private void LateUpdate()
         {
-            if (Time.time - m_TintStartTime < k_Duration)
+            if (Time.unscaledTime - m_TintStartTime < k_Duration)
                 return;
 
             m_Renderer.color = m_OriginalColor;
