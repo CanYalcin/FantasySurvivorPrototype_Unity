@@ -84,7 +84,7 @@ save.failed	Progress could not be saved. Your phone's storage may be full.	İler
 # Level-up screen
 levelup.title	Level Up!	Seviye Atladın!
 levelup.new	New	Yeni
-levelup.level_change	Lv {0} → {1}	Sv. {0} → {1}
+levelup.level_change	Lv {0} » {1}	Sv. {0} » {1}
 levelup.reroll	Reroll ({0})	Yenile ({0})
 levelup.heal	Heal	İyileş
 levelup.gold	Gold	Altın

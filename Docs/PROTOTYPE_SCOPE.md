@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.30  
+**Version:** 0.31  
 **Last updated:** 2026-12-16  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -34,7 +34,7 @@ The prototype should demonstrate real gameplay programming and engineering decis
 
 **Status:** [Agreed]
 
-The prototype's source code and documentation are the intended public portfolio artefact; the playable build is shared privately (see below). The eventual full commercial game's complete source code does not need to be made public. This is a deliberate separation between a public technical demonstration and a later commercial product.
+The prototype's source code and documentation are the intended public portfolio artefact; a playable build is published next to them (see below). The eventual full commercial game's complete source code does not need to be made public. This is a deliberate separation between a public technical demonstration and a later commercial product.
 
 ### Public repository and prototype build distribution
 
@@ -49,9 +49,9 @@ The prototype's source code and documentation are the intended public portfolio 
 
 #### Prototype build distribution
 
-- The playable prototype build is shared privately with selected people for feedback and playtesting.
-- It is not intended for public distribution or store publication.
-- Do not upload the configured test build to the public GitHub repository.
+- The Android – Tester build is published under the repository's GitHub Releases, so a visitor can play without Unity (user, 2026-12-16; before, builds were shared privately only).
+- It is not intended for a store.
+- Never publish the Dev build with its developer tools, and never commit a build.
 - The prototype's test configuration, development-only tools, and temporary test data are not part of the eventual commercial game's public build.
 - The eventual commercial game will be a separate, clean project/build. Prototype content and configuration are not automatically carried over.
 
@@ -67,9 +67,9 @@ The prototype's source code and documentation are the intended public portfolio 
 
 ### Public repository licensing
 
-**Status:** [Open]
+**Status:** [Agreed]
 
-The source code is intended to be publicly reusable, but the exact repository license has not been selected and must not be selected without approval. A permissive license such as **MIT** is a candidate if broad reuse, including commercial reuse and modification, is acceptable. The user must approve the exact license before a `LICENSE` file is added. A license disclaimer can disclaim warranties and limit certain liabilities, but it cannot guarantee protection against every legal claim or responsibility in every jurisdiction.
+The code is under the **MIT** licence (user, 2026-12-16). The user's fight music, `Audio/Music/Fight.ogg`, is excluded and stays all rights reserved. The other sounds and the font are CC0. A license disclaimer can disclaim warranties and limit certain liabilities, but it cannot guarantee protection against every legal claim or responsibility in every jurisdiction.
 
 ## 2. Prototype target
 
@@ -106,7 +106,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Upgrades | Permanent general, character and skill upgrades, opened from Stage Selection | [Agreed]; values and prices [Open] |
 | Gold | Four sources (initial wallet, fallback, enemy kills, victory reward); HUD counter; settlement at run end | [Agreed]; amounts [Open] |
 | Persistence | Local save of settings, Gold, upgrades, and stage results; no backend | [Agreed] |
-| Build distribution | Source on a public repository; playable build shared privately; no builds or secrets committed | [Agreed] |
+| Build distribution | Source on a public repository; Tester build under GitHub Releases; no builds or secrets committed | [Agreed] |
 | Monetization | No real-money purchases, advertisements, or monetization SDKs | [Agreed] |
 
 ## 3. Terminology
@@ -114,7 +114,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 **Status:** [Agreed]
 
 - **Stage:** The map/story encounter being played, with its own duration, enemy composition, objectives, and boss encounter.
-- **Run:** One play attempt through a stage. A run starts with a fresh in-stage build and ends in victory or defeat. The prototype contains one stage.
+- **Run:** One play attempt through a stage. A run starts with a fresh in-stage build and ends in victory or defeat. The prototype contains two stages, the second a harder version of the first.
 - **Abandon Run:** A pause-menu action that, after confirmation, ends the run through the normal defeat flow.
 - **Basic attack:** The built-in Level 1 skill assigned to the prototype character at the start of a run. It follows the same skill progression and evolution rules as other skills. In the prototype it is not associated with an element.
 - **Acquired skill:** An additional active skill selected through level-up choices and placed in one of the three remaining active skill slots.
@@ -669,7 +669,7 @@ These items may be added if they prove useful. They are not required for prototy
 
 - A Credits screen. It is not a required prototype feature; if it is added later, Settings is the default place to access it.
 - A development-only save reset/debug utility, including setting or overriding the Gold balance for testing, not exposed as a normal player feature.
-- Showing debug UI in the privately shared test build. Omit it if it harms presentation.
+- Showing debug UI in the published Tester build. Omit it if it harms presentation.
 - Targeting patterns beyond the small representative set required in Section 5.2.
 - Settings beyond the basic set in Section 5.11, such as the visual readability options mentioned in the Game Design Overview. **[Open]** Which, if any.
 
@@ -690,14 +690,14 @@ These items may be added if they prove useful. They are not required for prototy
 - Rewarded-ad SDK, forced ads, banners, ad-based rerolls, real-money purchases, or any monetization SDK.
 - Supporter pack / ad-removal purchase.
 - Cosmetic IAP.
-- Multiple playable stages, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
+- More than the two stages of decision 65, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
 - Shorter or alternative stage lengths, and interactive XP objectives such as cult altars.
 - Full story presentation, cutscenes, branching dialogue, or extensive lore.
 - More than the six ordinary enemy types, one mini-boss archetype, and one stage boss required for the prototype slice.
 - Dash, active dodge, multiplayer, online systems, backend, remote database, accounts, leaderboards, cloud saves, or cloud synchronization.
 - Restoring a run after Android terminates the app process.
 - Languages beyond Turkish and English, elaborate localization frameworks, or external translation services.
-- Public distribution or store publication of the prototype build.
+- Store publication of the prototype build.
 - Windows/Steam release work, Steamworks integration, or Steam achievements.
 - 2.5D/3D conversion.
 - Third-party art/audio packs unless separately reviewed for license and public-repository redistribution terms.
@@ -802,7 +802,7 @@ The prototype can be considered complete when:
 **Front end and navigation**
 
 1. The main menu shows Play and Settings (with an optional title/logo).
-2. Play opens the Stage Selection / Level Map screen, which offers the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables a Play button that starts the run.
+2. Play opens the Stage Selection / Level Map screen, which offers the stages, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables a Play button that starts the run.
 3. The player can play the reference stage and reach either victory or defeat, followed by the Results screen; continuing from Results returns to Stage Selection.
 4. The agreed back-action rules work: Main Menu → background, Stage Selection → Main Menu, Upgrades → Stage Selection, Settings → originating screen, pause menu → resume, gameplay → pause menu, Results → Continue, Abandon Run confirmation → cancel, and the level-up interface cannot be dismissed.
 
@@ -850,7 +850,7 @@ The prototype can be considered complete when:
 32. Enemy pressure and boss pacing can be tested against the 15-minute reference.
 33. Portrait and landscape have both been evaluated and the result documented.
 34. The public repository contains the Unity project source and documentation needed to clone and build the project, and contains no prebuilt APK/AAB files, signing keystores, credentials, or other secrets.
-35. The project has a clear README, setup instructions, known limitations, and screenshots or gameplay capture. The README states honestly that the project was developed with an AI-assisted workflow (Claude Code), and that the design decisions, review, and device testing are the developer's own. Commits and pull requests carry no AI attribution lines; this single README statement is the disclosure. A developer can clone the public repository and build the project using the documented setup instructions; builds created from different clones use independent local saves. The configured playable test build is shared privately and is not committed to the repository.
+35. The project has a clear README, setup instructions, known limitations, and screenshots or gameplay capture. The README states honestly that the project was developed with an AI-assisted workflow (Claude Code), and that the design decisions, review, and device testing are the developer's own. Commits and pull requests carry no AI attribution lines; this single README statement is the disclosure. A developer can clone the public repository and build the project using the documented setup instructions; builds created from different clones use independent local saves. The Tester build is published under GitHub Releases and is not committed to the repository.
 
 **Play area, HUD, and feedback**
 
@@ -891,7 +891,6 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Whether builds carry between stages in a future campaign.
 - **[Deferred]** Windows/Steam port scope.
 - **[Deferred]** Final art style and how the art is made: full game (decision 71). First ideas are in the Game Design Overview, Section 4.
-- **[Open]** Exact public repository license. MIT is a candidate if broad reuse, including commercial reuse, is intended; approval is required before adding the `LICENSE` file.
 
 ## 11. Agreed decisions and Working Proposals
 
@@ -921,7 +920,7 @@ Completion of these criteria triggers a review and a separate decision about the
 22. **XP pickup radius:** a base pickup radius exists, and at least one passive increases it through its levels.
 23. **Play area:** each stage has its own bounded play area (crossing it takes roughly 40–120 seconds), supporting the premise of travelling through the regions of the world; small static obstacles that the player and enemies slide along; no enemy pathfinding; projectiles pass over obstacles.
 24. **Main menu:** Play and Settings only; a title/logo may be displayed; no How to Play screen; no Exit button required.
-25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables Play; structure allows more stages later without implementing them.
+25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables Play; structure allows more stages later without implementing them. *(Two stages since decision 65.)*
 26. **Navigation:** Upgrades returns to Stage Selection; Results continue to Stage Selection; Settings returns to the originating screen.
 27. **Back action:** Main Menu → background; Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → originating screen; pause menu → resume; gameplay → pause menu; Results → Continue; confirmation dialogs → cancel; level-up interface cannot be dismissed.
 28. **Pause menu:** manual pause with Resume, Settings, and Abandon Run; Restart Run is not required; automatic pause on backgrounding remains.
@@ -934,7 +933,7 @@ Completion of these criteria triggers a review and a separate decision about the
 35. **Gold presentation:** no physical Gold pickups, coin drops, floating Gold text, or reward animations; a compact run Gold counter at the top of the HUD updates immediately.
 36. **Gold settlement:** run Gold is tracked separately and added to the wallet at run end after victory, defeat, or confirmed abandonment; defeat and abandonment keep only accumulated run Gold; victory adds the completion reward.
 37. **Local persistence:** settings, Gold, purchased upgrades, and the best result of each stage are saved locally; no backend, remote database, accounts, cloud saves, online services, or server credentials; cloned builds run independent local instances; any save reset utility is development-only.
-38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project.
+38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project. *(The private sharing is replaced by decision 73.)*
 39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or the friend's contributed content in the public prototype without separately approved permissions and redistribution rights.
 40. **Distant entities:** distant off-screen ordinary enemies are removed without rewards and the population is refilled from the current spawn schedule; distant off-screen bosses are moved near the player, keeping their health and state; off-screen bosses have edge-of-screen direction indicators.
 41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so enemies that reach the player deal contact damage; every touching enemy may hit, and being surrounded is balanced through contact damage values, not an attacker limit.
@@ -996,6 +995,8 @@ Completion of these criteria triggers a review and a separate decision about the
 71. **The prototype keeps its placeholder visuals (2026-12-16):** the art pass (7b) is deferred to the full game, where the style can be chosen for all characters, bosses and stages together. The prototype is playable and readable without it. Phase 7 goes on with 7c, performance; phase 8 presents the placeholders as deliberate.
 
 72. **Performance and orientation (phase 7c, 2026-12-16):** the target is 60 fps in landscape on the Redmi Note 8 Pro, never below 50 in the densest moments, with up to 150 ordinary enemies alive. A measured 20-minute session held 60 throughout; portrait holds 60 as well since Optimized Frame Pacing and HDR are off. The user plays in landscape and finds it more enjoyable, so design and measurements follow landscape; portrait stays supported and shows that the layout fits both. Results and method: `TECHNICAL_DESIGN.md`, Section 13.
+
+73. **Portfolio packaging (phase 8, 2026-12-16):** the repository is meant to show code structure and working process. The code is MIT licensed, without the user's song. The Tester build is published under GitHub Releases; this replaces the private sharing of decision 38. The font is Aileron (CC0), so the game needs no licence page.
 
 ### Working Proposals to validate through playtesting or review
 

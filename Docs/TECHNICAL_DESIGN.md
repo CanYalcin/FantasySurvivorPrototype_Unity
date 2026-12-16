@@ -1,9 +1,9 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.15  
+**Version:** 1.16  
 **Last updated:** 2026-12-16  
-**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.28 and `PROTOTYPE_SCOPE.md` v0.28 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
+**Sources of truth:** `GAME_DESIGN_OVERVIEW.md` and `PROTOTYPE_SCOPE.md` define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
 > This is an engineering guide for implementing the prototype. It records settled architectural decisions, the reasoning needed to apply them, and the implementation details that remain open.
 >
@@ -34,7 +34,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 | UI | uGUI with TextMeshPro. |
 | Visual effects | Built-in Particle System where effects are needed. No VFX Graph. |
 | Physics | No 2D physics is required by the settled collision decisions (Section 9). Physics2D is used only if it is selected for projectile hit detection. |
-| Serialization | `JsonUtility` for save files. No Newtonsoft dependency. |
+| Serialization | `JsonUtility` for save files. The game does not use Newtonsoft; only the Editor automation package brings it. |
 | Domain reload | Unity's default Enter Play Mode behaviour (domain reload enabled). |
 | Target platform | Android. IL2CPP scripting backend, ARM64 architecture. |
 | Orientation | Landscape is the primary design orientation and the layout reference; portrait is also supported, with no orientation lock and no orientation-specific gameplay logic. A development-only switch changes orientation at runtime. **[Open]** Final orientation of the full game. |
@@ -55,7 +55,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 
 - Initial test builds use Unity's normal development/debug signing.
 - No release keystore, release-signing workflow, or Play Store configuration.
-- Distribution is direct APK sharing with selected testers.
+- The Tester APK is published under GitHub Releases; there is no store release.
 - A debug-signed APK can be installed over a previous one only when both are signed with the same debug key, which is stored on the build machine. If repeated private updates ever need a stable signing identity across machines, the simplest approach is evaluated at that time.
 - Signing credentials and private keys are never committed.
 
@@ -70,7 +70,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 - Keep Unity's default text serialization and visible `.meta` files; every asset is committed together with its `.meta`.
 - The repository contains the Unity project source and documentation needed to clone and build the project. It never contains prebuilt builds, credentials, signing keys, or private service configuration.
 - **[Open]** Git LFS. Not needed while assets are placeholders; reconsider when real art and audio arrive.
-- **[Open]** Public repository license (MIT is a candidate; approval required before adding a `LICENSE` file).
+- The code is under the MIT licence; `Audio/Music/Fight.ogg` is excluded (`Audio/SOURCES.md`).
 
 ### Folder layout
 
@@ -695,7 +695,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Serialization uses `JsonUtility` with plain classes and lists (it does not support dictionaries or top-level collections) ([JSON serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/json-serialization.html)).
 - **Writing:** write `profile.json.tmp` and flush it to the disk, delete the old `profile.json.bak`, rename the main file to it, then rename the temporary file to the main one. At every moment the main file or the backup is whole.
 - **Loading:** read and parse the main file, migrate older schema versions, then validate (clamp negative Gold, drop empty and duplicate IDs). Unknown IDs are kept, so a build without that stage does not delete its result. There is nothing to migrate yet: version 1 is the first.
-- **Recovery:** if the main file is missing or broken, use the backup. A broken main file is deleted, and one that could not be read is set aside as `profile.json.unreadable`, so the next save cannot turn either into the backup. If both fail, create a fresh profile with the initial starting Gold (or default settings, which follow the device's language). No recovery UI in the prototype.
+- **Recovery:** if the main file is missing or broken, use the backup. A broken main file is deleted, and one that could not be read is set aside as `profile.json.unreadable`, so the next save cannot turn either into the backup. If both fail, create a fresh profile with the initial starting Gold (or default settings, which follow the device's language). No recovery UI in the prototype. While the main file is missing, a whole temporary file counts first: it is the newest save after a crash between the two renames. A backup that could not be read is set aside as `profile.json.bak.unreadable` before the next save.
 - **A save that fails** (for example a full phone) does not stop the game: the changes stay in memory, `ProgressionService.HasUnsavedChanges` shows a text on Results and Stage Selection, and the save is tried again when Stage Selection opens, at the next change, and when the application goes to the background or returns.
 - **Fresh profile:** created when no profile exists; it receives the player-facing initial wallet balance from `EconomyConfig`.
 - **When to save:** the profile immediately after a purchase or settlement; settings at once when the player chooses; any unsaved data when the application enters the background.
@@ -735,7 +735,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Text keys are used from the first player-facing screens. A test requires both languages with the same placeholders for every key.
 - **Turkish casing:** store text already cased in the table. Do not upper-case localized text in code and do not apply TextMeshPro's UpperCase style to localized text. Any unavoidable code-based casing uses Turkish culture rules when Turkish is active.
 - **Values:** skills and upgrades describe their numbers in English form (`30% (2/s, 3 s)`); `LocalizationService.Value` rewrites them where they are shown (`TurkishValues`: `%30 (2/sn, 3 sn)`).
-- **Font:** `Fonts/Game Font SDF`, a static atlas made from Liberation Sans (SIL Open Font License 1.1: free, also in sold games and public repositories; the licence text lies next to it), with ASCII, the Turkish letters and the symbols in use. A test fails when a text needs a character that it lacks; then the atlas must be made again from `LiberationSans.ttf`.
+- **Font:** `Fonts/Game Font SDF`, a static atlas (point size 86, padding 9, 1024 × 1024) made from `Fonts/Aileron-Regular.otf`, with ASCII, the Turkish letters and the symbols in use. Aileron is CC0, so neither the repository nor the game has to show a licence for it. A test fails when a text needs a character that the atlas lacks, and when any other font or TextMesh Pro's sample emojis are in the project: files in a `Resources` folder ship with every build. Aileron has no arrow; `»` shows a change.
 - **Long texts** shrink to fit (TextMeshPro auto size); `TextFitTests` checks the fixed texts, the Upgrades screen, the stage cards and the level-up cards in both languages.
 - **Until the player chooses:** `Application.systemLanguage` Turkish → Turkish; any other language → English, at every start.
 - Missing keys display a visible placeholder in development builds and log a warning.
@@ -744,7 +744,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed] unless marked
 
-- An Audio Mixer with Master, Music, and SFX groups and exposed volume parameters.
+- An Audio Mixer with Master, Music, and Effects groups and exposed volume parameters.
 - Settings store linear 0–1 values; `AudioService` converts them to decibels for the mixer.
 - `AudioService` owns 16 voices for effects and two music sources, so that music fades from one piece to the next. `AppRoot` ticks it with unscaled time.
 - **`RunAudio`** (one per run) turns the run's events into sounds: `RunEvents`, player health, `SkillInstance.Activated` for skills with a `SkillDefinition.Sound`, `SkillEffectSystem.Exploded`, `SpawnDirector.BossSpawned` and the level-up flow. A pause holds the sounds that play; sounds started during the pause are heard. The pause menu halves the music.
@@ -789,7 +789,7 @@ Practices applied from the start:
 - Centralized system updates instead of per-object `Update()` methods.
 - Avoid unnecessary allocations in frequently executed gameplay paths, and use the Unity Profiler to identify whether allocations have a meaningful impact. Zero allocations is a guideline for hot paths, not a blanket architectural requirement.
 - Event-driven HUD updates.
-- Sprite atlases and unlit sprites.
+- Unlit sprites. Sprite atlases come with the full game's art.
 
 Workflow:
 
@@ -805,11 +805,11 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 
 **Status:** [Agreed]
 
-**EditMode tests** (pure logic in `Game.Core`):
+**EditMode tests** (rules in `Game.Core`, the systems and screens of `Game.Runtime`, and the shipped content):
 
 - level-up choice generation, slot rules, evolution eligibility, fallback activation, reroll rules;
 - Gold settlement, including victory, defeat, abandonment, and the exactly-once guard;
-- save loading, validation, migration, and recovery;
+- save loading, validation, and recovery;
 - defence damage reduction;
 - obstacle push-out and slide geometry;
 - XP pickup merging preserves the total XP;
@@ -838,7 +838,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | Profile | Development Build | `GAME_DEVTOOLS` | Use |
 |---|---|---|---|
 | Android – Dev | On | Defined | Local development and device testing |
-| Android – Tester | Off | Not defined | APKs shared with testers |
+| Android – Tester | Off | Not defined | The APK under GitHub Releases |
 
 - Build profile scripting defines are additive to project defines and apply to Editor and player code while the profile is active ([Build Profiles reference](https://docs.unity3d.com/6000.3/Documentation/Manual/build-profiles-reference.html)). Local Editor work uses the Dev profile. Switching profiles triggers a recompile.
 - **`GAME_DEVTOOLS` must not be defined in project-wide scripting symbols** (Player Settings scripting define symbols or a `csc.rsp` file). It exists **only** in the Android – Dev profile. Because profile defines are additive, a project-wide definition would leak developer tools into the Tester profile.
@@ -905,9 +905,8 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Boss music, the calm, skills and buttons have no automated audio test | Audio 6b (review, deferred minor) | Next edit of `RunAudio` | Checked once in play mode in both orientations |
 | Balance of the sounds | Audio 6b (user's test) | Full game | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
 | The sounds are for the prototype | Audio 6b (user decision) | Full game | The user chooses the effects and makes the music. Weakest now: hurt, boss death, defeat, explosion |
-| The user's song in a public repository | Audio 6b (user decision) | Before a `LICENSE` file is added, and in phase 8 | `SOURCES.md` reserves its rights. A repository licence must exclude `Audio/Music/Fight.ogg`. A store page on Steam must disclose AI-made music |
+| The user's song in a public repository | Audio 6b (user decision) | Before a store release | `SOURCES.md` and the README reserve its rights; the MIT licence does not cover it. Check the store's disclosure rules for every asset |
 | Sound delay on the phone | Audio 6b (ruling) | User's test | The DSP buffer keeps Unity's default (1024). If buttons or hits sound late, choose "Best latency" in the Audio settings |
-| The font's licence text must travel with the game | Settings 6a (licence check) | Phase 8, before an APK is shared outside, and when the font changes | The SIL Open Font License asks for its text with every copy. The repository has it; the APK needs it too, for example on a licences page in Settings. The final font is chosen in the art pass: free for commercial use and public repositories, with Turkish letters |
 | Level-up cards do not follow a language change while open | Settings 6a (ruling) | If the cards and the pause menu can ever be open together | Only the developer XP buttons can do that; the next choices are in the new language |
 | `LocalizedText` on opening, closing and destruction is not tested | Settings 6a (ruling) | If a text stays in the old language or an error follows a scene change | EditMode tests send no OnEnable or OnDisable. Checked in play mode: changing the language in a run and after one raised no error |
 | Developer taps pass through to the cards beneath | Level-up slice (deferred minor) | Next edit of the developer overlay | IMGUI taps also reach uGUI, so a tap on the expanded panel over the third card can pick it. Dev builds only |
@@ -965,7 +964,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Mini-boss test and comment gaps | Mini-boss 4c-1 (review, deferred minor) | Next edit of `ArcRules` tests or `MeleeArcBehaviour` | The edge tests cover only a 60° half-angle (checked beyond that in review, no mismatch) |
 | Crescent's tips are drawn behind the front that hits | Stage boss 4c-2 (review, deferred minor) | Art pass | The warning lane is right since 7c: never narrower than the wave, and up to 0.4 per side wider at its far end |
 | Stage boss fight length | Stage boss 4c-2 (measured) | User's test, balancing | With 1500 base health a play-mode bot at levels 33–35 that stays in melee reach and walks out of markers, lava and waves needed 47–83 s (average 69) over 9 runs, and 64–76 s over 4 runs after the waves became more frequent. It lost 13–20 health per second; the same bot loses 27–35 at the 5:00 mini-boss, which the user found right |
-| XP curve | Stage boss 4c-2 (user's test; measured) | User's test, balancing | A farming bot took every upgrade at 5:20 with the linear curve and at about 11:30 with the new one; the user, who took them all by 8–9 minutes, collects roughly half as much XP, which gives about level 20 at 5:00, 30 at 10:00 and 38 at 15:00. An estimate from one report |
+| XP curve | Stage boss 4c-2 (user's test; measured) | User's test, balancing | A farming bot took every upgrade at 5:20 with the linear curve and at about 11:30 with the new one; the user, who took them all by 8–9 minutes, collects roughly half as much XP, which gives about level 20 at 5:00, 30 at 10:00 and 38 at 15:00. An estimate from one report. With every permanent upgrade, the user's two complete Stage 2 runs of 2026-12-16 ended at levels 43 and 44, against the expected 45 |
 | Ring size, crowd and half-health tempo | Stage boss 4c-2, changed in 7a | User's test of 7a | Diameter 40, 28 below half health; 25 enemies plus a wave every 20 s; six waves and a 1.1 s gap below half health |
 | Landing strike plus contact | Stage boss 4c-2 (ruling, accepted in the user's test) | Balancing | Staying on the teleport marker costs the strike and the boss's touch in the same moment |
 | Lava around a player who stands still | Stage boss 4c-2 (ruling) | User's test | About five pools fit near one spot, so nine are reached only when the player moves (accepted in the user's test). Lava refuses to start when there is no room |
@@ -1014,7 +1013,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
 | Art style and asset approach | Before the full game's art (affects camera, sprite import, and pixel density settings) |
 | Final orientation | For the full game; the prototype is designed for landscape and supports portrait (`PROTOTYPE_SCOPE.md`, decision 72) |
-| Public repository license | Approval required before adding a `LICENSE` file |
 
 ---
 

@@ -219,5 +219,24 @@ namespace Game.Tests
 
             Assert.That(() => m_Hazards.Tick(far, k_PlayerRadius, m_Player, 0.05f), Is.Not.AllocatingGCMemory());
         }
+
+        [Test]
+        public void HittingThePlayerAllocatesNothingOnceWarm()
+        {
+            void Place()
+            {
+                m_Hazards.Strike(Vector2.zero, 3f, 0.01f, 1f);
+                m_Hazards.Meteor(Vector2.zero, 1.1f, 0.01f, 1f);
+                m_Hazards.Pool(Vector2.zero, 3f, 0f, 10f, 0.01f, 1f);
+            }
+
+            Place();
+            Tick(Vector2.zero, 0.05f);
+            Place();
+            float before = m_Player.Current;
+
+            Assert.That(() => m_Hazards.Tick(Vector2.zero, k_PlayerRadius, m_Player, 0.05f), Is.Not.AllocatingGCMemory());
+            Assert.That(m_Player.Current, Is.LessThan(before)); // it did hit
+        }
     }
 }

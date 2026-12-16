@@ -64,7 +64,30 @@ namespace Game.Tests
             Assert.That(ProfileData.Parse(File.ReadAllText(m_Backup)).Gold, Is.EqualTo(2));
         }
 
-        // What a crash between the two renames of a save leaves behind.
+        // What a crash between the two renames of a save leaves behind: the new file is whole but not in its place yet.
+        [Test]
+        public void ACrashBetweenTheRenamesKeepsTheNewestSave()
+        {
+            SaveGold(1, 2);
+            File.Move(m_Main, m_Temporary);
+
+            Assert.That(m_Save.LoadProfile().Gold, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void AnUnreadableBackupIsNeverDeleted()
+        {
+            SaveGold(1, 2);
+            File.Delete(m_Main);
+            LogAssert.Expect(LogType.Warning, new Regex("backup could not be read"));
+            using (new FileStream(m_Backup, FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.That(m_Save.LoadProfile(), Is.Null);
+
+            SaveGold(100, 100);
+
+            Assert.That(ProfileData.Parse(File.ReadAllText(m_Backup + ".unreadable")).Gold, Is.EqualTo(1));
+        }
+
         [Test]
         public void MissingMainFileUsesTheBackup()
         {
