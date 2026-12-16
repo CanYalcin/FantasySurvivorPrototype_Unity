@@ -12,7 +12,7 @@ namespace Game.Runtime
     /// </summary>
     public sealed class SkillEffectSystem
     {
-        private const int k_MaxPits = 8;
+        private const int k_MaxPits = 12; // two volleys of Frost Storm
         private const float k_FadeSeconds = 0.4f;
         private const float k_FlashSeconds = 0.25f;
 
@@ -41,7 +41,7 @@ namespace Game.Runtime
         public int PitCount { get; private set; }
 
         /// <summary>
-        /// Opens an ice pit, or renews the living pit that <paramref name="centre"/> lies in. Beyond eight, the oldest goes.
+        /// Opens an ice pit, or renews the living pit that <paramref name="centre"/> lies in. Beyond twelve, the oldest goes.
         /// </summary>
         public void AddPit(Vector2 centre, float radius, float seconds, float slowFactor, float runTime)
         {

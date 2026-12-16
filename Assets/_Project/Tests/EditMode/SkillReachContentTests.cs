@@ -1,4 +1,5 @@
 using System.Linq;
+using Game.Core;
 using Game.Runtime;
 using NUnit.Framework;
 using UnityEditor;
@@ -38,6 +39,7 @@ namespace Game.Tests
         [TestCase("TwinSlashBehaviour", 20f)]
         [TestCase("TempestBehaviour", 20f)]
         [TestCase("BladeHaloBehaviour", 9f)]
+        [TestCase("FrostStormBehaviour", 15f)]
         public void ShippedDamagePerLevel(string name, params float[] expected)
         {
             SerializedProperty levels = new SerializedObject(Load<SkillTickBehaviour>(name)).FindProperty("m_Levels");
@@ -71,6 +73,19 @@ namespace Game.Tests
             OrbitingBladesBehaviour.Level blades = Load<OrbitingBladesBehaviour>("OrbitingBladesBehaviour").GetLevel(level);
 
             Assert.That((blades.Radius - blades.BladeRadius) * 1.4f * 1.15f, Is.LessThanOrEqualTo(1f + 0.35f));
+        }
+
+        // The pairs are settled for the full game too: Fireball with Haste and Tremor with Vitality wait for their evolved forms.
+        [TestCase("BasicAttack", "might", "twin_slash")]
+        [TestCase("GaleBlade", "swiftness", "tempest")]
+        [TestCase("OrbitingBlades", "expanse", "blade_halo")]
+        [TestCase("IcicleShard", "magnet", "frost_storm")]
+        public void ShippedEvolutionPairs(string skill, string passive, string evolved)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>($"Assets/_Project/Content/Skills/{skill}.asset");
+
+            Assert.That(definition.EvolutionPassive.Id, Is.EqualTo(passive));
+            Assert.That(definition.EvolvedForm.Id, Is.EqualTo(evolved));
         }
 
         [TestCase("GaleBladeBehaviour")]

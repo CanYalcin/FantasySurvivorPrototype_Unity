@@ -101,6 +101,13 @@ Fireball reaches 64 damage per second in Stage 1 and is right. Stage 2 with ever
 - **Fireball, level 5:** +0.4 blast radius instead of +0.9; the blast was huge even without Expanse (2.2, now 1.7).
 - **Gale Blade, level 5:** a returning blade narrows on its way back, as it widened on its way out.
 
+## Seventh round (user, 2026-12-16)
+
+- **Evolution pairs, settled for good:** Sword Swing + Might, Gale Blade + Swiftness, Orbiting Blades + Expanse, Icicle Shard + Magnet, Fireball + Haste, Tremor + Vitality. The last two get their evolved forms in the full game. Set aside: Fireball + Expanse with Orbiting Blades + Haste, because Haste does nothing for blades that are always active.
+- **Frost Storm**, Icicle Shard's evolution: 15 damage, 6 shards, 50% slow, ice pits. At most 12 pits instead of 8, two volleys' worth.
+- **Icicle Shard, level 5 of the upgrade:** a shard hits one more enemy, instead of the pits.
+- **Orbiting Blades, level 5 of the upgrade:** every 3 s a copy of each blade flies 6 units outward and hits up to 3 enemies. The old burst left the enemies near the player alone for too long. The user looks at it again for the full game.
+
 Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
 
 ## Not changed

@@ -30,7 +30,7 @@ namespace Game.Tests
                 Assert.That(skill.EvolvedForm.Icon, Is.Not.Null, skill.EvolvedForm.Id);
             }
 
-            Assert.That(evolved, Is.EqualTo(3));
+            Assert.That(evolved, Is.EqualTo(4));
         }
     }
 }

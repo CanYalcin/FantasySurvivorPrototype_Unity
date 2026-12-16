@@ -19,6 +19,8 @@ MonoBehaviour:
   m_Sprite: {fileID: 21300000, guid: 8d8c5a3b1f4acab458d15c8a001cb14e, type: 3}
   m_Color: {r: 0.7, g: 0.9, b: 1, a: 1}
   m_Size: {x: 0.5, y: 0.25}
+  m_PitRadius: 0
+  m_PitSeconds: 2.5
   m_Levels:
   - Damage: 9
     Cooldown: 1.6

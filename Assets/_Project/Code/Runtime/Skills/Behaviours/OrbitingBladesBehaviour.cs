@@ -16,6 +16,7 @@ namespace Game.Runtime
     /// phase durations from the next phase change. Haste shortens the inactive time; Expanse scales the orbit and blades.
     /// At level 5 the orbit and the blades grow together, so the blades still reach enemies stopped against the player.
     /// With outer blades configured (the Blade Halo evolution), a second ring turns at its own orbit and speed.
+    /// The permanent upgrade throws a copy of every blade of the outermost ring outward now and then.
     /// </remarks>
     [CreateAssetMenu(menuName = "Game/Skills/Orbiting Blades", fileName = "OrbitingBladesBehaviour")]
     public sealed class OrbitingBladesBehaviour : SkillTickBehaviour
@@ -72,11 +73,15 @@ namespace Game.Runtime
         [SerializeField, Min(0.05f), Tooltip("Seconds before the blades can hit the same enemy again.")]
         private float m_HitInterval = 0.5f;
 
-        [Header("Burst (permanent upgrade)")]
-        [SerializeField, Min(0.1f), Tooltip("Seconds from one burst to the next.")] private float m_BurstInterval = 4f;
-        [SerializeField, Min(0.1f), Tooltip("Seconds out and back.")] private float m_BurstSeconds = 1f;
-        [SerializeField, Min(1f), Tooltip("The widest orbit, as a multiple of the normal one.")] private float m_BurstReach = 2.2f;
-        [SerializeField, Min(1f), Tooltip("The same for the outer ring, which bursts instead of the inner one when there is one.")] private float m_OuterBurstReach = 1.5f;
+        [Header("Thrown blades (permanent upgrade)")]
+        [SerializeField, Min(0.1f), Tooltip("Seconds from one throw to the next, before Haste.")] private float m_ThrowInterval = 3f;
+        [SerializeField, Min(0.1f)] private float m_ThrowSpeed = 10f;
+        [SerializeField, Min(0.1f)] private float m_ThrowRange = 6f;
+        [SerializeField, Min(1), Tooltip("Enemies each thrown blade hits in total.")] private int m_ThrowPierce = 3;
+        [SerializeField, Min(0.01f)] private float m_ThrowRadius = 0.4f;
+        [SerializeField, Min(0.1f), Tooltip("World size of a thrown blade, like the ones that orbit.")] private float m_ThrowDiameter = 0.6f;
+        [SerializeField] private Sprite m_ThrowSprite;
+        [SerializeField] private Color m_ThrowColor = new Color(0.85f, 0.88f, 0.95f);
 
         [Header("Outer ring (Blade Halo evolution)")]
         [SerializeField, Range(0, k_MaxBlades), Tooltip("Blades in a second, outer ring; 0 for none.")]
@@ -137,11 +142,11 @@ namespace Game.Runtime
             s.Angle = Mathf.Repeat(s.Angle + values.DegreesPerSecond * Mathf.Deg2Rad * deltaTime, 2f * Mathf.PI);
             s.Count = Mathf.Clamp(values.Blades, 1, k_MaxBlades);
             float size = context.AreaMultiplier * (1f + context.Upgrades[UpgradeEffect.BladeSizePercent]);
-            s.Radius = values.Radius * context.AreaMultiplier * (m_OuterBlades > 0 ? 1f : Burst(context, m_BurstReach));
+            s.Radius = values.Radius * context.AreaMultiplier;
             s.BladeRadius = values.BladeRadius * size;
             s.OuterAngle = Mathf.Repeat(s.OuterAngle + m_OuterDegreesPerSecond * Mathf.Deg2Rad * deltaTime, 2f * Mathf.PI);
             s.OuterCount = m_OuterBlades;
-            s.OuterRadius = m_OuterRadius * context.AreaMultiplier * (m_OuterBlades > 0 ? Burst(context, m_OuterBurstReach) : 1f);
+            s.OuterRadius = m_OuterRadius * context.AreaMultiplier;
             s.OuterBladeRadius = m_OuterBladeRadius * size;
             if (!s.Active)
                 return;
@@ -151,6 +156,15 @@ namespace Game.Runtime
 
             float damage = values.Damage * context.DamageMultiplier;
             float outerDamage = m_OuterDamage * context.DamageMultiplier;
+            if (context.Upgrades[UpgradeEffect.BladeThrow] > 0f && context.RunTime >= s.NextThrow)
+            {
+                s.NextThrow = context.RunTime + m_ThrowInterval * context.CooldownMultiplier;
+                if (s.OuterCount > 0)
+                    Throw(s.OuterPositions, s.OuterCount, outerDamage, size, skill.Record, context);
+                else
+                    Throw(s.Positions, s.Count, damage, size, skill.Record, context);
+            }
+
             EnemySystem enemies = context.Enemies;
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int e = 0; e < active.Count; e++)
@@ -172,13 +186,26 @@ namespace Game.Runtime
             }
         }
 
-        // The orbit's factor: out and back once per interval with the upgrade, so the blades sweep through enemies farther away.
-        private float Burst(in SkillTickContext context, float reach)
+        // A copy of each blade flies straight outward; the blades themselves keep orbiting.
+        private void Throw(Vector2[] blades, int count, float damage, float size, SkillRecord record, in SkillTickContext context)
         {
-            float time = Mathf.Repeat(context.RunTime, m_BurstInterval);
-            return context.Upgrades[UpgradeEffect.BladeBurst] > 0f && time < m_BurstSeconds
-                ? 1f + (reach - 1f) * Mathf.Sin(time / m_BurstSeconds * Mathf.PI)
-                : 1f;
+            float width = m_ThrowSprite != null ? m_ThrowSprite.bounds.size.x : 1f;
+            for (int i = 0; i < count; i++)
+            {
+                context.Projectiles.Spawn(new ProjectileSpec
+                {
+                    Source = record,
+                    Position = blades[i],
+                    Velocity = (blades[i] - context.PlayerPosition).normalized * m_ThrowSpeed,
+                    Radius = m_ThrowRadius * size,
+                    Damage = damage,
+                    Range = m_ThrowRange,
+                    MaxHits = m_ThrowPierce,
+                    Sprite = m_ThrowSprite,
+                    Color = m_ThrowColor,
+                    Size = Vector2.one * (m_ThrowDiameter * size / width),
+                });
+            }
         }
 
         private static void Place(Vector2[] positions, int count, float angle, float radius, Vector2 centre)
@@ -226,6 +253,7 @@ namespace Game.Runtime
             public bool Started;
             public bool Active;
             public float PhaseEndTime;
+            public float NextThrow;
             public float Angle;
             public int Count;
             public float Radius;

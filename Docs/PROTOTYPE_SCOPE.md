@@ -91,7 +91,7 @@ The source code is intended to be publicly reusable, but the exact repository li
 | Acquired skill pool | 5 additional skills: Fire, Ice, Wind, Earth/Stone, and one non-elemental | [Agreed] |
 | Passive loadout | 4 slots | [Agreed] |
 | Passive pool | 6 passives available as level-up choices | [Agreed] |
-| Evolutions | 3 paths: basic attack and 2 additional skills, each with one designated passive | [Agreed] |
+| Evolutions | 4 paths: basic attack and 3 additional skills, each with one designated passive | [Agreed] |
 | XP expectations | About Level 40 at baseline; about Level 45 with XP bonuses; no level cap | [Agreed]; curve [Open] |
 | Level-up fallback | Heal or Gold in the normal level-up interface when no normal progression options remain | [Agreed]; amounts [Open] |
 | Defence | Generic armour/defence: DamageTaken = BaseDamage × 100 / (100 + Defence) | [Agreed]; values [Open] |
@@ -259,7 +259,7 @@ Everything in this section is required for prototype completion unless an item i
 
 **Status:** [Agreed] unless marked
 
-- The prototype includes three evolution paths: the built-in basic attack and two additional skills (changed from two on 2026-12-11).
+- The prototype includes four evolution paths: the built-in basic attack and three additional skills (changed from two on 2026-12-11 and from three on 2026-12-16).
 - An active skill can have only one specifically designated matching passive for its evolution.
 - A skill at Level 5 with its designated passive owned at any level becomes eligible to evolve.
 - The passive does not need to be Level 5.
@@ -275,9 +275,10 @@ Everything in this section is required for prototype completion unless an item i
   | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 1.8) |
   | Gale Blade | Swiftness | **Tempest**: blades in four directions, 20 damage, piercing 10 |
   | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring (9 damage) plus an outer ring turning the opposite way (4 blades, 11 damage, orbit 2.8) |
+  | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and every hit leaves an ice pit |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
-  - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
+  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms come with the full game, so the game does not show those two pairs yet.
   - An evolved skill (Level 6) takes no further upgrades.
 
 #### Level-up choices, reroll, and fallback
@@ -579,13 +580,13 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
   | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.4 blast radius: it explodes from skill level 1 on, and wider from level 3 |
-  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
+  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | A shard hits one more enemy |
   | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, narrowing to its first size, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
-  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back (Blade Halo: the outer ring, to 1.5 times) |
+  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Thrown blades: every 3 s a copy of each blade flies 6 units straight outward and hits up to 3 enemies for the blade's damage, while the blades keep orbiting (Blade Halo: the outer ring throws) |
 
-  - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
-  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.
+  - **Ice pits** (the user's idea; part of Frost Storm since 2026-12-16, the fifth level of the upgrade before): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 12 exist.
+  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials; Frost Storm's shards hit two enemies.
 - All 13 upgrades together cost 14,200 Gold, about 8 to 11 won runs.
 - **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
@@ -906,7 +907,7 @@ Completion of these criteria triggers a review and a separate decision about the
 7. **Element distribution:** one Fire, one Ice, one Wind, and one Earth/Stone acquired skill plus one non-elemental acquired skill; the basic attack is also non-elemental (four elemental and two non-elemental active skills); no elemental resistance or reaction system in the prototype.
 8. **Skill/passive levels:** all prototype skills and passives have five ordinary levels.
 9. **Evolution:** each active skill can have only one designated passive. Level 5 plus the designated passive at any level makes the evolved form a level-up choice. Selecting that choice transforms the skill in the same slot; evolution is not automatic. Specific pairs remain open.
-10. **Prototype evolution content:** three paths — the built-in basic attack and two acquired skills (decision 56).
+10. **Prototype evolution content:** four paths — the built-in basic attack and three acquired skills (decisions 56 and 70).
 11. **Level-up:** the level-up interface always appears when earned, keeps the game paused, and cannot be dismissed by the back action; up to three valid choices; one free reroll per run; no ad integration.
 12. **Level-up fallback:** when no normal progression options remain, the same level-up interface offers exactly two choices, Heal or Gold, with no reroll; a simple safety mechanism, not a separate progression system; reaching it is intentional, and every later level-up offers Heal or Gold; amounts remain open.
 13. **XP expectations:** approximately Level 40 at the end of the 15-minute stage without XP-related upgrades or meaningful pickup-radius bonuses, and approximately Level 45 with such bonuses; balancing expectations, not caps; no hard level cap or limit on total level-ups.
@@ -990,6 +991,8 @@ Completion of these criteria triggers a review and a separate decision about the
 68. **Statistics and boss rewards (phase 7a, 2026-12-15):** phase 7 is split into 7a balancing, 7b art and 7c performance. The Results screen gets a Statistics button: each skill's share of the damage and its damage per second since it was taken. A mini-boss gives one level and 100 Gold, the final boss 200.
 
 69. **First balancing (phase 7a, 2026-12-16):** skill damage from the statistics of the user's runs (table in the Game Design Overview's Element system); every skill should carry the early game. Fireballs that can explode do so at the end of their range. The final boss's ring shrinks at half health, its flame wave comes twice, and the ring's crowd is 25. Stage 2 stays as it is until the skills are judged.
+
+70. **Evolution pairs (phase 7a, 2026-12-16):** all six skills are paired with the six passives for good: Sword Swing + Might, Gale Blade + Swiftness, Orbiting Blades + Expanse, Icicle Shard + Magnet, Fireball + Haste, Tremor + Vitality. Icicle Shard evolves into Frost Storm in the prototype, the fourth path; Fireball's and Tremor's evolved forms belong to the full game.
 
 ### Working Proposals to validate through playtesting or review
 

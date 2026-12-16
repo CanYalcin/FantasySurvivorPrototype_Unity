@@ -344,7 +344,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - Evolution is **not automatic**. Once the conditions are met, the evolved skill becomes an available level-up choice. The player must select that choice for the evolution to happen.
 - Selecting the evolution replaces the existing skill in its current slot. Its name, icon, visual effect, and attack behaviour change.
 - No separate evolution menu, chest, or mandatory evolution animation is required. Selecting the level-up choice itself triggers the transformation.
-- The prototype demonstrates **three evolution paths**: the built-in basic attack and two additional skills (changed from two on 2026-12-11).
+- The prototype demonstrates **four evolution paths**: the built-in basic attack and three additional skills (changed from two on 2026-12-11 and from three on 2026-12-16).
 - The full game should support at least two or three evolvable skills as an initial design target; the final catalogue may contain more.
 - **Prototype evolutions** (decided 2026-12-11):
 
@@ -353,9 +353,10 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 1.8) |
   | Gale Blade | Swiftness | **Tempest**: blades in four directions, 20 damage, piercing 10 |
   | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring (9 damage) plus an outer ring turning the opposite way (4 blades, 11 damage, orbit 2.8) |
+  | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and every hit leaves an ice pit |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
-  - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
+  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms come with the full game, so the game does not show those two pairs yet.
   - An evolved skill (Level 6) takes no further upgrades.
 
 Example: `Fireball` at Level 5, with its designated passive present at any level, makes `Fire Meteor` (or another evolved form) available in the level-up choices. The player selects it to evolve. Names and pairings are illustrative, not approved content.
@@ -399,7 +400,7 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - One built-in basic attack, not associated with an element.
 - Five additional skills in the offer pool: one **Fire**, one **Ice**, one **Wind**, one **Earth/Stone**, and one additional skill not associated with an element. The player can acquire no more than three of them per run.
 - Six passive skills in the offer pool; the player can acquire no more than four of them per run.
-- The basic attack and two additional skills have evolution paths in the prototype (Section 6).
+- The basic attack and three additional skills have evolution paths in the prototype (Section 6).
 - All prototype skills and passives use five ordinary levels.
 - XP progression expectations for the standard 15-minute stage:
   - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 40** by the end is normal (33–35 until 2026-12-15; the user tested the higher pace and found it right).
@@ -626,13 +627,13 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
   | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.4 blast radius: it explodes from skill level 1 on, and wider from level 3 |
-  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
+  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | A shard hits one more enemy |
   | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, narrowing to its first size, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
-  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back (Blade Halo: the outer ring, to 1.5 times) |
+  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Thrown blades: every 3 s a copy of each blade flies 6 units straight outward and hits up to 3 enemies for the blade's damage, while the blades keep orbiting (Blade Halo: the outer ring throws) |
 
-  - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
-  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.
+  - **Ice pits** (the user's idea; part of Frost Storm since 2026-12-16, the fifth level of the upgrade before): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 12 exist.
+  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials; Frost Storm's shards hit two enemies.
 - All 13 upgrades together cost 14,200 Gold, about 8 to 11 won runs.
 - **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
