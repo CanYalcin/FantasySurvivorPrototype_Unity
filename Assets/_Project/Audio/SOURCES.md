@@ -6,7 +6,7 @@ Every file was converted to Ogg Vorbis and levelled. Effects were made mono.
 
 | File | Work | Rights |
 |---|---|---|
-| `Music/Fight.ogg` | "Echoes Of The Deep Roads" by Shape Of Void, the owner of this repository. Made with Suno (Pro plan). 0:45 to 4:36, looped, with less bass and more middle for phone speakers. | All rights reserved. It is here for this project only; it is **not** CC0 and not covered by any licence of the repository. |
+| `Music/Fight.ogg` | "Echoes Of The Deep Roads" by Shape Of Void, the owner of this repository. 0:45 to 4:36, looped, with less bass and more middle for phone speakers. | All rights reserved. It is here for this project only; it is **not** CC0 and not covered by any licence of the repository. |
 
 ## CC0 1.0 Universal (public domain), checked 2026-12-15
 
