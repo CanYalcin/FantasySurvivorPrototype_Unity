@@ -429,7 +429,7 @@ The initial elemental families are:
 
   | Skill | Element | Behaviour | Level 1 |
   |---|---|---|---|
-  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion (radius 1.2) whose victims each roll the burn chance. A ball that can explode also does so at the end of its range, instead of vanishing (user, phase 7a). | 12 damage, 30% burn (2/s for 3 s), 1.2 s |
+  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). A second ball at level 2 and a third at level 5, each at the next nearest enemy; a higher burn chance; and from level 3 an explosion (radius 0.7, 1, 1.3) that hits other enemies for half the damage and rolls the burn chance for each. A ball that can explode also does so at the end of its range, instead of vanishing (user, phase 7a). | 12 damage, 30% burn (2/s for 3 s), 1.2 s |
   | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 9 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies and widens as it flies, to one and a half times its first size at the end of its range (user, phase 7a); a second blade backwards at level 4. Tempest's blades do the same. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave that runs outward around the player within 0.4 s and **stuns** briefly; it hits an enemy when its ring touches them (user, phase 7a). | 8 damage, radius 2.1, 0.5 s stun, 3 s |
@@ -444,7 +444,7 @@ The initial elemental families are:
   | Skill | Levels 1–5 | Evolved |
   |---|---|---|
   | Sword Swing | 12, 15, 17, 18, 23 | 20 |
-  | Fireball | 12, 16, 16, 18, 20; every 1.2 s | – |
+  | Fireball | 12, 12, 16, 18, 20; 1, 2, 2, 2, 3 balls; blast –, –, 0.7, 1, 1.3; every 1.2 s | – |
   | Icicle Shard | 9, 10, 12, 13, 15; 2, 3, 3, 4, 5 shards | – |
   | Gale Blade | 10, 12, 14, 16, 20 | 20 |
   | Tremor | 8, 11, 13, 15, 17; radius 2.1, 2.3, 2.6, 2.8, 3.1; every 3.0, 2.9, 2.8, 2.7, 2.6 s | – |
@@ -625,7 +625,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
-  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.9 blast radius: it explodes from skill level 1 on, and wider at level 5 |
+  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.9 blast radius: it explodes from skill level 1 on, and wider from level 3 |
   | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
   | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |

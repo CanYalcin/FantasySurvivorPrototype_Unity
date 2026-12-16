@@ -6,15 +6,15 @@ namespace Game.Runtime
     /// <summary>Target queries over the enemy registry for skills (TECHNICAL_DESIGN.md, Sections 7.6 and 9).</summary>
     public static class SkillTargeting
     {
-        /// <summary>The nearest targetable enemy within <paramref name="range"/> other than <paramref name="exclude"/>, or null.</summary>
-        public static Enemy Nearest(IReadOnlyList<Enemy> enemies, Vector2 from, float range, Enemy exclude = null)
+        /// <summary>The nearest targetable enemy within <paramref name="range"/> that is not in <paramref name="exclude"/>, or null.</summary>
+        public static Enemy Nearest(IReadOnlyList<Enemy> enemies, Vector2 from, float range, List<Enemy> exclude = null)
         {
             Enemy nearest = null;
             float bestSqr = range * range;
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy enemy = enemies[i];
-                if (!enemy.IsTargetable || ReferenceEquals(enemy, exclude))
+                if (!enemy.IsTargetable || (exclude != null && exclude.Contains(enemy)))
                     continue;
 
                 float sqr = (enemy.Position - from).sqrMagnitude;

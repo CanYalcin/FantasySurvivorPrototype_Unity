@@ -26,12 +26,11 @@ namespace Game.Tests
             Assert.That(levels.Select(l => melee.GetLevel(l).Reach), Is.EqualTo(new[] { 1.6f, 1.6f, 1.6f, 1.6f, 2f }));
             Assert.That(Load<MeleeArcBehaviour>("TwinSlashBehaviour").GetLevel(1).Reach, Is.EqualTo(1.8f));
             Assert.That(levels.Select(l => tremor.GetLevel(l).Radius), Is.EqualTo(new[] { 2.1f, 2.3f, 2.6f, 2.8f, 3.1f }));
-            Assert.That(Load<FireballBehaviour>("FireballBehaviour").GetLevel(5).ExplosionRadius, Is.EqualTo(1.2f)); // widened in phase 7a
         }
 
         // Balanced from the user's statistics of real runs (phase 7a).
         [TestCase("MeleeArcBehaviour", 12f, 15f, 17f, 18f, 23f)]
-        [TestCase("FireballBehaviour", 12f, 16f, 16f, 18f, 20f)]
+        [TestCase("FireballBehaviour", 12f, 12f, 16f, 18f, 20f)]
         [TestCase("IcicleShardBehaviour", 9f, 10f, 12f, 13f, 15f)]
         [TestCase("GaleBladeBehaviour", 10f, 12f, 14f, 16f, 20f)]
         [TestCase("TremorBehaviour", 8f, 11f, 13f, 15f, 17f)]
@@ -48,6 +47,7 @@ namespace Game.Tests
         }
 
         [TestCase("FireballBehaviour", "Cooldown", 1.2f, 1.2f, 1.2f, 1.2f, 1.2f)]
+        [TestCase("FireballBehaviour", "ExplosionRadius", 0f, 0f, 0.7f, 1f, 1.3f)]
         [TestCase("TremorBehaviour", "Cooldown", 3f, 2.9f, 2.8f, 2.7f, 2.6f)]
         [TestCase("OrbitingBladesBehaviour", "ActiveSeconds", 3f, 3.3f, 3.6f, 4f, 4f)]
         [TestCase("OrbitingBladesBehaviour", "InactiveSeconds", 2f, 1.7f, 1.4f, 1f, 0f)]
@@ -81,11 +81,12 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ShippedShardsPierceAndOuterRing()
+        public void ShippedCountsPierceAndOuterRing()
         {
             var icicle = Load<IcicleShardBehaviour>("IcicleShardBehaviour");
 
             Assert.That(Enumerable.Range(1, 5).Select(l => icicle.GetLevel(l).Count), Is.EqualTo(new[] { 2, 3, 3, 4, 5 }));
+            Assert.That(Enumerable.Range(1, 5).Select(l => Load<FireballBehaviour>("FireballBehaviour").GetLevel(l).Count), Is.EqualTo(new[] { 1, 2, 2, 2, 3 }));
             Assert.That(Load<GaleBladeBehaviour>("TempestBehaviour").GetLevel(1).Pierce, Is.EqualTo(10));
             Assert.That(new SerializedObject(Load<OrbitingBladesBehaviour>("BladeHaloBehaviour")).FindProperty("m_OuterDamage").floatValue, Is.EqualTo(11f));
         }

@@ -88,6 +88,12 @@ The user beat the final boss in Stage 1 and finds it good now. Gale Blade and Te
 - **Flame wave:** 14 units per second instead of 7. The warning and the slow wave together left so much time that it never hit.
 - **Four strikes:** the whole shape is 30% bigger below half health. Distances grow with the circles, so the gaps behind the boss stay.
 
+## Fifth round (user, 2026-12-16)
+
+The faster wave makes the final boss harder and more fun; nothing more to change there. Icicle Shard dealt much less damage, which the user accepts because the ice pits will lift it.
+
+- **Fireball**, the weakest skill: 1, 2, 2, 2, 3 balls instead of 1, 1, 2, 2, 2; damage 12, 12, 16, 18, 20; blast radius none, none, 0.7, 1, 1.3 instead of 1.2 at level 5 only. A third ball takes the third nearest enemy. About 55 to 60 damage per second is the aim.
+
 Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
 
 ## Not changed

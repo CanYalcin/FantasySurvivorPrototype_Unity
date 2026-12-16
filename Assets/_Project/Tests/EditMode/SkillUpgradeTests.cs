@@ -126,7 +126,7 @@ namespace Game.Tests
             m_Area = 1.4f;
             Run(k_Step);
 
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(2.1f * 1.4f).Within(1e-3f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(2.2f * 1.4f).Within(1e-3f));
         }
 
         [Test]

@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Fireball: fires at the nearest enemy in range; each hit may burn. From level 3 a second ball goes at the next
-    /// nearest enemy, and at level 5 the impact explodes (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
+    /// Fireball: fires at the nearest enemy in range; each hit may burn. Higher levels add balls for the next nearest
+    /// enemies and make the impact explode (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Skills/Fireball", fileName = "FireballBehaviour")]
     public sealed class FireballBehaviour : ProjectileSkillBehaviour
@@ -25,6 +25,9 @@ namespace Game.Runtime
             [Min(0f), Tooltip("Seconds.")] public float BurnDuration;
             [Min(0f), Tooltip("World units; 0 for no explosion.")] public float ExplosionRadius;
         }
+
+        // The targets of the current volley; shared, because skills tick one at a time on the main thread.
+        private static readonly List<Enemy> s_Targets = new List<Enemy>(8);
 
         [SerializeField, Min(0.1f)] private float m_Speed = 9f;
         [SerializeField, Min(0.01f)] private float m_Radius = 0.3f;
@@ -72,8 +75,9 @@ namespace Game.Runtime
             Level values = GetLevel(level);
             for (int i = 0; i < values.Count; i++)
             {
-                // Later balls go at the next nearest enemy, or at the same one when it is alone.
-                Enemy target = i == 0 ? first : SkillTargeting.Nearest(enemies, context.PlayerPosition, m_TargetRange, first) ?? first;
+                // Each ball takes the nearest enemy left; with fewer enemies than balls, the rest go at the nearest.
+                Enemy target = SkillTargeting.Nearest(enemies, context.PlayerPosition, m_TargetRange, s_Targets) ?? first;
+                s_Targets.Add(target);
                 Vector2 direction = DirectionTo(context.PlayerPosition, target.Position, context.Facing);
                 context.Projectiles.Spawn(new ProjectileSpec
                 {
@@ -94,6 +98,7 @@ namespace Game.Runtime
                 });
             }
 
+            s_Targets.Clear();
             return true;
         }
     }
