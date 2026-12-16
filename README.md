@@ -2,9 +2,15 @@
 
 A playable 2D top-down survivor-like prototype for Android, built with Unity 6. Move, build your skill loadout, survive the run and defeat the final boss.
 
+![Gameplay in Stage 2: a crowd with a mini-boss, then the final boss sending out its flame waves](Docs/Media/gameplay.gif)
+
+*Stage 2 with permanent upgrades, recorded on the test phone.*
+
 This is a portfolio project about **code structure and working process**, not about art. The shapes are deliberate placeholders; the art belongs to a later, full game.
 
 **What is in it:** two stages, six enemy types, a mini-boss and a final boss, six skills, four of which can evolve, six passives, permanent upgrades, local saves, settings, music and sound, Turkish and English, landscape and portrait.
+
+![Stage selection, level-up choices and permanent upgrades, in portrait](Docs/Media/screens.png)
 
 ## Code structure
 
