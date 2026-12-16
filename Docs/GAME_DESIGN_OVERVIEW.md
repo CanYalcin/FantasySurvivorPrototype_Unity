@@ -3,7 +3,7 @@
 **Document status:** Pre-production working document  
 **Version:** 0.31  
 **Last updated:** 2026-12-16  
-**Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
+**Project phase:** Prototype complete, being prepared for publication (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
 >

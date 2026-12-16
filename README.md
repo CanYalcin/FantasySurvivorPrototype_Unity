@@ -6,6 +6,8 @@ A playable 2D top-down survivor-like prototype for Android, built with Unity 6. 
 
 *Stage 2 with permanent upgrades, recorded on the test phone.*
 
+**Play it:** download the APK from [Releases](https://github.com/CanYalcin/FantasySurvivorPrototype_Unity/releases) (Android 7.1 or newer, 64-bit ARM).
+
 This is a portfolio project about **code structure and working process**, not about art. The shapes are deliberate placeholders; the art belongs to a later, full game.
 
 **What is in it:** two stages, six enemy types, a mini-boss and a final boss, six skills, four of which can evolve, six passives, permanent upgrades, local saves, settings, music and sound, Turkish and English, landscape and portrait.
@@ -19,7 +21,7 @@ flowchart LR
     Core["<b>Game.Core</b><br/>definitions, pure rules"]
     Runtime["<b>Game.Runtime</b><br/>gameplay systems, services, UI"]
     DevTools["<b>Game.DevTools</b><br/>debug overlay, Dev builds only"]
-    Tests["<b>Game.Tests</b><br/>896 EditMode tests"]
+    Tests["<b>Game.Tests</b><br/>899 EditMode tests"]
     Runtime --> Core
     DevTools --> Runtime
     Tests --> Runtime
@@ -28,9 +30,9 @@ flowchart LR
 
 - **One gameplay `Update()`.** `StageRoot` ticks the run in a fixed order: player, enemies, skills, projectiles, pickups, deaths and spawning, then victory or defeat. Enemies, projectiles and pickups have no `Update()` of their own, so nothing depends on Unity's script order.
 - **Content is data.** Skills, enemies, bosses, stages and upgrades are ScriptableObjects. A new boss made of known attacks needs no code.
-- **Behaviours hold no state.** Enemy and skill behaviours are shared assets; their state lives per instance. A test enforces it.
+- **Behaviours hold no state.** Enemy and skill behaviours are shared assets; their state lives per instance. A test checks that they declare no other fields than their settings.
 - **Explicit dependencies.** Composition roots pass every dependency explicitly. The service setup intentionally avoids a DI container and an event bus; the rationale is documented in the [technical design](Docs/TECHNICAL_DESIGN.md).
-- **Pooled, without garbage per frame.** Tests check that the projectile, shot, hazard, status and blade updates allocate nothing once warm.
+- **Pooled objects, quiet updates.** Tests check that the projectile, shot, hazard, status and blade updates allocate nothing once warm. Spawning an enemy still creates its small state object.
 
 **Good places to start reading**
 
@@ -39,7 +41,7 @@ flowchart LR
 | [`RunSession.cs`](Assets/_Project/Code/Runtime/RunSession.cs) | One run: the order of a frame, kills, rewards, victory |
 | [`ProjectileSystem.cs`](Assets/_Project/Code/Runtime/Projectiles/ProjectileSystem.cs) | Swept hits between moving projectiles and moving enemies, without physics |
 | [`LevelUpService.cs`](Assets/_Project/Code/Core/Progress/LevelUpService.cs) | The level-up choices as pure, seeded and testable rules |
-| [`SaveService.cs`](Assets/_Project/Code/Runtime/Services/SaveService.cs) | Safe writing, backup and recovery of the save file |
+| [`SaveFile.cs`](Assets/_Project/Code/Runtime/Services/SaveFile.cs) | Safe writing, backup and recovery of the save file |
 | [`PauseController.cs`](Assets/_Project/Code/Runtime/Pause/PauseController.cs) | Several reasons to pause, and the way back from the background |
 | [`SkillUpgradeTests.cs`](Assets/_Project/Tests/EditMode/SkillUpgradeTests.cs) | Tests against the shipped content, not against copies of its values |
 
@@ -94,6 +96,7 @@ Tests: **Window > General > Test Runner > EditMode > Run All**.
 - Placeholder visuals, and sounds that are good enough for a prototype.
 - Measured on one phone only, a Redmi Note 8 Pro. Other devices are untested.
 - Fireball and Tremor have no evolved form yet.
+- The automated tests are EditMode tests; the assembled scenes are checked by playing.
 - The numbers are balanced by one player's runs.
 
 ## Documents

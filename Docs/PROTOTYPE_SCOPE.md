@@ -669,7 +669,7 @@ These items may be added if they prove useful. They are not required for prototy
 
 - A Credits screen. It is not a required prototype feature; if it is added later, Settings is the default place to access it.
 - A development-only save reset/debug utility, including setting or overriding the Gold balance for testing, not exposed as a normal player feature.
-- Showing debug UI in the privately shared test build. Omit it if it harms presentation.
+- Showing debug UI in the published Tester build. Omit it if it harms presentation.
 - Targeting patterns beyond the small representative set required in Section 5.2.
 - Settings beyond the basic set in Section 5.11, such as the visual readability options mentioned in the Game Design Overview. **[Open]** Which, if any.
 
@@ -690,14 +690,14 @@ These items may be added if they prove useful. They are not required for prototy
 - Rewarded-ad SDK, forced ads, banners, ad-based rerolls, real-money purchases, or any monetization SDK.
 - Supporter pack / ad-removal purchase.
 - Cosmetic IAP.
-- Multiple playable stages, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
+- More than the two stages of decision 65, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
 - Shorter or alternative stage lengths, and interactive XP objectives such as cult altars.
 - Full story presentation, cutscenes, branching dialogue, or extensive lore.
 - More than the six ordinary enemy types, one mini-boss archetype, and one stage boss required for the prototype slice.
 - Dash, active dodge, multiplayer, online systems, backend, remote database, accounts, leaderboards, cloud saves, or cloud synchronization.
 - Restoring a run after Android terminates the app process.
 - Languages beyond Turkish and English, elaborate localization frameworks, or external translation services.
-- Public distribution or store publication of the prototype build.
+- Store publication of the prototype build.
 - Windows/Steam release work, Steamworks integration, or Steam achievements.
 - 2.5D/3D conversion.
 - Third-party art/audio packs unless separately reviewed for license and public-repository redistribution terms.
@@ -920,7 +920,7 @@ Completion of these criteria triggers a review and a separate decision about the
 22. **XP pickup radius:** a base pickup radius exists, and at least one passive increases it through its levels.
 23. **Play area:** each stage has its own bounded play area (crossing it takes roughly 40–120 seconds), supporting the premise of travelling through the regions of the world; small static obstacles that the player and enemies slide along; no enemy pathfinding; projectiles pass over obstacles.
 24. **Main menu:** Play and Settings only; a title/logo may be displayed; no How to Play screen; no Exit button required.
-25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables Play; structure allows more stages later without implementing them.
+25. **Stage selection:** Play opens Stage Selection with the single stage, access to Upgrades, and navigation back to the Main Menu; selecting a stage enables Play; structure allows more stages later without implementing them. *(Two stages since decision 65.)*
 26. **Navigation:** Upgrades returns to Stage Selection; Results continue to Stage Selection; Settings returns to the originating screen.
 27. **Back action:** Main Menu → background; Stage Selection → Main Menu; Upgrades → Stage Selection; Settings → originating screen; pause menu → resume; gameplay → pause menu; Results → Continue; confirmation dialogs → cancel; level-up interface cannot be dismissed.
 28. **Pause menu:** manual pause with Resume, Settings, and Abandon Run; Restart Run is not required; automatic pause on backgrounding remains.
@@ -933,7 +933,7 @@ Completion of these criteria triggers a review and a separate decision about the
 35. **Gold presentation:** no physical Gold pickups, coin drops, floating Gold text, or reward animations; a compact run Gold counter at the top of the HUD updates immediately.
 36. **Gold settlement:** run Gold is tracked separately and added to the wallet at run end after victory, defeat, or confirmed abandonment; defeat and abandonment keep only accumulated run Gold; victory adds the completion reward.
 37. **Local persistence:** settings, Gold, purchased upgrades, and the best result of each stage are saved locally; no backend, remote database, accounts, cloud saves, online services, or server credentials; cloned builds run independent local instances; any save reset utility is development-only.
-38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project.
+38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project. *(The private sharing is replaced by decision 73.)*
 39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or the friend's contributed content in the public prototype without separately approved permissions and redistribution rights.
 40. **Distant entities:** distant off-screen ordinary enemies are removed without rewards and the population is refilled from the current spawn schedule; distant off-screen bosses are moved near the player, keeping their health and state; off-screen bosses have edge-of-screen direction indicators.
 41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so enemies that reach the player deal contact damage; every touching enemy may hit, and being surrounded is balanced through contact damage values, not an attacker limit.
