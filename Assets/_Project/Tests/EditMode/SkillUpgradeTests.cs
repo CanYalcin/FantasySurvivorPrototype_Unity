@@ -115,7 +115,7 @@ namespace Game.Tests
 
             Assert.That(Shot.BurnChance, Is.EqualTo(0.4f).Within(1e-4f));
             Assert.That(Shot.BurnDps, Is.EqualTo(2f * 1.2f * 1.3f).Within(1e-3f));
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.9f).Within(1e-4f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.4f).Within(1e-4f));
         }
 
         [Test]
@@ -126,7 +126,7 @@ namespace Game.Tests
             m_Area = 1.4f;
             Run(k_Step);
 
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(2.2f * 1.4f).Within(1e-3f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(1.7f * 1.4f).Within(1e-3f));
         }
 
         [Test]

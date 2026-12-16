@@ -479,7 +479,7 @@ These are configurable prototype tuning values, not fixed global balance rules. 
 - Evolution replaces the skill instance in the same slot with the evolved form. Its name, icon, visual effect, and attack behaviour change.
 - **Phase 3b-1 (implemented):**
   - **Projectile skills:** Fireball, Icicle Shard and Gale Blade derive from `ProjectileSkillBehaviour`. On its cooldown a skill tries to fire, and the cooldown starts only when it fired, so a skill with no target fires as soon as one appears. Targets come from `SkillTargeting` (nearest, or every living enemy in range).
-  - **`ProjectileSpec`:** each shot carries the projectile's speed, radius, growth over its range (Gale Blade and Tempest, 0.5; a returning blade keeps its full size), damage, range, `MaxHits` (the total enemies it can hit) and its on-hit payload (burn chance, rate and duration; slow; explosion radius). Damage and burn rate already include the Might multiplier.
+  - **`ProjectileSpec`:** each shot carries the projectile's speed, radius, growth over its range (Gale Blade and Tempest, 0.5; a returning blade narrows again on its way), damage, range, `MaxHits` (the total enemies it can hit) and its on-hit payload (burn chance, rate and duration; slow; explosion radius). Damage and burn rate already include the Might multiplier.
   - **Statuses** are per-enemy state in `Enemy`, applied through `EnemySystem.ApplyBurn`, `ApplySlow` and `ApplyStun`:
     - Burn ticks every 0.5 s without the hit flash; re-burning replaces the rate and end time but keeps the schedule.
     - A stronger slow replaces the active one; an equal one only extends it.

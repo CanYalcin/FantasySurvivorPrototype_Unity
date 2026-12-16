@@ -106,7 +106,7 @@ namespace Game.Tests
                 "Warrior attack_speed: CooldownPercent 0.01, CooldownPercent 0.02, CooldownPercent 0.02, CooldownPercent 0.02, CooldownPercent 0.03",
                 // Phase 5d design, Section 2.
                 "Skill skill_sword_swing (basic_attack): SkillDamagePercent 0.08, SwingAngle 20, SkillCooldownPercent 0.06, SkillDamagePercent 0.1, FullCircle 4",
-                "Skill skill_fireball (fireball): SkillDamagePercent 0.1, BurnChancePercent 0.1, SkillDamagePercent 0.1, BurnDamagePercent 0.3, BlastRadius 0.9",
+                "Skill skill_fireball (fireball): SkillDamagePercent 0.1, BurnChancePercent 0.1, SkillDamagePercent 0.1, BurnDamagePercent 0.3, BlastRadius 0.4",
                 "Skill skill_icicle_shard (icicle_shard): SkillDamagePercent 0.1, SlowSeconds 0.5, SkillCooldownPercent 0.08, SlowPercent 0.1, IcePit 1",
                 "Skill skill_gale_blade (gale_blade): SkillDamagePercent 0.1, Pierce 2, RangePercent 0.2, SkillDamagePercent 0.1, Boomerang 1",
                 "Skill skill_tremor (tremor): SkillDamagePercent 0.1, SkillAreaPercent 0.08, SkillDamagePercent 0.12, SkillAreaPercent 0.1, Aftershock 1",

@@ -33,11 +33,13 @@ namespace Game.Runtime
         /// <summary>True on the way back to the player.</summary>
         public bool IsReturning { get; private set; }
 
-        /// <summary>Its hit radius now, grown with the distance flown.</summary>
+        /// <summary>Its hit radius now: it widens on the way out and narrows again on the way back.</summary>
         public float HitRadius => m_Spec.Radius * Scale;
 
-        private float Scale => m_Spec.Growth > 0f ? 1f + m_Spec.Growth * Travelled / m_Spec.Range : 1f;
+        private float Scale => m_Spec.Growth > 0f ? 1f + m_Spec.Growth * m_Grown : 1f;
 
+        private float m_Grown; // 0 when fired, 1 at the end of its range
+        private float m_TurnDistance; // from the player when it turned; 0 until it flies home
         private float m_ReturnSeconds;
         private float m_NextFreshHits;
 
@@ -65,6 +67,7 @@ namespace Game.Runtime
 
             m_Spec = spec;
             Travelled = 0f;
+            m_Grown = 0f;
             Hits = 0;
             IsReturning = false;
             HitEnemies.Clear();
@@ -80,12 +83,16 @@ namespace Game.Runtime
             Position = spec.Position;
         }
 
-        /// <summary>Counts the distance flown and grows with it.</summary>
+        /// <summary>Counts the distance flown and shows the size that goes with it.</summary>
         internal void Travel(float distance)
         {
             Travelled += distance;
-            if (m_Spec.Growth > 0f)
-                ShowSize();
+            if (m_Spec.Growth <= 0f)
+                return;
+
+            if (!IsReturning)
+                m_Grown = Travelled / m_Spec.Range;
+            ShowSize();
         }
 
         private void ShowSize()
@@ -94,17 +101,15 @@ namespace Game.Runtime
             m_Transform.localScale = new Vector3(size.x, size.y, 1f);
         }
 
-        /// <summary>Starts the way back: faster, half the damage, any number of hits, as wide as it has grown.</summary>
+        /// <summary>Starts the way back: faster, half the damage, any number of hits.</summary>
         internal void TurnBack()
         {
             IsReturning = true;
             m_ReturnSeconds = 0f;
+            m_TurnDistance = 0f;
             m_NextFreshHits = k_ReturnHitInterval;
             HitEnemies.Clear();
             m_Spec.Returns = false;
-            m_Spec.Radius *= Scale;
-            m_Spec.Size *= Scale;
-            m_Spec.Growth = 0f;
             m_Spec.Damage *= k_ReturnDamage;
             m_Spec.MaxHits = int.MaxValue;
             m_Spec.Range = float.PositiveInfinity;
@@ -120,6 +125,10 @@ namespace Game.Runtime
             m_ReturnSeconds += deltaTime;
             if (distance <= Mathf.Max(k_HomeDistance, speed * deltaTime) || m_ReturnSeconds > k_LongestReturn)
                 return false;
+
+            if (m_TurnDistance <= 0f)
+                m_TurnDistance = distance;
+            m_Grown = Mathf.Min(1f, distance / m_TurnDistance);
 
             // An enemy that stays in its path, such as one that chases the player, is hit again now and then.
             if (m_ReturnSeconds >= m_NextFreshHits)

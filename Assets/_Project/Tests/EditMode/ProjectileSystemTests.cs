@@ -175,17 +175,29 @@ namespace Game.Tests
         }
 
         [Test]
-        public void AGrownShotComesBackAtItsFullSize()
+        public void AGrownShotNarrowsAgainOnItsWayBack()
         {
             ProjectileSpec spec = Spec(new Vector2(60f, 0f), maxHits: 5, range: 10f);
             spec.Growth = 1f;
             spec.Returns = true;
             Projectile shot = m_Projectiles.Spawn(spec);
 
-            Tick(12);
+            Tick(10);
             Assert.That(shot.IsReturning, Is.True);
             Assert.That(shot.HitRadius, Is.EqualTo(0.4f).Within(1e-4f));
             Assert.That(shot.transform.localScale.y, Is.EqualTo(2f).Within(1e-3f));
+
+            float last = shot.HitRadius;
+            while (shot.Position.x > 2.5f) // the player stands at the start
+            {
+                Tick();
+                Assert.That(shot.HitRadius, Is.LessThanOrEqualTo(last));
+                last = shot.HitRadius;
+            }
+
+            // Its first size times 1 to 1.4: a quarter of the way is left, plus the 1.6 units of one frame.
+            Assert.That(shot.HitRadius, Is.InRange(0.2f, 0.285f));
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(shot.HitRadius / 0.2f).Within(1e-3f));
         }
 
         [Test]

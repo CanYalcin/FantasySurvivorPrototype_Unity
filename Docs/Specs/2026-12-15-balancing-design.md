@@ -94,6 +94,13 @@ The faster wave makes the final boss harder and more fun; nothing more to change
 
 - **Fireball**, the weakest skill: 1, 2, 2, 2, 3 balls instead of 1, 1, 2, 2, 2; damage 12, 12, 16, 18, 20; blast radius none, none, 0.7, 1, 1.3 instead of 1.2 at level 5 only. A third ball takes the third nearest enemy. About 55 to 60 damage per second is the aim.
 
+## Sixth round (user, 2026-12-16)
+
+Fireball reaches 64 damage per second in Stage 1 and is right. Stage 2 with every permanent upgrade has the right difficulty, but some skill upgrades need work:
+
+- **Fireball, level 5:** +0.4 blast radius instead of +0.9; the blast was huge even without Expanse (2.2, now 1.7).
+- **Gale Blade, level 5:** a returning blade narrows on its way back, as it widened on its way out.
+
 Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
 
 ## Not changed

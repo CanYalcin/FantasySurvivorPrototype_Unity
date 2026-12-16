@@ -578,9 +578,9 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
-  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.9 blast radius: it explodes from skill level 1 on, and wider from level 3 |
+  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.4 blast radius: it explodes from skill level 1 on, and wider from level 3 |
   | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
-  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, and hits again for half the damage |
+  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, narrowing to its first size, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
   | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back (Blade Halo: the outer ring, to 1.5 times) |
 
