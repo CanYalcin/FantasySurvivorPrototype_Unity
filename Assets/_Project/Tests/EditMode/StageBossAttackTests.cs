@@ -254,6 +254,13 @@ namespace Game.Tests
             m_Time += 1f;
             attack.Tick(m_Boss, m_State, Context(), k_Step);
             Assert.That(m_Shots.ActiveShots[0].Position, Is.EqualTo(new Vector2(5f, 0f)));
+
+            // The second volley's lane was drawn at 1.5; the boss is pushed on before it fires.
+            m_Shots.DespawnAll();
+            m_Boss.Position = new Vector2(5f, 3f);
+            m_Time += 1f;
+            attack.Tick(m_Boss, m_State, Context(), k_Step);
+            Assert.That(m_Shots.ActiveShots[0].Position, Is.EqualTo(new Vector2(5f, 1.5f)));
         }
 
         [Test]

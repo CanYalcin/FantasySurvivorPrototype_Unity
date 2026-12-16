@@ -14,7 +14,7 @@ namespace Game.Runtime
     /// <remarks>
     /// The blades start active when acquired. A level change applies count, damage, radius and speed at once, and the
     /// phase durations from the next phase change. Haste shortens the inactive time; Expanse scales the orbit and blades.
-    /// At level 5 the orbit and the blades grow together, so the blades still reach enemies stopped against the player.
+    /// The orbit and the blades grow with the levels, so the blades still reach enemies stopped against the player.
     /// With outer blades configured (the Blade Halo evolution), a second ring turns at its own orbit and speed.
     /// The permanent upgrade throws a copy of every blade of the outermost ring outward now and then.
     /// </remarks>
@@ -79,9 +79,9 @@ namespace Game.Runtime
         [SerializeField, Min(0.1f)] private float m_ThrowRange = 6f;
         [SerializeField, Min(1), Tooltip("Enemies each thrown blade hits in total.")] private int m_ThrowPierce = 3;
         [SerializeField, Min(0.01f)] private float m_ThrowRadius = 0.4f;
-        [SerializeField, Min(0.1f), Tooltip("World size of a thrown blade, like the ones that orbit.")] private float m_ThrowDiameter = 0.6f;
+        [SerializeField, Min(0.1f), Tooltip("World size of a thrown blade before Expanse: that of the ones that orbit.")] private float m_ThrowDiameter = 0.6f;
         [SerializeField] private Sprite m_ThrowSprite;
-        [SerializeField] private Color m_ThrowColor = new Color(0.85f, 0.88f, 0.95f);
+        [SerializeField] private Color m_ThrowColor = Color.white;
 
         [Header("Outer ring (Blade Halo evolution)")]
         [SerializeField, Range(0, k_MaxBlades), Tooltip("Blades in a second, outer ring; 0 for none.")]

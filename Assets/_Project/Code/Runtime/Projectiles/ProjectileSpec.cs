@@ -43,7 +43,7 @@ namespace Game.Runtime
         /// <summary>At the end of its range it turns, follows the player until it reaches them, and hits again for half the damage.</summary>
         public bool Returns;
 
-        /// <summary>When above 0, every hit leaves an ice pit that slows by <see cref="SlowFactor"/> for <see cref="PitSeconds"/>.</summary>
+        /// <summary>When above 0, every hit of this projectile leaves an ice pit that slows by <see cref="SlowFactor"/> for <see cref="PitSeconds"/>.</summary>
         public float PitRadius;
         public float PitSeconds;
 

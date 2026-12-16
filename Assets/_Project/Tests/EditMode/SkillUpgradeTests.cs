@@ -290,6 +290,7 @@ namespace Game.Tests
                 Assert.That(spec.Damage, Is.EqualTo(damage * 1.22f).Within(1e-3f));
                 Assert.That(spec.Source, Is.SameAs(m_Skill.Record));
                 Assert.That(spec.Size.x * spec.Sprite.bounds.size.x, Is.EqualTo(0.6f * 1.12f).Within(1e-3f)); // looks like the blade it left
+                Assert.That(spec.Color, Is.EqualTo(Color.white));
             }
 
             Run(2.9f);
