@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.28  
+**Version:** 0.30  
 **Last updated:** 2026-12-16  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -80,7 +80,8 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 
 - **[Agreed]** Landscape is the primary design orientation and the reference for layout and UI decisions (decided after the first device test, 2026-12-05).
 - **[Agreed]** Portrait remains a serious requirement: the orientation is not locked, both orientations are playable with a responsive layout, and there are no orientation-specific gameplay rules or separate controls.
-- **[Open]** The final orientation decision, revisited once the HUD and gameplay UI exist.
+- **[Agreed]** Both orientations were compared on the phone (2026-12-16): the user finds landscape more enjoyable. The prototype is designed and measured in landscape and keeps supporting portrait.
+- **[Open]** The full game's final orientation.
 - **[Working Proposal]** Camera comparison rule: keep the **short side of the visible play area consistent in world units** between orientations, then evaluate the resulting play space, comfort, visibility, and later PC-port implications. This is a test hypothesis, not a final camera specification.
 - **[Agreed]** Enemy spawn positions are calculated relative to the camera's visible bounds, with enemies entering from outside the visible area. This should reduce the amount of orientation-specific gameplay logic. UI layout and camera framing still need separate evaluation for each orientation.
 - **[Agreed]** Ranged enemies do not attack the player from an unseen position before becoming visible.
@@ -140,6 +141,31 @@ The world may include:
 - Corrupted mythological creatures.
 
 These are **fiction/lore groupings**, not mandatory combat-behaviour categories. A cultist may be a melee sword user or a ranged caster. A corrupted bird may be a fast swarm enemy; another corrupted creature may be slow and durable. Creature identity, combat behaviour, and numerical properties must remain separate design dimensions.
+
+### Visual direction for the full game
+
+**Status:** [Working Proposal] (the user's first ideas, 2026-12-16). The art style and how the art is made are **[Open]**; the prototype keeps its placeholder shapes.
+
+A dark mythic world. First ideas per role; names are roles, not final creature names:
+
+| Role today | Idea |
+|---|---|
+| Warrior | A powerfully built, heroic sword fighter |
+| Chaser | A fast undead, half flesh and half skeleton, that runs wildly at the player |
+| Runner | A corrupted bird, for example a crow with glowing red eyes |
+| Heavy | A one-eyed giant or an ogre |
+| Ranged | A cultist mage |
+| Charger | A ghost with a great sword |
+| Exploder | A demon of burning rage, like living lava |
+| Mini-boss | A half-dragon with a staff |
+| Final boss | A half-dragon with a sword of flame |
+
+| | Stage 1 | Stage 2 |
+|---|---|---|
+| Ground | Grassland | Stone roads and dry, yellowed grass |
+| Obstacles | Ruins of wooden buildings, trees, rocks | Statues, broken statues, bushes, trees |
+| Edge of the area | Wooden farm fences, ruins of stone buildings | Purple magic, as if the enemy keeps the player from escaping |
+| Boss ring | Fire | Fire, as in Stage 1 |
 
 ### Scope boundary for lore
 
@@ -782,7 +808,6 @@ These are core quality requirements, not optional polish tasks:
 **Status:** [Open]
 
 - Final portrait or landscape orientation and exact camera framing.
-- Target frame rate and target on-screen enemy count (the hands-on test device is the Redmi Note 8 Pro).
 - Exact attack targeting rules and numerical tuning for each skill.
 - Balance of the prototype skills, passives, and effects.
 - Exact skill-specific level-up curves.
