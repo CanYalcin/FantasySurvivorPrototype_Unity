@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.30  
+**Version:** 0.31  
 **Last updated:** 2026-12-16  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
@@ -54,14 +54,14 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 
 ### Public repository and prototype build distribution
 
-- The public portfolio artefact is the source project and its documentation. The playable prototype build is shared privately.
+- The public portfolio artefact is the source project and its documentation. A playable build without developer tools is published under the repository's GitHub Releases (decided 2026-12-16; before, builds were shared privately only).
 - The Unity project source code and appropriate project documentation are intended for a public portfolio repository. It keeps the normal Unity project files and settings another developer needs to clone and build the project.
 - Prebuilt Android APK/AAB files and other generated player builds are not committed to the repository.
 - Private credentials, signing keystores, passwords, private service configuration, and other secrets are never included in the repository.
-- The playable prototype build is shared privately with selected people for feedback and playtesting. It is not intended for public distribution or store publication, and the configured test build is not uploaded to the public repository.
+- The published build is the Android – Tester build. It is not meant for a store, and the Dev build with its tools is never published.
 - The prototype's test configuration, development-only tools, and temporary test data are not part of the eventual commercial game's public build.
 - The eventual commercial game will be a separate, clean project/build. Prototype content and configuration are not automatically carried over.
-- **[Open]** The exact public repository license. It must not be selected without approval.
+- **[Agreed]** The code is under the MIT licence (2026-12-16). The user's fight music is excluded and stays all rights reserved.
 
 ## 3. Platforms and presentation
 
@@ -408,7 +408,7 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - The player chooses one option.
 - Provide one free reroll per **run (play attempt)** for normal progression choices. It redraws the choices at random and guarantees nothing; the same cards may return. It is unavailable when three or fewer candidates remain, because a redraw could only reshuffle them (agreed 2026-12-10).
 - Choices are final for the run, so a card that cannot be taken is never shown: no new skill once the four skill slots are full, and no new passive once the four passive slots are full.
-- **Level-up screen (agreed 2026-12-10):** cards side by side in landscape and stacked in portrait. Each card shows the item's name, "New" or "Lv a → b", up to five stat lines, and level pips. An upgrade lists only the stats that change ("13 → 15"). Cards must keep five stat lines readable.
+- **Level-up screen (agreed 2026-12-10):** cards side by side in landscape and stacked in portrait. Each card shows the item's name, "New" or "Lv a » b", up to five stat lines, and level pips. An upgrade lists only the stats that change ("13 » 15"). Cards must keep five stat lines readable.
 - Fully maxed skills/passives are not offered again, except that a skill eligible to evolve may appear as its evolved-form choice.
 - **Fallback:** when no normal progression options remain, the **same level-up choice interface** presents exactly two choices. There is no separate fallback screen.
   - **Heal:** restore some player health. Starting value [Open]: 20% of maximum health.
@@ -830,7 +830,6 @@ These are core quality requirements, not optional polish tasks:
 - Final monetization, ad limits, and supporter-pack benefits.
 - Whether builds carry between stages in a future campaign.
 - Art style and asset production plan.
-- Public repository code license. A permissive license such as MIT is a candidate if broad reuse (including commercial reuse) is intended; this requires explicit approval before adding a LICENSE file.
 
 ---
 

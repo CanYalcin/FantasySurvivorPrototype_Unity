@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.15  
+**Version:** 1.16  
 **Last updated:** 2026-12-16  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.28 and `PROTOTYPE_SCOPE.md` v0.28 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
@@ -70,7 +70,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 - Keep Unity's default text serialization and visible `.meta` files; every asset is committed together with its `.meta`.
 - The repository contains the Unity project source and documentation needed to clone and build the project. It never contains prebuilt builds, credentials, signing keys, or private service configuration.
 - **[Open]** Git LFS. Not needed while assets are placeholders; reconsider when real art and audio arrive.
-- **[Open]** Public repository license (MIT is a candidate; approval required before adding a `LICENSE` file).
+- The code is under the MIT licence; `Audio/Music/Fight.ogg` is excluded (`Audio/SOURCES.md`).
 
 ### Folder layout
 
@@ -735,7 +735,7 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - Text keys are used from the first player-facing screens. A test requires both languages with the same placeholders for every key.
 - **Turkish casing:** store text already cased in the table. Do not upper-case localized text in code and do not apply TextMeshPro's UpperCase style to localized text. Any unavoidable code-based casing uses Turkish culture rules when Turkish is active.
 - **Values:** skills and upgrades describe their numbers in English form (`30% (2/s, 3 s)`); `LocalizationService.Value` rewrites them where they are shown (`TurkishValues`: `%30 (2/sn, 3 sn)`).
-- **Font:** `Fonts/Game Font SDF`, a static atlas made from Liberation Sans (SIL Open Font License 1.1: free, also in sold games and public repositories; the licence text lies next to it), with ASCII, the Turkish letters and the symbols in use. A test fails when a text needs a character that it lacks; then the atlas must be made again from `LiberationSans.ttf`.
+- **Font:** `Fonts/Game Font SDF`, a static atlas (point size 86, padding 9, 1024 × 1024) made from `Fonts/Aileron-Regular.otf`, with ASCII, the Turkish letters and the symbols in use. Aileron is CC0, so neither the repository nor the game has to show a licence for it. A test fails when a text needs a character that the atlas lacks, and when any other font or TextMesh Pro's sample emojis are in the project: files in a `Resources` folder ship with every build. Aileron has no arrow; `»` shows a change.
 - **Long texts** shrink to fit (TextMeshPro auto size); `TextFitTests` checks the fixed texts, the Upgrades screen, the stage cards and the level-up cards in both languages.
 - **Until the player chooses:** `Application.systemLanguage` Turkish → Turkish; any other language → English, at every start.
 - Missing keys display a visible placeholder in development builds and log a warning.
@@ -838,7 +838,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | Profile | Development Build | `GAME_DEVTOOLS` | Use |
 |---|---|---|---|
 | Android – Dev | On | Defined | Local development and device testing |
-| Android – Tester | Off | Not defined | APKs shared with testers |
+| Android – Tester | Off | Not defined | The APK under GitHub Releases |
 
 - Build profile scripting defines are additive to project defines and apply to Editor and player code while the profile is active ([Build Profiles reference](https://docs.unity3d.com/6000.3/Documentation/Manual/build-profiles-reference.html)). Local Editor work uses the Dev profile. Switching profiles triggers a recompile.
 - **`GAME_DEVTOOLS` must not be defined in project-wide scripting symbols** (Player Settings scripting define symbols or a `csc.rsp` file). It exists **only** in the Android – Dev profile. Because profile defines are additive, a project-wide definition would leak developer tools into the Tester profile.
@@ -905,9 +905,8 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Boss music, the calm, skills and buttons have no automated audio test | Audio 6b (review, deferred minor) | Next edit of `RunAudio` | Checked once in play mode in both orientations |
 | Balance of the sounds | Audio 6b (user's test) | Full game | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
 | The sounds are for the prototype | Audio 6b (user decision) | Full game | The user chooses the effects and makes the music. Weakest now: hurt, boss death, defeat, explosion |
-| The user's song in a public repository | Audio 6b (user decision) | Before a `LICENSE` file is added, and in phase 8 | `SOURCES.md` reserves its rights. A repository licence must exclude `Audio/Music/Fight.ogg`. A store page on Steam must disclose AI-made music |
+| The user's song in a public repository | Audio 6b (user decision) | Before a store release | `SOURCES.md` and the README reserve its rights; the MIT licence does not cover it. A store page on Steam must disclose AI-made music |
 | Sound delay on the phone | Audio 6b (ruling) | User's test | The DSP buffer keeps Unity's default (1024). If buttons or hits sound late, choose "Best latency" in the Audio settings |
-| The font's licence text must travel with the game | Settings 6a (licence check) | Phase 8, before an APK is shared outside, and when the font changes | The SIL Open Font License asks for its text with every copy. The repository has it; the APK needs it too, for example on a licences page in Settings. The final font is chosen in the art pass: free for commercial use and public repositories, with Turkish letters |
 | Level-up cards do not follow a language change while open | Settings 6a (ruling) | If the cards and the pause menu can ever be open together | Only the developer XP buttons can do that; the next choices are in the new language |
 | `LocalizedText` on opening, closing and destruction is not tested | Settings 6a (ruling) | If a text stays in the old language or an error follows a scene change | EditMode tests send no OnEnable or OnDisable. Checked in play mode: changing the language in a run and after one raised no error |
 | Developer taps pass through to the cards beneath | Level-up slice (deferred minor) | Next edit of the developer overlay | IMGUI taps also reach uGUI, so a tap on the expanded panel over the third card can pick it. Dev builds only |
@@ -1014,7 +1013,6 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
 | Art style and asset approach | Before the full game's art (affects camera, sprite import, and pixel density settings) |
 | Final orientation | For the full game; the prototype is designed for landscape and supports portrait (`PROTOTYPE_SCOPE.md`, decision 72) |
-| Public repository license | Approval required before adding a `LICENSE` file |
 
 ---
 
