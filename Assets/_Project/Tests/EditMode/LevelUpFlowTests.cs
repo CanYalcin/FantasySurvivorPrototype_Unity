@@ -391,6 +391,22 @@ namespace Game.Tests
             Assert.That(m_Loadout.SkillLevel(m_Skill), Is.EqualTo(2));
         }
 
+        // Only developer damage can do this.
+        [Test]
+        public void APlayerKilledWhileTheCardsAreOpenChoosesNoMore()
+        {
+            LevelUpFlow flow = CreateFlow();
+            m_Run.AddXp(5);
+            flow.Tick();
+            Assert.That(flow.IsOpen, Is.True);
+
+            m_Health.TakeDamage(1e6f);
+            flow.Tick();
+
+            Assert.That(flow.IsOpen, Is.False);
+            Assert.That(m_Pause.Has(PauseReason.LevelUp), Is.False);
+        }
+
         [Test]
         public void RerollOnceThenUnavailable()
         {

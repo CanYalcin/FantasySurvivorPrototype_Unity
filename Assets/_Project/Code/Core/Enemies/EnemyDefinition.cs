@@ -65,6 +65,10 @@ namespace Game.Core
         [Tooltip("XP of the pickup this enemy drops when killed; 0 drops nothing.")]
         private int m_XpReward = 1;
 
+        [SerializeField]
+        [Tooltip("A kill gives the XP of exactly one level at once, for mini-bosses.")]
+        private bool m_GivesLevel;
+
         [SerializeField, Range(0f, 1f)]
         [Tooltip("Chance that a kill adds Run Gold. Value [Open].")]
         private float m_GoldChance;
@@ -97,6 +101,7 @@ namespace Game.Core
         public float ContactCooldown => m_ContactCooldown;
         public float CollisionRadius => m_CollisionRadius;
         public int XpReward => m_XpReward;
+        public bool GivesLevel => m_GivesLevel;
         public float GoldChance => m_GoldChance;
         public int GoldAmount => m_GoldAmount;
         public float HealthDropChance => m_HealthDropChance;

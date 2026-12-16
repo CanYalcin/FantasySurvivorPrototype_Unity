@@ -20,6 +20,7 @@ namespace Game.Tests
         private TMP_Text m_Gold;
         private ResultsScreen m_Screen;
         private CanvasGroup m_Group;
+        private GameObject m_Statistics;
         private int m_Continues;
 
         [SetUp]
@@ -37,7 +38,7 @@ namespace Game.Tests
             m_SaveFailed = Child("Save Failed");
             m_Screen = m_Root.AddComponent<ResultsScreen>();
             TestAttack.Set(m_Screen, ("m_Root", m_Visual), ("m_Group", m_Group), ("m_DefeatTitle", m_Defeat), ("m_VictoryTitle", m_Victory),
-                ("m_NewBest", m_NewBest), ("m_SaveFailed", m_SaveFailed), ("m_Time", m_Time), ("m_Kills", m_Kills), ("m_Gold", m_Gold), ("m_Build", Child("Build").AddComponent<SlotRowsView>()));
+                ("m_NewBest", m_NewBest), ("m_SaveFailed", m_SaveFailed), ("m_Time", m_Time), ("m_Kills", m_Kills), ("m_Gold", m_Gold), ("m_Build", Child("Build").AddComponent<SlotRowsView>()), ("m_Statistics", (m_Statistics = Child("Statistics")).AddComponent<StatisticsPanel>()));
             m_Continues = 0;
             m_Screen.Initialize(new Loadout(), () => m_Continues++);
         }
@@ -115,6 +116,22 @@ namespace Game.Tests
 
             Assert.That(m_Kills.text, Is.EqualTo("1284"));
             Assert.That(m_Gold.text, Is.EqualTo("+243"));
+        }
+
+        [Test]
+        public void BackClosesTheStatisticsFirst()
+        {
+            m_Screen.Show(Summary());
+            m_Screen.Tick(1f);
+            Assert.That(m_Statistics.activeSelf, Is.False);
+
+            m_Screen.OpenStatistics();
+            m_Screen.HandleBack();
+            Assert.That(m_Statistics.activeSelf, Is.False);
+            Assert.That(m_Continues, Is.Zero);
+
+            m_Screen.HandleBack();
+            Assert.That(m_Continues, Is.EqualTo(1));
         }
 
         [Test]

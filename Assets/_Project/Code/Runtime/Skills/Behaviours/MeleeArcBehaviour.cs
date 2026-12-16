@@ -8,7 +8,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// The warrior's basic attack: on its cooldown, a melee arc toward the facing direction stays active for a short
-    /// window, and every living enemy whose centre is inside it during that window is hit once per swing
+    /// window, and every living enemy whose edge reaches into it during that window is hit once per swing
     /// (TECHNICAL_DESIGN.md, Sections 7.6 and 9.1). No knockback.
     /// </summary>
     /// <remarks>
@@ -117,7 +117,7 @@ namespace Game.Runtime
                 if (ArcRules.Contains(context.PlayerPosition, arc.Direction, level.Reach * context.AreaMultiplier, cosHalfAngle,
                         enemy.Position, enemy.CollisionRadius))
                 {
-                    enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime);
+                    enemies.ApplyDamage(enemy, level.Damage * context.DamageMultiplier, context.RunTime, skill.Record);
                     arc.Hit.Add(enemy);
                 }
             }

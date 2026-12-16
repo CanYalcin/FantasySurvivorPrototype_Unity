@@ -157,6 +157,25 @@ namespace Game.Tests
             Assert.That(Direction(Shot(1)).y, Is.EqualTo(1f).Within(1e-4f));
         }
 
+        [TestCase(3, new[] { 0f, 90f, 180f })] // each its own, nearest first
+        [TestCase(2, new[] { 0f, 90f, 0f })] // too few: the nearest again
+        public void ThreeFireballsSpreadOverTheNearestEnemies(int enemies, float[] expectedDegrees)
+        {
+            SkillInstance fireball = Add<FireballBehaviour>(5);
+            var serialized = new SerializedObject(fireball.Definition.Behaviour);
+            serialized.FindProperty("m_Levels").GetArrayElementAtIndex(4).FindPropertyRelative("Count").intValue = 3;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Spawn(3f);
+            Spawn(0f, 4f);
+            if (enemies > 2)
+                Spawn(-5f);
+
+            Tick(0f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(3));
+            for (int i = 0; i < 3; i++)
+                Assert.That(Vector2.Angle(Vector2.right, Direction(Shot(i))), Is.EqualTo(expectedDegrees[i]).Within(0.1f));
+        }
+
         [Test]
         public void FireballSpecCarriesItsBurn()
         {
@@ -223,6 +242,17 @@ namespace Game.Tests
                 Assert.That(Direction(Shot(i)).y, Is.EqualTo(-1f).Within(1e-4f));
         }
 
+        [TestCase(1)]
+        [TestCase(5)]
+        public void IcicleShardHitsOneEnemy(int level)
+        {
+            Add<IcicleShardBehaviour>(level);
+            Spawn(3f);
+
+            Tick(0f);
+            Assert.That(Shot(0).MaxHits, Is.EqualTo(1));
+        }
+
         [Test]
         public void IcicleShardHoldsFireWithoutATarget()
         {
@@ -243,6 +273,7 @@ namespace Game.Tests
             Assert.That(Direction(Shot(0)).y, Is.EqualTo(1f).Within(1e-4f));
             Assert.That(Shot(0).MaxHits, Is.EqualTo(3));
             Assert.That(Shot(0).Range, Is.EqualTo(8f));
+            Assert.That(Shot(0).Growth, Is.EqualTo(0.5f));
             Assert.That(Shot(0).Damage, Is.EqualTo(10f));
         }
 

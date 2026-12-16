@@ -8,7 +8,7 @@ namespace Game.Runtime
 {
     /// <summary>
     /// Icicle Shard: fires shards at distinct random enemies in range, repeating targets only when there are fewer
-    /// enemies than shards; each hit slows (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
+    /// enemies than shards; each hit slows, and one shard of a Frost Storm volley leaves an ice pit (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Skills/Icicle Shard", fileName = "IcicleShardBehaviour")]
     public sealed class IcicleShardBehaviour : ProjectileSkillBehaviour
@@ -35,8 +35,8 @@ namespace Game.Runtime
         [SerializeField] private Color m_Color = new Color(0.7f, 0.9f, 1f);
         [SerializeField] private Vector2 m_Size = new Vector2(0.5f, 0.25f);
 
-        [Header("Ice pits (permanent upgrade)")]
-        [SerializeField, Min(0.1f)] private float m_PitRadius = 1f;
+        [Header("Ice pits (Frost Storm evolution)")]
+        [SerializeField, Min(0f), Tooltip("World units; 0 for no pits. One shard of a volley leaves one.")] private float m_PitRadius;
         [SerializeField, Min(0.1f)] private float m_PitSeconds = 2.5f;
 
         [SerializeField]
@@ -61,6 +61,8 @@ namespace Game.Runtime
             lines.Add(new StatLine("stat.cooldown", values.Cooldown.ToString("0.0#", c) + " s"));
             lines.Add(new StatLine("stat.projectiles", values.Count.ToString(c)));
             lines.Add(new StatLine("stat.slow", string.Format(c, "{0:0}% ({1:0.#} s)", values.SlowFactor * 100f, values.SlowDuration)));
+            if (m_PitRadius > 0f)
+                lines.Add(new StatLine("stat.ice_pit", string.Format(c, "{0:0.#} ({1:0.#} s)", m_PitRadius, m_PitSeconds)));
         }
 
         protected override float Cooldown(int level) => GetLevel(level).Cooldown;
@@ -73,7 +75,8 @@ namespace Game.Runtime
 
             Level values = GetLevel(level);
             System.Random random = context.Random;
-            for (int i = 0; i < values.Count; i++)
+            int count = values.Count + Mathf.RoundToInt(context.Upgrades[UpgradeEffect.ExtraProjectiles]);
+            for (int i = 0; i < count; i++)
             {
                 Enemy target;
                 if (i < available)
@@ -91,6 +94,7 @@ namespace Game.Runtime
                 Vector2 direction = DirectionTo(context.PlayerPosition, target.Position, context.Facing);
                 context.Projectiles.Spawn(new ProjectileSpec
                 {
+                    Source = context.Record,
                     Position = context.PlayerPosition,
                     Velocity = direction * m_Speed,
                     Radius = m_Radius * context.AreaMultiplier,
@@ -99,7 +103,7 @@ namespace Game.Runtime
                     MaxHits = 1,
                     SlowFactor = values.SlowFactor + context.Upgrades[UpgradeEffect.SlowPercent],
                     SlowDuration = values.SlowDuration + context.Upgrades[UpgradeEffect.SlowSeconds],
-                    PitRadius = context.Upgrades[UpgradeEffect.IcePit] > 0f ? m_PitRadius * context.AreaMultiplier : 0f,
+                    PitRadius = i == 0 ? m_PitRadius * context.AreaMultiplier : 0f, // a pit per shard covered half the screen
                     PitSeconds = m_PitSeconds,
                     Sprite = m_Sprite,
                     Color = m_Color,

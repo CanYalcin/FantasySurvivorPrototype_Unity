@@ -182,7 +182,7 @@ namespace Game.Runtime
                 m_EnemyShotPrefab == null || m_FlameWavePrefab == null || m_EnemyShotContainer == null ||
                 m_EnemyHazardPrefab == null || m_EnemyHazardContainer == null || m_BossArrows == null)
             {
-                Debug.LogError("[StageRoot] A player, stage, enemy, skill, projectile, XP, feedback, HUD or pause reference is not assigned.", this);
+                Debug.LogError("[StageRoot] A player, stage, obstacle or border view, enemy, skill, projectile, XP, feedback, HUD, level-up or pause reference is not assigned.", this);
                 enabled = false;
                 return;
             }
@@ -249,7 +249,7 @@ namespace Game.Runtime
                 Pause.Add(PauseReason.RunEnded);
                 RunSummary summary = Run.Summarize(m_Stage.BossTime, m_Stage.VictoryReward);
                 bool newBest = services.Progression.ApplySettlement(m_Stage.Id, summary); // saved before the player sees it
-                m_ResultsScreen.Show(summary, newBest, services.Progression.HasUnsavedChanges);
+                m_ResultsScreen.Show(summary, newBest, services.Progression.HasUnsavedChanges, Run.Skills.DamageTable());
             };
             // After the handler above: it pauses the run, and the last sound must start after that.
             m_Audio = new RunAudio(services.Audio, Run, LevelUp, Pause);
@@ -265,7 +265,7 @@ namespace Game.Runtime
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
                 if (!playing)
-                    m_ResultsScreen.Continue();
+                    m_ResultsScreen.HandleBack();
                 else if (!m_PauseScreen.HandleBack())
                     Pause.HandleBack();
             }
@@ -293,7 +293,7 @@ namespace Game.Runtime
 
         private void OnAppAway(bool away)
         {
-            if (Run == null)
+            if (Pause == null)
                 return;
 
             if (!away)

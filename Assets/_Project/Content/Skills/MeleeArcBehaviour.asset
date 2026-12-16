@@ -14,23 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MeleeArcBehaviour
   m_ActiveSeconds: 0.25
   m_Levels:
-  - Damage: 10
-    Cooldown: 1.2
-    Reach: 1.6
-    AngleDegrees: 120
-  - Damage: 13
+  - Damage: 12
     Cooldown: 1.2
     Reach: 1.6
     AngleDegrees: 120
   - Damage: 15
+    Cooldown: 1.2
+    Reach: 1.6
+    AngleDegrees: 120
+  - Damage: 17
     Cooldown: 1.2
     Reach: 1.6
     AngleDegrees: 150
-  - Damage: 15
+  - Damage: 18
     Cooldown: 1
     Reach: 1.6
     AngleDegrees: 150
-  - Damage: 20
+  - Damage: 23
     Cooldown: 1
     Reach: 2
     AngleDegrees: 150

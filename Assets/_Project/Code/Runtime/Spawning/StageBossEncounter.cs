@@ -8,7 +8,8 @@ namespace Game.Runtime
     /// <summary>
     /// The stage boss fight (TECHNICAL_DESIGN.md, Section 7.5). Before it, all XP on the ground is collected, the level-ups
     /// are chosen and a calm passes. Then it raises the ring of fire, which burns most of the crowd, and
-    /// then keeps its own small crowd and waves instead of the stage's spawning, until the fight ends.
+    /// then keeps its own small crowd and waves instead of the stage's spawning, until the fight ends. At half the boss's
+    /// health the ring shrinks.
     /// </summary>
     /// <remarks>
     /// Owned by <see cref="RunSession"/>, which begins it when a stage boss arrives and ticks it after the spawn director.
@@ -25,6 +26,7 @@ namespace Game.Runtime
         private readonly System.Random m_Random;
         private readonly SpawnSchedule m_Crowd;
         private readonly List<Enemy> m_Survivors = new List<Enemy>(128);
+        private Enemy m_Boss;
         private float m_Refill;
         private float m_NextWave;
         private int m_WaveCount;
@@ -75,6 +77,7 @@ namespace Game.Runtime
 
             IsActive = true;
             m_Director.IsEncounterActive = true;
+            m_Boss = boss;
             m_Refill = 0f;
             m_NextWave = m_Settings.WaveIntervalSeconds;
             m_WaveCount = 0;
@@ -91,7 +94,11 @@ namespace Game.Runtime
 
         public void Tick(float deltaTime, Vector2 player, Rect view)
         {
-            if (!IsActive || !m_Director.Enabled)
+            if (!IsActive)
+                return;
+
+            ShrinkRing(deltaTime);
+            if (!m_Director.Enabled)
                 return;
 
             m_Refill = Mathf.Min(m_Refill + m_Settings.RefillPerSecond * deltaTime, m_Settings.RefillPerSecond);
@@ -123,6 +130,16 @@ namespace Game.Runtime
             IsActive = false;
             m_Director.IsEncounterActive = false;
             m_World.LowerArena();
+        }
+
+        private void ShrinkRing(float deltaTime)
+        {
+            // While the boss is gone the ring waits, or it would move the landing spot away from its mark.
+            if (m_World.Arena == null || m_Boss.IsHidden || m_Boss.CurrentHealth > m_Boss.MaxHealth * m_Settings.ShrinkAtHealth)
+                return;
+
+            float speed = (m_Settings.RingRadius - m_Settings.ShrunkRingRadius) / m_Settings.ShrinkSeconds;
+            m_World.ShrinkArena(Mathf.Max(m_Settings.ShrunkRingRadius, m_World.Arena.Value.Radius - speed * deltaTime));
         }
 
         private void BurnCrowd(in Circle arena, Vector2 player)

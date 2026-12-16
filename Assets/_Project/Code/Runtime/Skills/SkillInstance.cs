@@ -7,8 +7,9 @@ namespace Game.Runtime
     /// <summary>One skill owned during a run: its definition, level and behaviour state (TECHNICAL_DESIGN.md, Section 7.6).</summary>
     public sealed class SkillInstance
     {
-        internal SkillInstance(SkillDefinition definition, SkillTickBehaviour behaviour, UpgradeTotals upgrades)
+        internal SkillInstance(SkillDefinition definition, SkillTickBehaviour behaviour, UpgradeTotals upgrades, SkillRecord record = null)
         {
+            Record = record ?? new SkillRecord();
             Upgrades = upgrades ?? UpgradeTotals.None;
             Definition = definition;
             Behaviour = behaviour;
@@ -19,6 +20,9 @@ namespace Game.Runtime
 
         /// <summary>The skill's own permanent upgrades; an evolution takes them over.</summary>
         public UpgradeTotals Upgrades { get; }
+
+        /// <summary>Damage and time; an evolution goes on with it.</summary>
+        public SkillRecord Record { get; }
 
         private int m_Level = 1;
 

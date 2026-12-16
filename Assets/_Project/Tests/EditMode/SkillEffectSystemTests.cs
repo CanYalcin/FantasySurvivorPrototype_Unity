@@ -219,27 +219,27 @@ namespace Game.Tests
         [Test]
         public void ARenewedPitIsNoLongerTheOldest()
         {
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 12; i++)
             {
                 m_Effects.AddPit(new Vector2(i * 3f, 0f), 1f, 2.5f, 0.4f, m_Time);
                 Run(k_Frame);
             }
 
             m_Effects.AddPit(Vector2.zero, 1f, 2.5f, 0.4f, m_Time);
-            m_Effects.AddPit(new Vector2(24f, 0f), 1f, 2.5f, 0.4f, m_Time);
+            m_Effects.AddPit(new Vector2(36f, 0f), 1f, 2.5f, 0.4f, m_Time);
             Enemy atTheRenewed = Spawn(0f);
             Enemy atTheSecond = Spawn(3f);
             Run(0.2f);
 
-            Assert.That(m_Effects.PitCount, Is.EqualTo(8));
+            Assert.That(m_Effects.PitCount, Is.EqualTo(12));
             Assert.That(atTheRenewed.IsSlowed, Is.True);
             Assert.That(atTheSecond.IsSlowed, Is.False);
         }
 
         [Test]
-        public void TheOldestOfNinePitsGoes()
+        public void TheOldestOfThirteenPitsGoes()
         {
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 13; i++)
             {
                 m_Effects.AddPit(new Vector2(i * 3f, 0f), 1f, 2.5f, 0.4f, m_Time);
                 Run(k_Frame);
@@ -249,7 +249,7 @@ namespace Game.Tests
             Enemy atTheSecond = Spawn(3f);
             Run(0.2f);
 
-            Assert.That(m_Effects.PitCount, Is.EqualTo(8));
+            Assert.That(m_Effects.PitCount, Is.EqualTo(12));
             Assert.That(atTheFirst.IsSlowed, Is.False);
             Assert.That(atTheSecond.IsSlowed, Is.True);
         }

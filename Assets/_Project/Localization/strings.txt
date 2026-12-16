@@ -47,17 +47,17 @@ effect.swing_angle	+{0}° swing angle	+{0}° savuruş açısı
 effect.full_circle	Every {0}th swing is a full circle	Her {0}. savuruş tam daire çizer
 effect.burn_chance_percent	+{0} burn chance	+{0} yakma şansı
 effect.burn_damage_percent	+{0} burn damage	+{0} yanma hasarı
-effect.blast_radius	Always explodes, and wider at level 5	Her seviyede patlar, 5. seviyede daha geniş
+effect.blast_radius	Explodes at every level, and wider	Her seviyede ve daha geniş patlar
 effect.slow_seconds	Slows {0} s longer	{0} sn daha uzun yavaşlatır
 effect.slow_percent	+{0} slow	+{0} yavaşlatma
-effect.ice_pit	Hits leave ice that slows enemies	İsabetler düşmanları yavaşlatan buz bırakır
-effect.pierce	Pierces {0} more enemies	Fazladan {0} düşmanı deler
+effect.pierce	Enemies pierced: +{0}	Fazladan {0} düşmanı deler
 effect.range_percent	+{0} range	+{0} menzil
 effect.boomerang	The blade returns and hits again	Bıçak geri döner ve yeniden vurur
 effect.aftershock	A second, wider pulse follows	Ardından daha geniş bir sarsıntı gelir
 effect.hit_interval_percent	Hits the same enemy {0} sooner	Aynı düşmana {0} daha erken vurur
 effect.blade_size_percent	+{0} blade size	+{0} bıçak boyutu
-effect.blade_burst	Blades sweep outward every 4 s	Bıçaklar 4 saniyede bir dışa açılır
+effect.extra_projectiles	+{0} projectiles	+{0} mermi
+effect.blade_throw	Throws blades outward every 3 s	3 saniyede bir dışa bıçak fırlatır
 upgrade.max_health	Max Health	Maksimum Can
 upgrade.health_regen	Health Regen	Can Yenilenmesi
 upgrade.armor	Armor	Zırh
@@ -77,6 +77,9 @@ results.enemies	Enemies defeated	Yenilen düşman
 results.gold	Gold	Altın
 results.continue	Back to Stages	Bölümlere Dön
 results.new_best	New best!	Yeni rekor!
+results.statistics	Statistics	İstatistik
+statistics.share	Share	Pay
+statistics.per_second	Per second	Saniyede
 save.failed	Progress could not be saved. Your phone's storage may be full.	İlerleme kaydedilemedi. Telefonunun depolama alanı dolu olabilir.
 # Level-up screen
 levelup.title	Level Up!	Seviye Atladın!
@@ -86,8 +89,6 @@ levelup.reroll	Reroll ({0})	Yenile ({0})
 levelup.heal	Heal	İyileş
 levelup.gold	Gold	Altın
 levelup.evolution	Evolution	Evrim
-# HUD
-hud.gold	Gold	Altın
 # Stats
 stat.damage	Damage	Hasar
 stat.cooldown	Cooldown	Bekleme süresi
@@ -102,6 +103,7 @@ stat.gold	Run Gold	Altın
 stat.projectiles	Projectiles	Mermi
 stat.burn	Burn	Yakma
 stat.slow	Slow	Yavaşlatma
+stat.ice_pit	Ice pit	Buz çukuru
 stat.pierce	Pierce	Delme
 stat.range	Range	Menzil
 stat.explosion	Explosion	Patlama
@@ -122,6 +124,7 @@ skill.orbiting_blades	Orbiting Blades	Dönen Bıçaklar
 skill.twin_slash	Twin Slash	Çifte Kesik
 skill.tempest	Tempest	Kasırga
 skill.blade_halo	Blade Halo	Bıçak Halesi
+skill.frost_storm	Frost Storm	Ayaz Fırtınası
 passive.vitality	Vitality	Dirilik
 passive.swiftness	Swiftness	Çeviklik
 passive.might	Might	Kudret

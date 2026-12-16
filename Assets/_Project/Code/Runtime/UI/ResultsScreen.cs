@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 using TMPro;
 using UnityEngine;
@@ -35,7 +36,12 @@ namespace Game.Runtime
         [Tooltip("The same slot rows as the HUD's.")]
         private SlotRowsView m_Build;
 
+        [SerializeField]
+        [Tooltip("Covers the results while open.")]
+        private StatisticsPanel m_Statistics;
+
         private Loadout m_Loadout;
+        private LocalizationService m_Localization;
         private Action m_OnContinue;
         private float m_ShownSeconds;
 
@@ -43,6 +49,7 @@ namespace Game.Runtime
         {
             m_Loadout = loadout;
             m_OnContinue = onContinue;
+            m_Localization = localization;
             if (localization != null)
                 foreach (LocalizedText text in GetComponentsInChildren<LocalizedText>(true))
                     text.Initialize(localization);
@@ -53,8 +60,12 @@ namespace Game.Runtime
 
         /// <param name="newBest">The run beat the stage's best result.</param>
         /// <param name="saveFailed">The run's Gold is only in memory; the player is told.</param>
-        public void Show(in RunSummary summary, bool newBest = false, bool saveFailed = false)
+        /// <param name="skills">For the statistics; null in tests.</param>
+        public void Show(in RunSummary summary, bool newBest = false, bool saveFailed = false, IReadOnlyList<SkillDamage> skills = null)
         {
+            m_Statistics.gameObject.SetActive(false);
+            if (skills != null)
+                m_Statistics.Fill(skills, m_Localization);
             m_DefeatTitle.SetActive(!summary.Won);
             m_VictoryTitle.SetActive(summary.Won);
             m_NewBest.SetActive(newBest);
@@ -77,7 +88,22 @@ namespace Game.Runtime
             m_Group.blocksRaycasts = m_ShownSeconds >= k_FadeSeconds;
         }
 
-        /// <summary>Called by the Continue button's click event and the back action. Works once.</summary>
+        /// <summary>Called by the Statistics button's click event.</summary>
+        public void OpenStatistics() => m_Statistics.gameObject.SetActive(true);
+
+        /// <summary>Called by the statistics' back button.</summary>
+        public void CloseStatistics() => m_Statistics.gameObject.SetActive(false);
+
+        /// <summary>The back action: closes the statistics, or continues.</summary>
+        public void HandleBack()
+        {
+            if (m_Statistics.gameObject.activeSelf)
+                CloseStatistics();
+            else
+                Continue();
+        }
+
+        /// <summary>Called by the Continue button's click event. Works once.</summary>
         public void Continue()
         {
             if (!enabled || m_ShownSeconds < k_FadeSeconds)

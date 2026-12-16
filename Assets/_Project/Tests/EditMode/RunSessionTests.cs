@@ -124,6 +124,23 @@ namespace Game.Tests
             Assert.That(effects.PitCount, Is.Zero);
         }
 
+        // A mini-boss: exactly one level, and the XP of the current level stays.
+        [Test]
+        public void AnEnemyThatGivesALevelGivesExactlyOne()
+        {
+            var boss = CreateEnemy(0);
+            TestAttack.Set(boss, ("m_GivesLevel", true));
+            m_Session.AddXp(7); // level 2 with 2 XP
+            m_LevelsGained.Clear();
+
+            m_Enemies.ApplyDamage(m_Enemies.Spawn(boss, new Vector2(50f, 0f)), 100f, 0f);
+            m_Session.Tick(0.016f, s_View);
+
+            Assert.That(m_LevelsGained, Is.EqualTo(new[] { 3 }));
+            Assert.That(m_Session.Progress.Xp, Is.EqualTo(2));
+            Object.DestroyImmediate(boss);
+        }
+
         [Test]
         public void PlayerCannotLeaveTheArea()
         {

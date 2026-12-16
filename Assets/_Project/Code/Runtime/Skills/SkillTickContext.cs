@@ -9,8 +9,9 @@ namespace Game.Runtime
     {
         public SkillTickContext(Vector2 playerPosition, Vector2 facing, EnemySystem enemies, float runTime, float damageMultiplier = 1f,
             ProjectileSystem projectiles = null, System.Random random = null, float cooldownMultiplier = 1f, float areaMultiplier = 1f,
-            UpgradeTotals upgrades = null)
+            UpgradeTotals upgrades = null, SkillRecord record = null)
         {
+            Record = record;
             Upgrades = upgrades ?? UpgradeTotals.None;
             CooldownMultiplier = cooldownMultiplier;
             AreaMultiplier = areaMultiplier;
@@ -27,13 +28,16 @@ namespace Game.Runtime
         /// This context as one skill sees it: its own permanent damage, cooldown and area bonuses multiplied in, and its
         /// other upgrades in <see cref="Upgrades"/>.
         /// </summary>
-        internal SkillTickContext For(UpgradeTotals upgrades) => new SkillTickContext(PlayerPosition, Facing, Enemies, RunTime,
-            DamageMultiplier * (1f + upgrades[UpgradeEffect.SkillDamagePercent]), Projectiles, Random,
-            CooldownMultiplier * (1f - upgrades[UpgradeEffect.SkillCooldownPercent]),
-            AreaMultiplier * (1f + upgrades[UpgradeEffect.SkillAreaPercent]), upgrades);
+        internal SkillTickContext For(SkillInstance skill) => new SkillTickContext(PlayerPosition, Facing, Enemies, RunTime,
+            DamageMultiplier * (1f + skill.Upgrades[UpgradeEffect.SkillDamagePercent]), Projectiles, Random,
+            CooldownMultiplier * (1f - skill.Upgrades[UpgradeEffect.SkillCooldownPercent]),
+            AreaMultiplier * (1f + skill.Upgrades[UpgradeEffect.SkillAreaPercent]), skill.Upgrades, skill.Record);
 
         /// <summary>The ticked skill's own permanent upgrades.</summary>
         public UpgradeTotals Upgrades { get; }
+
+        /// <summary>The ticked skill's damage record, for what it fires.</summary>
+        public SkillRecord Record { get; }
 
         public Vector2 PlayerPosition { get; }
 

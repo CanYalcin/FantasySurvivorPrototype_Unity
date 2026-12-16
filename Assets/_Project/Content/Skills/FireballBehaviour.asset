@@ -21,37 +21,37 @@ MonoBehaviour:
   m_Size: {x: 0.6, y: 0.6}
   m_Levels:
   - Damage: 12
-    Cooldown: 1.4
+    Cooldown: 1.2
     Count: 1
     BurnChance: 0.3
     BurnDps: 2
     BurnDuration: 3
     ExplosionRadius: 0
-  - Damage: 15
-    Cooldown: 1.4
-    Count: 1
-    BurnChance: 0.3
-    BurnDps: 2
-    BurnDuration: 3
-    ExplosionRadius: 0
-  - Damage: 15
-    Cooldown: 1.4
+  - Damage: 12
+    Cooldown: 1.2
     Count: 2
     BurnChance: 0.3
     BurnDps: 2
     BurnDuration: 3
     ExplosionRadius: 0
-  - Damage: 15
-    Cooldown: 1.4
+  - Damage: 16
+    Cooldown: 1.2
+    Count: 2
+    BurnChance: 0.3
+    BurnDps: 2
+    BurnDuration: 3
+    ExplosionRadius: 0.7
+  - Damage: 18
+    Cooldown: 1.2
     Count: 2
     BurnChance: 0.45
     BurnDps: 3
     BurnDuration: 3
-    ExplosionRadius: 0
-  - Damage: 15
-    Cooldown: 1.4
-    Count: 2
+    ExplosionRadius: 1
+  - Damage: 20
+    Cooldown: 1.2
+    Count: 3
     BurnChance: 0.45
     BurnDps: 3
     BurnDuration: 3
-    ExplosionRadius: 0.8
+    ExplosionRadius: 1.3

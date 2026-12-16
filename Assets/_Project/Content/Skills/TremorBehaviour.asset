@@ -22,18 +22,18 @@ MonoBehaviour:
     Radius: 2.1
     StunSeconds: 0.5
   - Damage: 11
-    Cooldown: 3
-    Radius: 2.1
+    Cooldown: 2.9
+    Radius: 2.3
     StunSeconds: 0.5
-  - Damage: 11
-    Cooldown: 3
+  - Damage: 13
+    Cooldown: 2.8
     Radius: 2.6
     StunSeconds: 0.5
-  - Damage: 11
-    Cooldown: 2.6
-    Radius: 2.6
-    StunSeconds: 0.8
   - Damage: 15
+    Cooldown: 2.7
+    Radius: 2.8
+    StunSeconds: 0.8
+  - Damage: 17
     Cooldown: 2.6
     Radius: 3.1
     StunSeconds: 0.8

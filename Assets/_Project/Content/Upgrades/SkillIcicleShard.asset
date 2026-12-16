@@ -25,11 +25,11 @@ MonoBehaviour:
     Amount: 0.5
     Price: 100
   - Effect: 15
-    Amount: 0.08
+    Amount: 0.1
     Price: 175
   - Effect: 23
     Amount: 0.1
     Price: 275
-  - Effect: 24
-    Amount: 1
+  - Effect: 31
+    Amount: 2
     Price: 600

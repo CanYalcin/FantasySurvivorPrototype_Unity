@@ -15,14 +15,20 @@ namespace Game.Core
 
         [Min(1f)] public float RingRadius = 20f;
 
+        [Tooltip("The ring shrinks once the boss is at or below this share of its health.")]
+        [Range(0f, 1f)] public float ShrinkAtHealth = 0.5f;
+
+        [Min(1f)] public float ShrunkRingRadius = 14f;
+        [Min(0.1f)] public float ShrinkSeconds = 4f;
+
         [Tooltip("Burnt when the ring rises, however near they are.")]
         public EnemyDefinition[] BurnAlways = new EnemyDefinition[0];
 
         [Tooltip("How many of the other ordinary enemies survive the rising ring, the nearest ones first.")]
-        [Min(0)] public int KeepNearest = 20;
+        [Min(0)] public int KeepNearest = 25;
 
         [Tooltip("Ordinary enemies kept around during the fight, from the entries below.")]
-        [Min(0)] public int TargetAlive = 20;
+        [Min(0)] public int TargetAlive = 25;
 
         [Min(0.1f)] public float RefillPerSecond = 3f;
         public SpawnEntry[] Entries = new SpawnEntry[0];

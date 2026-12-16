@@ -158,6 +158,49 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AGrowingShotReachesWiderFartherOut()
+        {
+            Enemy near = Spawn(1f, 0.7f);
+            Enemy far = Spawn(9f, 0.7f); // the shot reaches 0.2 + 0.4 at first and 0.4 + 0.4 at the end
+            ProjectileSpec spec = Spec(new Vector2(60f, 0f), maxHits: 5, range: 10f);
+            spec.Growth = 1f;
+            Projectile shot = m_Projectiles.Spawn(spec);
+
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(1f).Within(1e-4f));
+            Tick(5);
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(1.5f).Within(1e-3f));
+            Tick(5);
+            Assert.That(near.CurrentHealth, Is.EqualTo(100f));
+            Assert.That(far.CurrentHealth, Is.EqualTo(90f));
+        }
+
+        [Test]
+        public void AGrownShotNarrowsAgainOnItsWayBack()
+        {
+            ProjectileSpec spec = Spec(new Vector2(60f, 0f), maxHits: 5, range: 10f);
+            spec.Growth = 1f;
+            spec.Returns = true;
+            Projectile shot = m_Projectiles.Spawn(spec);
+
+            Tick(10);
+            Assert.That(shot.IsReturning, Is.True);
+            Assert.That(shot.HitRadius, Is.EqualTo(0.4f).Within(1e-4f));
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(2f).Within(1e-3f));
+
+            float last = shot.HitRadius;
+            while (shot.Position.x > 2.5f) // the player stands at the start
+            {
+                Tick();
+                Assert.That(shot.HitRadius, Is.LessThanOrEqualTo(last));
+                last = shot.HitRadius;
+            }
+
+            // Its first size times 1 to 1.4: a quarter of the way is left, plus the 1.6 units of one frame.
+            Assert.That(shot.HitRadius, Is.InRange(0.2f, 0.285f));
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(shot.HitRadius / 0.2f).Within(1e-3f));
+        }
+
+        [Test]
         public void DoesNotHitBeyondItsRange()
         {
             Enemy enemy = Spawn(2.7f); // reach 0.2 + 0.4, so only a path past x = 2.1 could touch it
@@ -209,6 +252,23 @@ namespace Game.Tests
             Assert.That(target.CurrentHealth, Is.EqualTo(80f));
             Assert.That(near.CurrentHealth, Is.EqualTo(90f));
             Assert.That(far.CurrentHealth, Is.EqualTo(100f));
+        }
+
+        // A fireball that hits nothing bursts where it ends instead of vanishing (user's test of 7a).
+        [TestCase(1.2f, 90f)]
+        [TestCase(0f, 100f)]
+        public void AMissExplodesAtTheEndOfItsRange(float blast, float health)
+        {
+            Enemy beside = Spawn(5f, 1f);
+            ProjectileSpec spec = Spec(new Vector2(60f, 0f), damage: 20f, range: 5f);
+            spec.ExplosionRadius = blast;
+            m_Projectiles.Spawn(spec);
+
+            Tick(4);
+            Assert.That(beside.CurrentHealth, Is.EqualTo(100f));
+            Tick(2);
+            Assert.That(beside.CurrentHealth, Is.EqualTo(health));
+            Assert.That(m_Projectiles.ActiveCount, Is.Zero);
         }
 
         [Test]

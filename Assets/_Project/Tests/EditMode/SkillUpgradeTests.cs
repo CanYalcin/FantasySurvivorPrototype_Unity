@@ -115,7 +115,7 @@ namespace Game.Tests
 
             Assert.That(Shot.BurnChance, Is.EqualTo(0.4f).Within(1e-4f));
             Assert.That(Shot.BurnDps, Is.EqualTo(2f * 1.2f * 1.3f).Within(1e-3f));
-            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.9f).Within(1e-4f));
+            Assert.That(Shot.ExplosionRadius, Is.EqualTo(0.4f).Within(1e-4f));
         }
 
         [Test]
@@ -135,23 +135,43 @@ namespace Game.Tests
             Use("IcicleShard", 5);
             Spawn(3f);
             m_Area = 1.2f;
-            Run(1.6f * 0.92f + 2f * k_Step);
+            Run(1.6f * 0.9f + 2f * k_Step);
 
-            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(8)); // two volleys of 4
-            Assert.That(Shot.Damage, Is.EqualTo(9.9f).Within(1e-3f));
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(14)); // two volleys of 5 + 2
+            Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
             Assert.That(Shot.SlowFactor, Is.EqualTo(0.5f).Within(1e-4f));
             Assert.That(Shot.SlowDuration, Is.EqualTo(2.5f).Within(1e-4f));
-            Assert.That((Shot.PitRadius, Shot.PitSeconds), Is.EqualTo((1.2f, 2.5f)));
+            Assert.That(Shot.MaxHits, Is.EqualTo(1));
+            Assert.That(Shot.PitRadius, Is.Zero);
+        }
+
+        [TestCase(4, 6)]
+        [TestCase(5, 8)]
+        public void FrostStormLeavesOnePitPerVolley(int bought, int shards)
+        {
+            Use("IcicleShard", 5, bought);
+            Evolve();
+            Spawn(3f);
+            m_Area = 1.2f;
+            Run(k_Step);
+
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(shards));
+            Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
+            Assert.That(Shot.SlowFactor, Is.EqualTo(0.6f).Within(1e-4f));
+            Assert.That(Shot.MaxHits, Is.EqualTo(1));
+            Projectile pit = m_Projectiles.ActiveProjectiles.Single(p => p.Spec.PitRadius > 0f);
+            Assert.That((pit.Spec.PitRadius, pit.Spec.PitSeconds), Is.EqualTo((1.2f, 2.5f)));
         }
 
         [Test]
-        public void IcicleShardMakesNoPitsBeforeTheFifthLevel()
+        public void FrostStormNamesItsPitsOnTheCard()
         {
-            Use("IcicleShard", 1, bought: 4);
-            Spawn(3f);
-            Run(k_Step);
+            var lines = new List<StatLine>();
+            Load<SkillDefinition>("Skills/FrostStorm").Behaviour.DescribeLevel(1, lines);
+            Assert.That(lines, Does.Contain(new StatLine("stat.ice_pit", "1 (2.5 s)")));
 
-            Assert.That(Shot.PitRadius, Is.Zero);
+            Load<SkillDefinition>("Skills/IcicleShard").Behaviour.DescribeLevel(5, lines);
+            Assert.That(lines.Any(line => line.LabelKey == "stat.ice_pit"), Is.False);
         }
 
         [Test]
@@ -167,7 +187,7 @@ namespace Game.Tests
             Evolve();
             Run(k_Step);
             ProjectileSpec tempest = m_Projectiles.ActiveProjectiles[1].Spec;
-            Assert.That(tempest.Damage, Is.EqualTo(26.4f).Within(1e-3f));
+            Assert.That(tempest.Damage, Is.EqualTo(24f).Within(1e-3f));
             Assert.That(tempest.MaxHits, Is.EqualTo(12));
             Assert.That(tempest.Returns, Is.True);
         }
@@ -181,7 +201,7 @@ namespace Game.Tests
 
             Assert.That(m_Activations.Count, Is.EqualTo(2));
             Assert.That(m_Activations[0].angle, Is.EqualTo(140f));
-            Assert.That(Lost(ahead), Is.EqualTo(2f * 10f * 1.18f).Within(1e-2f));
+            Assert.That(Lost(ahead), Is.EqualTo(2f * 12f * 1.18f).Within(1e-2f));
         }
 
         [TestCase(false)]
@@ -213,13 +233,13 @@ namespace Game.Tests
             Enemy near = Spawn(1.5f);
             Enemy far = Spawn(radius + 0.4f + 1f);
 
-            Run(k_Step * 2f);
+            Run(0.35f);
             float damage = 8f * 1.22f;
             Assert.That(Lost(near), Is.EqualTo(damage).Within(1e-2f));
             Assert.That(near.IsStunned, Is.True);
             Assert.That(Lost(far), Is.Zero);
 
-            Run(0.42f);
+            Run(0.5f);
             Assert.That(Lost(near), Is.EqualTo(1.5f * damage).Within(1e-2f));
             Assert.That(Lost(far), Is.EqualTo(0.5f * damage).Within(1e-2f));
             Assert.That(far.IsStunned, Is.False);
@@ -239,38 +259,64 @@ namespace Game.Tests
             var blades = (OrbitingBladesBehaviour)m_Skill.Definition.Behaviour;
             Assert.That(blades.Snapshot(m_Skill).BladeRadius, Is.EqualTo(0.8f * 1.12f).Within(1e-4f));
 
+            Assert.That(m_Projectiles.ActiveCount, Is.Zero); // throwing is the fifth level
+
             var view = new GameObject("Blades").AddComponent<OrbitingBladesView>();
             view.Initialize(m_Skill);
             float diameter = view.Diameter;
             Object.DestroyImmediate(view.gameObject);
             Assert.That(diameter, Is.EqualTo(0.6f * 1.12f).Within(1e-4f)); // the bought size shows
             // One hit per 0.425 s while a blade is always in reach: 23 or 24 in 10 s (20 without the upgrade).
-            Assert.That(Lost(enemy) / (10f * 1.22f), Is.InRange(21.5f, 24.5f));
+            Assert.That(Lost(enemy) / (9f * 1.22f), Is.InRange(21.5f, 24.5f));
         }
 
-        // Blade Halo's outer ring does it: its inner ring would only sweep where the outer one hits already.
-        [TestCase(false, 1.6f * 2.2f, 2.8f)]
-        [TestCase(true, 1.6f, 2.8f * 1.5f)]
-        public void TheBurstSweepsTheOutermostRingOut(bool evolved, float widest, float widestOuter)
+        // Blade Halo throws from its outer ring, the base skill from its only one; the blades themselves stay.
+        [TestCase(false, 1.6f, 9f)]
+        [TestCase(true, 2.8f, 11f)]
+        public void TheOutermostBladesThrowCopiesOutward(bool evolved, float orbit, float damage)
         {
             Use("OrbitingBlades", 5);
             if (evolved)
                 Evolve();
-            var blades = (OrbitingBladesBehaviour)m_Skill.Definition.Behaviour;
-            float largest = 0f, calm = 0f, outer = 0f;
-            for (int i = 0; i < 200; i++) // 4 s
+            Run(k_Step);
+
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(4));
+            foreach (Projectile thrown in m_Projectiles.ActiveProjectiles)
             {
-                Run(k_Step);
-                OrbitingBladesBehaviour.BladeSnapshot now = blades.Snapshot(m_Skill);
-                largest = Mathf.Max(largest, now.Radius);
-                outer = Mathf.Max(outer, now.OuterRadius);
-                if (Mathf.Abs(now.Radius - 1.6f) < 1e-3f && (!evolved || Mathf.Abs(now.OuterRadius - 2.8f) < 1e-3f))
-                    calm += k_Step;
+                ProjectileSpec spec = thrown.Spec;
+                Assert.That(spec.Position.magnitude, Is.EqualTo(orbit).Within(1e-3f));
+                Assert.That(Vector2.Angle(spec.Velocity, spec.Position), Is.LessThan(0.1f));
+                Assert.That((spec.Range, spec.MaxHits), Is.EqualTo((6f, 3)));
+                Assert.That(spec.Damage, Is.EqualTo(damage * 1.22f).Within(1e-3f));
+                Assert.That(spec.Source, Is.SameAs(m_Skill.Record));
+                Assert.That(spec.Size.x * spec.Sprite.bounds.size.x, Is.EqualTo(0.6f * 1.12f).Within(1e-3f)); // looks like the blade it left
+                Assert.That(spec.Color, Is.EqualTo(Color.white));
             }
 
-            Assert.That(largest, Is.EqualTo(widest).Within(0.02f));
-            Assert.That(calm, Is.EqualTo(3f).Within(0.1f));
-            Assert.That(outer, Is.EqualTo(widestOuter).Within(0.02f));
+            Run(2.9f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(4));
+            Run(0.2f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(8));
+            OrbitingBladesBehaviour.BladeSnapshot blades = ((OrbitingBladesBehaviour)m_Skill.Definition.Behaviour).Snapshot(m_Skill);
+            Assert.That((blades.Active, blades.Count, blades.Radius), Is.EqualTo((true, 4, 1.6f)));
+        }
+
+        [Test]
+        public void ThrowingWaitsForTheBladesAndFollowsHaste()
+        {
+            Use("OrbitingBlades", 1); // 3 s on, 2 s off
+            Run(4.9f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(2));
+            Run(0.2f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(4));
+
+            m_Cooldown = 0.5f;
+            Run(3f); // the throw that was due after 3 s came before Haste; the next ones follow after 1.5 s
+            m_Skill.Level = 5;
+            Run(0.1f);
+            int before = m_Projectiles.ActiveCount;
+            Run(1.5f);
+            Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(before + 4));
         }
 
         [Test]

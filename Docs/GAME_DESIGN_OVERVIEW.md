@@ -1,8 +1,8 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.26  
-**Last updated:** 2026-12-15  
+**Version:** 0.28  
+**Last updated:** 2026-12-16  
 **Project phase:** Prototype implementation in progress (see `TECHNICAL_DESIGN.md`)
 
 > This document records the current direction for the eventual full game. It is not a final production specification.
@@ -245,6 +245,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   - the **time** played, the boss fight included. A defeat before the stage boss time shows it against that goal, such as `12:42 / 15:00`, because the HUD timer counts down and never tells how long the player lasted;
   - the **enemies defeated**, counting only the player's kills;
   - the **Gold** earned, the victory reward included, as one number;
+  - a **Statistics** button that opens each skill's share of the damage and its damage per second (phase 7a);
   - the **build**: skills and passives with their levels.
 - The frozen battle stays visible behind it. Its button says "Back to Stages", because "Continue" after a defeat reads as if the run went on (user, 2026-12-14). The button and the back action work only after the 0.5 s fade-in, so a steering finger does not press it by accident.
 - The stage-selection screen should be structured so more stages can be added later. Further stages, stage unlock/progression systems, and a complex world map are not part of the prototype.
@@ -343,18 +344,19 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - Evolution is **not automatic**. Once the conditions are met, the evolved skill becomes an available level-up choice. The player must select that choice for the evolution to happen.
 - Selecting the evolution replaces the existing skill in its current slot. Its name, icon, visual effect, and attack behaviour change.
 - No separate evolution menu, chest, or mandatory evolution animation is required. Selecting the level-up choice itself triggers the transformation.
-- The prototype demonstrates **three evolution paths**: the built-in basic attack and two additional skills (changed from two on 2026-12-11).
+- The prototype demonstrates **four evolution paths**: the built-in basic attack and three additional skills (changed from two on 2026-12-11 and from three on 2026-12-16).
 - The full game should support at least two or three evolvable skills as an initial design target; the final catalogue may contain more.
 - **Prototype evolutions** (decided 2026-12-11):
 
   | Skill | Designated passive | Evolved form ([Open] values) |
   |---|---|---|
   | Sword Swing | Might | **Twin Slash**: 150° swings, alternating forward and backward, every 0.6 s (20 damage, reach 1.8) |
-  | Gale Blade | Swiftness | **Tempest**: blades in four directions, 22 damage, piercing 10 |
-  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring plus an outer ring turning the opposite way (4 blades, 12 damage, orbit 2.8) |
+  | Gale Blade | Swiftness | **Tempest**: blades in four directions, 20 damage, piercing 10 |
+  | Orbiting Blades | Expanse | **Blade Halo**: the level-5 ring (9 damage) plus an outer ring turning the opposite way (4 blades, 11 damage, orbit 2.8) |
+  | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and one shard of every volley leaves an ice pit |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
-  - A passive is the designated passive of at most one skill; Haste, Vitality and Magnet are unpaired.
+  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms come with the full game, so the game does not show those two pairs yet.
   - An evolved skill (Level 6) takes no further upgrades.
 
 Example: `Fireball` at Level 5, with its designated passive present at any level, makes `Fire Meteor` (or another evolved form) available in the level-up choices. The player selects it to evolve. Names and pairings are illustrative, not approved content.
@@ -398,14 +400,14 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - One built-in basic attack, not associated with an element.
 - Five additional skills in the offer pool: one **Fire**, one **Ice**, one **Wind**, one **Earth/Stone**, and one additional skill not associated with an element. The player can acquire no more than three of them per run.
 - Six passive skills in the offer pool; the player can acquire no more than four of them per run.
-- The basic attack and two additional skills have evolution paths in the prototype (Section 6).
+- The basic attack and three additional skills have evolution paths in the prototype (Section 6).
 - All prototype skills and passives use five ordinary levels.
 - XP progression expectations for the standard 15-minute stage:
-  - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 33–35** by the end is normal.
-  - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 40** is normal.
+  - **Baseline:** without XP-related upgrades or meaningful XP pickup radius bonuses, reaching approximately **Level 40** by the end is normal (33–35 until 2026-12-15; the user tested the higher pace and found it right).
+  - **With bonuses:** when the player invests in XP pickup radius or other relevant progression bonuses, reaching approximately **Level 45** is normal.
   - **Curve (2026-12-13, values [Open]):** a level costs 5 + 3 × (level − 1) + 0.25 × (level − 1)² XP. The squared part came after the user's 4c-2 test, in which every upgrade was taken by minute 8–9, and grew from 0.2 after the full runs of 5b (2026-12-14), in which the build was complete at 13:00. All upgrades together take level 43, so without permanent upgrades the build is complete at about the stage boss.
   - These are balancing expectations, not level caps or strict limits. The player may reach Level 50, Level 100, or higher; high levels are not prevented artificially.
-- **[Working Proposal]** The baseline expectation of approximately Level 33–35 leaves enough room for meaningful build choices throughout the stage.
+- **[Working Proposal]** The baseline expectation of approximately Level 40 leaves enough room for meaningful build choices throughout the stage.
 - The specific skills and passives are listed in the Element system section below.
 - **[Open]** Their balance; the exact XP curve, pickup-radius values, and bonus amounts, to be determined through implementation and gameplay testing.
 
@@ -428,15 +430,27 @@ The initial elemental families are:
 
   | Skill | Element | Behaviour | Level 1 |
   |---|---|---|---|
-  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion whose victims each roll the burn chance. | 12 damage, 30% burn (2/s for 3 s), 1.4 s |
-  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 6 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
-  | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
-  | Tremor | Earth/Stone | A ground wave around the player that **stuns** briefly. | 8 damage, radius 2.1, 0.5 s stun, 3 s |
-  | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off; 4 s / 1 s from level 3), and are always active at level 5, where the orbit and the hit radius grow together (orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
+  | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). A second ball at level 2 and a third at level 5, each at the next nearest enemy; a higher burn chance; and from level 3 an explosion (radius 0.7, 1, 1.3) that hits other enemies for half the damage and rolls the burn chance for each. A ball that can explode also does so at the end of its range, instead of vanishing (user, phase 7a). | 12 damage, 30% burn (2/s for 3 s), 1.2 s |
+  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 9 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
+  | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies and widens as it flies, to one and a half times its first size at the end of its range (user, phase 7a); a second blade backwards at level 4. Tempest's blades do the same. | 10 damage, pierces 3, range 8, 1.5 s |
+  | Tremor | Earth/Stone | A ground wave that runs outward around the player within 0.4 s and **stuns** briefly; it hits an enemy when its ring touches them (user, phase 7a). | 8 damage, radius 2.1, 0.5 s stun, 3 s |
+  | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off, a little longer with each level), and are always active at level 5. The orbit and the hit radius grow with the levels (to orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
 
   Passives (per level): Might +10% damage; Haste −6% cooldowns of every skill, the basic attack included (it also shortens Orbiting Blades' off time); Expanse +8% hit areas only (basic-attack reach, Tremor radius, the blades' orbit and size, the Fireball explosion, projectile width) but never targeting or shot ranges; Swiftness +8% move speed; Vitality +15% maximum health; Magnet +10% pickup radius (decided 2026-12-10).
 - **Status rules** (decided 2026-12-10): burning again refreshes the duration and burns never stack; of several slows the strongest applies; a stunned enemy neither moves nor deals contact damage.
 - **Area hits reach the enemy's edge** (decided 2026-12-11): a skill hits an enemy as soon as its area touches the enemy's body, so big enemies can be hit from farther away. The basic attack, Tremor and the Fireball explosion were shortened by the Chaser's radius (0.4) at the same time, so against Chasers nothing changed.
+- **Every skill should carry the early game** (user, 2026-12-16): a player must not need one particular skill, such as Orbiting Blades, to get through the first minutes. Icicle Shard and Tremor may be exceptions; Tremor's strength is the stun, not its damage.
+- **Damage per level after the first balancing** (phase 7a, from the statistics of the user's runs; values [Open]):
+
+  | Skill | Levels 1–5 | Evolved |
+  |---|---|---|
+  | Sword Swing | 12, 15, 17, 18, 23 | 20 |
+  | Fireball | 12, 12, 16, 18, 20; 1, 2, 2, 2, 3 balls; blast –, –, 0.7, 1, 1.3; every 1.2 s | – |
+  | Icicle Shard | 9, 10, 12, 13, 15; 2, 3, 3, 4, 5 shards | – |
+  | Gale Blade | 10, 12, 14, 16, 20 | 20 |
+  | Tremor | 8, 11, 13, 15, 17; radius 2.1, 2.3, 2.6, 2.8, 3.1; every 3.0, 2.9, 2.8, 2.7, 2.6 s | – |
+  | Orbiting Blades | 6, 7, 8, 9, 9; orbit 1.2, 1.3, 1.4, 1.5, 1.6; on/off 3/2, 3.3/1.7, 3.6/1.4, 4/1 s, always | 9 inner, 11 outer ring |
+
 - **[Open]** Balancing of every skill, passive and status value.
 - **[Deferred]** Element combinations/reactions (for example, fire plus wind creating lightning) and elemental resistance.
 
@@ -493,20 +507,20 @@ The prototype contains:
   2. **Charge:** a lane as wide as the boss is shown for 0.9 s, then the boss dashes 8 units along it.
   3. **Meteors:** 12 rocks fall one after another within about 1.5 s, each marked on the ground for 1 s (radius 1.1, 10 damage). Every third one is aimed at the player, the others spread around them with room to walk between. This replaced an expanding ring after the user's test (2026-12-13).
   - Health 1200, speed 1.8, contact damage 8, before the minute's multipliers. The second appearance is stronger only through those multipliers.
-  - Rewards: a guaranteed health pickup, 30 XP and 10 Gold.
+  - Rewards: a guaranteed health pickup, exactly one level at once, and 100 Gold (raised in phase 7a; 30 XP and 10 Gold felt too small).
   - When a boss dies, its pending attacks vanish with it.
 - **Stage boss** (decided 2026-12-13 in phase 4c-2; every value [Open]): a fire boss that jumps to the player and slowly takes space away. Where the mini-boss says "wait, read, escape", this one says "never stand still, watch the ground". Four attacks in a shuffled order, never the same twice in a row:
   1. **Teleport:** it vanishes and cannot be hit; its landing spot, where the player stood, is marked. 1 s later it lands with a strike (radius 2.5, 15 damage) and stands still for 0.5 s. It may do this from off screen, so it cannot be outrun.
-  2. **Four strikes:** four circles right against its body (radius 1.8) land together after 1.2 s: one toward the player, two at its sides leaning toward the player, and one behind it (15 damage). They keep the player away from the boss; the only gaps are behind it (shape drawn by the user, 2026-12-13).
-  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them.
-  4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the ring, always with a way between them, and never on the player.
+  2. **Four strikes:** four circles right against its body (radius 1.8) land together after 1.2 s: one toward the player, two at its sides leaning toward the player, and one behind it (15 damage). They keep the player away from the boss; the only gaps are behind it (shape drawn by the user, 2026-12-13). Below half health the whole shape is 30% bigger (user, phase 7a).
+  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player, at 14 units per second, and widens as it goes (15 damage; twice as fast since phase 7a, because the warning and a slow wave left too much time). Below half health six go out at once, evenly around, with gaps between them. 1 s later a second volley follows (phase 7a): a single wave at the player's new place, six into the gaps of the first.
+  4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the full ring, always with a way between them, and never on the player.
   - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
-  - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 50 Gold.
+  - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 200 Gold.
 - **Stage boss fight** (decided 2026-12-13; values [Open]):
   - **Before it** (phase 5c, user's idea): at 15:00 all XP on the ground flies to the player within 2 s, no new enemies come, the level-ups are chosen, and 1.5 s later the ring rises and the boss arrives. XP dropped during this stays, and so do health pickups. Mini-bosses come without this.
-  - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in.
-  - The rising ring burns the crowd down to the 20 nearest enemies, without rewards. All ranged enemies and exploders burn.
-  - The constant flow stops: about 20 Chasers and a few Chargers stay around, and every 20 s (30 s before the user's test) a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
+  - A **ring of fire** 40 units wide rises around the player and the boss, about 8 s to cross. Obstacles it touches burn away, and it shifts to fit at the edge of the map. This is the only arena in the run. The player and bosses cannot leave it; other enemies can walk in. At half the boss's health it shrinks to 28 units within 4 s, pushing everyone it confines inward (phase 7a: the boss could be beaten without taking damage).
+  - The rising ring burns the crowd down to the 25 nearest enemies, without rewards. All ranged enemies and exploders burn.
+  - The constant flow stops: about 25 enemies, Chasers and a few Chargers, stay around (20 before phase 7a), and every 20 s (30 s before the user's test) a ring of 24 Chasers or 24 Runners arrives, unless more than 40 enemies live.
   - A mini-boss that is still alive is brought into the ring and must be defeated too.
 - **Elites** (decided 2026-12-13; values [Open]): stronger individuals of a known type with a golden ring, neither ordinary nor bosses: ×4 health, ×1.5 damage, ×1.3 size, ×5 XP and Gold, 25% chance of a health pickup, stunned half as long. They are never removed for being far away. They escort bosses: none at 5:00, 2 Heavies at 10:00, 4 Heavies and 2 Chargers at 15:00.
 - **Exploder** (decided 2026-12-13; values [Open]): an ordinary enemy from 6:00, rare (at most 3% of the target number, 2–3 at once), and none arrive while a boss lives. It runs at the player, stops 1.8 units away, and after 1 s explodes (radius 2.5, 12 damage). Killed earlier, it leaves the same marked explosion where it died. It hurts only the player. Health 15, speed 3.4, no contact damage, 2 XP.
@@ -612,15 +626,15 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
   |---|---|---|---|---|---|
   | **Sword Swing** | +8% damage | +20° swing angle | 6% shorter cooldown | +10% damage | Every 4th swing is a full circle |
-  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.9 blast radius: it explodes from skill level 1 on, and wider at level 5 |
-  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 8% shorter cooldown | +10% slow | Ice pits |
-  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, and hits again for half the damage |
+  | **Fireball** | +10% damage | +10% burn chance | +10% damage | +30% burn damage | +0.4 blast radius: it explodes from skill level 1 on, and wider from level 3 |
+  | **Icicle Shard** | +10% damage | Slow lasts 0.5 s longer | 10% shorter cooldown | +10% slow | +2 shards, at every skill level |
+  | **Gale Blade** | +10% damage | Pierces 2 more enemies | +20% range | +10% damage | Boomerang: the blade follows the player back, faster, narrowing to its first size, and hits again for half the damage |
   | **Tremor** | +10% damage | +8% area | +12% damage | +10% area | Aftershock: 0.4 s later a pulse that reaches 1.5 units farther, with half the damage and no stun |
-  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Burst: for 1 s of every 4 s the blades sweep out to 2.2 times their orbit and back (Blade Halo: the outer ring, to 1.5 times) |
+  | **Orbiting Blades** | +10% damage | Hits the same enemy 15% sooner again | 12% larger blades | +12% damage | Thrown blades: every 3 s, but only while the blades are active, a copy of each blade flies 6 units straight outward and hits up to 3 enemies for the blade's damage, while the blades keep orbiting (Blade Halo: the outer ring throws) |
 
-  - **Ice pits** (the user's idea): every shard hit leaves a pit of radius 1 for 2.5 s. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 8 exist.
-  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials.
-- All 13 upgrades together cost 14,200 Gold, about 9 to 13 won runs.
+  - **Ice pits** (the user's idea; part of Frost Storm since 2026-12-16, the fifth level of the upgrade before): one shard of every volley leaves a pit of radius 1 for 2.5 s where it hits, so about three are open at once. It slows every enemy in it as much as the shard does (bosses half) and deals no damage. A hit inside a pit renews it; at most 12 exist.
+  - The evolved form keeps the upgrade: Twin Slash, Tempest and Blade Halo have the same specials; Frost Storm fires 8 shards.
+- All 13 upgrades together cost 14,200 Gold, about 8 to 11 won runs.
 - **Permanent and in-run bonuses multiply** (the user's decision, after a comparison of similar games): `(base + flat) × (1 + skill %) × (1 + permanent %) × (1 + passives %)`. Bonuses within one group add. Permanent percentages stay below those of the passives, for example damage 20% against Might's 50%.
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
 - The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
@@ -658,7 +672,7 @@ Settlement:
 - On victory, the player receives the accumulated run Gold plus the separate stage completion reward.
 - Abandon Run follows the same settlement rules as defeat and does not grant the victory reward.
 
-- The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 50.
+- The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 200 and each mini-boss 100.
 - The initial wallet balance is 100 Gold, enough for two first levels (phase 5a).
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
@@ -781,7 +795,7 @@ These are core quality requirements, not optional polish tasks:
 - Visual treatment of the play-area edge and camera behaviour near it.
 - Exact HUD layout in each orientation.
 - Exact enemy stats, spawn rates, boss health/damage tuning, and the second mini-boss appearance's numerical adjustments.
-- Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 33–35) and with-bonuses (approximately Level 40) expectations.
+- Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 40) and with-bonuses (approximately Level 45) expectations.
 - The full game's sounds and music.
 - Settings beyond the basic set; full-game language scope.
 - Final game title/logo.

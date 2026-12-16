@@ -59,8 +59,8 @@ namespace Game.Core
         /// <summary>Added to the fraction of speed a slow takes.</summary>
         SlowPercent,
 
-        /// <summary>1: hits leave ice pits.</summary>
-        IcePit,
+        /// <summary>1: the orbiting blades throw copies of themselves outward now and then.</summary>
+        BladeThrow,
 
         /// <summary>More enemies a projectile passes through.</summary>
         Pierce,
@@ -76,8 +76,8 @@ namespace Game.Core
         HitIntervalPercent,
         BladeSizePercent,
 
-        /// <summary>1: the blades sweep outward now and then.</summary>
-        BladeBurst,
+        /// <summary>Added to the number a volley fires.</summary>
+        ExtraProjectiles,
     }
 
     /// <summary>The tab an upgrade belongs to, and so whom it applies to: every character or one.</summary>

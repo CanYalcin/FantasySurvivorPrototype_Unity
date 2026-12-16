@@ -118,7 +118,7 @@ namespace Game.Runtime
         /// <summary>Ends the run as a defeat, except in the victory moment: that run is already won.</summary>
         public void Abandon() => Controller.EndRun(IsVictoryPending ? RunOutcome.Victory : RunOutcome.Defeat);
 
-        /// <param name="visibleWorldArea">The camera's visible area in world units, for pickup merging.</param>
+        /// <param name="visibleWorldArea">The camera's visible area in world units, for pickups, ranged enemies and spawning.</param>
         public void Tick(float deltaTime, Rect visibleWorldArea)
         {
             if (Controller.Phase != RunPhase.Playing)
@@ -257,6 +257,8 @@ namespace Game.Runtime
 
             enemy.NotifyKilled(Hazards);
             Pickups.Spawn(enemy.XpReward, enemy.Position);
+            if (definition.GivesLevel)
+                AddXp(Progress.XpToNextLevel); // what the level already has stays
             // Once the stage boss is here only bosses give Gold, so its fight cannot be farmed.
             bool givesGold = definition.Role != EnemyRole.Ordinary || Encounter == null || !Encounter.IsActive;
             if (givesGold && enemy.GoldAmount > 0 && m_Random.NextDouble() < enemy.GoldChance)

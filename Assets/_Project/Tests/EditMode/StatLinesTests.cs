@@ -75,11 +75,11 @@ namespace Game.Tests
             var arc = AssetDatabase.LoadAssetAtPath<MeleeArcBehaviour>("Assets/_Project/Content/Skills/MeleeArcBehaviour.asset");
             float[,] expected =
             {
-                { 10f, 1.2f, 1.6f, 120f },
-                { 13f, 1.2f, 1.6f, 120f },
-                { 15f, 1.2f, 1.6f, 150f },
-                { 15f, 1.0f, 1.6f, 150f },
-                { 20f, 1.0f, 2f, 150f },
+                { 12f, 1.2f, 1.6f, 120f },
+                { 15f, 1.2f, 1.6f, 120f },
+                { 17f, 1.2f, 1.6f, 150f },
+                { 18f, 1.0f, 1.6f, 150f },
+                { 23f, 1.0f, 2f, 150f },
             };
 
             for (int level = 1; level <= 5; level++)
@@ -100,7 +100,7 @@ namespace Game.Tests
 
             arc.DescribeLevel(3, lines);
 
-            Assert.That(lines, Is.EqualTo(Lines(("stat.damage", "15"), ("stat.cooldown", "1.2 s"), ("stat.reach", "1.6"), ("stat.angle", "150°"))));
+            Assert.That(lines, Is.EqualTo(Lines(("stat.damage", "17"), ("stat.cooldown", "1.2 s"), ("stat.reach", "1.6"), ("stat.angle", "150°"))));
         }
     
         [Test]

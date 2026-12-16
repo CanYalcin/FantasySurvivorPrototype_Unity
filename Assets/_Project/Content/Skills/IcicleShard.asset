@@ -16,3 +16,6 @@ MonoBehaviour:
   m_Behaviour: {fileID: 11400000, guid: 827a0c7790dde7e46b13c78f6005c62d, type: 2}
   m_ViewPrefab: {fileID: 0}
   m_Icon: {fileID: 21300000, guid: 75899b3be1e1ed54a8c8cd9a4dca18ba, type: 3}
+  m_Sound: {fileID: 0}
+  m_EvolutionPassive: {fileID: 11400000, guid: e4983de0d5f27ab4695cd84da607b08c, type: 2}
+  m_EvolvedForm: {fileID: 11400000, guid: a298305ae1f845b4290f51b8ee17c98e, type: 2}

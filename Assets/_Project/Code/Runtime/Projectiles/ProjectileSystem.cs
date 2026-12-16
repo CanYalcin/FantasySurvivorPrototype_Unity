@@ -86,11 +86,12 @@ namespace Game.Runtime
             Vector2 start = projectile.Position;
             Vector2 end = speed > 0f ? start + spec.Velocity * (travel / speed) : start;
 
+            projectile.Travel(travel);
             CollectHits(projectile, enemies.ActiveEnemies, start, end);
             for (int i = 0; i < m_Hits.Count; i++)
             {
                 (float t, Enemy enemy) = m_Hits[i];
-                enemies.ApplyDamage(enemy, spec.Damage, runTime);
+                enemies.ApplyDamage(enemy, spec.Damage, runTime, spec.Source);
                 if (!enemy.IsDead)
                     ApplyOnHit(enemies, enemy, spec, runTime);
                 projectile.HitEnemies.Add(enemy);
@@ -100,19 +101,20 @@ namespace Game.Runtime
 
                 if (++projectile.Hits >= spec.MaxHits)
                 {
-                    if (spec.ExplosionRadius > 0f)
-                        Explode(projectile, enemies, impact, runTime);
+                    Explode(projectile, enemies, impact, runTime);
                     return true;
                 }
             }
 
             projectile.Position = end;
-            projectile.Travelled += travel;
             if (projectile.Travelled < spec.Range - k_RangeEpsilon)
                 return false;
 
             if (!spec.Returns)
+            {
+                Explode(projectile, enemies, end, runTime);
                 return true;
+            }
 
             projectile.TurnBack();
             return false;
@@ -122,7 +124,7 @@ namespace Game.Runtime
         private void CollectHits(Projectile projectile, IReadOnlyList<Enemy> active, Vector2 start, Vector2 end)
         {
             m_Hits.Clear();
-            float radius = projectile.Spec.Radius;
+            float radius = projectile.HitRadius;
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
@@ -154,7 +156,7 @@ namespace Game.Runtime
         private void ApplyOnHit(EnemySystem enemies, Enemy enemy, in ProjectileSpec spec, float runTime)
         {
             if (spec.BurnDps > 0f && m_Random.NextDouble() < spec.BurnChance)
-                enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime);
+                enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime, spec.Source);
             if (spec.SlowFactor > 0f)
                 enemies.ApplySlow(enemy, spec.SlowFactor, spec.SlowDuration, runTime);
         }
@@ -162,6 +164,9 @@ namespace Game.Runtime
         private void Explode(Projectile projectile, EnemySystem enemies, Vector2 impact, float runTime)
         {
             ProjectileSpec spec = projectile.Spec;
+            if (spec.ExplosionRadius <= 0f)
+                return;
+
             m_Effects?.Flash(impact, spec.ExplosionRadius, runTime);
             IReadOnlyList<Enemy> active = enemies.ActiveEnemies;
             for (int i = 0; i < active.Count; i++)
@@ -171,9 +176,9 @@ namespace Game.Runtime
                 if (!enemy.IsTargetable || projectile.HitEnemies.Contains(enemy) || (enemy.Position - impact).sqrMagnitude > reach * reach)
                     continue;
 
-                enemies.ApplyDamage(enemy, spec.Damage * 0.5f, runTime);
+                enemies.ApplyDamage(enemy, spec.Damage * 0.5f, runTime, spec.Source);
                 if (!enemy.IsDead && spec.BurnDps > 0f && m_Random.NextDouble() < spec.BurnChance)
-                    enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime);
+                    enemies.ApplyBurn(enemy, spec.BurnDps, spec.BurnDuration, runTime, spec.Source);
             }
         }
 

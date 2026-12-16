@@ -18,5 +18,6 @@ MonoBehaviour:
   m_Centres:
   - {x: 0, y: 0}
   m_Radius: 4
+  m_LowHealthSize: 1
   m_DelaySeconds: 1.4
   m_Damage: 15
