@@ -22,6 +22,9 @@ namespace Game.Runtime
         /// <summary>World units the projectile travels before it despawns.</summary>
         public float Range;
 
+        /// <summary>How much wider it is at the end of its range than when fired, look and hit radius alike: 0.5 is half again as wide; 0 for none.</summary>
+        public float Growth;
+
         /// <summary>Enemies it can hit in total: 1 stops at the first hit, "pierces N" is N.</summary>
         public int MaxHits;
 

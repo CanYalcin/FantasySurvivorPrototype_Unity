@@ -158,6 +158,37 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AGrowingShotReachesWiderFartherOut()
+        {
+            Enemy near = Spawn(1f, 0.7f);
+            Enemy far = Spawn(9f, 0.7f); // the shot reaches 0.2 + 0.4 at first and 0.4 + 0.4 at the end
+            ProjectileSpec spec = Spec(new Vector2(60f, 0f), maxHits: 5, range: 10f);
+            spec.Growth = 1f;
+            Projectile shot = m_Projectiles.Spawn(spec);
+
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(1f).Within(1e-4f));
+            Tick(5);
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(1.5f).Within(1e-3f));
+            Tick(5);
+            Assert.That(near.CurrentHealth, Is.EqualTo(100f));
+            Assert.That(far.CurrentHealth, Is.EqualTo(90f));
+        }
+
+        [Test]
+        public void AGrownShotComesBackAtItsFullSize()
+        {
+            ProjectileSpec spec = Spec(new Vector2(60f, 0f), maxHits: 5, range: 10f);
+            spec.Growth = 1f;
+            spec.Returns = true;
+            Projectile shot = m_Projectiles.Spawn(spec);
+
+            Tick(12);
+            Assert.That(shot.IsReturning, Is.True);
+            Assert.That(shot.HitRadius, Is.EqualTo(0.4f).Within(1e-4f));
+            Assert.That(shot.transform.localScale.y, Is.EqualTo(2f).Within(1e-3f));
+        }
+
+        [Test]
         public void DoesNotHitBeyondItsRange()
         {
             Enemy enemy = Spawn(2.7f); // reach 0.2 + 0.4, so only a path past x = 2.1 could touch it

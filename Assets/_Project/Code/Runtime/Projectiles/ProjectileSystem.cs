@@ -86,6 +86,7 @@ namespace Game.Runtime
             Vector2 start = projectile.Position;
             Vector2 end = speed > 0f ? start + spec.Velocity * (travel / speed) : start;
 
+            projectile.Travel(travel);
             CollectHits(projectile, enemies.ActiveEnemies, start, end);
             for (int i = 0; i < m_Hits.Count; i++)
             {
@@ -106,7 +107,6 @@ namespace Game.Runtime
             }
 
             projectile.Position = end;
-            projectile.Travelled += travel;
             if (projectile.Travelled < spec.Range - k_RangeEpsilon)
                 return false;
 
@@ -124,7 +124,7 @@ namespace Game.Runtime
         private void CollectHits(Projectile projectile, IReadOnlyList<Enemy> active, Vector2 start, Vector2 end)
         {
             m_Hits.Clear();
-            float radius = projectile.Spec.Radius;
+            float radius = projectile.HitRadius;
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];

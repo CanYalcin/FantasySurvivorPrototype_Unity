@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Game.Runtime
 {
     /// <summary>
-    /// Gale Blade: on its cooldown, always fires a wind blade along the facing direction that pierces several enemies;
-    /// from level 4 a second blade flies backwards, and the Tempest evolution fires all four ways (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
+    /// Gale Blade: on its cooldown, always fires a wind blade along the facing direction that pierces several enemies and
+    /// widens as it flies; from level 4 a second blade flies backwards, and the Tempest evolution fires all four ways (TECHNICAL_DESIGN.md, Section 7.6; phase 3b-1 design).
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Skills/Gale Blade", fileName = "GaleBladeBehaviour")]
     public sealed class GaleBladeBehaviour : ProjectileSkillBehaviour
@@ -26,6 +26,7 @@ namespace Game.Runtime
         [SerializeField, Min(0.1f)] private float m_Speed = 10f;
         [SerializeField, Min(0.01f)] private float m_Radius = 0.5f;
         [SerializeField, Min(0.1f)] private float m_Range = 8f;
+        [SerializeField, Min(0f), Tooltip("How much wider the blade is at the end of its range: 0.5 is half again as wide.")] private float m_Growth = 0.5f;
         [SerializeField] private Sprite m_Sprite;
         [SerializeField] private Color m_Color = new Color(1f, 1f, 1f, 0.85f);
         [SerializeField, Tooltip("x along the direction of travel; a thin, wide crescent.")] private Vector2 m_Size = new Vector2(0.35f, 1.2f);
@@ -83,6 +84,7 @@ namespace Game.Runtime
                 Radius = m_Radius * context.AreaMultiplier,
                 Damage = values.Damage * context.DamageMultiplier,
                 Range = m_Range * (1f + context.Upgrades[UpgradeEffect.RangePercent]),
+                Growth = m_Growth,
                 MaxHits = values.Pierce + Mathf.RoundToInt(context.Upgrades[UpgradeEffect.Pierce]),
                 Returns = context.Upgrades[UpgradeEffect.Boomerang] > 0f,
                 Sprite = m_Sprite,

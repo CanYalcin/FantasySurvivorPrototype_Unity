@@ -32,7 +32,7 @@ namespace Game.Tests
         // Balanced from the user's statistics of real runs (phase 7a).
         [TestCase("MeleeArcBehaviour", 12f, 15f, 17f, 18f, 23f)]
         [TestCase("FireballBehaviour", 12f, 16f, 16f, 18f, 20f)]
-        [TestCase("IcicleShardBehaviour", 9f, 9f, 10f, 13f, 15f)]
+        [TestCase("IcicleShardBehaviour", 9f, 10f, 11f, 12f, 14f)]
         [TestCase("GaleBladeBehaviour", 10f, 12f, 14f, 16f, 20f)]
         [TestCase("TremorBehaviour", 8f, 11f, 13f, 15f, 17f)]
         [TestCase("OrbitingBladesBehaviour", 6f, 7f, 8f, 9f, 9f)]
@@ -71,6 +71,13 @@ namespace Game.Tests
             OrbitingBladesBehaviour.Level blades = Load<OrbitingBladesBehaviour>("OrbitingBladesBehaviour").GetLevel(level);
 
             Assert.That((blades.Radius - blades.BladeRadius) * 1.4f * 1.15f, Is.LessThanOrEqualTo(1f + 0.35f));
+        }
+
+        [TestCase("GaleBladeBehaviour")]
+        [TestCase("TempestBehaviour")]
+        public void ShippedWindBladesGrowByHalf(string name)
+        {
+            Assert.That(new SerializedObject(Load<GaleBladeBehaviour>(name)).FindProperty("m_Growth").floatValue, Is.EqualTo(0.5f));
         }
 
         [Test]

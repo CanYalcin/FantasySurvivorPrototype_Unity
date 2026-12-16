@@ -254,6 +254,7 @@ namespace Game.Tests
             Assert.That(Direction(Shot(0)).y, Is.EqualTo(1f).Within(1e-4f));
             Assert.That(Shot(0).MaxHits, Is.EqualTo(3));
             Assert.That(Shot(0).Range, Is.EqualTo(8f));
+            Assert.That(Shot(0).Growth, Is.EqualTo(0.5f));
             Assert.That(Shot(0).Damage, Is.EqualTo(10f));
         }
 

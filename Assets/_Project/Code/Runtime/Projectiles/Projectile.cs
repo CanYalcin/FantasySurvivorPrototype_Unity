@@ -27,9 +27,17 @@ namespace Game.Runtime
         /// <summary>What it was fired with.</summary>
         public ProjectileSpec Spec => m_Spec;
 
-        internal float Travelled;
+        internal float Travelled { get; private set; }
         internal int Hits;
-        internal bool IsReturning;
+
+        /// <summary>True on the way back to the player.</summary>
+        public bool IsReturning { get; private set; }
+
+        /// <summary>Its hit radius now, grown with the distance flown.</summary>
+        public float HitRadius => m_Spec.Radius * Scale;
+
+        private float Scale => m_Spec.Growth > 0f ? 1f + m_Spec.Growth * Travelled / m_Spec.Range : 1f;
+
         private float m_ReturnSeconds;
         private float m_NextFreshHits;
 
@@ -62,7 +70,7 @@ namespace Game.Runtime
             HitEnemies.Clear();
 
             FaceVelocity();
-            m_Transform.localScale = new Vector3(spec.Size.x, spec.Size.y, 1f);
+            ShowSize();
             if (m_Renderer != null)
             {
                 m_Renderer.sprite = spec.Sprite;
@@ -72,7 +80,21 @@ namespace Game.Runtime
             Position = spec.Position;
         }
 
-        /// <summary>Starts the way back: faster, half the damage, any number of hits.</summary>
+        /// <summary>Counts the distance flown and grows with it.</summary>
+        internal void Travel(float distance)
+        {
+            Travelled += distance;
+            if (m_Spec.Growth > 0f)
+                ShowSize();
+        }
+
+        private void ShowSize()
+        {
+            Vector2 size = m_Spec.Size * Scale;
+            m_Transform.localScale = new Vector3(size.x, size.y, 1f);
+        }
+
+        /// <summary>Starts the way back: faster, half the damage, any number of hits, as wide as it has grown.</summary>
         internal void TurnBack()
         {
             IsReturning = true;
@@ -80,6 +102,9 @@ namespace Game.Runtime
             m_NextFreshHits = k_ReturnHitInterval;
             HitEnemies.Clear();
             m_Spec.Returns = false;
+            m_Spec.Radius *= Scale;
+            m_Spec.Size *= Scale;
+            m_Spec.Growth = 0f;
             m_Spec.Damage *= k_ReturnDamage;
             m_Spec.MaxHits = int.MaxValue;
             m_Spec.Range = float.PositiveInfinity;

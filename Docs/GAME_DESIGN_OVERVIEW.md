@@ -431,7 +431,7 @@ The initial elemental families are:
   |---|---|---|---|
   | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion (radius 1.2) whose victims each roll the burn chance. A ball that can explode also does so at the end of its range, instead of vanishing (user, phase 7a). | 12 damage, 30% burn (2/s for 3 s), 1.2 s |
   | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit; from level 3 a shard hits two enemies. | 9 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
-  | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies; a second blade backwards at level 4. | 10 damage, pierces 3, range 8, 1.5 s |
+  | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies and widens as it flies, to one and a half times its first size at the end of its range (user, phase 7a); a second blade backwards at level 4. Tempest's blades do the same. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave that runs outward around the player within 0.4 s and **stuns** briefly; it hits an enemy when its ring touches them (user, phase 7a). | 8 damage, radius 2.1, 0.5 s stun, 3 s |
   | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off, a little longer with each level), and are always active at level 5. The orbit and the hit radius grow with the levels (to orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
 
@@ -445,7 +445,7 @@ The initial elemental families are:
   |---|---|---|
   | Sword Swing | 12, 15, 17, 18, 23 | 20 |
   | Fireball | 12, 16, 16, 18, 20; every 1.2 s | – |
-  | Icicle Shard | 9, 9, 10, 13, 15; 2, 3, 4, 4, 5 shards | – |
+  | Icicle Shard | 9, 10, 11, 12, 14; 2, 3, 4, 4, 5 shards | – |
   | Gale Blade | 10, 12, 14, 16, 20 | 20 |
   | Tremor | 8, 11, 13, 15, 17; radius 2.1, 2.3, 2.6, 2.8, 3.1; every 3.0, 2.9, 2.8, 2.7, 2.6 s | – |
   | Orbiting Blades | 6, 7, 8, 9, 9; orbit 1.2, 1.3, 1.4, 1.5, 1.6; on/off 3/2, 3.3/1.7, 3.6/1.4, 4/1 s, always | 9 inner, 11 outer ring |

@@ -73,6 +73,13 @@ Three runs (5:35, 5:51, 6:00) were enjoyable for the first five minutes with Gal
 
 Tremor's wave now hits an enemy when its ring touches them. The ring still follows the player.
 
+## Third round (user, 2026-12-16)
+
+Four runs of 6:10 to 7:02, ended on purpose after the first mini-boss. Tremor and Orbiting Blades are right. The user changed:
+
+- **Gale Blade and Tempest:** the blade grows evenly while it flies, hit radius and look alike, to 1.5 times its first size at the end of its range. It hits more enemies instead of hitting harder.
+- **Icicle Shard:** damage 9, 10, 11, 12, 14; it was too strong for a utility skill.
+
 Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
 
 ## Not changed
