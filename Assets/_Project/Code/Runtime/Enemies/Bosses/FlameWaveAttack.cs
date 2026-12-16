@@ -13,7 +13,7 @@ namespace Game.Runtime
         [SerializeField, Min(0f)] private float m_WindUpSeconds = 0.9f;
         [SerializeField, Min(0.1f), Tooltip("Between the two volleys; also the second one's warning.")] private float m_SecondVolleySeconds = 1f;
         [SerializeField, Min(1)] private int m_LowHealthCount = 6;
-        [SerializeField, Min(0.1f)] private float m_Speed = 7f;
+        [SerializeField, Min(0.1f)] private float m_Speed = 14f;
         [SerializeField, Min(0.1f)] private float m_Range = 16f;
         [SerializeField, Min(0.1f)] private float m_HalfWidth = 1f;
         [SerializeField, Min(0f), Tooltip("Half-width gained per unit travelled.")] private float m_GrowthPerUnit = 0.15f;

@@ -430,7 +430,7 @@ The initial elemental families are:
   | Skill | Element | Behaviour | Level 1 |
   |---|---|---|---|
   | Fireball | Fire | Fires at the nearest enemy; each hit may **burn** (damage over time). More balls, a higher burn chance and, at level 5, an explosion (radius 1.2) whose victims each roll the burn chance. A ball that can explode also does so at the end of its range, instead of vanishing (user, phase 7a). | 12 damage, 30% burn (2/s for 3 s), 1.2 s |
-  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit; from level 3 a shard hits two enemies. | 9 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
+  | Icicle Shard | Ice | Shards at random enemies that **slow** what they hit. | 9 damage, 2 shards, 30% slow for 1.5 s, 1.6 s |
   | Gale Blade | Wind | A blade along the facing direction that **pierces** several enemies and widens as it flies, to one and a half times its first size at the end of its range (user, phase 7a); a second blade backwards at level 4. Tempest's blades do the same. | 10 damage, pierces 3, range 8, 1.5 s |
   | Tremor | Earth/Stone | A ground wave that runs outward around the player within 0.4 s and **stuns** briefly; it hits an enemy when its ring touches them (user, phase 7a). | 8 damage, radius 2.1, 0.5 s stun, 3 s |
   | Orbiting Blades | None | Blades circling the player that hit what they touch, each enemy at most every 0.5 s. They spin for a while, then disappear (3 s on / 2 s off, a little longer with each level), and are always active at level 5. The orbit and the hit radius grow with the levels (to orbit 1.6, hit radius 0.8) so enemies against the player stay in reach. The blades are round, spinning shuriken sprites of one size; only their hit radius grows (decided 2026-12-11). | 2 blades, 6 damage, orbit 1.2 |
@@ -445,7 +445,7 @@ The initial elemental families are:
   |---|---|---|
   | Sword Swing | 12, 15, 17, 18, 23 | 20 |
   | Fireball | 12, 16, 16, 18, 20; every 1.2 s | – |
-  | Icicle Shard | 9, 10, 11, 12, 14; 2, 3, 4, 4, 5 shards | – |
+  | Icicle Shard | 9, 10, 12, 13, 15; 2, 3, 3, 4, 5 shards | – |
   | Gale Blade | 10, 12, 14, 16, 20 | 20 |
   | Tremor | 8, 11, 13, 15, 17; radius 2.1, 2.3, 2.6, 2.8, 3.1; every 3.0, 2.9, 2.8, 2.7, 2.6 s | – |
   | Orbiting Blades | 6, 7, 8, 9, 9; orbit 1.2, 1.3, 1.4, 1.5, 1.6; on/off 3/2, 3.3/1.7, 3.6/1.4, 4/1 s, always | 9 inner, 11 outer ring |
@@ -510,8 +510,8 @@ The prototype contains:
   - When a boss dies, its pending attacks vanish with it.
 - **Stage boss** (decided 2026-12-13 in phase 4c-2; every value [Open]): a fire boss that jumps to the player and slowly takes space away. Where the mini-boss says "wait, read, escape", this one says "never stand still, watch the ground". Four attacks in a shuffled order, never the same twice in a row:
   1. **Teleport:** it vanishes and cannot be hit; its landing spot, where the player stood, is marked. 1 s later it lands with a strike (radius 2.5, 15 damage) and stands still for 0.5 s. It may do this from off screen, so it cannot be outrun.
-  2. **Four strikes:** four circles right against its body (radius 1.8) land together after 1.2 s: one toward the player, two at its sides leaning toward the player, and one behind it (15 damage). They keep the player away from the boss; the only gaps are behind it (shape drawn by the user, 2026-12-13).
-  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player and widens as it goes (15 damage). Below half health six go out at once, evenly around, with gaps between them. 1 s later a second volley follows (phase 7a): a single wave at the player's new place, six into the gaps of the first.
+  2. **Four strikes:** four circles right against its body (radius 1.8) land together after 1.2 s: one toward the player, two at its sides leaning toward the player, and one behind it (15 damage). They keep the player away from the boss; the only gaps are behind it (shape drawn by the user, 2026-12-13). Below half health the whole shape is 30% bigger (user, phase 7a).
+  3. **Flame wave:** after 0.9 s a crescent flies 16 units at the player, at 14 units per second, and widens as it goes (15 damage; twice as fast since phase 7a, because the warning and a slow wave left too much time). Below half health six go out at once, evenly around, with gaps between them. 1 s later a second volley follows (phase 7a): a single wave at the player's new place, six into the gaps of the first.
   4. **Lava:** marked circles around the player (radius 3) burn for 25 s: 4 damage every 0.5 s while standing inside. At most 9 at once, about 20% of the full ring, always with a way between them, and never on the player.
   - After every 5 attacks it is exhausted and stands still for 2 s. Below half health the gaps between attacks shrink from 1.6 s to 1.1 s; the warnings stay as long.
   - Health 1500, speed 2.4, contact damage 10, before the minute's multipliers; 200 Gold.

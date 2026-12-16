@@ -18,7 +18,7 @@ MonoBehaviour:
   m_WindUpSeconds: 0.9
   m_SecondVolleySeconds: 1
   m_LowHealthCount: 6
-  m_Speed: 7
+  m_Speed: 14
   m_Range: 16
   m_HalfWidth: 1
   m_GrowthPerUnit: 0.15

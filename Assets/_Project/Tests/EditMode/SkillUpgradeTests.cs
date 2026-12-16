@@ -138,7 +138,7 @@ namespace Game.Tests
             Run(1.6f * 0.92f + 2f * k_Step);
 
             Assert.That(m_Projectiles.ActiveCount, Is.EqualTo(10)); // two volleys of 5
-            Assert.That(Shot.Damage, Is.EqualTo(15.4f).Within(1e-3f));
+            Assert.That(Shot.Damage, Is.EqualTo(16.5f).Within(1e-3f));
             Assert.That(Shot.SlowFactor, Is.EqualTo(0.5f).Within(1e-4f));
             Assert.That(Shot.SlowDuration, Is.EqualTo(2.5f).Within(1e-4f));
             Assert.That((Shot.PitRadius, Shot.PitSeconds), Is.EqualTo((1.2f, 2.5f)));

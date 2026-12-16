@@ -32,7 +32,7 @@ namespace Game.Tests
         // Balanced from the user's statistics of real runs (phase 7a).
         [TestCase("MeleeArcBehaviour", 12f, 15f, 17f, 18f, 23f)]
         [TestCase("FireballBehaviour", 12f, 16f, 16f, 18f, 20f)]
-        [TestCase("IcicleShardBehaviour", 9f, 10f, 11f, 12f, 14f)]
+        [TestCase("IcicleShardBehaviour", 9f, 10f, 12f, 13f, 15f)]
         [TestCase("GaleBladeBehaviour", 10f, 12f, 14f, 16f, 20f)]
         [TestCase("TremorBehaviour", 8f, 11f, 13f, 15f, 17f)]
         [TestCase("OrbitingBladesBehaviour", 6f, 7f, 8f, 9f, 9f)]
@@ -81,12 +81,11 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ShippedPierceAndOuterRing()
+        public void ShippedShardsPierceAndOuterRing()
         {
             var icicle = Load<IcicleShardBehaviour>("IcicleShardBehaviour");
 
-            Assert.That(Enumerable.Range(1, 5).Select(l => icicle.GetLevel(l).Pierce), Is.EqualTo(new[] { 1, 1, 2, 2, 2 }));
-            Assert.That(Enumerable.Range(1, 5).Select(l => icicle.GetLevel(l).Count), Is.EqualTo(new[] { 2, 3, 4, 4, 5 }));
+            Assert.That(Enumerable.Range(1, 5).Select(l => icicle.GetLevel(l).Count), Is.EqualTo(new[] { 2, 3, 3, 4, 5 }));
             Assert.That(Load<GaleBladeBehaviour>("TempestBehaviour").GetLevel(1).Pierce, Is.EqualTo(10));
             Assert.That(new SerializedObject(Load<OrbitingBladesBehaviour>("BladeHaloBehaviour")).FindProperty("m_OuterDamage").floatValue, Is.EqualTo(11f));
         }

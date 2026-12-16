@@ -148,8 +148,10 @@ namespace Game.Tests
         }
 
         // The shipped asset: its layout is the attack's point.
-        private static StrikeAttack FourStrikes() =>
-            UnityEditor.AssetDatabase.LoadAssetAtPath<StrikeAttack>("Assets/_Project/Content/Enemies/BossAttacks/FourStrikes.asset");
+        private static StrikeAttack FourStrikes() => Shipped<StrikeAttack>("FourStrikes");
+
+        private static T Shipped<T>(string name) where T : BossAttack =>
+            UnityEditor.AssetDatabase.LoadAssetAtPath<T>($"Assets/_Project/Content/Enemies/BossAttacks/{name}.asset");
 
         [Test]
         public void FourStrikesHugTheBossAndLeanTowardThePlayer()
@@ -172,14 +174,30 @@ namespace Game.Tests
             Assert.That(towardThePlayer, Is.EqualTo(3)); // front and both sides; the fourth covers the back
         }
 
-        [TestCase(0f, true)]
-        [TestCase(35f, true)]
-        [TestCase(-60f, true)]
-        [TestCase(180f, true)]
-        [TestCase(123f, false)] // the gaps behind the boss
-        [TestCase(-123f, false)]
-        public void MeleeReachIsDangerousExceptBehindTheBoss(float degrees, bool hit)
+        [Test]
+        public void FourStrikesGrowBelowHalfHealth()
         {
+            FourStrikes().Begin(m_Boss, m_State, Context());
+            var normal = new List<(Vector2 offset, float radius)>();
+            foreach (EnemyHazard strike in m_Hazards.ActiveHazards)
+                normal.Add((strike.Centre - m_Boss.Position, strike.Radius));
+            m_Hazards.DespawnAll();
+
+            FourStrikes().Begin(m_Boss, new BossAttackState(new System.Random(1), isLowHealth: true), Context());
+            Assert.That(m_Hazards.ActiveCount, Is.EqualTo(4));
+            for (int i = 0; i < 4; i++)
+            {
+                EnemyHazard strike = m_Hazards.ActiveHazards[i];
+                Assert.That(strike.Radius, Is.EqualTo(normal[i].radius * 1.3f).Within(1e-3f));
+                Assert.That(Vector2.Distance(strike.Centre - m_Boss.Position, normal[i].offset * 1.3f), Is.LessThan(1e-3f));
+            }
+        }
+
+        [Test]
+        public void MeleeReachIsDangerousExceptBehindTheBoss([Values] bool lowHealth, [Values(0f, 35f, -60f, 180f, 123f, -123f)] float degrees)
+        {
+            bool hit = Mathf.Abs(degrees) != 123f; // the gaps behind the boss
+            m_State = new BossAttackState(new System.Random(1), lowHealth);
             StrikeAttack strikes = FourStrikes();
             strikes.Begin(m_Boss, m_State, Context()); // aimed at the player on the left
             float angle = (180f + degrees) * Mathf.Deg2Rad;
@@ -192,7 +210,7 @@ namespace Game.Tests
         [Test]
         public void OneWaveAtThePlayer()
         {
-            var attack = Create<FlameWaveAttack>();
+            var attack = Shipped<FlameWaveAttack>("FlameWave");
             attack.Begin(m_Boss, m_State, Context());
             Assert.That(m_Hazards.CountActive(EnemyHazardKind.Lane), Is.EqualTo(1));
             m_PlayerPosition = new Vector2(5f, 20f); // the direction stays locked
@@ -203,7 +221,7 @@ namespace Game.Tests
             Assert.That(m_Shots.ActiveCount, Is.EqualTo(1));
             EnemyShot wave = m_Shots.ActiveShots[0];
             Assert.That(wave.IsWave, Is.True);
-            Assert.That(Vector2.Distance(wave.Velocity, new Vector2(-7f, 0f)), Is.LessThan(1e-3f));
+            Assert.That(Vector2.Distance(wave.Velocity, new Vector2(-14f, 0f)), Is.LessThan(1e-3f));
             Assert.That(wave.Damage, Is.EqualTo(30f).Within(1e-4f));
         }
 
@@ -222,7 +240,7 @@ namespace Game.Tests
             Assert.That(m_Shots.ActiveCount, Is.EqualTo(1));
             Assert.That(Run(attack, 0.15f), Is.True);
             Assert.That(m_Shots.ActiveCount, Is.EqualTo(2));
-            Assert.That(Vector2.Distance(m_Shots.ActiveShots[1].Velocity, new Vector2(0f, 7f)), Is.LessThan(1e-3f));
+            Assert.That(Vector2.Distance(m_Shots.ActiveShots[1].Velocity, new Vector2(0f, 14f)), Is.LessThan(1e-3f));
         }
 
         // The shrinking ring pushes the boss while it aims.

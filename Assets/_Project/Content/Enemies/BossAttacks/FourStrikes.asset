@@ -21,5 +21,6 @@ MonoBehaviour:
   - {x: 1.25, y: -2.95}
   - {x: -3.4, y: 0}
   m_Radius: 1.8
+  m_LowHealthSize: 1.3
   m_DelaySeconds: 1.2
   m_Damage: 15

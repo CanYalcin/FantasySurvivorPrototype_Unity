@@ -80,6 +80,14 @@ Four runs of 6:10 to 7:02, ended on purpose after the first mini-boss. Tremor an
 - **Gale Blade and Tempest:** the blade grows evenly while it flies, hit radius and look alike, to 1.5 times its first size at the end of its range. It hits more enemies instead of hitting harder.
 - **Icicle Shard:** damage 9, 10, 11, 12, 14; it was too strong for a utility skill.
 
+## Fourth round (user, 2026-12-16)
+
+The user beat the final boss in Stage 1 and finds it good now. Gale Blade and Tempest are right (about 75 damage per second). The user changed:
+
+- **Icicle Shard:** damage 9, 10, 12, 13, 15; 2, 3, 3, 4, 5 shards; a shard hits one enemy again. The second hit may return with an evolution.
+- **Flame wave:** 14 units per second instead of 7. The warning and the slow wave together left so much time that it never hit.
+- **Four strikes:** the whole shape is 30% bigger below half health. Distances grow with the circles, so the gaps behind the boss stay.
+
 Order from here: the skills, then the final boss in Stage 1, then the permanent upgrades and Stage 2.
 
 ## Not changed
