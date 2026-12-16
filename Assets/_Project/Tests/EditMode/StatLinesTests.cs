@@ -27,7 +27,7 @@ namespace Game.Tests
 
             StatLines.Diff(from, to, result);
 
-            Assert.That(result, Is.EqualTo(Lines(("stat.damage", "13 → 15"), ("stat.angle", "120° → 150°"))));
+            Assert.That(result, Is.EqualTo(Lines(("stat.damage", "13 » 15"), ("stat.angle", "120° » 150°"))));
         }
 
         [Test]

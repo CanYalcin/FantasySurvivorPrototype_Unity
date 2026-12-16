@@ -40,7 +40,7 @@ namespace Game.Tests
 
             card.Show(new LevelUpChoice(LevelUpChoiceKind.UpgradePassive, m_Catalog.Passives.Single(p => p.Id == "might"), 1, 2), m_Localization, m_Economy);
 
-            Assert.That(card.LinesText, Is.EqualTo("Hasar  +%10 → +%20"));
+            Assert.That(card.LinesText, Is.EqualTo("Hasar  +%10 » +%20"));
             card.Show(new LevelUpChoice(LevelUpChoiceKind.Heal, null, 0, 0), m_Localization, m_Economy);
             Assert.That(card.LinesText, Is.EqualTo("Can yeniler  +%20"));
         }

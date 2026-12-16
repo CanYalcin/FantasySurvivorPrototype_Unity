@@ -10,7 +10,7 @@ namespace Game.Core
 
         /// <summary>
         /// Lines for moving from <paramref name="from"/> to <paramref name="to"/>: only the lines that change, as
-        /// "a → b"; every line when <paramref name="from"/> is empty (a new item). At most five lines.
+        /// "a » b"; every line when <paramref name="from"/> is empty (a new item). At most five lines.
         /// </summary>
         public static void Diff(List<StatLine> from, List<StatLine> to, List<StatLine> result)
         {
@@ -31,7 +31,7 @@ namespace Game.Core
                 if (previous == null)
                     result.Add(target);
                 else if (previous != target.Value)
-                    result.Add(new StatLine(target.LabelKey, previous + " → " + target.Value));
+                    result.Add(new StatLine(target.LabelKey, previous + " » " + target.Value));
             }
         }
 

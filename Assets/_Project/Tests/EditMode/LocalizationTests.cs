@@ -17,7 +17,7 @@ namespace Game.Tests
             "key\tEnglish\tTurkish\n" +
             "# a comment line\n" +
             "pause.title\tPaused\tDuraklatıldı\n" +
-            "levelup.level_change\tLv {0} → {1}\t\n";
+            "levelup.level_change\tLv {0} » {1}\t\n";
 
         private static readonly string[] s_RequiredKeys =
         {
@@ -47,7 +47,7 @@ namespace Game.Tests
 
             Assert.That(table.Count, Is.EqualTo(2));
             Assert.That(table.TryGetEnglish("levelup.level_change", out string english), Is.True);
-            Assert.That(english, Is.EqualTo("Lv {0} → {1}"));
+            Assert.That(english, Is.EqualTo("Lv {0} » {1}"));
         }
 
         [Test]
@@ -63,7 +63,7 @@ namespace Game.Tests
         {
             var service = new LocalizationService(LocalizationTable.Parse(k_Table));
 
-            Assert.That(service.Format("levelup.level_change", 2, 3), Is.EqualTo("Lv 2 → 3"));
+            Assert.That(service.Format("levelup.level_change", 2, 3), Is.EqualTo("Lv 2 » 3"));
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace Game.Tests
             service.SetLanguage(Language.Turkish);
             LogAssert.Expect(LogType.Warning, "[Localization] No Turkish text for 'levelup.level_change'.");
 
-            Assert.That(service.Format("levelup.level_change", 1, 2), Is.EqualTo("Lv 1 → 2"));
+            Assert.That(service.Format("levelup.level_change", 1, 2), Is.EqualTo("Lv 1 » 2"));
         }
 
         [Test]
@@ -124,9 +124,9 @@ namespace Game.Tests
         [TestCase("-12.5%", "-%12,5")]
         [TestCase("1.2 s", "1,2 sn")]
         [TestCase("30% (2/s, 3 s)", "%30 (2/sn, 3 sn)")]
-        [TestCase("30% (2.5/s, 3 s) → 40% (3/s, 3 s)", "%30 (2,5/sn, 3 sn) → %40 (3/sn, 3 sn)")]
+        [TestCase("30% (2.5/s, 3 s) » 40% (3/s, 3 s)", "%30 (2,5/sn, 3 sn) » %40 (3/sn, 3 sn)")]
         [TestCase("4 × 12.5", "4 × 12,5")]
-        [TestCase("120° → 140°", "120° → 140°")]
+        [TestCase("120° » 140°", "120° » 140°")]
         [TestCase("", "")]
         public void ValuesFollowTheLanguage(string english, string turkish)
         {

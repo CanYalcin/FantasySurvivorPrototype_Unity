@@ -52,9 +52,18 @@ namespace Game.Tests
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(k_Font);
             Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
 
-            string needed = Table + new string(Enumerable.Range(32, 95).Select(i => (char)i).ToArray()) + "×°→–%‘’“”…";
+            string needed = Table + new string(Enumerable.Range(32, 95).Select(i => (char)i).ToArray()) + "×°»–%‘’“”…";
             string missing = string.Concat(needed.Distinct().Where(c => !char.IsControl(c) && !font.HasCharacter(c, false, false)));
             Assert.That(missing, Is.Empty);
+        }
+
+        /// <summary>Aileron is CC0, so the game needs no licence page. A font in a Resources folder would ship with every build.</summary>
+        [Test]
+        public void OnlyAileronShips()
+        {
+            Assert.That(AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(k_Font).faceInfo.familyName, Is.EqualTo("Aileron"));
+            Assert.That(AssetDatabase.FindAssets("t:TMP_FontAsset", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath), Is.EqualTo(new[] { k_Font }));
+            Assert.That(AssetDatabase.FindAssets("t:TMP_SpriteAsset", new[] { "Assets" }), Is.Empty); // TextMesh Pro's sample emojis have their own terms
         }
 
         [TestCaseSource(nameof(s_Scenes))]
