@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.29  
+**Version:** 0.30  
 **Last updated:** 2026-12-16  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -722,7 +722,7 @@ Even with placeholder art, the prototype should demonstrate the intended quality
 - Saved settings, Gold, upgrades, and stage results load reliably after restarting the application.
 - Enemy count and effects do not cause unacceptable performance drops on the target test phone.
 - The target test phone is the Redmi Note 8 Pro.
-- **[Open]** The frame-rate target and enemy-count target. They must be set before performance acceptance testing.
+- **[Agreed]** Target: 60 fps in landscape, never below 50 in the densest moments, with up to 150 ordinary enemies alive (decision 72).
 - App backgrounding pauses the game. The prototype supports resuming the run if the app remains in memory. Restoring a run after Android terminates the process is not required.
 
 The prototype should use generic placeholders clear enough to judge gameplay readability, not final commercial character names or artwork.
@@ -863,7 +863,7 @@ Completion of these criteria triggers a review and a separate decision about the
 
 ## 10. Open and deferred decisions (postponed until after prototype review)
 
-- **[Open]** Final orientation.
+- **[Open]** The full game's final orientation (decision 72 settles the prototype).
 - **[Open]** Final stage/run length and exact boss timings.
 - **[Open]** The specific prototype skill and passive names, effects, and balance.
 - **[Open]** Exact skill-specific level-up curves and the evolved forms' balance.
@@ -878,7 +878,6 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** The final prices and values of the upgrades, and the strength of Stage 2.
 - **[Open]** The full game's sounds and music.
 - **[Open]** Final game title/logo.
-- **[Open]** Frame-rate target and enemy-count performance target (test device: Redmi Note 8 Pro).
 - **[Deferred]** Full character roster and character-specific basic attacks.
 - **[Deferred]** Knockback, and skills that increase knockback distance.
 - **[Deferred]** Full skill, passive, and evolution catalogue.
@@ -995,6 +994,8 @@ Completion of these criteria triggers a review and a separate decision about the
 70. **Evolution pairs (phase 7a, 2026-12-16):** all six skills are paired with the six passives for good: Sword Swing + Might, Gale Blade + Swiftness, Orbiting Blades + Expanse, Icicle Shard + Magnet, Fireball + Haste, Tremor + Vitality. Icicle Shard evolves into Frost Storm in the prototype, the fourth path; Fireball's and Tremor's evolved forms belong to the full game.
 
 71. **The prototype keeps its placeholder visuals (2026-12-16):** the art pass (7b) is deferred to the full game, where the style can be chosen for all characters, bosses and stages together. The prototype is playable and readable without it. Phase 7 goes on with 7c, performance; phase 8 presents the placeholders as deliberate.
+
+72. **Performance and orientation (phase 7c, 2026-12-16):** the target is 60 fps in landscape on the Redmi Note 8 Pro, never below 50 in the densest moments, with up to 150 ordinary enemies alive. A measured 20-minute session held 60 throughout. The user plays in landscape and finds it more enjoyable, so design and measurements follow landscape; portrait stays supported and shows that the layout fits both. Results and method: `TECHNICAL_DESIGN.md`, Section 13.
 
 ### Working Proposals to validate through playtesting or review
 

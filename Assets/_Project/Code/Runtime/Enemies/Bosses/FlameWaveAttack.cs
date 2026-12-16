@@ -49,7 +49,8 @@ namespace Game.Runtime
         {
             state.EndTime = context.RunTime + seconds;
             state.Target = boss.Position; // the shrinking ring may push the boss meanwhile
-            float endHalfWidth = Mathf.Min(m_HalfWidth + m_GrowthPerUnit * m_Range, m_MaxHalfWidth);
+            // Past the wave's widest point the lane grows on: a straight-sided lane is never narrower than the wave that way.
+            float endHalfWidth = m_HalfWidth + m_GrowthPerUnit * m_Range;
             for (int i = 0; i < state.Count; i++)
                 context.Hazards?.Lane(boss.Position, Direction(state, i), m_Range, m_HalfWidth * 2f, endHalfWidth * 2f, seconds, boss);
         }

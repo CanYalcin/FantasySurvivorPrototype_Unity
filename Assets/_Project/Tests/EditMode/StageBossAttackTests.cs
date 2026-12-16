@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Core;
 using Game.Runtime;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Game.Tests
@@ -223,6 +225,38 @@ namespace Game.Tests
             Assert.That(wave.IsWave, Is.True);
             Assert.That(Vector2.Distance(wave.Velocity, new Vector2(-14f, 0f)), Is.LessThan(1e-3f));
             Assert.That(wave.Damage, Is.EqualTo(30f).Within(1e-4f));
+        }
+
+        [Test]
+        public void TheLaneIsNeverNarrowerThanTheWave()
+        {
+            m_Hazards = new EnemyHazardSystem(AssetDatabase.LoadAssetAtPath<EnemyHazard>("Assets/_Project/Prefabs/EnemyHazard.prefab"), m_Root.transform);
+            var attack = Shipped<FlameWaveAttack>("FlameWave");
+            attack.Begin(m_Boss, m_State, Context());
+            LineRenderer lane = m_Root.GetComponentsInChildren<LineRenderer>().Single(line => line.enabled);
+            float start = lane.startWidth * 0.5f, end = lane.endWidth * 0.5f, length = Vector2.Distance(lane.GetPosition(0), lane.GetPosition(1));
+
+            Run(attack, 0.95f);
+            EnemyShot wave = m_Shots.ActiveShots[0];
+            float travelled = 0f;
+            for (int i = 0; i < 60 && m_Shots.ActiveShots.Contains(wave); i++)
+            {
+                travelled = Vector2.Distance(wave.Position, new Vector2(5f, 0f));
+                Assert.That(Mathf.Lerp(start, end, travelled / length), Is.GreaterThanOrEqualTo(wave.HalfWidth - 1e-3f), $"at {travelled}");
+                m_Shots.Tick(m_PlayerPosition, m_PlayerPosition, k_PlayerRadius, m_Player, k_Step);
+            }
+
+            Assert.That(travelled, Is.GreaterThan(15f)); // the whole way was checked
+        }
+
+        [Test]
+        public void ThreatsAreDrawnOverThePlayersProjectilesAndThoseOverThePlayer()
+        {
+            int Order(string prefab) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/{prefab}.prefab").GetComponentInChildren<SpriteRenderer>().sortingOrder;
+
+            Assert.That(Order("Projectile"), Is.GreaterThan(0)); // the player's order in the Stage scene
+            Assert.That(Order("EnemyShot"), Is.GreaterThan(Order("Projectile")));
+            Assert.That(Order("FlameWave"), Is.GreaterThan(Order("Projectile")));
         }
 
         [Test]

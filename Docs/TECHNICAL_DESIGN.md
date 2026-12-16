@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.14  
+**Version:** 1.15  
 **Last updated:** 2026-12-16  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` v0.28 and `PROTOTYPE_SCOPE.md` v0.28 define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
@@ -37,8 +37,8 @@ The eventual commercial game will be a separate, clean project. The architecture
 | Serialization | `JsonUtility` for save files. No Newtonsoft dependency. |
 | Domain reload | Unity's default Enter Play Mode behaviour (domain reload enabled). |
 | Target platform | Android. IL2CPP scripting backend, ARM64 architecture. |
-| Orientation | Landscape is the primary design orientation and the layout reference; portrait is also supported, with no orientation lock and no orientation-specific gameplay logic. A development-only switch changes orientation at runtime. **[Open]** Final orientation (revisited once the HUD and gameplay UI exist, per the design documents). |
-| Frame rate | `Application.targetFrameRate` is set explicitly at startup from a single configuration value, because Android otherwise renders at a fixed 30 fps. **[Working Proposal]** Initial development value: 60. **[Open]** Final operating frame rate, chosen after device testing (Section 13). |
+| Orientation | Landscape is the primary design orientation and the layout reference; portrait is also supported, with no orientation lock and no orientation-specific gameplay logic. A development-only switch changes orientation at runtime. **[Open]** Final orientation of the full game. |
+| Frame rate | `Application.targetFrameRate` is set explicitly at startup from a single configuration value, because Android otherwise renders at a fixed 30 fps. **[Agreed]** 60 (Section 13). |
 
 ### Packages
 
@@ -767,7 +767,11 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 
 **Status:** [Agreed]
 
-Performance is a priority. The goal is the highest reasonably stable frame rate the device can sustain, avoiding drops below 30 fps during demanding gameplay. No operating frame rate is committed in advance and no advanced measurement system is built.
+Performance is a priority. **Target (user, 2026-12-16):** 60 fps on the Redmi Note 8 Pro in landscape, never below 50 in the densest moments, with up to 150 ordinary enemies alive. 60 is also the most that phone's display can show. No advanced measurement system is built.
+
+**Measured in phase 7c** (Dev build, landscape, a Stage 2 session of 20 minutes played by the user with every permanent upgrade, not charging): 59.8 to 60.0 fps in every full minute and at most 0.2% late frames. The case reached 42.5 °C at most, the phone reported no thermal throttling, and the battery fell from 48% to 43%. Nothing needed optimizing.
+
+**How to measure again:** on this phone `adb logcat` shows the game's frame rate every second (`BufferQueueProducer … queueBuffer: fps=`), and `dumpsys SurfaceFlinger --latency <layer>` gives the time of every frame. A shell script started with `setsid nohup` keeps recording on the phone without the cable.
 
 Practices applied from the start:
 
@@ -858,7 +862,6 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 
 | Item | When | Notes |
 |---|---|---|
-| Operating frame rate | After device testing | Initial development value 60; floor of 30 fps under demanding gameplay |
 | Predictive back on Android 13+ | When a phone with Android 13 or later is available | Off in the project settings; the ordinary back action works |
 | Physics2D details (Section 9.3) | Only if selected | Not needed otherwise |
 | Git LFS | When real assets arrive | Not needed for placeholders |
@@ -876,10 +879,10 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Near-zero joystick input gives a zero facing | Basic attack (ruling) | If a custom stick or deadzone change is made | `PlayerMovement` keeps the last facing only for exactly zero input; the stick's deadzone prevents tiny non-zero input today |
 | Enemies hit just before defeat stay white | Basic attack (deferred minor); narrowed in the XP slice | When real enemy sprites and animations arrive | The death frame now stops after step 3, so it adds no white enemy; enemies hit in the last frames before death can still stay white behind the defeat overlay. The user judged this not a concern for now |
 | Collected pickups removed immediately | XP pickups (ruling) | If another system iterates pickups during their tick | `PickupSystem` swap-removes while iterating backwards instead of deferring despawns; add deferral if a second iterator appears |
-| Pickup cap and merge values | XP pickups (design) | Device profiling | Starting values in Section 7.8 are placeholders |
+| Pickup cap and merge values | XP pickups (design) | If a phone misses the target of Section 13 | Starting values in Section 7.8 held 60 fps in 7c |
 | XP can be added after the run ends | XP pickups (deferred minor) | If a non-developer caller of `RunSession.AddXp` appears | `AddXp` does not check the run phase. Only the developer "+XP" button can call it after defeat; the user judged that not a concern |
 | Merged pickups vary in value within a tier | User feedback after the device test | Full-run playtest (phase 4) | Two pickups that look the same can give different XP after merging (genre-typical). Noticeable with "Spawn 50 pickups"; judge it in normal play, then consider more tiers if it matters |
-| Merge partner search is linear | XP pickups (deferred minor; user: evaluate in performance testing) | Device profiling with thousands of pickups | 16 donors × a full scan per frame; fine at the 300 cap |
+| Merge partner search is linear | XP pickups (deferred minor; user: evaluate in performance testing) | If a phone misses the target of Section 13 | 16 donors × a full scan per frame; fine at the 300 cap |
 | Developer overlay works while paused | Pause slice (design review) | If the overlay grows tools that should respect pause | IMGUI is not blocked by the pause screen; actions take effect on the first tick after Resume. Accepted for Dev builds |
 | `RunTimer` exposes `SetBossTime` and `Refresh` publicly | Pause slice (ruling) | If the Runtime assembly gains `InternalsVisibleTo` for tests | Narrow them to internal then |
 | HUD touch targets sized for the test device | Pause slice (review fix) | Tablets or very different densities | Buttons are 144 canvas units (≈ 52 dp at 440 dpi, canvas scale 1); a dp-based runtime size would adapt per device |
@@ -903,7 +906,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Obstacle density | Play-area slice (design) | User's Editor and device test | 400 obstacles on 300 × 300 is about one per screen, and some screens show none. Raise the count in the stage asset and regenerate if the stage feels empty |
 | Tightly hand-placed obstacles | Play-area slice (ruling) | When layouts are hand-edited | Two obstacles closer than an entity's diameter can hold it for a few frames while the push-out passes settle. An obstacle closer to the area edge than an entity's diameter makes the push-out and the edge clamp undo each other, so the entity keeps overlapping. The generator's 3-unit gap and 2-unit edge margin prevent both |
 | Long frames can pass through small obstacles | Play-area slice (deferred minor) | If frame hitches are seen on device, or movement speed rises | At the 0.333 s maximum delta time the player moves 1.67 units, enough to cross the smallest obstacle. Clamp delta time or sub-step |
-| Enemies write their transform twice per frame | Play-area slice (deferred minor) | Performance profiling | `Enemy` sets `Position` after the behaviour and again after `Resolve`, even when nothing changed |
+| Enemies write their transform twice per frame | Play-area slice (deferred minor) | If a phone misses the target of Section 13 | `Enemy` sets `Position` after the behaviour and again after `Resolve`, even when nothing changed |
 | Stage Inspector warning wording and `Handles.color` | Play-area slice (deferred minor) | Next edit of `StageDefinitionEditor` | "Placed N of M" blames the area when obstacles were deleted by hand; the preview leaves `Handles.color` changed (use `Handles.DrawingScope`) |
 | A throwing `RunEvents` listener could leave a dead enemy registered | XP pickups (review, declined) | When `RunEvents` gains listeners outside tests | Listeners must not throw; consider guarding step 7 if third-party listeners appear |
 | Developer attack row may clip | Basic attack (deferred minor) | When values with decimals or reach ≥ 10 are used | The width sample assumes integer damage and single-digit reach |
@@ -917,8 +920,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Placeholder projectile looks | Skills slice 3b-1 (design) | Phase 7 (art) | Tinted, stretched circles: orange fireball, pale-blue shard, white crescent-like blade |
 | Hits ordered by closest approach | Skills slice 3b-1 (review, deferred minor) | If frame hitches are seen, or projectiles get much faster | Two enemies in one frame step are ordered by closest approach, not first contact, and the explosion point sits at closest approach. About 0.15 units per frame at 60 fps |
 | Random sources likely share a seed | Skills slice 3b-1 (review, deferred minor) | If seeded or reproducible runs are wanted | The skills', projectiles' and level-up random sources are created within one millisecond; take one seed in `StageRoot` and derive the others |
-| Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | Performance profiling with large crowds | `CollectHits` checks the hit set for every enemy; test distance first |
-| Projectile sorting order equals the player's | Skills slice 3b-1 (review, deferred minor) | Phase 7c (user, 2026-12-16) | Projectiles use order 0 and spawn on the player, so their draw order against the player is not defined; give them their own order between enemies and the health bar |
+| Hit-set lookup before the distance test | Skills slice 3b-1 (review, deferred minor) | If a phone misses the target of Section 13 | `CollectHits` checks the hit set for every enemy; test distance first |
 | Orbiting Blades orbit and blade size | Skills slice 3b-2 (ruling, confirmed by the user 2026-12-11), revised after the 3c test | Balancing | Orbits 1.2, 1.3, 1.4, 1.5, 1.6 and hit radii 0.5, 0.5, 0.6, 0.7, 0.8 (7a); Blade Halo's inner ring as level 5; outer ring 2.8 and 0.6. Keep orbit minus hit radius at about 1 or less, so the blades reach enemies against the player even at Expanse level 5 (tested). With the permanent Area upgrade too (×1.61) Runners and Chasers are still reached (tested, 5b). The sprites are fixed-size spinning shurikens (0.6 across); at level 5 the hit radius reaches a little past them, which the user accepted |
 | Evolution visuals revised after the user's test | Evolutions slice 3c (user feedback) | Visual design pass (phase 7) | The large elliptic blades were replaced by small spinning shurikens and the Blade Wave by Twin Slash; the gold card and pips are placeholders for the art pass |
 | Evolution swap order | Evolutions slice 3c (review, deferred minor) | If a `Replaced` listener needs the level | `Replaced` fires before the new instance is set to level 6. The loadout changes only after a successful swap (7a) |
@@ -930,7 +932,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Breather after a swarm is weak | Spawning slice 4a (builder check) | Playtest | A swarm already lifts the count above the target, so the halved target matters only when the player clears the swarm fast; the breather after a boss kill acts as a 12 s refill pause |
 | Refill banks one second | Spawning slice 4a (ruling; review corrected the wording) | If pop-in or frame spikes are noticed | The bank fills whenever the count sits at the target, so any burst of kills (Tremor, an explosion) is answered by up to 10 off-screen spawns in the next frame; cap the bank at one frame's worth if it shows |
 | Refill point fallback can land on screen | Spawning slice 4a (review, deferred minor) | Denser stages | When all of `FindSpawnPoint`'s candidates fail, its last fallback ignores the view; swarms drop such points but refill uses it. Unreachable on Stage01's sparse layout |
-| Spawning allocates per spawn | Spawning slice 4a (review, deferred minor) | Device profiling | Each spawn creates a behaviour state object, and a cold pool instantiates; the no-allocation test covers only the idle tick. About ten small objects per second |
+| Spawning allocates per spawn | Spawning slice 4a (review, deferred minor) | If a phone misses the target of Section 13 | Each spawn creates a behaviour state object, and a cold pool instantiates; the no-allocation test covers only the idle tick. About ten small objects per second |
 | No enemy pool prewarm | Spawning slice 4a (review, deferred minor) | Device test: the frames of the 2:00 ring and the 4:00 stampede | The first swarms mostly instantiate in one frame; prewarm to `MaxAlive` plus the largest swarm at stage start if it hitches |
 | Developer spawn readout formats often | Spawning slice 4a (review, deferred minor) | If it shows in Dev-build profiling | It rebuilds its text on every kill or spawn, also while the tab is hidden; update only while the Spawn tab is open |
 | Re-enabling spawning fires missed swarms | Spawning slice 4a (review, deferred minor) | Next edit of `SpawnDirector` | Swarms that came due while spawning was off fire back to back when it is turned on again (developer toggle only); skip them while off |
@@ -938,10 +940,10 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Enemy sizes | Enemy variety 4b (ruling) | Balancing or the art pass | The spec left sizes open: Runner scale 0.65 (collision 0.35), Heavy 1.3 (collision 0.65, contact range 1.35), Ranged 0.8 (0.4), Charger 0.85 (0.45). A 1.6 Heavy read as a mini-boss next to the 0.8 Chaser |
 | Ranged enemy off screen | Enemy variety 4b (ruling) | Playtest | Off screen it keeps closing in, stopping at most 1 unit from the player, until it is on screen; it never fires from off screen |
 | Charger dash and stun timing | Enemy variety 4b (rulings) | Next edit of `ChargerBehaviour` | The dash ends by distance, so a slowed dash lasts longer over the same 5.4 units; a stun pauses every phase timer and the cooldown. The tests check phase boundaries at mid-step times so float accumulation cannot flip them |
-| Enemy shot look and order | Enemy variety 4b (ruling; revised after the user's device test) | Art pass | The first green orb looked like an XP gem, so players ran into shots; it is now a red ring with a white core (scale 0.5), a shape no pickup uses, at sorting order 1 above enemies. `EnemyShot` exposes its velocity and damage read-only for tests |
+| Enemy shot look and order | Enemy variety 4b (ruling; revised after the user's device test) | Art pass | The first green orb looked like an XP gem, so players ran into shots; it is now a red ring with a white core (scale 0.5), a shape no pickup uses, at sorting order 2, above enemies and the player's projectiles (1). `EnemyShot` exposes its velocity and damage read-only for tests |
 | Warning line look | Enemy variety 4b (user feedback after the test) | Art pass | The line is 0.5 units wide (thinner than the charger, which reads like a laser sight) at alpha 0.35, at sorting order −2 under enemy bodies; the user found it fine that crowds can cover it |
 | Chargers do not separate | Enemy variety 4b (review, deferred minor; ranged part fixed after the user's device test) | Playtest | Ranged enemies now push gently apart (0.9 units, 30% of speed); chargers still have no separation and can overlap while chasing |
-| Hiding the warning every frame | Enemy variety 4b (review, deferred minor) | Performance profiling with large crowds | `HideTelegraph` sets `SpriteRenderer.enabled` every frame for each stunned or dead enemy; guard it with `IsTelegraphing` |
+| Hiding the warning every frame | Enemy variety 4b (review, deferred minor) | If a phone misses the target of Section 13 | `HideTelegraph` sets `SpriteRenderer.enabled` every frame for each stunned or dead enemy; guard it with `IsTelegraphing` |
 | Enemy variety test and comment gaps | Enemy variety 4b (review, deferred minor) | Next edit of the enemy tests or `RunSession` | No test that the warning hides on death (the code does); ranged and charger asset values are not pinned like Runner and Heavy; a whitespace-only line before the new `RunSessionTests` test |
 | Edge reach and Expanse | Mini-boss 4c-1 (ruling) | Balancing | The 0.4 shortening keeps today's reach against Chasers exactly, but only without Expanse: at Expanse level 5 (×1.4) the basic attack reaches 2.64 from a Chaser's centre instead of 2.8, because the multiplier scales the skill, not the enemy's body |
 | Mini-boss health | Mini-boss 4c-1 (ruling, measured) | Balancing | Base 1200 instead of the design's 2000. A play-mode bot that stands still facing the boss, in the full crowd with sensible upgrades, needed 74–116 s with 2000; with 1200 it needs 50–83 s at 5:00 and 49–74 s at 10:00. The user's own fight took about 50 s and felt right. With two elites at 10:00 a bot that avoids markers needs 59–79 s |
@@ -949,9 +951,9 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Charge lane length | Mini-boss 4c-1 (ruling) | Next edit of `ChargeAttack` | The lane is drawn 8 units plus the boss's radius, so it covers the whole body at the end of the dash |
 | Boss bar and hazard looks | Mini-boss 4c-1 (rulings) | Art pass | The bar's fill is amber, because red looked like the player's own bar when they overlap; a strike's disc grows from its centre to show the countdown; meteors are a plain falling disc. The user found all of them readable on the device |
 | Charge can slide off its lane | Mini-boss 4c-1 (review, deferred minor; not noticed in the user's tests) | Denser stages | An off-centre hit on an obstacle pushes the boss sideways around it, up to about 2.5 units, so it can touch the player outside the drawn lane; end the dash when the obstacle moves it off its line if this feels unfair |
-| Moving arrows may re-batch the HUD | Mini-boss 4c-1 (review, deferred minor) | Device profiling | The arrows share the HUD canvas, so a moving one can rebuild its batches every frame while a boss is off screen; give them a nested `Canvas` if it costs |
+| Moving arrows may re-batch the HUD | Mini-boss 4c-1 (review, deferred minor) | If a phone misses the target of Section 13 | The arrows share the HUD canvas, so a moving one can rebuild its batches every frame while a boss is off screen; give them a nested `Canvas` if it costs |
 | Mini-boss test and comment gaps | Mini-boss 4c-1 (review, deferred minor) | Next edit of `ArcRules` tests or `MeleeArcBehaviour` | The edge tests cover only a 60° half-angle (checked beyond that in review, no mismatch) |
-| Wave warning and crescent slightly narrower than the hit | Stage boss 4c-2 (review, deferred minor) | Phase 7c (user, 2026-12-16) | The lane widens evenly over 16 units but the wave is fully grown after 13.3, so the marker is up to 0.33 too narrow per side there; the crescent's tips are drawn behind the straight front that hits |
+| Crescent's tips are drawn behind the front that hits | Stage boss 4c-2 (review, deferred minor) | Art pass | The warning lane is right since 7c: never narrower than the wave, and up to 0.4 per side wider at its far end |
 | Stage boss fight length | Stage boss 4c-2 (measured) | User's test, balancing | With 1500 base health a play-mode bot at levels 33–35 that stays in melee reach and walks out of markers, lava and waves needed 47–83 s (average 69) over 9 runs, and 64–76 s over 4 runs after the waves became more frequent. It lost 13–20 health per second; the same bot loses 27–35 at the 5:00 mini-boss, which the user found right |
 | XP curve | Stage boss 4c-2 (user's test; measured) | User's test, balancing | A farming bot took every upgrade at 5:20 with the linear curve and at about 11:30 with the new one; the user, who took them all by 8–9 minutes, collects roughly half as much XP, which gives about level 20 at 5:00, 30 at 10:00 and 38 at 15:00. An estimate from one report |
 | Ring size, crowd and half-health tempo | Stage boss 4c-2, changed in 7a | User's test of 7a | Diameter 40, 28 below half health; 25 enemies plus a wave every 20 s; six waves and a 1.1 s gap below half health |
@@ -984,12 +986,12 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |
 | Six-passive full-slot test not added | Skills slice 3b-2 (ruling) | Next edit of `LevelUpServiceTests` | `NoNewPassiveWhenPassiveSlotsAreFull` already covers the rule with a five-passive pool |
-| Blade hit loop checks the dictionary first | Skills slice 3b-2 (review, deferred minor) | Performance profiling with large crowds | Same pattern as the projectile hit-set row: add a cheap annulus test before the dictionary lookup |
+| Blade hit loop checks the dictionary first | Skills slice 3b-2 (review, deferred minor) | If a phone misses the target of Section 13 | Same pattern as the projectile hit-set row: add a cheap annulus test before the dictionary lookup |
 | Small cleanups | Skills slice 3b-2 (review, deferred minor) | Next edit of each file | whitespace-only lines before new tests in five test files; icons are documented in Section 7.6 rather than 7.9 |
 | Placeholder icons drawn by code | Skills slice 3b-2 (design) | Phase 7 (art) | Skills on a disc, passives on a rounded square; the generator was a one-off Editor script, so redraws mean editing the PNGs or writing a new script |
 | Skill views live under the player | Skills slice 3b-2 (ruling) | If a skill view must not follow the player | `StageRoot` parents every view prefab to the player transform, like the basic attack's arc |
 | Shots at off-screen enemies | User's device test of 3b-1 | Balancing, or if players find it confusing | Fireball and Icicle Shard target up to 9 units away, which is off-screen in portrait. The user finds it slightly odd but possibly good for the player; kept for now |
-| Portrait frame rate 48–60 | User's device test of 3b-1 (existing since the first builds) | Performance pass on device | Landscape holds 60; portrait varied 48–60 before this slice too, and it does not follow enemy or projectile counts. In the 4c-2 test: portrait 44–60 and uneven, landscape 58–60 |
+| Portrait frame rate 44–53 on the test phone | User's device test of 3b-1; examined in 7c | If another phone shows it, or portrait becomes the main orientation | Not caused by the game: the same APK held 60 in the portrait menu after the phone was restarted. Before that, MIUI's own full-screen layer (`MiuiPaperContrastOverlay`) was turned by 90° and composed by the GPU while the game's layer was not; afterwards both went straight to the display. What leaves the layer turned is unknown (turning the phone to landscape and back once did not). Portrait play has not been measured in the good state |
 | Warrior swing animation | User feedback after the first playtest | Phase 7 (feel) or when the warrior sprite arrives | Pair the fan with a simple sword-swing animation on the warrior sprite; the fan alone is visible enough for now |
 
 ### Design-dependent items
@@ -1000,9 +1002,8 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Skill, status and evolved-form values | Design documents mark these [Open] |
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
-| Frame-rate and enemy-count targets | Test device: Redmi Note 8 Pro; targets set before performance acceptance testing |
 | Art style and asset approach | Before the full game's art (affects camera, sprite import, and pixel density settings) |
-| Final orientation | After the prototype review |
+| Final orientation | For the full game; the prototype is designed for landscape and supports portrait (`PROTOTYPE_SCOPE.md`, decision 72) |
 | Public repository license | Approval required before adding a `LICENSE` file |
 
 ---
