@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.32  
+**Version:** 0.33  
 **Last updated:** 2026-12-16  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -69,7 +69,7 @@ The prototype's source code and documentation are the intended public portfolio 
 
 **Status:** [Agreed]
 
-The code is under the **MIT** licence (user, 2026-12-16). The user's fight music, `Audio/Music/Fight.ogg`, is excluded and stays all rights reserved. The other sounds and the font are CC0. A license disclaimer can disclaim warranties and limit certain liabilities, but it cannot guarantee protection against every legal claim or responsibility in every jurisdiction.
+**All rights reserved** (user, 2026-12-17, decision 74): the code and content are published for portfolio review only, without a licence to use, copy, modify or distribute them. Versions up to and including release v1.0 were under the MIT licence, which stays valid for them; the user's fight music, `Audio/Music/Fight.ogg`, never was. The other sounds and the font are CC0. A license disclaimer can disclaim warranties and limit certain liabilities, but it cannot guarantee protection against every legal claim or responsibility in every jurisdiction.
 
 ## 2. Prototype target
 
@@ -978,7 +978,9 @@ Completion of these criteria triggers a review and a separate decision about the
 
 72. **Performance and orientation (phase 7c, 2026-12-16):** the target is 60 fps in landscape on the Redmi Note 8 Pro, never below 50 in the densest moments, with up to 150 ordinary enemies alive. A measured 20-minute session held 60 throughout; portrait holds 60 as well since Optimized Frame Pacing and HDR are off. The user plays in landscape and finds it more enjoyable, so design and measurements follow landscape; portrait stays supported and shows that the layout fits both. Results and method: `TECHNICAL_DESIGN.md`, Section 13.
 
-73. **Portfolio packaging (phase 8, 2026-12-16):** the repository is meant to show code structure and working process. The code is MIT licensed, without the user's song. The Tester build is published under GitHub Releases; this replaces the private sharing of decision 38. The font is Aileron (CC0), so the game needs no licence page.
+73. **Portfolio packaging (phase 8, 2026-12-16):** the repository is meant to show code structure and working process. The code is MIT licensed, without the user's song (replaced by decision 74). The Tester build is published under GitHub Releases; this replaces the private sharing of decision 38. The font is Aileron (CC0), so the game needs no licence page.
+
+74. **All rights reserved (2026-12-17):** the repository stays public for portfolio review only. `LICENSE` is removed and the README states the copyright. Versions up to and including release v1.0 remain under the MIT licence, which cannot be withdrawn; the history is not rewritten. The repository is renamed `fantasy-survivor-unity`.
 
 ### Working Proposals to validate through playtesting or review
 

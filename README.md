@@ -6,7 +6,7 @@ A playable 2D top-down survivor-like prototype for Android, built with Unity 6. 
 
 *Stage 2 with permanent upgrades, recorded on the test phone.*
 
-**Play it:** download the APK from [Releases](https://github.com/CanYalcin/FantasySurvivorPrototype_Unity/releases) (Android 7.1 or newer, 64-bit ARM).
+**Play it:** download the APK from [Releases](https://github.com/CanYalcin/fantasy-survivor-unity/releases) (Android 7.1 or newer, 64-bit ARM).
 
 This is a portfolio project about **code structure and working process**, not about art. The shapes are deliberate placeholders; the art belongs to a later, full game.
 
@@ -107,7 +107,11 @@ Tests: **Window > General > Test Runner > EditMode > Run All**.
 
 ## Licence
 
-- **Code, documents and placeholder art:** [MIT](LICENSE)
-- **Fight music** (`Assets/_Project/Audio/Music/Fight.ogg`): my own track, not licensed for reuse
-- **Other audio and the Aileron font:** CC0; sources in [`SOURCES.md`](Assets/_Project/Audio/SOURCES.md) and [`Aileron - CC0.txt`](<Assets/_Project/Fonts/Aileron - CC0.txt>)
+Copyright © 2026 Muhammed Can Yalçın. All rights reserved. The source code and content are published for portfolio review only. No license is granted to use, copy, modify or distribute them.
+
+Earlier versions, up to and including release v1.0, were published under the MIT licence, which stays valid for those versions. The fight music (`Assets/_Project/Audio/Music/Fight.ogg`) was never part of it.
+
+Third-party files keep their own licences:
+
+- **Audio other than the fight music, and the Aileron font:** CC0; sources in [`SOURCES.md`](Assets/_Project/Audio/SOURCES.md) and [`Aileron - CC0.txt`](<Assets/_Project/Fonts/Aileron - CC0.txt>)
 - **`Assets/TextMesh Pro`:** Unity's files, under the [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license)

@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.17  
+**Version:** 1.18  
 **Last updated:** 2026-12-16  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` and `PROTOTYPE_SCOPE.md` define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
@@ -70,7 +70,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 - Keep Unity's default text serialization and visible `.meta` files; every asset is committed together with its `.meta`.
 - The repository contains the Unity project source and documentation needed to clone and build the project. It never contains prebuilt builds, credentials, signing keys, or private service configuration.
 - **[Open]** Git LFS. Not needed while assets are placeholders; reconsider when real art and audio arrive.
-- The code is under the MIT licence; `Audio/Music/Fight.ogg` is excluded (`Audio/SOURCES.md`).
+- All rights reserved since 2026-12-17 (`PROTOTYPE_SCOPE.md`, decision 74); there is no `LICENSE` file. Versions up to and including release v1.0 were MIT licensed, without `Audio/Music/Fight.ogg`.
 
 ### Folder layout
 
@@ -905,7 +905,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Boss music, the calm, skills and buttons have no automated audio test | Audio 6b (review, deferred minor) | Next edit of `RunAudio` | Checked once in play mode in both orientations |
 | Balance of the sounds | Audio 6b (user's test) | Full game | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
 | The sounds are for the prototype | Audio 6b (user decision) | Full game | The user chooses the effects and makes the music. Weakest now: hurt, boss death, defeat, explosion |
-| The user's song in a public repository | Audio 6b (user decision) | Before a store release | `SOURCES.md` and the README reserve its rights; the MIT licence does not cover it. Check the store's disclosure rules for every asset |
+| The user's song in a public repository | Audio 6b (user decision) | Before a store release | `SOURCES.md`, `Fight - rights.txt` and the README reserve its rights. Check the store's disclosure rules for every asset |
 | Sound delay on the phone | Audio 6b (ruling) | User's test | The DSP buffer keeps Unity's default (1024). If buttons or hits sound late, choose "Best latency" in the Audio settings |
 | Level-up cards do not follow a language change while open | Settings 6a (ruling) | If the cards and the pause menu can ever be open together | Only the developer XP buttons can do that; the next choices are in the new language |
 | `LocalizedText` on opening, closing and destruction is not tested | Settings 6a (ruling) | If a text stays in the old language or an error follows a scene change | EditMode tests send no OnEnable or OnDisable. Checked in play mode: changing the language in a run and after one raised no error |

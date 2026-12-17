@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.32  
+**Version:** 0.33  
 **Last updated:** 2026-12-17  
 **Project phase:** Prototype complete, being prepared for publication (see `TECHNICAL_DESIGN.md`)
 
@@ -57,7 +57,7 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 - Prebuilt Android APK/AAB files and other generated player builds are not committed to the repository.
 - Private credentials, signing keystores, passwords, private service configuration, and other secrets are never included in the repository.
 - The published build is the Android – Tester build. It is not meant for a store, and the Dev build with its tools is never published.
-- **[Agreed]** The code is under the MIT licence (2026-12-16). The user's fight music is excluded and stays all rights reserved.
+- **[Agreed]** All rights reserved (2026-12-17): the code and content are published for portfolio review only. Versions up to and including release v1.0 were MIT licensed; the user's fight music never was. Third-party files keep their own licences.
 
 ## 3. Platforms and presentation
 
