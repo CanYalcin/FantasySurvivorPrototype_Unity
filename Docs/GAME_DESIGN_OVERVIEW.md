@@ -1,11 +1,11 @@
 # Fantasy Survivor-like — Game Design Overview
 
 **Document status:** Pre-production working document  
-**Version:** 0.31  
-**Last updated:** 2026-12-16  
+**Version:** 0.32  
+**Last updated:** 2026-12-17  
 **Project phase:** Prototype complete, being prepared for publication (see `TECHNICAL_DESIGN.md`)
 
-> This document records the current direction for the eventual full game. It is not a final production specification.
+> This document records the game design of the prototype. It is not a final production specification.
 >
 > Every decision carries one of four labels: **[Agreed]**, **[Working Proposal]**, **[Open]**, or **[Deferred]** (defined in the Decision status convention at the end of this document). A section's **Status** line applies to everything in that section unless an individual item carries its own label. Unresolved numerical values are always **[Open]**.
 
@@ -15,7 +15,7 @@
 
 **Status:** [Agreed]
 
-A **2D top-down fantasy survivor-like / bullet-heaven game**, designed for Android first, with a possible Windows/Steam release later.
+A **2D top-down fantasy survivor-like / bullet-heaven game**, designed for Android.
 
 The player controls a character in an arena, moves to avoid threats, collects experience, and gains new skills or improves existing ones. Attacks are primarily automatic; the player's main moment-to-moment responsibilities are positioning and choosing how to develop the character during a stage.
 
@@ -36,11 +36,9 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 
 ### Goals
 
-1. Build a technically sound Unity game project that can later become a commercial mobile game.
-2. First produce a **polished, playable prototype** for a public GitHub portfolio. The prototype is not a bare hypercasual gameplay test: it demonstrates a complete but deliberately limited game experience, including functional menus, settings, progression, and a shop.
-3. After evaluating the prototype, decide the scope and production plan for the full game.
-4. Prioritize Android for the first release target.
-5. Preserve the possibility of a later Windows/Steam version without burdening the first prototype with PC-specific requirements.
+1. Build a technically sound Unity game project.
+2. Produce a **polished, playable prototype** for a public GitHub portfolio. The prototype is not a bare hypercasual gameplay test: it demonstrates a complete but deliberately limited game experience, including functional menus, settings, and permanent progression.
+3. Target Android.
 
 ### Constraints
 
@@ -59,8 +57,6 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 - Prebuilt Android APK/AAB files and other generated player builds are not committed to the repository.
 - Private credentials, signing keystores, passwords, private service configuration, and other secrets are never included in the repository.
 - The published build is the Android – Tester build. It is not meant for a store, and the Dev build with its tools is never published.
-- The prototype's test configuration, development-only tools, and temporary test data are not part of the eventual commercial game's public build.
-- The eventual commercial game will be a separate, clean project/build. Prototype content and configuration are not automatically carried over.
 - **[Agreed]** The code is under the MIT licence (2026-12-16). The user's fight music is excluded and stays all rights reserved.
 
 ## 3. Platforms and presentation
@@ -68,27 +64,23 @@ Polish is not a late cosmetic extra. In this genre, readable effects, responsive
 | Area | Current direction | Status |
 |---|---|---|
 | First target | Android | [Agreed] |
-| Later target | Windows / Steam | [Deferred] |
 | Orientation | Landscape is the primary design orientation; portrait is also supported and playable | [Agreed]; final choice [Open] |
 | Camera | 2D top-down | [Agreed] |
 | 2.5D / 3D | Out of scope | [Agreed] |
 | Art | 2D; final style and production approach not selected | [Open] |
 | Prototype languages | Turkish and English | [Agreed] |
-| Full-game languages | Not selected | [Open] |
 
 ### Orientation, camera, and enemy spawning
 
 - **[Agreed]** Landscape is the primary design orientation and the reference for layout and UI decisions (decided after the first device test, 2026-12-05).
 - **[Agreed]** Portrait remains a serious requirement: the orientation is not locked, both orientations are playable with a responsive layout, and there are no orientation-specific gameplay rules or separate controls.
 - **[Agreed]** Both orientations were compared on the phone (2026-12-16): the user finds landscape more enjoyable. The prototype is designed and measured in landscape and keeps supporting portrait.
-- **[Open]** The full game's final orientation.
 - **[Working Proposal]** Camera comparison rule: keep the **short side of the visible play area consistent in world units** between orientations, then evaluate the resulting play space, comfort, visibility, and later PC-port implications. This is a test hypothesis, not a final camera specification.
 - **[Agreed]** Enemy spawn positions are calculated relative to the camera's visible bounds, with enemies entering from outside the visible area. This should reduce the amount of orientation-specific gameplay logic. UI layout and camera framing still need separate evaluation for each orientation.
 - **[Agreed]** Ranged enemies do not attack the player from an unseen position before becoming visible.
 - **[Agreed]** Automatic skill targeting respects a practical targeting range and the intended visible-play-space rules.
 - **[Open]** Exact targeting-range rules for each skill.
 - **[Agreed]** The game remains 2D; a conversion to 2.5D is not planned.
-- **[Deferred]** A future Windows version may receive improved art, animation, effects, and presentation.
 
 ### Play area, obstacles, and distant entities
 
@@ -142,41 +134,14 @@ The world may include:
 
 These are **fiction/lore groupings**, not mandatory combat-behaviour categories. A cultist may be a melee sword user or a ranged caster. A corrupted bird may be a fast swarm enemy; another corrupted creature may be slow and durable. Creature identity, combat behaviour, and numerical properties must remain separate design dimensions.
 
-### Visual direction for the full game
-
-**Status:** [Working Proposal] (the user's first ideas, 2026-12-16). The art style and how the art is made are **[Open]**; the prototype keeps its placeholder shapes.
-
-A dark mythic world. First ideas per role; names are roles, not final creature names:
-
-| Role today | Idea |
-|---|---|
-| Warrior | A powerfully built, heroic sword fighter |
-| Chaser | A fast undead, half flesh and half skeleton, that runs wildly at the player |
-| Runner | A corrupted bird, for example a crow with glowing red eyes |
-| Heavy | A one-eyed giant or an ogre |
-| Ranged | A cultist mage |
-| Charger | A ghost with a great sword |
-| Exploder | A demon of burning rage, like living lava |
-| Mini-boss | A half-dragon with a staff |
-| Final boss | A half-dragon with a sword of flame |
-
-| | Stage 1 | Stage 2 |
-|---|---|---|
-| Ground | Grassland | Stone roads and dry, yellowed grass |
-| Obstacles | Ruins of wooden buildings, trees, rocks | Statues, broken statues, bushes, trees |
-| Edge of the area | Wooden farm fences, ruins of stone buildings | Purple magic, as if the enemy keeps the player from escaping |
-| Boss ring | Fire | Fire, as in Stage 1 |
-
 ### Scope boundary for lore
 
 The premise is intentionally compact. Do not create a large pantheon, extensive kingdom histories, political systems, hundreds of years of chronology, or a huge world bible unless the game itself needs them.
 
-### Contributed content and external assets
+### External assets
 
-- A friend may contribute boss concepts, names, and stories from their own fictional universe. Before using those elements commercially, obtain their permission for the specific material and agree on adaptations and credit.
-- The prototype uses generic placeholder names and visuals rather than those contributed characters or lore until permission and asset handling are settled.
+- The prototype uses generic placeholder names and its own placeholder visuals.
 - External asset packs, including audio, must not be added to the public prototype unless their modification and public-repository redistribution rights have been checked and approved. Use self-created or appropriately licensed assets only.
-- **[Open]** Which contributed material, if any, will be used, and on what terms.
 
 ## 5. Core gameplay, combat, and game flow
 
@@ -202,7 +167,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - The character can acquire up to **three additional skills** during a run.
 - This gives four active attack/skill components in total, counting the built-in basic attack.
 - The character develops skills rather than collecting conventional weapons.
-- The prototype uses one fixed character and one fixed Level 1 basic attack. The prototype's basic attack is not associated with an element. Character-dependent starting attacks are a full-game direction, not prototype content.
+- The prototype uses one fixed character and one fixed Level 1 basic attack. The prototype's basic attack is not associated with an element.
 - The prototype character is a **warrior**. Its basic attack is a **melee arc** swung automatically in the facing direction that hits every enemy inside it. Reach, arc angle, damage, and cooldown are tuned so that the player can kill approaching enemies before being overwhelmed; values remain [Open].
 - **[Deferred]** Knockback, and skills that increase knockback distance, are possible after the prototype; the prototype has no knockback.
 
@@ -239,7 +204,6 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 **Status:** [Agreed] unless marked
 
 - Experience is collected from defeated enemies.
-- **[Working Proposal]** In the full game, selected encounter objects/objectives may also grant experience. This is not part of the prototype.
 - The player has a base XP pickup radius. At least one passive increases that radius through its levels.
 - XP pickup radius and movement create a risk/reward positioning decision: the player may need to move closer to pickups while avoiding threats.
 - **Pickup limit and merging:** the number of active XP pickups has a high soft cap. When it is exceeded:
@@ -340,9 +304,8 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - The prototype supports **Turkish and English**. All player-facing prototype UI text is available in both languages, using a simple, maintainable localization approach without an elaborate localization framework or external translation service.
 - Until the player chooses a language, the game follows the device's at every start: Turkish on a Turkish device, otherwise English (phase 6a).
 - Language and volume settings persist between application sessions.
-- **Prototype sounds (phase 6b, chosen by the user):** music for the menus, the fight (the user's own song) and the final boss. Effects for: being hurt (at most one per 0.5 s), low health (a heartbeat, once), health pickup, level-up, card, evolution, boss arrival and death, victory, defeat, buttons, purchases, enemy deaths (at most six per second), and of the skills only the sword, the fireball's explosion and Tremor. XP pickups are silent. Several are good enough for the prototype only; the user chooses the full game's sounds and makes its music. Sources: `Assets/_Project/Audio/SOURCES.md`.
+- **Prototype sounds (phase 6b, chosen by the user):** music for the menus, the fight (the user's own song) and the final boss. Effects for: being hurt (at most one per 0.5 s), low health (a heartbeat, once), health pickup, level-up, card, evolution, boss arrival and death, victory, defeat, buttons, purchases, enemy deaths (at most six per second), and of the skills only the sword, the fireball's explosion and Tremor. XP pickups are silent. Several are good enough for the prototype only. Sources: `Assets/_Project/Audio/SOURCES.md`.
 - Settings must not grow into a complex settings framework.
-- **[Open]** The full game's sounds and music; settings beyond this basic set; and the full game's settings and language scope.
 
 ### Local persistence
 
@@ -371,7 +334,6 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - Selecting the evolution replaces the existing skill in its current slot. Its name, icon, visual effect, and attack behaviour change.
 - No separate evolution menu, chest, or mandatory evolution animation is required. Selecting the level-up choice itself triggers the transformation.
 - The prototype demonstrates **four evolution paths**: the built-in basic attack and three additional skills (changed from two on 2026-12-11 and from three on 2026-12-16).
-- The full game should support at least two or three evolvable skills as an initial design target; the final catalogue may contain more.
 - **Prototype evolutions** (decided 2026-12-11):
 
   | Skill | Designated passive | Evolved form ([Open] values) |
@@ -382,7 +344,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
   | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and one shard of every volley leaves an ice pit |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
-  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms come with the full game, so the game does not show those two pairs yet.
+  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms are not made yet, so the game does not show those two pairs.
   - An evolved skill (Level 6) takes no further upgrades.
 
 Example: `Fireball` at Level 5, with its designated passive present at any level, makes `Fire Meteor` (or another evolved form) available in the level-up choices. The player selects it to evolve. Names and pairings are illustrative, not approved content.
@@ -417,7 +379,6 @@ Example: `Fireball` at Level 5, with its designated passive present at any level
 - The fallback is a simple safety mechanism, not a separate progression system or economy.
 - The normal progression pool is finite. Reaching the fallback is intentional and is not a balancing failure: the player can keep gaining levels after normal choices are exhausted, and each subsequent level-up offers Heal or Gold. Normal choices do not need to remain available until the end of the stage, and there is no hard level cap or limit on total level-ups.
 - **[Open]** Heal and Gold amounts and their balancing.
-- **[Deferred]** Ad-supported rerolls. They are not part of the prototype.
 
 ### Prototype content pool and XP target
 
@@ -552,7 +513,7 @@ The prototype contains:
 - **Exploder** (decided 2026-12-13; values [Open]): an ordinary enemy from 6:00, rare (at most 3% of the target number, 2–3 at once), and none arrive while a boss lives. It runs at the player, stops 1.8 units away, and after 1 s explodes (radius 2.5, 12 damage). Killed earlier, it leaves the same marked explosion where it died. It hurts only the player. Health 15, speed 3.4, no contact damage, 2 XP.
 - **[Deferred]** Shielded enemies: moments when an enemy cannot be hit are allowed if they are short and readable (user idea, 2026-12-13).
 
-These are prototype content counts, not permanent limits on the full game's enemy taxonomy. Creature identity, behaviour, and stats remain independently configurable design dimensions.
+These are the prototype's content counts. Creature identity, behaviour, and stats remain independently configurable design dimensions.
 
 Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the player from an unseen position before entering the visible play area.
 
@@ -564,8 +525,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 
 - A **stage** is a map/story encounter with its own duration, enemy composition, objectives, and boss encounter.
 - A **run** is one play attempt through a stage. The player starts a run with a fresh in-stage build; the run ends in victory or defeat. Abandoning a run is treated as a defeat.
-- The prototype contains one 15-minute reference stage, selected from the Stage Selection screen, and one run at a time.
-- **[Open]** Whether a build carries between stages in a future multi-stage campaign.
+- The prototype contains two 15-minute stages, the second a harder version of the first, selected from the Stage Selection screen, and one run at a time.
 
 ### Standard reference stage
 
@@ -606,9 +566,9 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - **[Working Proposal]** Other stages in the eventual game may be designed for 5, 10, 15, or 20 minutes. Shorter stages should preserve a satisfying progression curve by adjusting XP sources and encounter design, not simply by scaling enemy health. Interactive objectives such as destroying a cult altar may grant a concentrated XP reward.
 - **[Agreed]** The 15-minute stage is the baseline for XP/progression pacing. Other stage lengths should be balanced relative to that baseline.
 
-## 9. Permanent progression, upgrades, bestiary, and achievements
+## 9. Permanent progression and Gold
 
-**Status:** Prototype upgrades and Gold [Agreed]; full-game systems as marked below.
+**Status:** [Agreed] unless marked
 
 ### Permanent upgrades
 
@@ -631,10 +591,10 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - **Left out of the prototype:**
   - Critical hits: the game has none, and without damage numbers or hit effects the player would not notice them. They come with that feedback.
   - Movement speed: Runners are tuned to the speed of a player with full Swiftness, and a permanent bonus would break that.
-- **How long the first victory takes:** in the prototype, an average player should win in their first to third run. In the full game each stage is harder than the one before, the upgrades make a hard stage passable, and four to six runs is the target.
+- **How long the first victory takes:** in the prototype, an average player should win in their first to third run.
 - No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
-- A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance below, and is not part of the eventual commercial build.
+- A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance below.
 - **Prototype upgrades** of the general and warrior groups (decided 2026-12-14 in phase 5b; prototype values). Each level costs 50, 100, 175, 275 and 400 Gold:
 
   | | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
@@ -665,11 +625,7 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 - Upgrades apply from the next run on. There is no purchase confirmation: selecting an upgrade and buying it are two separate taps.
 - The screen shows all five levels of the selected upgrade. A dot on the Upgrades button shows that something can be bought.
 
-### Shop (full game)
-
-- **[Agreed]** (2026-12-14) A separate Shop screen will offer Gold for watching an advertisement, with a daily limit. Advertisements speed progress up modestly and never replace playing (Section 10).
-- **[Open]** Selling Gold for real money. The user wants it; the concern is that Gold is power, so it would sell power. Decide with the monetization plan; the alternatives already listed are ad removal and cosmetics.
-- **In the prototype**, Stage Selection only shows a disabled "Shop – Soon" button. There is no Shop screen, advertisement or purchase code.
+Stage Selection shows a disabled "Shop – Soon" button; the prototype has no Shop screen, advertisement or purchase code.
 
 ### Gold
 
@@ -702,69 +658,15 @@ Settlement:
 - The initial wallet balance is 100 Gold, enough for two first levels (phase 5a).
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
 
-### Full-game permanent progression
-
-- **[Working Proposal]** A finite set of permanent upgrades. It should be understandable, reasonably completable, and refundable/respec-capable if practical.
-- **[Deferred]** The complete set of upgrades and the final meta-progression economy. The limited prototype upgrades above are not deferred.
-- **[Open]** Full-game stats, prices, caps, and completion time.
-
-### Bestiary / creature encyclopedia
-
-- **[Deferred]** The bestiary is a full-game system, not part of the prototype.
-- **[Working Proposal]** The bestiary should be useful for both collection and progression. Track kills or discoveries per creature and grant milestone rewards.
-
-Examples (illustrative only):
-
-- Bird kill milestones may grant gold.
-- Hydra kill milestones may grant gold and/or a small maximum-health bonus.
-- A boss may grant a small elemental damage bonus, such as +1% fire damage or +1% ice damage.
-
-The reward type may differ by creature. Permanent bonuses must be balanced globally alongside the permanent upgrades so collecting entries does not create uncontrolled power inflation.
-
-- **[Open]** Exact milestone counts, rewards, caps, and whether bonuses are additive.
-
-### Achievements
-
-- **[Deferred]** Achievements are not part of the prototype.
-- **[Working Proposal]** Maintain an in-game achievement catalogue.
-- **[Working Proposal]** Only selected achievements will be synchronized with Google Play Games achievements. Not every in-game achievement needs a platform achievement.
-- **[Deferred]** A later Windows version may map a selected subset to Steam achievements.
-- **[Open]** Achievement conditions and rewards.
-
-## 10. Monetization direction
-
-**Status:** [Deferred] until the prototype has validated the core game and economy; individual principles as marked below.
-
-- **[Agreed]** No energy/stamina gate on playing stages.
-- **[Agreed]** No gacha, battle pass, subscription, or complex live-ops system in the initial scope.
-- **[Agreed]** Ad rewards must not become necessary for ordinary progression. Ads should accelerate progress modestly, not replace playing the game.
-- **[Agreed]** The prototype contains no real-money purchases, no advertisements, and no monetization SDKs.
-- **[Working Proposal]** Free-to-play for the future Android release.
-- **[Working Proposal]** Optional rewarded ads only; no forced interstitials or banners.
-- **[Working Proposal]** A one-time ad-removal/supporter purchase.
-- **[Working Proposal]** Cosmetic purchases may be considered after the core game is established.
-- **[Open]** A free daily gold claim and additional rewarded-ad gold claims have been discussed as possibilities. The number of daily ads, reward amounts, ad frequency, reroll ads, revive ads, supporter-pack price, and exact purchase benefits are not finalized.
-
-## 11. Reference games
+## 10. Monetization
 
 **Status:** [Agreed]
 
-Primary deep-dive references:
+The prototype contains no real-money purchases, no advertisements, and no monetization SDKs.
 
-- Vampire Survivors — core loop, automatic attacks, skill evolution, meta shop, optional rewarded ads.
-- Magic Survival — elemental spell combinations, mobile-first control, spell progression.
-- Brotato — character identity, short waves, shop/economy between waves.
-- Survivor.io — mobile UX, pacing, level-up presentation, monetization practices to learn from and critically evaluate.
-- Halls of Torment — dark-fantasy mood, boss encounters, equipment/progression ideas to evaluate selectively.
+## 11. Reference games
 
-Secondary references for targeted questions:
-
-- Jotunnslayer: Hordes of Hel.
-- Pickle Pete: Survivor.
-- Deep Rock Galactic: Survivor.
-- 20 Minutes Till Dawn.
-
-Use references as sources of lessons, not as feature checklists. Do not combine every system from every game.
+Vampire Survivors, Magic Survival, Brotato, Survivor.io, Halls of Torment, Jotunnslayer: Hordes of Hel, Pickle Pete: Survivor, Deep Rock Galactic: Survivor, and 20 Minutes Till Dawn. They are sources of lessons, not feature checklists.
 
 ## 12. Quality principles
 
@@ -797,41 +699,8 @@ These are core quality requirements, not optional polish tasks:
 - Many game modes at launch.
 - Extensive cutscenes, branching dialogue, or a large lore bible.
 - A large character roster or dozens of enemies before the core loop is proven.
-- Multiple stages, stage unlock/progression systems, and a complex world map in the prototype.
-- The complete set of permanent upgrades and the final meta-progression economy (the limited prototype upgrades are required, not deferred).
 - Any fallback economy beyond the simple Heal/Gold level-up fallback.
 - Elaborate localization frameworks, external translation services, or complex audio-management frameworks.
-- Final monetization tuning before the prototype validates the game.
-
-## 14. Open questions for future design sessions
-
-**Status:** [Open]
-
-- Final portrait or landscape orientation and exact camera framing.
-- Exact attack targeting rules and numerical tuning for each skill.
-- Balance of the prototype skills, passives, and effects.
-- Exact skill-specific level-up curves.
-- Balance of the evolved forms.
-- Heal and Gold fallback amounts.
-- Gold amounts: initial wallet balance, victory reward, and the enemy-kill reward model, probabilities, and enemy-specific values.
-- The final prices and values of the upgrades, and the strength of Stage 2.
-- Status-effect values and armour/defence values.
-- Distance thresholds for distant enemies and bosses; XP pickup cap and merge radius; stage play-area sizes.
-- Visual treatment of the play-area edge and camera behaviour near it.
-- Exact HUD layout in each orientation.
-- Exact enemy stats, spawn rates, boss health/damage tuning, and the second mini-boss appearance's numerical adjustments.
-- Exact XP curve, pickup-radius values, and bonus amounts behind the baseline (approximately Level 40) and with-bonuses (approximately Level 45) expectations.
-- The full game's sounds and music.
-- Settings beyond the basic set; full-game language scope.
-- Final game title/logo.
-- Full-game permanent upgrades, caps, and economy; whether Gold is sold for real money.
-- Bestiary milestone structure and global bonus caps.
-- Achievement catalogue and selected platform achievements.
-- Final monetization, ad limits, and supporter-pack benefits.
-- Whether builds carry between stages in a future campaign.
-- Art style and asset production plan.
-
----
 
 ## Decision status convention
 

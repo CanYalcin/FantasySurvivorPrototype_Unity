@@ -1,11 +1,11 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.31  
+**Version:** 0.32  
 **Last updated:** 2026-12-16  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
-> This document describes the prototype, not the eventual full commercial game. The prototype is a deliberately small, reviewable slice of the intended game. Its completion does not mean the commercial game is finished or ready for store publication.
+> This document describes the prototype: a deliberately small, reviewable game. Its completion does not mean a game ready for store publication.
 >
 > **How to read this document:**
 >
@@ -61,7 +61,7 @@ The prototype's source code and documentation are the intended public portfolio 
 
 - The prototype uses self-created placeholder visuals.
 - If audio assets are needed, use self-created or appropriately licensed audio. Do not introduce assets with unclear redistribution rights.
-- Do not use the friend's contributed boss characters, names, artwork, or lore in the public prototype before permission and asset-sharing terms are agreed.
+- Use only content that the project made or that is appropriately licensed.
 - No third-party asset packages are currently required. If an external asset becomes useful, check both modification and public-repository redistribution rights before adding it.
 - Use generic placeholder names and visuals; do not present prototype placeholders as final commercial-game content.
 
@@ -278,7 +278,7 @@ Everything in this section is required for prototype completion unless an item i
   | Icicle Shard | Magnet | **Frost Storm** (2026-12-16): 6 shards, 15 damage, 50% slow, and one shard of every volley leaves an ice pit |
 
   - An eligible evolution joins the level-up candidates with the same chance as any other card; there is no guarantee.
-  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms come with the full game, so the game does not show those two pairs yet.
+  - A passive is the designated passive of at most one skill; every passive has its skill (user, 2026-12-16). **Fireball + Haste** (more volleys, blasts and burns) and **Tremor + Vitality** (it wants the player close to the enemies) are settled too; their evolved forms are not made yet, so the game does not show those two pairs.
   - An evolved skill (Level 6) takes no further upgrades.
 
 #### Level-up choices, reroll, and fallback
@@ -476,7 +476,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 - The Master, Music, and Sound Effects volume controls are connected to the audio system; they are not decorative UI.
 - Avoid an unnecessarily complex audio management framework.
 - Do not automatically add sound effects to every attack, enemy hit, or combat event. Excessive simultaneous sounds could create an unpleasant experience.
-- **Prototype sounds (phase 6b, chosen by the user):** music for the menus, the fight (the user's own song) and the final boss. Effects for: being hurt (at most one per 0.5 s), low health (a heartbeat, once), health pickup, level-up, card, evolution, boss arrival and death, victory, defeat, buttons, purchases, enemy deaths (at most six per second), and of the skills only the sword, the fireball's explosion and Tremor. XP pickups are silent. Several are good enough for the prototype only; the user chooses the full game's sounds and makes its music. Sources: `Assets/_Project/Audio/SOURCES.md`.
+- **Prototype sounds (phase 6b, chosen by the user):** music for the menus, the fight (the user's own song) and the final boss. Effects for: being hurt (at most one per 0.5 s), low health (a heartbeat, once), health pickup, level-up, card, evolution, boss arrival and death, victory, defeat, buttons, purchases, enemy deaths (at most six per second), and of the skills only the sword, the fireball's explosion and Tremor. XP pickups are silent. Several are good enough for the prototype only. Sources: `Assets/_Project/Audio/SOURCES.md`.
 
 #### Localization
 
@@ -558,7 +558,7 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 - **Left out of the prototype:**
   - Critical hits: the game has none, and without damage numbers or hit effects the player would not notice them. They come with that feedback.
   - Movement speed: Runners are tuned to the speed of a player with full Swiftness, and a permanent bonus would break that.
-- **How long the first victory takes:** in the prototype, an average player should win in their first to third run. In the full game each stage is harder than the one before, the upgrades make a hard stage passable, and four to six runs is the target.
+- **How long the first victory takes:** in the prototype, an average player should win in their first to third run.
 - No refund/respec functionality is required in the prototype.
 - No real-money purchases, advertisements, monetization SDKs, gacha, randomized loot, subscriptions, or complex commerce mechanics.
 - A development-only debug utility may set or override the Gold balance to test purchases. (details under Gold sources).
@@ -594,7 +594,7 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 
 #### Shop
 
-- The Shop for rewarded advertisements, and possibly purchases, belongs to the full game (Game Design Overview, Section 9). The prototype shows only a disabled "Shop – Soon" button on Stage Selection and contains no advertisement or purchase code.
+- The prototype shows only a disabled "Shop – Soon" button on Stage Selection and contains no advertisement or purchase code.
 
 #### Gold sources
 
@@ -603,7 +603,7 @@ This is a limited set of permanent upgrades, not the complete commercial game's 
 3. **Enemy kills:** enemies can award Gold when killed. Rewards are configurable per enemy, with probabilities and amounts that may vary according to enemy identity/type and strength or encounter role. Gold is awarded directly to run Gold when the enemy dies; it does not create a physical pickup, coin object, floating text, or additional ground object. Once the stage boss has spawned, ordinary enemies no longer award Gold; mini-bosses and the stage boss still do. This prevents unlimited Gold farming while the stage boss is kept alive. The Gold fallback still grants Gold on later level-ups; this is accepted because rising XP requirements make it slow, and a long farming session is checked during balancing.
 4. **Victory reward:** successfully completing the stage grants an additional completion reward.
 
-- A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance, and is not part of the eventual commercial build. There is no second currency or separate player economy.
+- A development-only debug utility may set or override the Gold balance to test purchases. It is not a second player-facing Gold source, is separate from the player-facing initial wallet balance. There is no second currency or separate player economy.
 - The victory reward belongs to the stage: 100 Gold for Stage 1 and 300 for Stage 2, prototype values like the prices. The stage boss gives another 200 and each mini-boss 100.
 - The initial wallet balance is 100 Gold, enough for two first levels.
 - **[Open]** The final initial wallet amount, fallback Gold amount, final victory reward amount, and the enemy-kill reward model, probabilities, and enemy-specific values.
@@ -679,17 +679,10 @@ These items may be added if they prove useful. They are not required for prototy
 
 - Full character roster or character selection.
 - Full skill, passive, or evolution catalogue beyond the limited prototype pool.
-- Full bestiary and all milestone rewards.
-- Full achievement catalogue or Google Play Games integration.
 - The complete set of upgrades and the final meta-progression economy. The limited upgrades in Section 5.13 are required, not deferred.
-- The Shop for advertisements and purchases.
 - Upgrade refund/respec functionality.
 - Critical hits and a permanent movement speed upgrade.
 - Any fallback economy beyond the simple Heal/Gold level-up fallback.
-- Daily rewards and ad-reward economy.
-- Rewarded-ad SDK, forced ads, banners, ad-based rerolls, real-money purchases, or any monetization SDK.
-- Supporter pack / ad-removal purchase.
-- Cosmetic IAP.
 - More than the two stages of decision 65, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
 - Shorter or alternative stage lengths, and interactive XP objectives such as cult altars.
 - Full story presentation, cutscenes, branching dialogue, or extensive lore.
@@ -698,7 +691,6 @@ These items may be added if they prove useful. They are not required for prototy
 - Restoring a run after Android terminates the app process.
 - Languages beyond Turkish and English, elaborate localization frameworks, or external translation services.
 - Store publication of the prototype build.
-- Windows/Steam release work, Steamworks integration, or Steam achievements.
 - 2.5D/3D conversion.
 - Third-party art/audio packs unless separately reviewed for license and public-repository redistribution terms.
 
@@ -738,7 +730,6 @@ The prototype is successful when it gives us evidence to answer these questions:
 - Does the camera show enough space to react to enemies?
 - Do off-screen spawn points work consistently in both orientations?
 - Does keeping the short camera side consistent in world units produce a fair comparison?
-- Does the later possibility of a Windows port materially change the preferred orientation?
 
 ### Combat feel
 
@@ -881,16 +872,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Deferred]** Full character roster and character-specific basic attacks.
 - **[Deferred]** Knockback, and skills that increase knockback distance.
 - **[Deferred]** Full skill, passive, and evolution catalogue.
-- **[Deferred]** Full bestiary milestone rewards and global permanent-bonus caps.
-- **[Deferred]** Full achievement catalogue and platform achievement selection.
-- **[Deferred]** Complete set of upgrades, the Shop, and the final meta-progression economy.
-- **[Deferred]** Daily free/rewarded gold amounts and advertising limits.
-- **[Deferred]** Ad-based rerolls, revives, and their limits.
-- **[Deferred]** Supporter-pack price and benefits.
-- **[Deferred]** Store release schedule and commercial content scope.
-- **[Open]** Whether builds carry between stages in a future campaign.
-- **[Deferred]** Windows/Steam port scope.
-- **[Deferred]** Final art style and how the art is made: full game (decision 71). First ideas are in the Game Design Overview, Section 4.
+- **[Deferred]** Final art style and how the art is made (decision 71).
 
 ## 11. Agreed decisions and Working Proposals
 
@@ -934,7 +916,7 @@ Completion of these criteria triggers a review and a separate decision about the
 36. **Gold settlement:** run Gold is tracked separately and added to the wallet at run end after victory, defeat, or confirmed abandonment; defeat and abandonment keep only accumulated run Gold; victory adds the completion reward.
 37. **Local persistence:** settings, Gold, purchased upgrades, and the best result of each stage are saved locally; no backend, remote database, accounts, cloud saves, online services, or server credentials; cloned builds run independent local instances; any save reset utility is development-only.
 38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project. *(The private sharing is replaced by decision 73.)*
-39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or the friend's contributed content in the public prototype without separately approved permissions and redistribution rights.
+39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or anyone else's contributed content in the public prototype without separately approved permissions and redistribution rights.
 40. **Distant entities:** distant off-screen ordinary enemies are removed without rewards and the population is refilled from the current spawn schedule; distant off-screen bosses are moved near the player, keeping their health and state; off-screen bosses have edge-of-screen direction indicators.
 41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so enemies that reach the player deal contact damage; every touching enemy may hit, and being surrounded is balanced through contact damage values, not an attacker limit.
 42. **XP pickup cap:** a high soft cap; above it, only distant off-screen pickups merge locally into higher-tier pickups; XP is never deleted.
@@ -974,7 +956,7 @@ Completion of these criteria triggers a review and a separate decision about the
 
 61. **Run end (phase 4d):** the Results screen (Section 5.9), Abandon Run with a confirmation (Section 5.10) and a placeholder victory reward of 100 Gold. The wallet and the local save move from phase 4 to phase 5, next to the shop.
 
-62. **Phase 5 split and permanent upgrades (2026-12-14):** 5a brings the menus, the wallet, the local save and stage results; 5b the Upgrades screen with the general and warrior groups; 5c the skill upgrades and the price and difficulty tuning (Sections 5.12 to 5.14). What the documents called the shop is now Upgrades; the Shop is a later screen for advertisements. An average player should win the prototype in their first to third run.
+62. **Phase 5 split and permanent upgrades (2026-12-14):** 5a brings the menus, the wallet, the local save and stage results; 5b the Upgrades screen with the general and warrior groups; 5c the skill upgrades and the price and difficulty tuning (Sections 5.12 to 5.14). What the documents called the shop is now Upgrades; the Shop is a later screen. An average player should win the prototype in their first to third run.
 
 63. **Upgrades screen (phase 5b):** seven permanent upgrades with five different levels each (Section 5.13); permanent and in-run bonuses multiply; a dot on the Upgrades button shows that something can be bought.
 

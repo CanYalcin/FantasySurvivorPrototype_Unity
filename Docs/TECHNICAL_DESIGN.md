@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.16  
+**Version:** 1.17  
 **Last updated:** 2026-12-16  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` and `PROTOTYPE_SCOPE.md` define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
@@ -215,7 +215,7 @@ Rules:
 - `RunEvents` is created by `StageRoot` for each run and discarded with the Stage scene. It is not static and not global.
 - Frequently raised events use small struct payloads to avoid allocations.
 - Listeners subscribe during initialization or `OnEnable` and unsubscribe in `OnDisable` or teardown.
-- There is no global event bus. A global mechanism may be reconsidered for the commercial game if cross-scene listeners (for example analytics or achievements) justify it.
+- There is no global event bus. A global mechanism may be reconsidered for the commercial game if cross-scene listeners (for example analytics) justify it.
 
 ## 6. Run lifecycle, gameplay tick, and pause
 
