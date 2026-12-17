@@ -8,7 +8,7 @@ A playable 2D top-down survivor-like prototype for Android, built with Unity 6. 
 
 **Play it:** download the APK from [Releases](https://github.com/CanYalcin/fantasy-survivor-unity/releases) (Android 7.1 or newer, 64-bit ARM).
 
-This is a portfolio project about **code structure and working process**, not about art. The shapes are deliberate placeholders; the art belongs to a later, full game.
+This is a portfolio project about **code structure and working process**, not about art. The shapes are deliberate placeholders.
 
 **What is in it:** two stages, six enemy types, a mini-boss and a final boss, six skills, four of which can evolve, six passives, permanent upgrades, local saves, settings, music and sound, Turkish and English, landscape and portrait.
 
@@ -101,7 +101,7 @@ Tests: **Window > General > Test Runner > EditMode > Run All**.
 
 ## Documents
 
-- [`GAME_DESIGN_OVERVIEW.md`](Docs/GAME_DESIGN_OVERVIEW.md): the game as designed, including ideas for the full version
+- [`GAME_DESIGN_OVERVIEW.md`](Docs/GAME_DESIGN_OVERVIEW.md): the game as designed
 - [`PROTOTYPE_SCOPE.md`](Docs/PROTOTYPE_SCOPE.md): what the prototype must contain, and every decision
 - [`TECHNICAL_DESIGN.md`](Docs/TECHNICAL_DESIGN.md): how it is built, and what was deferred
 

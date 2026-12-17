@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Prototype Scope
 
 **Document status:** Pre-production working document  
-**Version:** 0.33  
+**Version:** 0.34  
 **Last updated:** 2026-12-16  
 **Purpose:** Define the limited playable prototype intended for gameplay/technical validation and GitHub portfolio presentation.
 
@@ -28,13 +28,13 @@ The prototype has two purposes:
 1. Validate whether the core combat and progression loop is enjoyable and technically feasible.
 2. Produce a **polished, playable portfolio project**: a documented Unity project that demonstrates a complete but deliberately limited game experience, including functional menus, settings, and permanent progression. It is not a bare hypercasual gameplay test.
 
-The prototype should demonstrate real gameplay programming and engineering decisions without becoming a content-heavy game or a full commercial game specification. After reviewing the prototype, we will decide whether and how to continue toward the full mobile game.
+The prototype should demonstrate real gameplay programming and engineering decisions without becoming a content-heavy game.
 
 ### Portfolio boundary
 
 **Status:** [Agreed]
 
-The prototype's source code and documentation are the intended public portfolio artefact; a playable build is published next to them (see below). The eventual full commercial game's complete source code does not need to be made public. This is a deliberate separation between a public technical demonstration and a later commercial product.
+The prototype's source code and documentation are the intended public portfolio artefact; a playable build is published next to them (see below).
 
 ### Public repository and prototype build distribution
 
@@ -52,8 +52,6 @@ The prototype's source code and documentation are the intended public portfolio 
 - The Android – Tester build is published under the repository's GitHub Releases, so a visitor can play without Unity (user, 2026-12-16; before, builds were shared privately only).
 - It is not intended for a store.
 - Never publish the Dev build with its developer tools, and never commit a build.
-- The prototype's test configuration, development-only tools, and temporary test data are not part of the eventual commercial game's public build.
-- The eventual commercial game will be a separate, clean project/build. Prototype content and configuration are not automatically carried over.
 
 ### Prototype asset policy
 
@@ -63,7 +61,7 @@ The prototype's source code and documentation are the intended public portfolio 
 - If audio assets are needed, use self-created or appropriately licensed audio. Do not introduce assets with unclear redistribution rights.
 - Use only content that the project made or that is appropriately licensed.
 - No third-party asset packages are currently required. If an external asset becomes useful, check both modification and public-repository redistribution rights before adding it.
-- Use generic placeholder names and visuals; do not present prototype placeholders as final commercial-game content.
+- Use generic placeholder names and visuals.
 
 ### Public repository licensing
 
@@ -101,7 +99,7 @@ The prototype's source code and documentation are the intended public portfolio 
 | Stage boss | 1 mandatory stage boss | [Agreed] |
 | Pause menu | Resume, Settings, Abandon Run (with confirmation) | [Agreed] |
 | Settings | Master, music, and sound effects volume; language selection | [Agreed] |
-| Audio | Basic audio infrastructure connected to functional volume controls | [Agreed]; the full game's sounds [Open] |
+| Audio | Basic audio infrastructure connected to functional volume controls | [Agreed] |
 | Languages | Turkish and English for all player-facing UI text; until the player chooses, Turkish on a Turkish device, otherwise English | [Agreed] |
 | Upgrades | Permanent general, character and skill upgrades, opened from Stage Selection | [Agreed]; values and prices [Open] |
 | Gold | Four sources (initial wallet, fallback, enemy kills, victory reward); HUD counter; settlement at run end | [Agreed]; amounts [Open] |
@@ -406,7 +404,6 @@ Do not permanently bind behaviour to lore factions or creature identities. A bir
   - **Enemy mix** (phase 4b): Chasers from 0:01 (weight 6; the first second is empty so that the finger gets from Play to the joystick, user's test, 2026-12-14), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5, and never more than 6% of the target: 3 at first, 6 late; user's test, 2026-12-14), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
   - **Elites** escort the second mini-boss and the stage boss (see the enemy content section).
-  - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 - Around minute 5, spawn the mini-boss archetype.
 - Around minute 10, spawn its numerically strengthened second appearance.
 - Around minute 15, spawn the stage boss.
@@ -423,7 +420,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 **Status:** [Agreed] unless marked
 
-- Show a simple end-of-run Results screen after both victory and defeat (including Abandon Run). It is not the final commercial results screen.
+- Show a simple end-of-run Results screen after both victory and defeat (including Abandon Run).
 - Continuing from Results returns to Stage Selection.
 - The Results screen shows (decided 2026-12-13 in phase 4d):
   - the outcome;
@@ -537,7 +534,7 @@ Shorter stages (5, 10, or other durations) are not required in the first prototy
 
 **Status:** [Agreed] unless marked
 
-This is a limited set of permanent upgrades, not the complete commercial game's final economy.
+This is a limited set of permanent upgrades.
 
 #### Permanent upgrades
 
@@ -684,7 +681,7 @@ These items may be added if they prove useful. They are not required for prototy
 - Critical hits and a permanent movement speed upgrade.
 - Any fallback economy beyond the simple Heal/Gold level-up fallback.
 - More than the two stages of decision 65, stage unlock/progression systems, a complex world map, multiple finished biomes, or a full campaign.
-- Shorter or alternative stage lengths, and interactive XP objectives such as cult altars.
+- Shorter or alternative stage lengths, and interactive XP objectives.
 - Full story presentation, cutscenes, branching dialogue, or extensive lore.
 - More than the six ordinary enemy types, one mini-boss archetype, and one stage boss required for the prototype slice.
 - Dash, active dodge, multiplayer, online systems, backend, remote database, accounts, leaderboards, cloud saves, or cloud synchronization.
@@ -717,7 +714,7 @@ Even with placeholder art, the prototype should demonstrate the intended quality
 - **[Agreed]** Target: 60 fps in landscape, never below 50 in the densest moments, with up to 150 ordinary enemies alive (decision 72).
 - App backgrounding pauses the game. The prototype supports resuming the run if the app remains in memory. Restoring a run after Android terminates the process is not required.
 
-The prototype should use generic placeholders clear enough to judge gameplay readability, not final commercial character names or artwork.
+The prototype should use generic placeholders clear enough to judge gameplay readability.
 
 ## 8. Prototype test questions
 
@@ -850,11 +847,10 @@ The prototype can be considered complete when:
 38. The XP pickup cap merges only distant off-screen pickups and never loses XP.
 39. The gameplay HUD shows the agreed elements inside the safe area across a range of device profiles, and damage feedback stays within the rate limit when many enemies hit at once.
 
-Completion of these criteria triggers a review and a separate decision about the full game's scope. It does **not** automatically authorize expanding the prototype or beginning full production.
+Completion of these criteria triggers a review of the prototype. It does **not** automatically authorize expanding it.
 
 ## 10. Open and deferred decisions (postponed until after prototype review)
 
-- **[Open]** The full game's final orientation (decision 72 settles the prototype).
 - **[Open]** Final stage/run length and exact boss timings.
 - **[Open]** The specific prototype skill and passive names, effects, and balance.
 - **[Open]** Exact skill-specific level-up curves and the evolved forms' balance.
@@ -867,11 +863,7 @@ Completion of these criteria triggers a review and a separate decision about the
 - **[Open]** Heal and Gold fallback amounts.
 - **[Open]** Initial wallet amount, victory reward amount, and the enemy-kill Gold reward model, probabilities, and enemy-specific values.
 - **[Open]** The final prices and values of the upgrades, and the strength of Stage 2.
-- **[Open]** The full game's sounds and music.
 - **[Open]** Final game title/logo.
-- **[Deferred]** Full character roster and character-specific basic attacks.
-- **[Deferred]** Knockback, and skills that increase knockback distance.
-- **[Deferred]** Full skill, passive, and evolution catalogue.
 - **[Deferred]** Final art style and how the art is made (decision 71).
 
 ## 11. Agreed decisions and Working Proposals
@@ -915,7 +907,7 @@ Completion of these criteria triggers a review and a separate decision about the
 35. **Gold presentation:** no physical Gold pickups, coin drops, floating Gold text, or reward animations; a compact run Gold counter at the top of the HUD updates immediately.
 36. **Gold settlement:** run Gold is tracked separately and added to the wallet at run end after victory, defeat, or confirmed abandonment; defeat and abandonment keep only accumulated run Gold; victory adds the completion reward.
 37. **Local persistence:** settings, Gold, purchased upgrades, and the best result of each stage are saved locally; no backend, remote database, accounts, cloud saves, online services, or server credentials; cloned builds run independent local instances; any save reset utility is development-only.
-38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed; test configuration, tools, and data are not part of the eventual commercial build, which will be a separate, clean project. *(The private sharing is replaced by decision 73.)*
+38. **Repository and distribution:** source and documentation go to a public repository without prebuilt builds or secrets; the playable build is shared privately for playtesting and is not publicly distributed. *(The private sharing is replaced by decision 73.)*
 39. **Assets:** use self-created placeholder art and generic names, and self-created or appropriately licensed audio if needed; do not include external asset packs or anyone else's contributed content in the public prototype without separately approved permissions and redistribution rights.
 40. **Distant entities:** distant off-screen ordinary enemies are removed without rewards and the population is refilled from the current spawn schedule; distant off-screen bosses are moved near the player, keeping their health and state; off-screen bosses have edge-of-screen direction indicators.
 41. **Contact range:** each enemy type has a contact range longer than its stopping distance, so enemies that reach the player deal contact damage; every touching enemy may hit, and being surrounded is balanced through contact damage values, not an attacker limit.
@@ -926,7 +918,7 @@ Completion of these criteria triggers a review and a separate decision about the
 46. **Gameplay HUD and feedback:** the agreed HUD contents (Section 5.15); rate-limited, player-only damage feedback; a static low-health edge tint; HUD and touch controls inside the device-reported safe area plus a margin.
 47. **Controls:** automatic attacks only; the joystick is the only direct gameplay control, usable with either hand from the full-width lower safe area, invisible while idle; its device-accepted feel is preserved.
 48. **Test device:** Redmi Note 8 Pro.
-49. **Prototype character:** a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; no knockback in the prototype (knockback and knockback-increasing skills are possible later).
+49. **Prototype character:** a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; no knockback in the prototype.
 50. **HUD placement:** the player's health bar above the character's head; the XP bar along the top of the screen with the level at its right end; the run timer centred below it; the pause button at the top left.
 51. **Run timer and focus loss:** the timer counts down to the stage boss and stays red at 00:00 when the boss spawns; boss time is per stage (prototype 15:00); XP keeps flowing after 00:00. Losing focus pauses the game like entering the background.
 52. **Play area and layout:** the prototype stage's play area is 300 × 300 world units (about 60 s to cross); each stage has one fixed obstacle layout, the same every run, generated in the Editor and editable by hand.
@@ -952,7 +944,7 @@ Completion of these criteria triggers a review and a separate decision about the
 57. **Spawning and kill rewards (phase 4a):** the pressure model in Section 5.8 (minute table, swarms that ignore the cap, breathers, per-minute strength tables); each enemy type has a Gold chance and amount (Chaser 10% × 1) and a health-drop chance (Chaser 1%); off-screen ordinary enemies are removed without rewards (since decision 64, 2 units outside the screen). All values [Open].
 58. **Enemy variety (phase 4b):** Runner, Heavy, Ranged and Charger join the Chaser (Section 5.7), with the enemy mix and swarm assignment in Section 5.8.
 59. **Mini-boss (phase 4c-1):** phase 4c is split: 4c-1 is the mini-boss and everything every boss needs; 4c-2 is the stage boss, elites as bodyguards, the exploder and victory. The boss rules and the mini-boss are in Section 5.7; the breather now follows a boss kill instead of the clock; area hits reach the enemy's edge.
-60. **Stage boss, elites, exploder and victory (phase 4c-2):** the fire boss in its ring at 15:00, its thinned crowd and waves, elite escorts at 10:00 and 15:00, the exploder in the normal run, and the victory moment (Sections 5.7 and 5.8). Bosses are built from a list of attack assets, because many more are planned after the prototype.
+60. **Stage boss, elites, exploder and victory (phase 4c-2):** the fire boss in its ring at 15:00, its thinned crowd and waves, elite escorts at 10:00 and 15:00, the exploder in the normal run, and the victory moment (Sections 5.7 and 5.8). Bosses are built from a list of attack assets, so a new boss from known attacks needs no code.
 
 61. **Run end (phase 4d):** the Results screen (Section 5.9), Abandon Run with a confirmation (Section 5.10) and a placeholder victory reward of 100 Gold. The wallet and the local save move from phase 4 to phase 5, next to the shop.
 
@@ -972,9 +964,9 @@ Completion of these criteria triggers a review and a separate decision about the
 
 69. **First balancing (phase 7a, 2026-12-16):** skill damage from the statistics of the user's runs (table in the Game Design Overview's Element system); every skill should carry the early game. Fireballs that can explode do so at the end of their range. The final boss's ring shrinks at half health, its flame wave comes twice, and the ring's crowd is 25. Stage 2 stays as it is until the skills are judged.
 
-70. **Evolution pairs (phase 7a, 2026-12-16):** all six skills are paired with the six passives for good: Sword Swing + Might, Gale Blade + Swiftness, Orbiting Blades + Expanse, Icicle Shard + Magnet, Fireball + Haste, Tremor + Vitality. Icicle Shard evolves into Frost Storm in the prototype, the fourth path; Fireball's and Tremor's evolved forms belong to the full game.
+70. **Evolution pairs (phase 7a, 2026-12-16):** all six skills are paired with the six passives for good: Sword Swing + Might, Gale Blade + Swiftness, Orbiting Blades + Expanse, Icicle Shard + Magnet, Fireball + Haste, Tremor + Vitality. Icicle Shard evolves into Frost Storm in the prototype, the fourth path; Fireball's and Tremor's evolved forms are not made.
 
-71. **The prototype keeps its placeholder visuals (2026-12-16):** the art pass (7b) is deferred to the full game, where the style can be chosen for all characters, bosses and stages together. The prototype is playable and readable without it. Phase 7 goes on with 7c, performance; phase 8 presents the placeholders as deliberate.
+71. **The prototype keeps its placeholder visuals (2026-12-16):** the art pass (7b) is deferred. The prototype is playable and readable without it. Phase 7 goes on with 7c, performance; phase 8 presents the placeholders as deliberate.
 
 72. **Performance and orientation (phase 7c, 2026-12-16):** the target is 60 fps in landscape on the Redmi Note 8 Pro, never below 50 in the densest moments, with up to 150 ordinary enemies alive. A measured 20-minute session held 60 throughout; portrait holds 60 as well since Optimized Frame Pacing and HDR are off. The user plays in landscape and finds it more enjoyable, so design and measurements follow landscape; portrait stays supported and shows that the layout fits both. Results and method: `TECHNICAL_DESIGN.md`, Section 13.
 

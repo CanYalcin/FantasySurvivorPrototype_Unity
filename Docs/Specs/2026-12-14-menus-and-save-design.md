@@ -39,7 +39,7 @@ Main Menu ──► Stage Selection ──► run ──► Results
 - **All menus are panels in one scene.** Only menu ↔ run loads a scene.
 - **Gold** earned in a run goes to the wallet on victory, defeat and Abandon Run, before the Results screen appears. It survives closing the game.
 - **Best result per stage:** until the first victory, the longest time survived. After it, "Cleared" and the fastest victory. Beating it shows "New best!" on the Results screen.
-- **Screens that do not exist yet** have a disabled button marked "Soon": Settings (phase 6), Upgrades (5b) and Shop (full game).
+- **Screens that do not exist yet** have a disabled button marked "Soon": Settings (phase 6), Upgrades (5b) and Shop.
 - **Back on the Main Menu** sends the game to the background.
 - **A new player starts with 100 Gold**, a placeholder until 5b sets prices.
 - **The save is a file with a backup.** A broken file is replaced by the backup; if both are broken, the player starts fresh.

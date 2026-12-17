@@ -169,7 +169,7 @@ The premise is intentionally compact. Do not create a large pantheon, extensive 
 - The character develops skills rather than collecting conventional weapons.
 - The prototype uses one fixed character and one fixed Level 1 basic attack. The prototype's basic attack is not associated with an element.
 - The prototype character is a **warrior**. Its basic attack is a **melee arc** swung automatically in the facing direction that hits every enemy inside it. Reach, arc angle, damage, and cooldown are tuned so that the player can kill approaching enemies before being overwhelmed; values remain [Open].
-- **[Deferred]** Knockback, and skills that increase knockback distance, are possible after the prototype; the prototype has no knockback.
+- The prototype has no knockback.
 
 ### Damage and enemy contact
 
@@ -550,7 +550,6 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
   - **Enemy mix** (phase 4b): Chasers from 0:01 (weight 6; the first second is empty so that the finger gets from Play to the joystick, user's test, 2026-12-14), ranged enemies from 1:30 (weight 1, and never more than 20% of the target number of living enemies, because melee cannot reach them and they would pile up; user's test, 2026-12-13), chargers from 3:00 (weight 1.5, and never more than 6% of the target: 3 at first, 6 late; user's test, 2026-12-14), heavies from 5:00 (weight 1) and exploders from 6:00 (weight 0.5, see above). Runners appear only in stampedes.
   - **Swarm assignment** (phase 4b, following the user's note that stampedes are for fast, fragile enemies and rings for slow, tough ones): all three stampedes are 30 runners; the 2:00 ring is 24 Chasers, the 6:00 ring 14 heavies and the 11:00 ring 16 heavies.
   - **Elites** escort the second mini-boss and the stage boss (see the enemy content section).
-  - **[Deferred]** For later stages, a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression.
 
 **[Agreed]** Spawn, victory, and defeat rules:
 
@@ -563,7 +562,6 @@ Enemy attacks should be readable and telegraphed. Ranged enemies do not hit the 
 
 ### Other stage lengths
 
-- **[Working Proposal]** Other stages in the eventual game may be designed for 5, 10, 15, or 20 minutes. Shorter stages should preserve a satisfying progression curve by adjusting XP sources and encounter design, not simply by scaling enemy health. Interactive objectives such as destroying a cult altar may grant a concentrated XP reward.
 - **[Agreed]** The 15-minute stage is the baseline for XP/progression pacing. Other stage lengths should be balanced relative to that baseline.
 
 ## 9. Permanent progression and Gold

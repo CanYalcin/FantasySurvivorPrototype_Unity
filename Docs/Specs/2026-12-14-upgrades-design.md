@@ -58,7 +58,7 @@ The initial 100 Gold and the victory reward of 100 are no longer placeholders wa
 ## 3. Approaches
 
 1. **Chosen: one data asset per upgrade**, with a list of levels, each an effect, an amount and a price. Most new upgrades and characters need no code.
-2. A class per upgrade. More freedom, but the full game will have dozens.
+2. A class per upgrade. More freedom, but many upgrades would mean many classes.
 3. A general modifier framework for every stat source. `TECHNICAL_DESIGN.md` rules it out until it is needed, and seven upgrades do not need it.
 
 ## 4. How the effects work
