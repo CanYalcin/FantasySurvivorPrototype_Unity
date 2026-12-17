@@ -16,7 +16,7 @@ The player can be hurt but cannot fight back. This slice gives the prototype cha
 - The facing direction is the character's current or last movement direction (the agreed rule for fixed-direction attacks). A character standing still keeps swinging toward its last facing.
 - The arc hits every enemy inside it.
 - Its reach and area are tuned so that the player can kill enemies before dying.
-- **No knockback in the prototype.** Knockback, and skills that increase knockback distance, are possible after the prototype.
+- **No knockback in the prototype.**
 - Structure: a minimal skill system following the enemy behaviour pattern (approach A below).
 - **Active window (after the first device playtest, 2026-12-09):** the arc first dealt its damage in a single frame while its visual stayed on screen, so enemies walking into the visible arc were not hit. The user asked for the attack to work as in comparable games and delegated the choice. Comparable survivor-likes keep a slash's hit area active for as long as its visual and hit each enemy at most once per attack; the hit area is usually the slash shape itself, not a swept blade (a physically swept weapon, as in Brotato, is the exception). Decision: the arc stays active for 0.25 s, matching the visual; every living enemy whose centre is inside it during that window is hit once per swing; the direction is locked at swing start, and the arc follows the player's position. A swept rectangular blade was considered and rejected: it misses enemies that step in behind the blade, which is the problem being fixed, and it costs the same per frame. A sword-swing animation can be layered on the arc later without changing the hit rule.
 
@@ -30,7 +30,7 @@ The player can be hurt but cannot fight back. This slice gives the prototype cha
 ## 4. Non-goals
 
 - Projectiles and the projectile system. They arrive with the first projectile skill (phase 3) or the ranged enemy (phase 4).
-- Knockback (deferred until after the prototype).
+- Knockback.
 - XP drops, death effects, enemy Gold, the `EnemyKilled` event and `RunEvents` (next slice).
 - Skill levels above 1, level-up choices, acquired skills, passives and evolution (phase 3). The data holds five levels, but only Level 1 is used.
 - Enemy defence. Enemies take full damage for now.
@@ -96,7 +96,7 @@ The expanded developer panel gains a read-only basic attack row: damage, reach, 
 
 ### 7.7 Documentation
 
-- `GAME_DESIGN_OVERVIEW.md` and `PROTOTYPE_SCOPE.md`: the prototype character is a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it; knockback, and skills that increase it, are deferred until after the prototype.
+- `GAME_DESIGN_OVERVIEW.md` and `PROTOTYPE_SCOPE.md`: the prototype character is a warrior whose basic attack is a melee arc in the facing direction that hits every enemy inside it.
 - `TECHNICAL_DESIGN.md`: the phase 2 row no longer includes projectiles (moved to the first projectile skill or ranged enemy); Section 7.6 records the skill structure; Section 9.1 records the arc check; Section 6 records that deaths are removed in step 7.
 
 ## 8. Testing and verification

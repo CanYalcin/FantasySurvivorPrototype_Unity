@@ -9,7 +9,7 @@
 
 ## 1. Intent
 
-The game gets music and a small set of sounds that tell the player what matters, without tiring the ear when 100 enemies are alive. These are prototype sounds: for the full game the user chooses and makes their own.
+The game gets music and a small set of sounds that tell the player what matters, without tiring the ear when 100 enemies are alive. These are prototype sounds.
 
 ## 2. Decisions made with the user (2026-12-15)
 

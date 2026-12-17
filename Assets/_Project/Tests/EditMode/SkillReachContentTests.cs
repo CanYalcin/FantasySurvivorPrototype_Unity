@@ -75,7 +75,7 @@ namespace Game.Tests
             Assert.That((blades.Radius - blades.BladeRadius) * 1.4f * 1.15f, Is.LessThanOrEqualTo(1f + 0.35f));
         }
 
-        // The pairs are settled for the full game too: Fireball with Haste and Tremor with Vitality wait for their evolved forms.
+        // Fireball with Haste and Tremor with Vitality are paired but have no evolved form yet.
         [TestCase("BasicAttack", "might", "twin_slash")]
         [TestCase("GaleBlade", "swiftness", "tempest")]
         [TestCase("OrbitingBlades", "expanse", "blade_halo")]

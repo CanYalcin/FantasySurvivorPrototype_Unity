@@ -64,8 +64,6 @@ It is the foundation of phase 4's gate question: is the core loop enjoyable over
 
 **Elites → 4c:** elites arrive in 4c as the **bodyguards** of the mini-boss and the boss.
 
-**Future level design (user's idea):** a previous stage boss's bodyguards become the next stage's ordinary enemies, giving a sense of story progression and rising difficulty. This is recorded for the full game, not built now.
-
 **Developer tools:** a new **Spawn** tab with:
 - a readout of the run time, the target and active counts, the next swarm and the current threshold;
 - a **"+1 min"** button that jumps the run time, so swarms and thresholds can be tested without waiting;
@@ -200,7 +198,6 @@ There is one sensible way, the one `TECHNICAL_DESIGN.md` Section 7.5 already des
   - the Gold model per enemy type;
   - health-pickup values;
   - elites as boss bodyguards (4c);
-  - the future-level bodyguard idea, as [Deferred].
 - **`TECHNICAL_DESIGN.md`:**
   - Section 6: the tick order, with spawning after step 7 and the cull in step 8;
   - Sections 7.4 and 7.5: the director and the data;

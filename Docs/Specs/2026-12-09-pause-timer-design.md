@@ -24,7 +24,7 @@ It completes phase 2: the phase validation is "plays on the device; pause and re
 - **Run timer: a countdown to the stage boss.** It sits centred below the XP bar, shows `mm:ss`, and updates once per second. It counts down from the stage's boss time (15:00 in the prototype) to 00:00, the moment the stage boss spawns.
   - At 00:00 it **turns red and stays at 00:00**; it does not count on. This marks that the dangerous event has begun.
   - The run itself continues as agreed: spawning goes on, and victory still requires defeating every spawned boss.
-- **Stage duration is per stage.** The prototype uses 15:00. The full game may give different stages different durations, so the value lives in a stage asset from now on rather than in code.
+- **Stage duration is per stage.** The prototype uses 15:00. Stages may differ, so the value lives in a stage asset from now on rather than in code.
 - **XP keeps flowing after 00:00**, as already agreed: once the stage boss spawns, only the Gold from ordinary enemies stops (phase 4). Levels gained during the boss fight remain a strategic resource.
 - **Pause button: top left, below the XP bar** (my call after research, which the user asked for).
   - Neither top corner is a standard; the choice depends on what else occupies the corner. The bottom corners belong to the thumbs.

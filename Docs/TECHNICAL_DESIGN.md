@@ -1,7 +1,7 @@
 # Fantasy Survivor-like — Technical Design
 
 **Document status:** Pre-production working document  
-**Version:** 1.17  
+**Version:** 1.19  
 **Last updated:** 2026-12-16  
 **Sources of truth:** `GAME_DESIGN_OVERVIEW.md` and `PROTOTYPE_SCOPE.md` define the product requirements. This document defines how the prototype is built. If the two ever disagree, the design documents win and this document is corrected.
 
@@ -19,8 +19,6 @@ This document covers the technical foundation, architecture, data, persistence, 
 
 It does not define gameplay content (specific skills, passives, enemies, values). Those remain design decisions, and their open status is tracked in the design documents.
 
-The eventual commercial game will be a separate, clean project. The architecture is chosen so that its foundations can inform that project, but no commercial infrastructure is built now.
-
 ## 2. Project foundation
 
 **Status:** [Agreed] unless marked
@@ -37,7 +35,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 | Serialization | `JsonUtility` for save files. The game does not use Newtonsoft; only the Editor automation package brings it. |
 | Domain reload | Unity's default Enter Play Mode behaviour (domain reload enabled). |
 | Target platform | Android. IL2CPP scripting backend, ARM64 architecture. |
-| Orientation | Landscape is the primary design orientation and the layout reference; portrait is also supported, with no orientation lock and no orientation-specific gameplay logic. A development-only switch changes orientation at runtime. **[Open]** Final orientation of the full game. |
+| Orientation | Landscape is the primary design orientation and the layout reference; portrait is also supported, with no orientation lock and no orientation-specific gameplay logic. A development-only switch changes orientation at runtime. |
 | Frame rate | `Application.targetFrameRate` is set explicitly at startup from a single configuration value, because Android otherwise renders at a fixed 30 fps. **[Agreed]** 60 (Section 13). |
 
 ### Packages
@@ -70,7 +68,7 @@ The eventual commercial game will be a separate, clean project. The architecture
 - Keep Unity's default text serialization and visible `.meta` files; every asset is committed together with its `.meta`.
 - The repository contains the Unity project source and documentation needed to clone and build the project. It never contains prebuilt builds, credentials, signing keys, or private service configuration.
 - **[Open]** Git LFS. Not needed while assets are placeholders; reconsider when real art and audio arrive.
-- The code is under the MIT licence; `Audio/Music/Fight.ogg` is excluded (`Audio/SOURCES.md`).
+- All rights reserved since 2026-12-17 (`PROTOTYPE_SCOPE.md`, decision 74); there is no `LICENSE` file. Versions up to and including release v1.0 were MIT licensed, without `Audio/Music/Fight.ogg`.
 
 ### Folder layout
 
@@ -150,7 +148,7 @@ Stage scene (lives until leaving Results)
 
 - `AppRoot`, `MenuRoot`, and `StageRoot` are the composition roots. They create or locate objects and pass dependencies to them through explicit `Initialize(...)` calls or serialized references. Roots contain wiring, not game logic.
 - `App.Services` is the single global access point. **Only composition roots use it.** Ordinary classes, including UI screens and gameplay systems, receive their dependencies explicitly.
-- No dependency-injection container is used. Because dependencies are already explicit, a container could be introduced later (for example in the commercial project) without restructuring gameplay code.
+- No dependency-injection container is used. Because dependencies are already explicit, a container could be introduced later without restructuring gameplay code.
 - No per-service singletons.
 
 ### Bootstrap and initialization order
@@ -215,7 +213,7 @@ Rules:
 - `RunEvents` is created by `StageRoot` for each run and discarded with the Stage scene. It is not static and not global.
 - Frequently raised events use small struct payloads to avoid allocations.
 - Listeners subscribe during initialization or `OnEnable` and unsubscribe in `OnDisable` or teardown.
-- There is no global event bus. A global mechanism may be reconsidered for the commercial game if cross-scene listeners (for example analytics) justify it.
+- There is no global event bus. A global mechanism may be reconsidered if cross-scene listeners (for example analytics) justify it.
 
 ## 6. Run lifecycle, gameplay tick, and pause
 
@@ -753,7 +751,6 @@ Alternatives, considered only if profiling or play shows a real problem: a simpl
 - A `SoundDefinition` per sound specifies its clips, volume, pitch variation, maximum simultaneous instances and minimum interval; `SoundLimiter` applies them. What comes too soon is left out, not delayed.
 - Sounds are not automatically attached to every attack, hit, or combat event.
 - `Audio/SOURCES.md` lists the origin and licence of every file. The raw song and the candidates are outside the repository.
-- **[Open]** The full game's sounds and music.
 
 ### Settings
 
@@ -789,7 +786,7 @@ Practices applied from the start:
 - Centralized system updates instead of per-object `Update()` methods.
 - Avoid unnecessary allocations in frequently executed gameplay paths, and use the Unity Profiler to identify whether allocations have a meaningful impact. Zero allocations is a guideline for hot paths, not a blanket architectural requirement.
 - Event-driven HUD updates.
-- Unlit sprites. Sprite atlases come with the full game's art.
+- Unlit sprites. Sprite atlases come with real art.
 
 Workflow:
 
@@ -844,7 +841,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 - **`GAME_DEVTOOLS` must not be defined in project-wide scripting symbols** (Player Settings scripting define symbols or a `csc.rsp` file). It exists **only** in the Android – Dev profile. Because profile defines are additive, a project-wide definition would leak developer tools into the Tester profile.
 - Verification (phase 0, after any change to scripting symbols or profiles, and before finishing every slice, because the Editor and its tests run with the Dev profile and cannot see code that needs `GAME_DEVTOOLS`): with Android – Tester active, the project compiles without the `Game.DevTools` assembly, and the resulting build contains no developer tools.
 - Release step for tester builds: activate Android – Tester, build, and confirm that no developer tool is reachable.
-- The development-only Gold override is not a player-facing Gold source and is not part of the eventual commercial build.
+- The development-only Gold override is not a player-facing Gold source.
 - **Developer Spawn tab (phase 4a):** a readout (time, target and cap, active count, next swarm, threshold), "+1 min" (`RunSession.SkipTime`; due swarms then fire one per tick) and a spawning on/off toggle. While spawning is off there is no refill, no swarm and no cull, so hand-spawned test enemies survive.
 
 ## 16. Implementation phases
@@ -861,7 +858,7 @@ More specialized tools or detailed frame-time analysis are introduced only if th
 | 4 | **Encounters and run end:** remaining enemy behaviours, `SpawnDirector` and stage schedule, distant-enemy removal and boss relocation, mini-boss appearances, stage boss, boss health bar and off-screen indicators, victory and defeat, enemy Gold (none from ordinary enemies after the stage boss spawns) and victory reward, Results with the settled Gold, pause menu with Abandon Run | 3 | A complete 15-minute run — gate: is the core loop enjoyable? | Full run on the device; settlement tests |
 | 5 | **Front end and upgrades:** 5a `SaveService` and `ProgressionService` with the wallet and stage results, Main Menu, Stage Selection, navigation, Results → Stage Selection; 5b Upgrades screen with the general and warrior groups, applied at run start; 5c pacing; 5d skill upgrades and the hard Stage 2 | 4 | The complete player flow | Back action screen by screen; persistence across restarts |
 | 6 | **Settings, audio, Turkish:** 6a Settings from both entry points, Turkish text, font with Turkish letters, language choice; 6b Audio Mixer and `AudioService`, sounds, saved volume settings | 5 | All supporting systems | Every screen in both languages and both orientations |
-| 7 | **Feel and performance:** 7a balancing from statistics; 7b art deferred to the full game (`PROTOTYPE_SCOPE.md`, decision 71); 7c demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
+| 7 | **Feel and performance:** 7a balancing from statistics; 7b art deferred (`PROTOTYPE_SCOPE.md`, decision 71); 7c demanding-gameplay profiling and heating observation, background and resume, orientation evaluation documented | 6 | Prototype quality bar | `PROTOTYPE_SCOPE.md` completion criteria |
 | 8 | **Portfolio packaging:** README (including the AI-assisted workflow statement), setup instructions, screenshots or capture, repository audit, tester APK | 7 | Shareable repository and test build | A fresh clone builds; no builds or secrets in the repository |
 
 Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support and text keys are maintained from phases 1 and 3 respectively, so they do not require rework later.
@@ -878,7 +875,7 @@ Phases 5 and 6 may overlap with phase 4 where convenient. Orientation support an
 
 ### Follow-ups from implemented slices
 
-Decisions taken during implementation on the user's behalf, and review findings deliberately deferred. Each one names when it must be checked, so none of them surfaces unexpectedly. "Art pass", "visual design pass" and "phase 7 (art)" mean the full game's art since 7b was deferred (2026-12-16).
+Decisions taken during implementation on the user's behalf, and review findings deliberately deferred. Each one names when it must be checked, so none of them surfaces unexpectedly. "Art pass", "visual design pass" and "phase 7 (art)" mean a later art pass, since 7b was deferred (2026-12-16).
 
 | Item | Origin | Check when | Notes |
 |---|---|---|---|
@@ -903,9 +900,8 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Three music changes within a second | Audio 6b (review, deferred minor) | If a cut is heard | There are two music sources, so the oldest piece stops at once, for example when Continue is tapped right after a run ended |
 | Developer Clear during the final boss keeps the boss music | Audio 6b (review, deferred minor) | If players can ever clear a boss | Developer tools only |
 | Boss music, the calm, skills and buttons have no automated audio test | Audio 6b (review, deferred minor) | Next edit of `RunAudio` | Checked once in play mode in both orientations |
-| Balance of the sounds | Audio 6b (user's test) | Full game | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
-| The sounds are for the prototype | Audio 6b (user decision) | Full game | The user chooses the effects and makes the music. Weakest now: hurt, boss death, defeat, explosion |
-| The user's song in a public repository | Audio 6b (user decision) | Before a store release | `SOURCES.md` and the README reserve its rights; the MIT licence does not cover it. Check the store's disclosure rules for every asset |
+| Balance of the sounds | Audio 6b (user's test) | When the sounds change | Accepted for the prototype after the music went down a little and the heartbeat up. Change the `SoundDefinition` assets; the mixer is only for the sliders |
+| The user's song in a public repository | Audio 6b (user decision) | When the repository's licence changes | `SOURCES.md`, `Fight - rights.txt` and the README reserve its rights |
 | Sound delay on the phone | Audio 6b (ruling) | User's test | The DSP buffer keeps Unity's default (1024). If buttons or hits sound late, choose "Best latency" in the Audio settings |
 | Level-up cards do not follow a language change while open | Settings 6a (ruling) | If the cards and the pause menu can ever be open together | Only the developer XP buttons can do that; the next choices are in the new language |
 | `LocalizedText` on opening, closing and destruction is not tested | Settings 6a (ruling) | If a text stays in the old language or an error follows a scene change | EditMode tests send no OnEnable or OnDisable. Checked in play mode: changing the language in a run and after one raised no error |
@@ -991,7 +987,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | A profile from a newer build | Menus 5a (review, deferred minor) | When the save version changes, and before a public release | An older build reads it, drops what it does not know and saves it as its own version. Only developers install older builds over newer ones; a released game would need a rule |
 | Results screen does not yet ask for another run | Run end 4d (user's test) | Art pass (phase 7), and when the upgrades give Gold a use (phase 5b) | The contents are accepted; the user finds that the plain screen hardly makes them want another run and will judge it again after the visual design |
 | Elite values | Stage boss 4c-2 (ruling) | Balancing | Size, rewards and the 10:00 escorts are starting values; the marker has a dark gap so that it shows on the yellow Charger |
-| More bosses | Stage boss 4c-2 (user plan: about 20 mini-bosses and 10 stage bosses after the prototype) | When a boss needs a second health threshold, conditions or attack combos | `BossBehaviour` deliberately has one threshold and no editor; extend it when a real boss needs it |
+| More bosses | Stage boss 4c-2 (design) | When a boss needs a second health threshold, conditions or attack combos | `BossBehaviour` deliberately has one threshold and no editor; extend it when a real boss needs it |
 | Tremor and Orbiting Blades together must not make the player untouchable | User request after the 3b-2 test | Balancing pass, after the Orbiting Blades evolution exists | Repeated stuns plus always-on blades can lock every enemy near the player. Check the combination's uptime and damage and tune stun length, Tremor cooldown or blade damage if needed |
 | Guard tests that cannot fail first | Skills slice 3b-2 (ruling) | Next edit of the skill tests | `DescribeLevelIgnoresTheMultipliers` and the Tremor and blade dead-enemy tests also pass through `EnemySystem`'s own guards, so they pin the behaviour but would not catch a skill losing its own `IsDead` check |
 | Six-passive full-slot test not added | Skills slice 3b-2 (ruling) | Next edit of `LevelUpServiceTests` | `NoNewPassiveWhenPassiveSlotsAreFull` already covers the rule with a five-passive pool |
@@ -1011,8 +1007,7 @@ Decisions taken during implementation on the user's behalf, and review findings 
 | Skill, status and evolved-form values | Design documents mark these [Open] |
 | Balance values (XP curve, Gold amounts, defence values, enemy and boss stats, spawn rates, population cap, despawn and relocation distances, XP pickup cap and merge radius, stage sizes) | Set during gameplay testing |
 | Play-area edge visuals, camera behaviour near the edge, HUD layout per orientation | With the art style and HUD implementation |
-| Art style and asset approach | Before the full game's art (affects camera, sprite import, and pixel density settings) |
-| Final orientation | For the full game; the prototype is designed for landscape and supports portrait (`PROTOTYPE_SCOPE.md`, decision 72) |
+| Art style and asset approach | Before real art (affects camera, sprite import, and pixel density settings) |
 
 ---
 

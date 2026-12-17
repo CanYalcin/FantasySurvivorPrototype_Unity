@@ -20,7 +20,7 @@ The run ends in a fight worth reaching. At 15:00 a fire boss arrives and a ring 
 
 **Reference.** The user enjoyed a fire boss in *Jotunnslayer: Hordes of Hel* for exactly that. Its four mechanics are adapted to this game's rules. The boss's name, look and numbers are our own.
 
-**A second aim, set by the user:** development continues after the prototype, with perhaps 20 mini-bosses and 10 stage bosses. A new boss built from known attacks must need no code.
+**A second aim, set by the user:** a new boss built from known attacks must need no code.
 
 ## 2. Decisions made with the user (2026-12-13)
 
@@ -97,7 +97,7 @@ The run ends in a fight worth reaching. At 15:00 a fire boss arrives and a ring 
 
 | Approach | Verdict |
 |---|---|
-| **Modular boss attacks:** one boss behaviour runs a list of attack assets | **Chosen** (user). With many bosses planned, the shared chase, gap, recovery and rest logic exists once. Seven known attacks are enough examples to shape it |
+| **Modular boss attacks:** one boss behaviour runs a list of attack assets | **Chosen** (user). So that new bosses need little code, the shared chase, gap, recovery and rest logic exists once. Seven known attacks are enough examples to shape it |
 | One behaviour class per boss | Rejected: the same logic would be copied into every boss |
 | **A `StageBossEncounter` class** for the ring, waves, escorts' arrival and victory | **Chosen.** It has its own start and end |
 | The encounter inside `SpawnDirector` | Rejected: it would mix two modes in one class |
